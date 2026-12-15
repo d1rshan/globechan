@@ -160,6 +160,6 @@ describe('share', () => {
         { mode: 'find', countryId: 'TGO', distanceKm: 412.3, points: 800, base: 760, speedBonus: 40, seconds: 25 },
       ],
     });
-    expect(t).toBe('geo-game #7 🌍 6,123/7,500\n🟩🟨🟥🟩🟨\n📍 bullseye · 📍 412 km\n🔥 3-day streak\nhttps://example.com/');
+    expect(t).toBe('Globie #7 🌍 6,123/7,500\n🟩🟨🟥🟩🟨\n📍 bullseye · 📍 412 km\n🔥 3-day streak\nhttps://example.com/');
   });
 });

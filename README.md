@@ -1,4 +1,4 @@
-# geo-game
+# Globie
 
 A daily geography game played on a 3D globe. Static site built with Astro and TypeScript, globe by [globe.gl](https://globe.gl), borders from [Natural Earth](https://www.naturalearthdata.com/) 1:50m.
 
@@ -64,7 +64,7 @@ npm run build:data -- path/to/ne_50m_admin_0_countries.geojson
 
 ## Deploy
 
-The output is a plain static site in `dist/`. Set `SITE_URL` to the production origin (for example `https://geo-game.example.com`) so canonical URLs, Open Graph tags, `robots.txt` and the sitemap point to it.
+The output is a plain static site in `dist/`. Set `SITE_URL` to the production origin (for example `https://globie.example.com`) so canonical URLs, Open Graph tags, `robots.txt` and the sitemap point to it.
 
 **Cloudflare Pages**: framework preset *Astro*, build command `npm run build`, output directory `dist`, environment variables `SITE_URL=https://…` and `NODE_VERSION=22`. Cache headers are in `public/_headers`.
 

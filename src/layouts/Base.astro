@@ -12,11 +12,11 @@ interface Props {
 }
 
 const { title, description, app = false, jsonLd } = Astro.props;
-const site = Astro.site ?? new URL('https://geo-game.pages.dev');
+const site = Astro.site ?? new URL('https://globie.pages.dev');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL('/og.png', site).href;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D globe' : `${title} | geo-game`;
+const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D globe' : `${title} | Globie`;
 ---
 
 <!doctype html>
@@ -32,7 +32,7 @@ const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D
     <meta name="theme-color" content="#f7f5ef" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="geo-game" />
+    <meta property="og:site_name" content="Globie" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -48,9 +48,9 @@ const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D
   </head>
   <body class:list={{ app }}>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="geo-game home">
+      <a class="brand" href="/" aria-label="Globie home">
         <img src="/favicon.svg" alt="" width="34" height="34" />
-        <span>geo<b>-</b>game</span>
+        <span>glob<b>ie</b></span>
       </a>
       <nav aria-label="Main">
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Play</a>

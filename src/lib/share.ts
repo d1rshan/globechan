@@ -8,7 +8,7 @@ export function shareText(opts: { number: number; total: number; rounds: RoundRe
     .map((r) => (r.distanceKm === 0 ? '📍 bullseye' : `📍 ${formatKm(r.distanceKm ?? 0)}`))
     .join(' · ');
   const lines = [
-    `geo-game #${opts.number} 🌍 ${opts.total.toLocaleString('en-US')}/${max.toLocaleString('en-US')}`,
+    `Globie #${opts.number} 🌍 ${opts.total.toLocaleString('en-US')}/${max.toLocaleString('en-US')}`,
     tiles,
   ];
   if (find) lines.push(find);
