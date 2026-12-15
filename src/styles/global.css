@@ -1,18 +1,19 @@
 /* geo-game: soft pastel, squishy, a little 3D. */
 :root {
-  --sky-a: #fff3fa;
-  --sky-b: #eef5ff;
-  --sky-c: #f4efff;
-  --ink: #40375e;
-  --ink-soft: #857ca3;
-  --line: #efe6f7;
+  --sky-a: #f7f5ef;
+  --ink: #34405a;
+  --ink-soft: #7b8499;
+  --line: #e8ebf0;
   --card: #ffffff;
-  --card-depth: #eadff5;
+  --card-depth: #e3e7ee;
 
-  --pink: #ff7eb6;
-  --pink-deep: #e5609b;
-  --lilac: #8e9bff;
-  --lilac-deep: #6f7ce3;
+  /* Primary: friendly teal. Accent: tangerine (same as the globe's highlighted country). */
+  --primary: #3fbfae;
+  --primary-deep: #2c9d8f;
+  --accent: #ff9a3d;
+  --accent-deep: #e57f22;
+  --lilac: #7f93ff;
+  --lilac-deep: #6276e6;
   --mint: #46d39a;
   --mint-deep: #2fb37f;
   --coral: #ff7b7b;
@@ -44,15 +45,15 @@ body {
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(60vw 50vh at 10% 0%, #ffe3f1 0%, transparent 60%),
-    radial-gradient(60vw 60vh at 100% 20%, #e1efff 0%, transparent 60%),
-    radial-gradient(70vw 60vh at 50% 110%, #efe6ff 0%, transparent 60%),
+    radial-gradient(60vw 50vh at 5% 0%, #e6f4ea 0%, transparent 65%),
+    radial-gradient(60vw 60vh at 100% 15%, #fbefdf 0%, transparent 60%),
+    radial-gradient(70vw 60vh at 50% 115%, #eceefa 0%, transparent 60%),
     var(--sky-a);
   background-attachment: fixed;
 }
 
 a {
-  color: var(--pink-deep);
+  color: var(--primary-deep);
   font-weight: 700;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
@@ -89,18 +90,19 @@ h3,
   font-size: 1.35rem;
 }
 .brand img {
-  filter: drop-shadow(0 3px 0 rgba(143, 120, 190, 0.25));
+  filter: drop-shadow(0 3px 0 rgba(90, 110, 140, 0.2));
   transition: transform 0.4s var(--spring);
 }
 .brand:hover img {
   transform: rotate(-18deg) scale(1.08);
 }
 .brand b {
-  color: var(--pink);
+  color: var(--primary);
   font-weight: 600;
 }
 .site-header nav {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 .site-header nav a {
@@ -130,6 +132,27 @@ h3,
   }
 }
 
+.sound-toggle {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+  border-radius: 50%;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 0 var(--card-depth);
+  transition: transform 0.15s var(--spring);
+}
+.sound-toggle:hover {
+  transform: translateY(-2px);
+}
+.sound-toggle:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
 .site-footer {
   padding: 28px 16px 40px;
   color: var(--ink-soft);
@@ -147,7 +170,7 @@ h3,
   border-radius: var(--radius);
   box-shadow:
     0 8px 0 var(--card-depth),
-    0 24px 50px rgba(130, 100, 180, 0.13);
+    0 24px 50px rgba(70, 90, 120, 0.13);
 }
 @media (max-width: 760px) {
   .prose {
@@ -164,21 +187,23 @@ h3,
   font-size: 1.35rem;
 }
 .prose h2::before {
-  content: '✿ ';
-  color: var(--pink);
+  content: '● ';
+  font-size: 0.7em;
+  vertical-align: 0.15em;
+  color: var(--primary);
 }
 .prose li {
   margin: 0.35em 0;
 }
 .prose li::marker {
-  color: var(--pink);
+  color: var(--primary);
 }
 
 /* --- buttons: chunky, squishy, a little 3D -------------------------------- */
 
 .btn {
-  --b: var(--pink);
-  --d: var(--pink-deep);
+  --b: var(--primary);
+  --d: var(--primary-deep);
   appearance: none;
   border: 0;
   border-radius: 18px;
@@ -243,13 +268,13 @@ h3,
   background: #fff;
   box-shadow:
     0 5px 0 var(--card-depth),
-    0 10px 18px rgba(130, 100, 180, 0.12),
+    0 10px 18px rgba(70, 90, 120, 0.12),
     inset 0 0 0 2px var(--line);
 }
 .btn.secondary:hover:not(:disabled) {
   box-shadow:
     0 7px 0 var(--card-depth),
-    0 14px 22px rgba(130, 100, 180, 0.14),
+    0 14px 22px rgba(70, 90, 120, 0.14),
     inset 0 0 0 2px var(--line);
 }
 .btn.secondary:active:not(:disabled) {

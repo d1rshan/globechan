@@ -29,7 +29,7 @@ const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#fff3fa" />
+    <meta name="theme-color" content="#f7f5ef" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="geo-game" />
@@ -56,6 +56,7 @@ const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Play</a>
         <a href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>
         <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+        <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound effects">🔊</button>
       </nav>
     </header>
     <slot />
@@ -63,11 +64,16 @@ const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D
       !app && (
         <footer class="site-footer">
           <p>
-            Made with 💗 and a tiny globe. Borders from <a href="https://www.naturalearthdata.com/">Natural Earth</a>{' '}
+            Made with ☕ and a tiny globe. Borders from <a href="https://www.naturalearthdata.com/">Natural Earth</a>{' '}
             (public domain), drawn with <a href="https://threejs.org">three.js</a>.
           </p>
         </footer>
       )
     }
+    <script>
+      import { bindSoundToggle } from '../lib/sound';
+      const btn = document.getElementById('sound-toggle');
+      if (btn instanceof HTMLButtonElement) bindSoundToggle(btn);
+    </script>
   </body>
 </html>

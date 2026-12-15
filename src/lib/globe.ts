@@ -61,17 +61,18 @@ export interface CountryHit {
 }
 
 export const PALETTE = {
-  oceanShallow: '#c4e8fb',
-  oceanDeep: '#8ecbef',
-  oceanRim: '#f4fbff',
-  halo: '#ffd6ec',
-  /** Neighbouring countries get different pastels, like a toy globe. */
-  land: ['#c8eed2', '#fbefc1', '#ffdccc', '#e4dcfb', '#dcf1c2'],
-  dot: '#fffafc',
-  target: '#ff7eb6',
-  selected: '#8e9bff',
-  correct: '#46d39a',
-  wrong: '#ff7b7b',
+  oceanShallow: '#a9d6f0',
+  oceanDeep: '#86c0e6',
+  oceanRim: '#d7ecf8',
+  halo: '#d4ebf8',
+  /** Neighbouring countries get different soft pastels, like a toy globe. No oranges or
+   *  reds, so the highlight colours below always stand out. */
+  land: ['#cdeed5', '#e2edc8', '#e4e2f6', '#f1ebdc', '#d3ece9'],
+  dot: '#ffffff',
+  target: '#ff9a3d',
+  selected: '#7f93ff',
+  correct: '#3fcf8e',
+  wrong: '#f0646e',
 };
 
 const LIFT: Record<HighlightState | 'hover', number> = {
@@ -189,11 +190,10 @@ const oceanShader = {
     void main() {
       vec3 n = normalize(vN); vec3 v = normalize(vV);
       float ndl = dot(n, L);
-      vec3 col = mix(uDeep, uShallow, smoothstep(-0.5, 0.85, ndl));
-      float spec = pow(max(dot(n, normalize(L + v)), 0.0), 70.0);
-      col += spec * 0.35;
-      float fr = pow(1.0 - max(dot(n, v), 0.0), 2.4);
-      col = mix(col, uRim, fr * 0.7);
+      // Soft, even shading: no shiny highlight spot, just a gentle edge glow.
+      vec3 col = mix(uDeep, uShallow, smoothstep(-0.6, 0.9, ndl));
+      float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+      col = mix(col, uRim, fr * 0.45);
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -210,7 +210,7 @@ const haloShader = {
     void main() {
       // Back faces of a bigger shell: strongest right at the globe's edge, fading outward.
       float i = pow(clamp(-normalize(vN).z * 2.1, 0.0, 1.0), 2.2);
-      gl_FragColor = vec4(uColor, i * 0.85);
+      gl_FragColor = vec4(uColor, i * 0.7);
     }`,
 };
 
@@ -241,8 +241,7 @@ const landShader = {
       vec3 n = normalize(vN); vec3 v = normalize(vV);
       vec3 col = vColor * (0.8 + 0.2 * dot(n, L));
       col *= mix(1.0, 0.8, vSide);
-      col += pow(max(dot(n, normalize(L + v)), 0.0), 45.0) * 0.12 * (1.0 - vSide);
-      col = mix(col, vec3(1.0), pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0) * 0.2);
+      col = mix(col, vec3(1.0), pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0) * 0.12);
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -274,8 +273,7 @@ const dotShader = {
     ${LIGHT}
     void main() {
       vec3 n = normalize(vN);
-      vec3 col = vC * (0.82 + 0.25 * dot(n, L));
-      col += pow(max(dot(n, normalize(L + normalize(vV))), 0.0), 30.0) * 0.35;
+      vec3 col = vC * (0.85 + 0.15 * dot(n, L));
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -472,7 +470,8 @@ export class GameGlobe {
     controls.enableDamping = true;
     controls.dampingFactor = 0.075;
     controls.enablePan = false;
-    controls.minDistance = R * 1.16;
+    // Close enough to tap tiny countries, but never so close the globe stops reading as a globe.
+    controls.minDistance = R * 1.45;
     controls.maxDistance = R * 4.2;
     controls.zoomSpeed = 0.8;
     controls.autoRotate = true;

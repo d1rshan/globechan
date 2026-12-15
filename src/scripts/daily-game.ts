@@ -19,6 +19,7 @@ import { computeStats, load, recordDay, save, type DayRecord, type SaveData } fr
 import { formatKm, shareText } from '../lib/share';
 import { cameraAltitudeFor, distanceToFeatureKm } from '../lib/geo';
 import type { CountryHit, GameGlobe, HighlightState } from '../lib/globe';
+import { sfx } from '../lib/sound';
 
 /** Camera flight before a round's clock starts. */
 const FLY_MS = 1100;
@@ -50,6 +51,11 @@ let shownScore = 0;
 
 export function start(): void {
   panel = $('panel');
+  // A soft click for every button press in the game card.
+  panel.addEventListener('pointerdown', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (b && !b.disabled) sfx.tap();
+  });
   today = localDateKey();
   puzzle = getPuzzle(today);
   data = load();
@@ -69,7 +75,7 @@ export function start(): void {
     .catch((err) => {
       console.error(err);
       $('loading').innerHTML =
-        '<p class="fun">Oh no, the globe couldn’t wake up 🥺<br><span style="font-size:.9rem">It needs WebGL: try another browser or turn on hardware acceleration.</span></p>';
+        '<p class="fun">Oh no, the globe couldn’t start 😕<br><span style="font-size:.9rem">It needs WebGL: try another browser or turn on hardware acceleration.</span></p>';
       return null;
     });
 
@@ -104,7 +110,7 @@ function shake(el: HTMLElement): void {
   el.classList.add('shake');
 }
 
-const CONFETTI = ['#ff7eb6', '#8e9bff', '#46d39a', '#ffd66e', '#8ecbef', '#ffb38a'];
+const CONFETTI = ['#3fbfae', '#7f93ff', '#3fcf8e', '#ffd66e', '#86c0e6', '#ff9a3d'];
 function confetti(count = 36): void {
   if (reducedMotion()) return;
   const layer = $('confetti');
@@ -181,11 +187,11 @@ function showIntro(): void {
   updateHud(null);
   const resuming = results.length > 0;
   render(`
-    <span class="kicker pink">✿ Daily puzzle #${puzzle.number}</span>
-    <h2>${resuming ? `Welcome back! Round ${results.length + 1} is waiting 💕` : 'Hello, little explorer! 🌍'}</h2>
+    <span class="kicker primary">🌍 Daily puzzle #${puzzle.number}</span>
+    <h2>${resuming ? `Welcome back! Round ${results.length + 1} is waiting.` : 'Ready, explorer? 🧭'}</h2>
     <p class="muted">${resuming ? 'Your progress is saved. Let’s pick up where you left off.' : 'Five countries are hiding on the globe today. Can you spot them all?'}</p>
     <ul class="rules">
-      <li><span class="ico">🔍</span><span><b>Rounds 1–3:</b> a country glows pink. Type its name!</span></li>
+      <li><span class="ico">🔍</span><span><b>Rounds 1–3:</b> a country lights up in orange. Type its name!</span></li>
       <li><span class="ico">📍</span><span><b>Rounds 4–5:</b> we say a name, you tap it on the globe.</span></li>
       <li><span class="ico">✨</span><span><b>Be quick:</b> fast answers earn up to +${SPEED_BONUS_MAX} bonus points.</span></li>
     </ul>
@@ -249,6 +255,7 @@ function beginRound(i: number): void {
   const round = puzzle.rounds[i];
   resetGlobe();
   globe.autoRotate(false);
+  sfx.swoosh();
   updateHud(i);
   if (round.mode === 'name') nameRound(round);
   else findRound(round);
@@ -267,7 +274,7 @@ const kicker = (round: Round, mode: string) =>
   `<span class="kicker">Round ${round.index + 1} of 5 · ${mode}</span> <span class="tag">${TIER_ICON[round.tier]} ${DIFFICULTY[round.tier]}</span>`;
 
 const hearts = (used: number) =>
-  Array.from({ length: NAME_ATTEMPTS }, (_, i) => `<i class="${i < used ? 'used' : ''}">💗</i>`).join('');
+  Array.from({ length: NAME_ATTEMPTS }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('');
 
 // Rounds 1-3: name the highlighted country.
 function nameRound(round: Round): void {
@@ -280,7 +287,7 @@ function nameRound(round: Round): void {
 
   render(`
     ${kicker(round, 'Name it')}
-    <h2>${pick(['Who’s this little one?', 'Which country is glowing?', 'Do you know this one?'])}</h2>
+    <h2>${pick(['Which country is this?', 'Know this one?', 'Where are we?'])}</h2>
     <form class="answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
       <input id="answer" type="text" placeholder="Type a country…" spellcheck="false" autocapitalize="words"
@@ -291,7 +298,7 @@ function nameRound(round: Round): void {
     <div class="wrong-guesses" id="wrong"></div>
     <p class="muted feedback" id="feedback"></p>
     ${meterHtml()}
-    <div class="row"><button class="btn secondary" id="give-up" type="button">Show me 🙈</button></div>`);
+    <div class="row"><button class="btn secondary" id="give-up" type="button">Reveal it</button></div>`);
   startClock(FLY_MS);
 
   const input = $<HTMLInputElement>('answer');
@@ -305,7 +312,8 @@ function nameRound(round: Round): void {
 
   const guess = (c: CountryMeta) => {
     if (wrong.includes(c)) {
-      say(`You already tried ${esc(c.name)} 🙈`);
+      sfx.hm();
+      say(`You already tried ${esc(c.name)} 😉`);
       shake(form);
       return;
     }
@@ -317,6 +325,7 @@ function nameRound(round: Round): void {
     const left = NAME_ATTEMPTS - wrong.length;
     if (left <= 0) return finishName(round, 0);
     shake(form);
+    sfx.wrong();
     say(`<span class="bad">Not ${esc(c.name)}!</span> ${pick(['So close… maybe?', 'Try again 💪', 'Keep looking 👀'])}`);
     input.value = '';
     if (!isTouch()) input.focus();
@@ -333,15 +342,18 @@ function nameRound(round: Round): void {
     const r = autocorrect(typed);
     if (r.kind === 'none') {
       shake(form);
+      sfx.hm();
       say(`Hmm, I don’t know “${esc(typed)}” 🤔 Try another spelling? <span class="tag">(no try used)</span>`);
       return;
     }
     if (r.kind === 'other') {
       shake(form);
-      say(`${esc(r.country.name)} is lovely, but it isn’t one of the 195 countries in this game. <span class="tag">(no try used)</span>`);
+      sfx.hm();
+      say(`${esc(r.country.name)} is a real place, but it isn’t one of the 195 countries in this game. <span class="tag">(no try used)</span>`);
       return;
     }
     if (r.kind === 'ambiguous') {
+      sfx.hm();
       say(
         `Did you mean…<div class="choices">${r.options
           .map((c) => `<button type="button" class="chip-btn" data-id="${c.id}">${esc(c.name)}</button>`)
@@ -362,6 +374,7 @@ function nameRound(round: Round): void {
     input.classList.remove('fixed');
     void input.offsetWidth;
     input.classList.add('fixed');
+    sfx.fix();
     say(`<span class="fix-note">✎ <s>${esc(typed)}</s> → ${esc(r.country.name)}</span>`);
     setTimeout(() => {
       busy = false;
@@ -401,10 +414,15 @@ function finishName(round: Round, attempt: number): void {
           `${attempt === 1 ? pick(['Yay', 'Woohoo', 'Nailed it']) : 'Got it'}! ${esc(target.name)}`,
           `${attempt === 1 ? 'First try' : `On try ${attempt}`} in ${seconds.toFixed(1)}s ✨`
         )
-      : verdict('no', '🫶', `Aww, it was <span class="target-name">${esc(target.name)}</span>`, `It lives in ${esc(target.subregion)}. Now you know!`)
+      : verdict('no', '💡', `It was <span class="target-name">${esc(target.name)}</span>`, `It lives in ${esc(target.subregion)}. Now you know!`)
   );
-  if (attempt === 1) confetti();
-  else if (attempt) confetti(16);
+  if (attempt === 1) {
+    sfx.correct();
+    confetti();
+  } else if (attempt) {
+    sfx.close();
+    confetti(16);
+  } else sfx.miss();
 }
 
 // Rounds 4-5: find the named country.
@@ -426,8 +444,9 @@ function findRound(round: Round): void {
   const confirm = $<HTMLButtonElement>('confirm');
   g.setPicking(true, (h) => {
     hit = h;
+    sfx.pin();
     g.setStates(h.id ? { [h.id]: 'selected' } : {});
-    g.setMarkers([{ lat: h.lat, lng: h.lng, color: '#8e9bff' }]);
+    g.setMarkers([{ lat: h.lat, lng: h.lng, color: '#7f93ff' }]);
     confirm.disabled = false;
     confirm.textContent = 'Lock it in! 📍';
     // Deliberately no country name here: it would let players hunt by tapping around.
@@ -451,7 +470,7 @@ function finishFind(round: Round, hit: CountryHit): void {
   const states: Record<string, HighlightState> = { [target.id]: distanceKm === 0 ? 'correct' : 'target' };
   if (hit.id && hit.id !== target.id) states[hit.id] = 'wrong';
   g.setStates(states);
-  g.setMarkers(distanceKm === 0 ? [] : [{ lat: hit.lat, lng: hit.lng, color: '#ff7b7b' }]);
+  g.setMarkers(distanceKm === 0 ? [] : [{ lat: hit.lat, lng: hit.lng, color: '#f0646e' }]);
   if (distanceKm > 0) g.setArcs([{ startLat: hit.lat, startLng: hit.lng, endLat: target.lat, endLng: target.lng }]);
   if (needsRing(target)) g.setRings([{ lat: target.lat, lng: target.lng }]);
   const alt = Math.max(frameAltitude(target.areaKm2), Math.min(2.6, 0.8 + distanceKm / 2500));
@@ -468,10 +487,14 @@ function finishFind(round: Round, hit: CountryHit): void {
           close ? 'meh' : 'no',
           close ? '🧭' : '🗺️',
           `${formatKm(distanceKm)} away${close ? ', so close!' : ''}`,
-          `You picked ${esc(guessName)}. <span class="target-name">${esc(target.name)}</span> is the pink one.`
+          `You picked ${esc(guessName)}. <span class="target-name">${esc(target.name)}</span> is the orange one.`
         )
   );
-  if (distanceKm === 0) confetti();
+  if (distanceKm === 0) {
+    sfx.correct();
+    confetti();
+  } else if (close) sfx.close();
+  else sfx.miss();
 }
 
 function safeName(id: string): string {
@@ -549,7 +572,7 @@ function showFinal(rec: DayRecord, celebrate = false): void {
     .join('');
 
   render(`
-    <span class="kicker pink">✿ Puzzle #${rec.number} complete</span>
+    <span class="kicker primary">🏁 Puzzle #${rec.number} complete</span>
     <h2 style="margin-top:10px">${icon} ${title}</h2>
     <div class="big-score"><span id="final-score">0</span> <small>/ ${fmt(max)}</small></div>
     <table class="breakdown">${rows}</table>
@@ -559,11 +582,14 @@ function showFinal(rec: DayRecord, celebrate = false): void {
       <div><b>${stats.maxStreak}</b><span>Best streak</span></div>
       <div><b>${fmt(stats.best)}</b><span>Best score</span></div>
     </div>
-    <div class="row"><button class="btn" id="share">Share my score 💌</button></div>
+    <div class="row"><button class="btn" id="share">Share my score 📤</button></div>
     <div class="toast" id="toast" role="status"></div>
     <p class="muted countdown" id="countdown"></p>`);
   countUp($('final-score'), 0, rec.total, 1100);
-  if (celebrate) confetti(60);
+  if (celebrate) {
+    sfx.fanfare();
+    confetti(60);
+  }
 
   const text = shareText({
     number: rec.number,
@@ -588,7 +614,7 @@ async function shareResult(text: string): Promise<void> {
   }
   try {
     await navigator.clipboard.writeText(text);
-    toast.textContent = 'Copied! Go show off a little 💕';
+    toast.textContent = 'Copied! Now go challenge a friend 🏆';
   } catch {
     toast.innerHTML = `<textarea readonly rows="6" style="width:100%">${esc(text)}</textarea>`;
     toast.querySelector('textarea')?.select();
