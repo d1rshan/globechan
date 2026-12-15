@@ -21,6 +21,7 @@ export function setMuted(m: boolean): void {
   } catch {
     /* private mode: just don't remember */
   }
+  window.dispatchEvent(new Event('geo-sound'));
 }
 
 function audio(): AudioContext | null {
@@ -104,6 +105,7 @@ export function bindSoundToggle(btn: HTMLButtonElement): void {
     btn.title = m ? 'Sound off' : 'Sound on';
   };
   paint();
+  window.addEventListener('geo-sound', paint);
   btn.addEventListener('click', () => {
     setMuted(!isMuted());
     paint();

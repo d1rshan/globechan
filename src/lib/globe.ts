@@ -343,6 +343,12 @@ export class GameGlobe {
   private ringMat: ShaderMaterial;
 
   private tween: Tween | null = null;
+  private borders: LineSegments;
+  /** Where "re-center" goes: the last place the game flew the camera to. */
+  private home = { lat: 20, lng: 10, altitude: 2.5 };
+  /** The player's "spin when idle" setting, and whether the game currently wants spin. */
+  private spinAllowed = true;
+  private spinWanted = true;
   private introStart = -1;
   private time = 0;
   private last = 0;
@@ -439,19 +445,19 @@ export class GameGlobe {
     lineGeo.setAttribute('position', new BufferAttribute(land.linePosition, 3));
     lineGeo.setAttribute('country', new BufferAttribute(land.lineCountry, 1));
     lineGeo.boundingSphere = new Sphere(new Vector3(), R * 1.1);
-    this.root.add(
-      new LineSegments(
-        lineGeo,
-        new ShaderMaterial({
-          ...borderShader,
-          transparent: true,
-          depthWrite: false,
-          uniforms: { ...stateUniforms, uOpacity: { value: 0.85 } },
-        })
-      )
+    this.borders = new LineSegments(
+      lineGeo,
+      new ShaderMaterial({
+        ...borderShader,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { ...stateUniforms, uOpacity: { value: 0.85 } },
+      })
     );
+    this.root.add(this.borders);
 
-    // Pearl dots: enlarged, always-visible tap targets for small countries.
+    // Dots: enlarged tap targets for small countries. Tapping near one works even when
+    // the player has hidden them in settings.
     this.dots = new InstancedMesh(new SphereGeometry(1, 18, 12), new ShaderMaterial(dotShader), this.small.length);
     this.small.forEach((_, i) => this.dots.setColorAt(i, c.set(PALETTE.dot)));
     this.dots.frustumCulled = false;
@@ -670,7 +676,8 @@ export class GameGlobe {
     return { ...toLatLng(p.x, p.y, p.z), altitude: p.length() / R - 1 };
   }
 
-  flyTo(lat: number, lng: number, altitude: number, ms = 1200): void {
+  flyTo(lat: number, lng: number, altitude: number, ms = 1200, setHome = true): void {
+    if (setHome) this.home = { lat, lng, altitude };
     const from = this.pointOfView();
     let dLng = lng - from.lng;
     if (dLng > 180) dLng -= 360;
@@ -702,7 +709,39 @@ export class GameGlobe {
   }
 
   autoRotate(on: boolean): void {
-    this.controls.autoRotate = on;
+    this.spinWanted = on;
+    this.controls.autoRotate = on && this.spinAllowed;
+  }
+
+  // --- player settings & buttons -------------------------------------------------
+
+  /** Zoom by a factor of the camera's distance (< 1 zooms in), within the allowed range. */
+  zoomBy(factor: number): void {
+    const pov = this.pointOfView();
+    const target = this.tween?.to ?? pov;
+    const dist = clamp(R * (1 + target.altitude) * factor, this.controls.minDistance, this.controls.maxDistance);
+    const from = this.tween ? target : pov;
+    this.flyTo(from.lat, from.lng, dist / R - 1, 380, false);
+  }
+
+  /** Fly back to the current round's view (or the starting view). */
+  recenter(): void {
+    this.flyTo(this.home.lat, this.home.lng, this.home.altitude, 900, false);
+  }
+
+  setDotsVisible(on: boolean): void {
+    this.dots.visible = on;
+    this.dirty = true;
+  }
+
+  setBordersVisible(on: boolean): void {
+    this.borders.visible = on;
+    this.dirty = true;
+  }
+
+  setSpinAllowed(on: boolean): void {
+    this.spinAllowed = on;
+    this.controls.autoRotate = on && this.spinWanted;
   }
 
   // --- public API --------------------------------------------------------------

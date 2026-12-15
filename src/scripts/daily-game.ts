@@ -65,6 +65,7 @@ export function start(): void {
     .then(({ GameGlobe }) => GameGlobe.create($('globe')))
     .then((g) => {
       globe = g;
+      import('./globe-controls').then((m) => m.initGlobeControls(g));
       const loading = $('loading');
       loading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = () =>
         loading.remove();
