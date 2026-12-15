@@ -1,0 +1,4182 @@
+[
+ {
+  "id": "ABW",
+  "iso2": "AW",
+  "name": "Aruba",
+  "aliases": [
+   "aruba"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 12.517,
+  "lng": -69.973,
+  "areaKm2": 155,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "AFG",
+  "iso2": "AF",
+  "name": "Afghanistan",
+  "aliases": [
+   "afghanistan",
+   "islamic state of afghanistan"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 34.164,
+  "lng": 66.497,
+  "areaKm2": 642045,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "AGO",
+  "iso2": "AO",
+  "name": "Angola",
+  "aliases": [
+   "angola",
+   "peoples republic of angola"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": -12.183,
+  "lng": 17.984,
+  "areaKm2": 1249458,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "AIA",
+  "iso2": "AI",
+  "name": "Anguilla",
+  "aliases": [
+   "anguilla"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 18.243,
+  "lng": -63.026,
+  "areaKm2": 83,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "ALB",
+  "iso2": "AL",
+  "name": "Albania",
+  "aliases": [
+   "albania",
+   "republic of albania"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 40.655,
+  "lng": 20.114,
+  "areaKm2": 28335,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "ALD",
+  "iso2": "AX",
+  "name": "Åland Islands",
+  "aliases": [
+   "aland islands",
+   "aland"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 60.156,
+  "lng": 19.87,
+  "areaKm2": 760,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "AND",
+  "iso2": "AD",
+  "name": "Andorra",
+  "aliases": [
+   "andorra",
+   "principality of andorra"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 42.548,
+  "lng": 1.539,
+  "areaKm2": 442,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "ARE",
+  "iso2": "AE",
+  "name": "United Arab Emirates",
+  "aliases": [
+   "united arab emirates",
+   "uae",
+   "emirates"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 23.466,
+  "lng": 54.547,
+  "areaKm2": 71279,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "ARG",
+  "iso2": "AR",
+  "name": "Argentina",
+  "aliases": [
+   "argentina",
+   "argentine republic"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -33.501,
+  "lng": -64.173,
+  "areaKm2": 2782696,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "ARM",
+  "iso2": "AM",
+  "name": "Armenia",
+  "aliases": [
+   "armenia",
+   "republic of armenia"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 40.459,
+  "lng": 44.801,
+  "areaKm2": 29558,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "ASM",
+  "iso2": "AS",
+  "name": "American Samoa",
+  "aliases": [
+   "american samoa"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -14.327,
+  "lng": -170.747,
+  "areaKm2": 120,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "ATA",
+  "iso2": "AQ",
+  "name": "Antarctica",
+  "aliases": [
+   "antarctica"
+  ],
+  "continent": "Antarctica",
+  "subregion": "Antarctica",
+  "lat": -79.843,
+  "lng": 35.885,
+  "areaKm2": 12256413,
+  "small": false,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "ATC",
+  "iso2": "AU",
+  "name": "Ashmore and Cartier Islands",
+  "aliases": [
+   "ashmore and cartier islands",
+   "ashmore and cartier is",
+   "territory of ashmore and cartier islands"
+  ],
+  "continent": "Oceania",
+  "subregion": "Australia and New Zealand",
+  "lat": -12.433,
+  "lng": 123.586,
+  "areaKm2": 3,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "ATF",
+  "iso2": "TF",
+  "name": "French Southern and Antarctic Lands",
+  "aliases": [
+   "french southern and antarctic lands",
+   "fr s antarctic lands",
+   "territory of the french southern and antarctic lands"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Seven seas (open ocean)",
+  "lat": -49.304,
+  "lng": 69.122,
+  "areaKm2": 6972,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "ATG",
+  "iso2": "AG",
+  "name": "Antigua and Barbuda",
+  "aliases": [
+   "antigua and barbuda",
+   "antigua and barb",
+   "antigua"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 17.352,
+  "lng": -61.791,
+  "areaKm2": 433,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "AUS",
+  "iso2": "AU",
+  "name": "Australia",
+  "aliases": [
+   "australia",
+   "commonwealth of australia"
+  ],
+  "continent": "Oceania",
+  "subregion": "Australia and New Zealand",
+  "lat": -24.13,
+  "lng": 134.05,
+  "areaKm2": 7706037,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "AUT",
+  "iso2": "AT",
+  "name": "Austria",
+  "aliases": [
+   "austria",
+   "republic of austria"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 47.519,
+  "lng": 14.131,
+  "areaKm2": 83911,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "AZE",
+  "iso2": "AZ",
+  "name": "Azerbaijan",
+  "aliases": [
+   "azerbaijan",
+   "republic of azerbaijan"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 40.402,
+  "lng": 47.211,
+  "areaKm2": 86403,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BDI",
+  "iso2": "BI",
+  "name": "Burundi",
+  "aliases": [
+   "burundi",
+   "republic of burundi"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -3.333,
+  "lng": 29.917,
+  "areaKm2": 27207,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BEL",
+  "iso2": "BE",
+  "name": "Belgium",
+  "aliases": [
+   "belgium",
+   "kingdom of belgium"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 50.785,
+  "lng": 4.8,
+  "areaKm2": 30632,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "BEN",
+  "iso2": "BJ",
+  "name": "Benin",
+  "aliases": [
+   "benin",
+   "republic of benin"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 10.325,
+  "lng": 2.352,
+  "areaKm2": 116582,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BFA",
+  "iso2": "BF",
+  "name": "Burkina Faso",
+  "aliases": [
+   "burkina faso"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 12.673,
+  "lng": -1.364,
+  "areaKm2": 273685,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BGD",
+  "iso2": "BD",
+  "name": "Bangladesh",
+  "aliases": [
+   "bangladesh",
+   "peoples republic of bangladesh"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 24.215,
+  "lng": 89.685,
+  "areaKm2": 135650,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BGR",
+  "iso2": "BG",
+  "name": "Bulgaria",
+  "aliases": [
+   "bulgaria",
+   "republic of bulgaria"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 42.509,
+  "lng": 25.157,
+  "areaKm2": 112421,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BHR",
+  "iso2": "BH",
+  "name": "Bahrain",
+  "aliases": [
+   "bahrain",
+   "kingdom of bahrain"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 26.056,
+  "lng": 50.555,
+  "areaKm2": 541,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BHS",
+  "iso2": "BS",
+  "name": "The Bahamas",
+  "aliases": [
+   "the bahamas",
+   "bahamas",
+   "commonwealth of the bahamas",
+   "bahamas the"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 26.402,
+  "lng": -77.147,
+  "areaKm2": 12667,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BIH",
+  "iso2": "BA",
+  "name": "Bosnia and Herzegovina",
+  "aliases": [
+   "bosnia and herzegovina",
+   "bosnia and herz",
+   "bosnia"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 44.091,
+  "lng": 18.068,
+  "areaKm2": 51684,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BLM",
+  "iso2": "BL",
+  "name": "Saint-Barthélemy",
+  "aliases": [
+   "saint barthelemy",
+   "st barthelemy"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 17.902,
+  "lng": -62.833,
+  "areaKm2": 25,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "BLR",
+  "iso2": "BY",
+  "name": "Belarus",
+  "aliases": [
+   "belarus",
+   "republic of belarus"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 53.822,
+  "lng": 28.418,
+  "areaKm2": 206693,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BLZ",
+  "iso2": "BZ",
+  "name": "Belize",
+  "aliases": [
+   "belize"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 17.202,
+  "lng": -88.713,
+  "areaKm2": 22780,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BMU",
+  "iso2": "BM",
+  "name": "Bermuda",
+  "aliases": [
+   "bermuda",
+   "the bermudas or somers isles"
+  ],
+  "continent": "North America",
+  "subregion": "Northern America",
+  "lat": 32.297,
+  "lng": -64.764,
+  "areaKm2": 66,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "BOL",
+  "iso2": "BO",
+  "name": "Bolivia",
+  "aliases": [
+   "bolivia",
+   "plurinational state of bolivia"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -16.666,
+  "lng": -64.593,
+  "areaKm2": 1090274,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "BRA",
+  "iso2": "BR",
+  "name": "Brazil",
+  "aliases": [
+   "brazil",
+   "federative republic of brazil"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -12.099,
+  "lng": -49.559,
+  "areaKm2": 8499392,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "BRB",
+  "iso2": "BB",
+  "name": "Barbados",
+  "aliases": [
+   "barbados"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 13.164,
+  "lng": -59.569,
+  "areaKm2": 389,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BRN",
+  "iso2": "BN",
+  "name": "Brunei",
+  "aliases": [
+   "brunei",
+   "brunei darussalam",
+   "negara brunei darussalam"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 4.448,
+  "lng": 114.552,
+  "areaKm2": 5672,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BTN",
+  "iso2": "BT",
+  "name": "Bhutan",
+  "aliases": [
+   "bhutan",
+   "kingdom of bhutan"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 27.537,
+  "lng": 90.04,
+  "areaKm2": 39877,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "BWA",
+  "iso2": "BW",
+  "name": "Botswana",
+  "aliases": [
+   "botswana",
+   "republic of botswana"
+  ],
+  "continent": "Africa",
+  "subregion": "Southern Africa",
+  "lat": -22.103,
+  "lng": 24.179,
+  "areaKm2": 580623,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "CAF",
+  "iso2": "CF",
+  "name": "Central African Republic",
+  "aliases": [
+   "central african republic",
+   "central african rep",
+   "car"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": 6.99,
+  "lng": 20.907,
+  "areaKm2": 620985,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "CAN",
+  "iso2": "CA",
+  "name": "Canada",
+  "aliases": [
+   "canada"
+  ],
+  "continent": "North America",
+  "subregion": "Northern America",
+  "lat": 60.324,
+  "lng": -101.911,
+  "areaKm2": 9872058,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "CHE",
+  "iso2": "CH",
+  "name": "Switzerland",
+  "aliases": [
+   "switzerland",
+   "swiss confederation"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 46.719,
+  "lng": 7.464,
+  "areaKm2": 41207,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "CHL",
+  "iso2": "CL",
+  "name": "Chile",
+  "aliases": [
+   "chile",
+   "republic of chile"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -38.152,
+  "lng": -72.319,
+  "areaKm2": 737449,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "CHN",
+  "iso2": "CN",
+  "name": "China",
+  "aliases": [
+   "china",
+   "peoples republic of china"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 32.498,
+  "lng": 106.337,
+  "areaKm2": 9371233,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "CIV",
+  "iso2": "CI",
+  "name": "Côte d'Ivoire",
+  "aliases": [
+   "cote divoire",
+   "ivory coast",
+   "republic of ivory coast"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 7.491,
+  "lng": -5.569,
+  "areaKm2": 322296,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "CMR",
+  "iso2": "CM",
+  "name": "Cameroon",
+  "aliases": [
+   "cameroon",
+   "republic of cameroon"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": 4.585,
+  "lng": 12.473,
+  "areaKm2": 465883,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "COD",
+  "iso2": "CD",
+  "name": "DR Congo",
+  "aliases": [
+   "dr congo",
+   "dem rep congo",
+   "democratic republic of the congo",
+   "congo dem rep",
+   "drc",
+   "congo kinshasa",
+   "zaire"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": -1.858,
+  "lng": 23.459,
+  "areaKm2": 2334629,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "COG",
+  "iso2": "CG",
+  "name": "Republic of the Congo",
+  "aliases": [
+   "republic of the congo",
+   "congo",
+   "congo rep",
+   "congo brazzaville",
+   "republic of congo"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": 0.142,
+  "lng": 15.901,
+  "areaKm2": 346876,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "COK",
+  "iso2": "CK",
+  "name": "Cook Islands",
+  "aliases": [
+   "cook islands",
+   "cook is"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -21.216,
+  "lng": -159.786,
+  "areaKm2": 61,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "COL",
+  "iso2": "CO",
+  "name": "Colombia",
+  "aliases": [
+   "colombia",
+   "republic of colombia"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": 3.373,
+  "lng": -73.174,
+  "areaKm2": 1139435,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "COM",
+  "iso2": "KM",
+  "name": "Comoros",
+  "aliases": [
+   "comoros",
+   "union of the comoros"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -11.728,
+  "lng": 43.318,
+  "areaKm2": 1586,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "CPV",
+  "iso2": "CV",
+  "name": "Cabo Verde",
+  "aliases": [
+   "cabo verde",
+   "cape verde",
+   "republic of cabo verde"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 15.075,
+  "lng": -23.639,
+  "areaKm2": 3585,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "CRI",
+  "iso2": "CR",
+  "name": "Costa Rica",
+  "aliases": [
+   "costa rica",
+   "republic of costa rica"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 10.065,
+  "lng": -84.078,
+  "areaKm2": 51513,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "CUB",
+  "iso2": "CU",
+  "name": "Cuba",
+  "aliases": [
+   "cuba",
+   "republic of cuba"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 21.334,
+  "lng": -77.976,
+  "areaKm2": 109298,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "CUW",
+  "iso2": "CW",
+  "name": "Curaçao",
+  "aliases": [
+   "curacao"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 12.145,
+  "lng": -68.921,
+  "areaKm2": 430,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "CYM",
+  "iso2": "KY",
+  "name": "Cayman Islands",
+  "aliases": [
+   "cayman islands",
+   "cayman is"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 19.32,
+  "lng": -81.241,
+  "areaKm2": 301,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "CYN",
+  "iso2": null,
+  "name": "Northern Cyprus",
+  "aliases": [
+   "northern cyprus",
+   "n cyprus",
+   "turkish republic of northern cyprus",
+   "cyprus northern"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 35.216,
+  "lng": 33.692,
+  "areaKm2": 3471,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "CYP",
+  "iso2": "CY",
+  "name": "Cyprus",
+  "aliases": [
+   "cyprus",
+   "republic of cyprus"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 34.913,
+  "lng": 33.084,
+  "areaKm2": 5708,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "CZE",
+  "iso2": "CZ",
+  "name": "Czechia",
+  "aliases": [
+   "czechia",
+   "czech republic",
+   "cesko"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 49.882,
+  "lng": 15.378,
+  "areaKm2": 78482,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "DEU",
+  "iso2": "DE",
+  "name": "Germany",
+  "aliases": [
+   "germany",
+   "federal republic of germany"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 50.962,
+  "lng": 9.678,
+  "areaKm2": 356167,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "DJI",
+  "iso2": "DJ",
+  "name": "Djibouti",
+  "aliases": [
+   "djibouti",
+   "republic of djibouti"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 11.976,
+  "lng": 42.499,
+  "areaKm2": 21704,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "DMA",
+  "iso2": "DM",
+  "name": "Dominica",
+  "aliases": [
+   "dominica",
+   "commonwealth of dominica"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 15.459,
+  "lng": -61.345,
+  "areaKm2": 698,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "DNK",
+  "iso2": "DK",
+  "name": "Denmark",
+  "aliases": [
+   "denmark",
+   "kingdom of denmark"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 55.967,
+  "lng": 9.018,
+  "areaKm2": 42417,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "DOM",
+  "iso2": "DO",
+  "name": "Dominican Republic",
+  "aliases": [
+   "dominican republic",
+   "dominican rep",
+   "dr"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 19.104,
+  "lng": -70.654,
+  "areaKm2": 48590,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "DZA",
+  "iso2": "DZ",
+  "name": "Algeria",
+  "aliases": [
+   "algeria",
+   "peoples democratic republic of algeria"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 27.397,
+  "lng": 2.808,
+  "areaKm2": 2322749,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "ECU",
+  "iso2": "EC",
+  "name": "Ecuador",
+  "aliases": [
+   "ecuador",
+   "republic of ecuador"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -1.259,
+  "lng": -78.188,
+  "areaKm2": 255668,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "EGY",
+  "iso2": "EG",
+  "name": "Egypt",
+  "aliases": [
+   "egypt",
+   "arab republic of egypt",
+   "egypt arab rep"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 26.186,
+  "lng": 29.446,
+  "areaKm2": 1003591,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "ERI",
+  "iso2": "ER",
+  "name": "Eritrea",
+  "aliases": [
+   "eritrea",
+   "state of eritrea"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 15.787,
+  "lng": 38.286,
+  "areaKm2": 123684,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "ESP",
+  "iso2": "ES",
+  "name": "Spain",
+  "aliases": [
+   "spain",
+   "kingdom of spain"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 40.091,
+  "lng": -3.465,
+  "areaKm2": 506165,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "EST",
+  "iso2": "EE",
+  "name": "Estonia",
+  "aliases": [
+   "estonia",
+   "republic of estonia"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 58.725,
+  "lng": 25.867,
+  "areaKm2": 45456,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "ETH",
+  "iso2": "ET",
+  "name": "Ethiopia",
+  "aliases": [
+   "ethiopia",
+   "federal democratic republic of ethiopia"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 8.033,
+  "lng": 39.089,
+  "areaKm2": 1131786,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "FIN",
+  "iso2": "FI",
+  "name": "Finland",
+  "aliases": [
+   "finland",
+   "republic of finland"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 63.252,
+  "lng": 27.276,
+  "areaKm2": 330493,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "FJI",
+  "iso2": "FJ",
+  "name": "Fiji",
+  "aliases": [
+   "fiji",
+   "republic of fiji"
+  ],
+  "continent": "Oceania",
+  "subregion": "Melanesia",
+  "lat": -17.826,
+  "lng": 177.975,
+  "areaKm2": 18407,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "FLK",
+  "iso2": "FK",
+  "name": "Falkland Islands / Malvinas",
+  "aliases": [
+   "falkland islands malvinas",
+   "falkland is",
+   "falkland islands",
+   "islas malvinas"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -51.609,
+  "lng": -58.739,
+  "areaKm2": 11387,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "FRA",
+  "iso2": "FR",
+  "name": "France",
+  "aliases": [
+   "france",
+   "french republic"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 46.696,
+  "lng": 2.552,
+  "areaKm2": 635047,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "FRO",
+  "iso2": "FO",
+  "name": "Faeroe Islands",
+  "aliases": [
+   "faeroe islands",
+   "faeroe is",
+   "faroe islands",
+   "f royar is faeroe is"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 62.186,
+  "lng": -7.058,
+  "areaKm2": 1035,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "FSM",
+  "iso2": "FM",
+  "name": "Micronesia",
+  "aliases": [
+   "micronesia",
+   "federated states of micronesia",
+   "micronesia federated states of"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": 6.888,
+  "lng": 158.234,
+  "areaKm2": 524,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "GAB",
+  "iso2": "GA",
+  "name": "Gabon",
+  "aliases": [
+   "gabon",
+   "gabonese republic"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": -0.438,
+  "lng": 11.836,
+  "areaKm2": 260663,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "GBR",
+  "iso2": "GB",
+  "name": "United Kingdom",
+  "aliases": [
+   "united kingdom",
+   "united kingdom of great britain and northern ireland",
+   "uk",
+   "britain",
+   "great britain",
+   "england"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 54.403,
+  "lng": -2.116,
+  "areaKm2": 239614,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "GEO",
+  "iso2": "GE",
+  "name": "Georgia",
+  "aliases": [
+   "georgia"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 41.87,
+  "lng": 43.736,
+  "areaKm2": 69305,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "GGY",
+  "iso2": "GG",
+  "name": "Guernsey",
+  "aliases": [
+   "guernsey",
+   "bailiwick of guernsey"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 49.464,
+  "lng": -2.562,
+  "areaKm2": 48,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "GHA",
+  "iso2": "GH",
+  "name": "Ghana",
+  "aliases": [
+   "ghana",
+   "republic of ghana"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 7.718,
+  "lng": -1.037,
+  "areaKm2": 239566,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "GIN",
+  "iso2": "GN",
+  "name": "Guinea",
+  "aliases": [
+   "guinea",
+   "republic of guinea"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 10.619,
+  "lng": -10.016,
+  "areaKm2": 244926,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "GMB",
+  "iso2": "GM",
+  "name": "The Gambia",
+  "aliases": [
+   "the gambia",
+   "gambia",
+   "republic of the gambia",
+   "gambia the"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 13.642,
+  "lng": -14.998,
+  "areaKm2": 10314,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "GNB",
+  "iso2": "GW",
+  "name": "Guinea-Bissau",
+  "aliases": [
+   "guinea bissau",
+   "republic of guinea bissau"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 12.164,
+  "lng": -14.524,
+  "areaKm2": 32056,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "GNQ",
+  "iso2": "GQ",
+  "name": "Equatorial Guinea",
+  "aliases": [
+   "equatorial guinea",
+   "eq guinea",
+   "republic of equatorial guinea"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": 2.333,
+  "lng": 8.99,
+  "areaKm2": 26644,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "GRC",
+  "iso2": "GR",
+  "name": "Greece",
+  "aliases": [
+   "greece",
+   "hellenic republic"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 39.493,
+  "lng": 21.726,
+  "areaKm2": 130165,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "GRD",
+  "iso2": "GD",
+  "name": "Grenada",
+  "aliases": [
+   "grenada"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 12.113,
+  "lng": -61.68,
+  "areaKm2": 286,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "GRL",
+  "iso2": "GL",
+  "name": "Greenland",
+  "aliases": [
+   "greenland"
+  ],
+  "continent": "North America",
+  "subregion": "Northern America",
+  "lat": 74.319,
+  "lng": -39.335,
+  "areaKm2": 2154749,
+  "small": false,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "GTM",
+  "iso2": "GT",
+  "name": "Guatemala",
+  "aliases": [
+   "guatemala",
+   "republic of guatemala"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 14.982,
+  "lng": -90.497,
+  "areaKm2": 108481,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "GUM",
+  "iso2": "GU",
+  "name": "Guam",
+  "aliases": [
+   "guam",
+   "territory of guam"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": 13.354,
+  "lng": 144.704,
+  "areaKm2": 482,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "GUY",
+  "iso2": "GY",
+  "name": "Guyana",
+  "aliases": [
+   "guyana",
+   "co operative republic of guyana"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": 5.124,
+  "lng": -58.943,
+  "areaKm2": 211948,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "HKG",
+  "iso2": "HK",
+  "name": "Hong Kong",
+  "aliases": [
+   "hong kong",
+   "hong kong sar",
+   "hong kong special administrative region prc",
+   "hong kong sar china"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 22.449,
+  "lng": 114.098,
+  "areaKm2": 1029,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "HMD",
+  "iso2": "HM",
+  "name": "Heard I. and McDonald Islands",
+  "aliases": [
+   "heard i and mcdonald islands",
+   "heard i and mcdonald is",
+   "heard island and mcdonald islands",
+   "territory of heard island and mcdonald islands"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Seven seas (open ocean)",
+  "lat": -53.103,
+  "lng": 73.505,
+  "areaKm2": 419,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "HND",
+  "iso2": "HN",
+  "name": "Honduras",
+  "aliases": [
+   "honduras",
+   "republic of honduras"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 14.795,
+  "lng": -86.888,
+  "areaKm2": 113516,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "HRV",
+  "iso2": "HR",
+  "name": "Croatia",
+  "aliases": [
+   "croatia",
+   "republic of croatia"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 45.806,
+  "lng": 16.372,
+  "areaKm2": 54419,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "HTI",
+  "iso2": "HT",
+  "name": "Haiti",
+  "aliases": [
+   "haiti",
+   "republic of haiti"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 19.264,
+  "lng": -72.224,
+  "areaKm2": 26806,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "HUN",
+  "iso2": "HU",
+  "name": "Hungary",
+  "aliases": [
+   "hungary",
+   "republic of hungary"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 47.087,
+  "lng": 19.448,
+  "areaKm2": 92960,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "IDN",
+  "iso2": "ID",
+  "name": "Indonesia",
+  "aliases": [
+   "indonesia",
+   "republic of indonesia"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": -0.954,
+  "lng": 101.893,
+  "areaKm2": 1872165,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "IMN",
+  "iso2": "IM",
+  "name": "Isle of Man",
+  "aliases": [
+   "isle of man"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 54.221,
+  "lng": -4.53,
+  "areaKm2": 557,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "IND",
+  "iso2": "IN",
+  "name": "India",
+  "aliases": [
+   "india",
+   "republic of india"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 22.687,
+  "lng": 79.358,
+  "areaKm2": 3155817,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "IOA",
+  "iso2": "AU",
+  "name": "Indian Ocean Territories",
+  "aliases": [
+   "indian ocean territories",
+   "indian ocean ter",
+   "australian indian ocean territories"
+  ],
+  "continent": "Asia",
+  "subregion": "Seven seas (open ocean)",
+  "lat": -10.491,
+  "lng": 105.673,
+  "areaKm2": 144,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "IOT",
+  "iso2": "IO",
+  "name": "British Indian Ocean Territory",
+  "aliases": [
+   "british indian ocean territory",
+   "br indian ocean ter"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Seven seas (open ocean)",
+  "lat": -6.191,
+  "lng": 71.348,
+  "areaKm2": 132,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "IRL",
+  "iso2": "IE",
+  "name": "Ireland",
+  "aliases": [
+   "ireland"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 53.079,
+  "lng": -7.799,
+  "areaKm2": 68698,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "IRN",
+  "iso2": "IR",
+  "name": "Iran",
+  "aliases": [
+   "iran",
+   "islamic republic of iran",
+   "iran islamic rep"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 32.166,
+  "lng": 54.931,
+  "areaKm2": 1622833,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "IRQ",
+  "iso2": "IQ",
+  "name": "Iraq",
+  "aliases": [
+   "iraq",
+   "republic of iraq"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 33.094,
+  "lng": 43.262,
+  "areaKm2": 437451,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "ISL",
+  "iso2": "IS",
+  "name": "Iceland",
+  "aliases": [
+   "iceland",
+   "republic of iceland"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 64.779,
+  "lng": -18.674,
+  "areaKm2": 101155,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "ISR",
+  "iso2": "IL",
+  "name": "Israel",
+  "aliases": [
+   "israel",
+   "state of israel"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 30.911,
+  "lng": 34.848,
+  "areaKm2": 22051,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "ITA",
+  "iso2": "IT",
+  "name": "Italy",
+  "aliases": [
+   "italy",
+   "italian republic"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 44.732,
+  "lng": 11.077,
+  "areaKm2": 300287,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "JAM",
+  "iso2": "JM",
+  "name": "Jamaica",
+  "aliases": [
+   "jamaica"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 18.137,
+  "lng": -77.319,
+  "areaKm2": 10933,
+  "small": true,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "JEY",
+  "iso2": "JE",
+  "name": "Jersey",
+  "aliases": [
+   "jersey",
+   "bailiwick of jersey"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 49.221,
+  "lng": -2.09,
+  "areaKm2": 126,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "JOR",
+  "iso2": "JO",
+  "name": "Jordan",
+  "aliases": [
+   "jordan",
+   "hashemite kingdom of jordan"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 30.805,
+  "lng": 36.376,
+  "areaKm2": 88860,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "JPN",
+  "iso2": "JP",
+  "name": "Japan",
+  "aliases": [
+   "japan"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 36.143,
+  "lng": 138.442,
+  "areaKm2": 370098,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "KAS",
+  "iso2": null,
+  "name": "Siachen Glacier",
+  "aliases": [
+   "siachen glacier",
+   "kashmir"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 35.341,
+  "lng": 77.13,
+  "areaKm2": 2118,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "KAZ",
+  "iso2": "KZ",
+  "name": "Kazakhstan",
+  "aliases": [
+   "kazakhstan",
+   "republic of kazakhstan"
+  ],
+  "continent": "Asia",
+  "subregion": "Central Asia",
+  "lat": 49.054,
+  "lng": 68.686,
+  "areaKm2": 2712784,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "KEN",
+  "iso2": "KE",
+  "name": "Kenya",
+  "aliases": [
+   "kenya",
+   "republic of kenya"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 0.549,
+  "lng": 37.908,
+  "areaKm2": 594836,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "KGZ",
+  "iso2": "KG",
+  "name": "Kyrgyzstan",
+  "aliases": [
+   "kyrgyzstan",
+   "kyrgyz republic"
+  ],
+  "continent": "Asia",
+  "subregion": "Central Asia",
+  "lat": 41.669,
+  "lng": 74.533,
+  "areaKm2": 198651,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "KHM",
+  "iso2": "KH",
+  "name": "Cambodia",
+  "aliases": [
+   "cambodia",
+   "kingdom of cambodia"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 12.648,
+  "lng": 104.505,
+  "areaKm2": 181363,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "KIR",
+  "iso2": "KI",
+  "name": "Kiribati",
+  "aliases": [
+   "kiribati",
+   "republic of kiribati"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": 1.82,
+  "lng": -157.385,
+  "areaKm2": 938,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "KNA",
+  "iso2": "KN",
+  "name": "Saint Kitts and Nevis",
+  "aliases": [
+   "saint kitts and nevis",
+   "st kitts and nevis",
+   "federation of saint kitts and nevis",
+   "saint kitts",
+   "st kitts"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 17.337,
+  "lng": -62.758,
+  "areaKm2": 233,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "KOR",
+  "iso2": "KR",
+  "name": "South Korea",
+  "aliases": [
+   "south korea",
+   "republic of korea",
+   "korea rep",
+   "korea",
+   "s korea"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 36.385,
+  "lng": 128.13,
+  "areaKm2": 97154,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "KOS",
+  "iso2": "XK",
+  "name": "Kosovo",
+  "aliases": [
+   "kosovo",
+   "republic of kosovo"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 42.594,
+  "lng": 20.861,
+  "areaKm2": 10912,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "KWT",
+  "iso2": "KW",
+  "name": "Kuwait",
+  "aliases": [
+   "kuwait",
+   "state of kuwait"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 29.414,
+  "lng": 47.314,
+  "areaKm2": 17330,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LAO",
+  "iso2": "LA",
+  "name": "Laos",
+  "aliases": [
+   "laos",
+   "lao pdr",
+   "lao peoples democratic republic"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 19.432,
+  "lng": 102.534,
+  "areaKm2": 228947,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "LBN",
+  "iso2": "LB",
+  "name": "Lebanon",
+  "aliases": [
+   "lebanon",
+   "lebanese republic"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 34.133,
+  "lng": 35.993,
+  "areaKm2": 10012,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LBR",
+  "iso2": "LR",
+  "name": "Liberia",
+  "aliases": [
+   "liberia",
+   "republic of liberia"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 6.447,
+  "lng": -9.46,
+  "areaKm2": 95663,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LBY",
+  "iso2": "LY",
+  "name": "Libya",
+  "aliases": [
+   "libya"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 26.639,
+  "lng": 18.011,
+  "areaKm2": 1626501,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "LCA",
+  "iso2": "LC",
+  "name": "Saint Lucia",
+  "aliases": [
+   "saint lucia",
+   "st lucia"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 13.892,
+  "lng": -60.98,
+  "areaKm2": 551,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LIE",
+  "iso2": "LI",
+  "name": "Liechtenstein",
+  "aliases": [
+   "liechtenstein",
+   "principality of liechtenstein"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 47.111,
+  "lng": 9.559,
+  "areaKm2": 138,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LKA",
+  "iso2": "LK",
+  "name": "Sri Lanka",
+  "aliases": [
+   "sri lanka",
+   "democratic socialist republic of sri lanka"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 7.581,
+  "lng": 80.705,
+  "areaKm2": 66043,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "LSO",
+  "iso2": "LS",
+  "name": "Lesotho",
+  "aliases": [
+   "lesotho",
+   "kingdom of lesotho"
+  ],
+  "continent": "Africa",
+  "subregion": "Southern Africa",
+  "lat": -29.48,
+  "lng": 28.247,
+  "areaKm2": 30028,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LTU",
+  "iso2": "LT",
+  "name": "Lithuania",
+  "aliases": [
+   "lithuania",
+   "republic of lithuania"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 55.104,
+  "lng": 24.09,
+  "areaKm2": 64520,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "LUX",
+  "iso2": "LU",
+  "name": "Luxembourg",
+  "aliases": [
+   "luxembourg",
+   "grand duchy of luxembourg"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 49.734,
+  "lng": 6.078,
+  "areaKm2": 2612,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "LVA",
+  "iso2": "LV",
+  "name": "Latvia",
+  "aliases": [
+   "latvia",
+   "republic of latvia"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 57.067,
+  "lng": 25.459,
+  "areaKm2": 64261,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MAC",
+  "iso2": "MO",
+  "name": "Macao",
+  "aliases": [
+   "macao",
+   "macau",
+   "macao sar",
+   "macao special administrative region prc",
+   "macao sar china"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 22.13,
+  "lng": 113.556,
+  "areaKm2": 23,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "MAF",
+  "iso2": "MF",
+  "name": "Saint-Martin",
+  "aliases": [
+   "saint martin",
+   "st martin",
+   "saint martin french part",
+   "st martin french part"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 18.081,
+  "lng": -63.049,
+  "areaKm2": 49,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "MAR",
+  "iso2": "MA",
+  "name": "Morocco",
+  "aliases": [
+   "morocco",
+   "kingdom of morocco"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 31.651,
+  "lng": -7.187,
+  "areaKm2": 582423,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "MCO",
+  "iso2": "MC",
+  "name": "Monaco",
+  "aliases": [
+   "monaco",
+   "principality of monaco"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 43.74,
+  "lng": 7.398,
+  "areaKm2": 12,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MDA",
+  "iso2": "MD",
+  "name": "Moldova",
+  "aliases": [
+   "moldova",
+   "republic of moldova"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 47.435,
+  "lng": 28.488,
+  "areaKm2": 33117,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MDG",
+  "iso2": "MG",
+  "name": "Madagascar",
+  "aliases": [
+   "madagascar",
+   "republic of madagascar"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -18.628,
+  "lng": 46.704,
+  "areaKm2": 594600,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "MDV",
+  "iso2": "MV",
+  "name": "Maldives",
+  "aliases": [
+   "maldives",
+   "republic of maldives"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Southern Asia",
+  "lat": 4.174,
+  "lng": 73.508,
+  "areaKm2": 66,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MEX",
+  "iso2": "MX",
+  "name": "Mexico",
+  "aliases": [
+   "mexico",
+   "united mexican states"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 23.92,
+  "lng": -102.289,
+  "areaKm2": 1962276,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "MHL",
+  "iso2": "MH",
+  "name": "Marshall Islands",
+  "aliases": [
+   "marshall islands",
+   "marshall is",
+   "republic of the marshall islands"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": 7.083,
+  "lng": 171.194,
+  "areaKm2": 237,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MKD",
+  "iso2": "MK",
+  "name": "North Macedonia",
+  "aliases": [
+   "north macedonia",
+   "republic of north macedonia",
+   "macedonia"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 41.558,
+  "lng": 21.556,
+  "areaKm2": 25364,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MLI",
+  "iso2": "ML",
+  "name": "Mali",
+  "aliases": [
+   "mali",
+   "republic of mali"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 18.693,
+  "lng": -2.038,
+  "areaKm2": 1258214,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "MLT",
+  "iso2": "MT",
+  "name": "Malta",
+  "aliases": [
+   "malta",
+   "republic of malta"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 35.893,
+  "lng": 14.433,
+  "areaKm2": 274,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MMR",
+  "iso2": "MM",
+  "name": "Myanmar",
+  "aliases": [
+   "myanmar",
+   "republic of the union of myanmar",
+   "burma"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 21.574,
+  "lng": 95.804,
+  "areaKm2": 662765,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "MNE",
+  "iso2": "ME",
+  "name": "Montenegro",
+  "aliases": [
+   "montenegro"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 42.803,
+  "lng": 19.144,
+  "areaKm2": 13666,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MNG",
+  "iso2": "MN",
+  "name": "Mongolia",
+  "aliases": [
+   "mongolia"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 45.997,
+  "lng": 104.15,
+  "areaKm2": 1560400,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "MNP",
+  "iso2": "MP",
+  "name": "Northern Mariana Islands",
+  "aliases": [
+   "northern mariana islands",
+   "n mariana is",
+   "commonwealth of the northern mariana islands"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": 15.188,
+  "lng": 145.734,
+  "areaKm2": 394,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "MOZ",
+  "iso2": "MZ",
+  "name": "Mozambique",
+  "aliases": [
+   "mozambique",
+   "republic of mozambique"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -13.943,
+  "lng": 37.838,
+  "areaKm2": 790678,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "MRT",
+  "iso2": "MR",
+  "name": "Mauritania",
+  "aliases": [
+   "mauritania",
+   "islamic republic of mauritania"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 19.587,
+  "lng": -9.74,
+  "areaKm2": 1038346,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MSR",
+  "iso2": "MS",
+  "name": "Montserrat",
+  "aliases": [
+   "montserrat"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 16.737,
+  "lng": -62.188,
+  "areaKm2": 80,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "MUS",
+  "iso2": "MU",
+  "name": "Mauritius",
+  "aliases": [
+   "mauritius",
+   "republic of mauritius"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Eastern Africa",
+  "lat": -20.3,
+  "lng": 57.566,
+  "areaKm2": 1879,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "MWI",
+  "iso2": "MW",
+  "name": "Malawi",
+  "aliases": [
+   "malawi",
+   "republic of malawi"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -13.387,
+  "lng": 33.608,
+  "areaKm2": 119795,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "MYS",
+  "iso2": "MY",
+  "name": "Malaysia",
+  "aliases": [
+   "malaysia"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 2.529,
+  "lng": 113.837,
+  "areaKm2": 327645,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "NAM",
+  "iso2": "NA",
+  "name": "Namibia",
+  "aliases": [
+   "namibia",
+   "republic of namibia"
+  ],
+  "continent": "Africa",
+  "subregion": "Southern Africa",
+  "lat": -20.575,
+  "lng": 17.108,
+  "areaKm2": 824657,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "NCL",
+  "iso2": "NC",
+  "name": "New Caledonia",
+  "aliases": [
+   "new caledonia"
+  ],
+  "continent": "Oceania",
+  "subregion": "Melanesia",
+  "lat": -21.065,
+  "lng": 165.084,
+  "areaKm2": 18666,
+  "small": false,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "NER",
+  "iso2": "NE",
+  "name": "Niger",
+  "aliases": [
+   "niger",
+   "republic of niger"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 17.446,
+  "lng": 9.504,
+  "areaKm2": 1185059,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "NFK",
+  "iso2": "NF",
+  "name": "Norfolk Island",
+  "aliases": [
+   "norfolk island",
+   "territory of norfolk island"
+  ],
+  "continent": "Oceania",
+  "subregion": "Australia and New Zealand",
+  "lat": -29.033,
+  "lng": 167.955,
+  "areaKm2": 41,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "NGA",
+  "iso2": "NG",
+  "name": "Nigeria",
+  "aliases": [
+   "nigeria",
+   "federal republic of nigeria"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 9.44,
+  "lng": 7.503,
+  "areaKm2": 911556,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "NIC",
+  "iso2": "NI",
+  "name": "Nicaragua",
+  "aliases": [
+   "nicaragua",
+   "republic of nicaragua"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 12.671,
+  "lng": -85.069,
+  "areaKm2": 129242,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "NIU",
+  "iso2": "NU",
+  "name": "Niue",
+  "aliases": [
+   "niue"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -19.046,
+  "lng": -169.863,
+  "areaKm2": 197,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "NLD",
+  "iso2": "NL",
+  "name": "Netherlands",
+  "aliases": [
+   "netherlands",
+   "kingdom of the netherlands",
+   "holland",
+   "the netherlands"
+  ],
+  "continent": "Europe",
+  "subregion": "Western Europe",
+  "lat": 52.422,
+  "lng": 5.611,
+  "areaKm2": 37134,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "NOR",
+  "iso2": "NO",
+  "name": "Norway",
+  "aliases": [
+   "norway",
+   "kingdom of norway"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 61.357,
+  "lng": 9.68,
+  "areaKm2": 384248,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "NPL",
+  "iso2": "NP",
+  "name": "Nepal",
+  "aliases": [
+   "nepal"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 28.298,
+  "lng": 83.64,
+  "areaKm2": 147195,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "NRU",
+  "iso2": "NR",
+  "name": "Nauru",
+  "aliases": [
+   "nauru",
+   "republic of nauru"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": -0.52,
+  "lng": 166.933,
+  "areaKm2": 28,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "NZL",
+  "iso2": "NZ",
+  "name": "New Zealand",
+  "aliases": [
+   "new zealand",
+   "nz",
+   "aotearoa"
+  ],
+  "continent": "Oceania",
+  "subregion": "Australia and New Zealand",
+  "lat": -39.759,
+  "lng": 172.787,
+  "areaKm2": 266862,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "OMN",
+  "iso2": "OM",
+  "name": "Oman",
+  "aliases": [
+   "oman",
+   "sultanate of oman"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 22.12,
+  "lng": 57.337,
+  "areaKm2": 312071,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "PAK",
+  "iso2": "PK",
+  "name": "Pakistan",
+  "aliases": [
+   "pakistan",
+   "islamic republic of pakistan"
+  ],
+  "continent": "Asia",
+  "subregion": "Southern Asia",
+  "lat": 29.328,
+  "lng": 68.546,
+  "areaKm2": 873780,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "PAN",
+  "iso2": "PA",
+  "name": "Panama",
+  "aliases": [
+   "panama",
+   "republic of panama"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 8.722,
+  "lng": -80.352,
+  "areaKm2": 74245,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "PCN",
+  "iso2": "PN",
+  "name": "Pitcairn Islands",
+  "aliases": [
+   "pitcairn islands",
+   "pitcairn is",
+   "pitcairn henderson ducie and oeno islands"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -24.365,
+  "lng": -128.318,
+  "areaKm2": 39,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "PER",
+  "iso2": "PE",
+  "name": "Peru",
+  "aliases": [
+   "peru",
+   "republic of peru"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -12.977,
+  "lng": -72.9,
+  "areaKm2": 1296291,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "PHL",
+  "iso2": "PH",
+  "name": "Philippines",
+  "aliases": [
+   "philippines",
+   "republic of the philippines"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 11.198,
+  "lng": 122.465,
+  "areaKm2": 290305,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "PLW",
+  "iso2": "PW",
+  "name": "Palau",
+  "aliases": [
+   "palau",
+   "republic of palau"
+  ],
+  "continent": "Oceania",
+  "subregion": "Micronesia",
+  "lat": 7.518,
+  "lng": 134.58,
+  "areaKm2": 341,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "PNG",
+  "iso2": "PG",
+  "name": "Papua New Guinea",
+  "aliases": [
+   "papua new guinea",
+   "independent state of papua new guinea",
+   "png"
+  ],
+  "continent": "Oceania",
+  "subregion": "Melanesia",
+  "lat": -5.695,
+  "lng": 143.91,
+  "areaKm2": 464290,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "POL",
+  "iso2": "PL",
+  "name": "Poland",
+  "aliases": [
+   "poland",
+   "republic of poland"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 51.99,
+  "lng": 19.49,
+  "areaKm2": 312552,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "PRI",
+  "iso2": "PR",
+  "name": "Puerto Rico",
+  "aliases": [
+   "puerto rico",
+   "commonwealth of puerto rico"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 18.235,
+  "lng": -66.481,
+  "areaKm2": 8945,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "PRK",
+  "iso2": "KP",
+  "name": "North Korea",
+  "aliases": [
+   "north korea",
+   "dem rep korea",
+   "democratic peoples republic of korea",
+   "korea dem rep",
+   "dprk",
+   "n korea"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 39.885,
+  "lng": 126.445,
+  "areaKm2": 122494,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "PRT",
+  "iso2": "PT",
+  "name": "Portugal",
+  "aliases": [
+   "portugal",
+   "portuguese republic"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 39.607,
+  "lng": -8.272,
+  "areaKm2": 90759,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "PRY",
+  "iso2": "PY",
+  "name": "Paraguay",
+  "aliases": [
+   "paraguay",
+   "republic of paraguay"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -21.675,
+  "lng": -60.146,
+  "areaKm2": 400906,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "PSX",
+  "iso2": "PS",
+  "name": "Palestine",
+  "aliases": [
+   "palestine",
+   "west bank and gaza",
+   "palestine west bank and gaza",
+   "state of palestine",
+   "palestinian territories"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 32.047,
+  "lng": 35.291,
+  "areaKm2": 6333,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "PYF",
+  "iso2": "PF",
+  "name": "French Polynesia",
+  "aliases": [
+   "french polynesia",
+   "fr polynesia"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -17.628,
+  "lng": -149.462,
+  "areaKm2": 2615,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "QAT",
+  "iso2": "QA",
+  "name": "Qatar",
+  "aliases": [
+   "qatar",
+   "state of qatar"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 25.237,
+  "lng": 51.144,
+  "areaKm2": 11074,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "ROU",
+  "iso2": "RO",
+  "name": "Romania",
+  "aliases": [
+   "romania"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 45.733,
+  "lng": 24.973,
+  "areaKm2": 235769,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "RUS",
+  "iso2": "RU",
+  "name": "Russia",
+  "aliases": [
+   "russia",
+   "russian federation"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 58.249,
+  "lng": 44.686,
+  "areaKm2": 16879710,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "RWA",
+  "iso2": "RW",
+  "name": "Rwanda",
+  "aliases": [
+   "rwanda",
+   "republic of rwanda"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -1.897,
+  "lng": 30.104,
+  "areaKm2": 25386,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SAH",
+  "iso2": "EH",
+  "name": "Western Sahara",
+  "aliases": [
+   "western sahara",
+   "w sahara",
+   "sahrawi arab democratic republic"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 23.968,
+  "lng": -12.63,
+  "areaKm2": 90794,
+  "small": false,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "SAU",
+  "iso2": "SA",
+  "name": "Saudi Arabia",
+  "aliases": [
+   "saudi arabia",
+   "kingdom of saudi arabia"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 23.807,
+  "lng": 44.7,
+  "areaKm2": 1925845,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "SDN",
+  "iso2": "SD",
+  "name": "Sudan",
+  "aliases": [
+   "sudan",
+   "republic of the sudan"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 16.331,
+  "lng": 29.261,
+  "areaKm2": 1863052,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "SDS",
+  "iso2": "SS",
+  "name": "South Sudan",
+  "aliases": [
+   "south sudan",
+   "s sudan",
+   "republic of south sudan"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 7.23,
+  "lng": 30.39,
+  "areaKm2": 623974,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "SEN",
+  "iso2": "SN",
+  "name": "Senegal",
+  "aliases": [
+   "senegal",
+   "republic of senegal"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 15.138,
+  "lng": -14.779,
+  "areaKm2": 197328,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "SGP",
+  "iso2": "SG",
+  "name": "Singapore",
+  "aliases": [
+   "singapore",
+   "republic of singapore"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 1.367,
+  "lng": 103.817,
+  "areaKm2": 485,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SGS",
+  "iso2": "GS",
+  "name": "South Georgia and the Islands",
+  "aliases": [
+   "south georgia and the islands",
+   "s geo and the is",
+   "south georgia and the south sandwich islands"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Seven seas (open ocean)",
+  "lat": -55.683,
+  "lng": -31.063,
+  "areaKm2": 3669,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "SHN",
+  "iso2": "SH",
+  "name": "Saint Helena",
+  "aliases": [
+   "saint helena",
+   "st helena"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Western Africa",
+  "lat": -15.95,
+  "lng": -5.713,
+  "areaKm2": 186,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "SLB",
+  "iso2": "SB",
+  "name": "Solomon Islands",
+  "aliases": [
+   "solomon islands",
+   "solomon is"
+  ],
+  "continent": "Oceania",
+  "subregion": "Melanesia",
+  "lat": -8.03,
+  "lng": 159.17,
+  "areaKm2": 25740,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SLE",
+  "iso2": "SL",
+  "name": "Sierra Leone",
+  "aliases": [
+   "sierra leone",
+   "republic of sierra leone"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 8.617,
+  "lng": -11.764,
+  "areaKm2": 71876,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SLV",
+  "iso2": "SV",
+  "name": "El Salvador",
+  "aliases": [
+   "el salvador",
+   "republic of el salvador"
+  ],
+  "continent": "North America",
+  "subregion": "Central America",
+  "lat": 13.685,
+  "lng": -88.89,
+  "areaKm2": 20391,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SMR",
+  "iso2": "SM",
+  "name": "San Marino",
+  "aliases": [
+   "san marino",
+   "republic of san marino"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 43.934,
+  "lng": 12.441,
+  "areaKm2": 68,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SOL",
+  "iso2": null,
+  "name": "Somaliland",
+  "aliases": [
+   "somaliland",
+   "republic of somaliland"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 9.444,
+  "lng": 46.732,
+  "areaKm2": 168493,
+  "small": false,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "SOM",
+  "iso2": "SO",
+  "name": "Somalia",
+  "aliases": [
+   "somalia",
+   "federal republic of somalia"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 3.569,
+  "lng": 45.192,
+  "areaKm2": 473603,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "SPM",
+  "iso2": "PM",
+  "name": "Saint Pierre and Miquelon",
+  "aliases": [
+   "saint pierre and miquelon",
+   "st pierre and miquelon"
+  ],
+  "continent": "North America",
+  "subregion": "Northern America",
+  "lat": 47.04,
+  "lng": -56.332,
+  "areaKm2": 205,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "SRB",
+  "iso2": "RS",
+  "name": "Serbia",
+  "aliases": [
+   "serbia",
+   "republic of serbia"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 44.19,
+  "lng": 20.788,
+  "areaKm2": 77490,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "STP",
+  "iso2": "ST",
+  "name": "São Tomé and Príncipe",
+  "aliases": [
+   "sao tome and principe",
+   "democratic republic of sao tome and principe",
+   "sao tome"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": 0.971,
+  "lng": 7.021,
+  "areaKm2": 986,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SUR",
+  "iso2": "SR",
+  "name": "Suriname",
+  "aliases": [
+   "suriname",
+   "republic of suriname"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": 4.144,
+  "lng": -55.911,
+  "areaKm2": 145575,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SVK",
+  "iso2": "SK",
+  "name": "Slovakia",
+  "aliases": [
+   "slovakia",
+   "slovak republic"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 48.734,
+  "lng": 19.05,
+  "areaKm2": 48338,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "SVN",
+  "iso2": "SI",
+  "name": "Slovenia",
+  "aliases": [
+   "slovenia",
+   "republic of slovenia"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 46.061,
+  "lng": 14.915,
+  "areaKm2": 20194,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SWE",
+  "iso2": "SE",
+  "name": "Sweden",
+  "aliases": [
+   "sweden",
+   "kingdom of sweden"
+  ],
+  "continent": "Europe",
+  "subregion": "Northern Europe",
+  "lat": 65.859,
+  "lng": 19.017,
+  "areaKm2": 442974,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "SWZ",
+  "iso2": "SZ",
+  "name": "Eswatini",
+  "aliases": [
+   "eswatini",
+   "kingdom of eswatini",
+   "swaziland"
+  ],
+  "continent": "Africa",
+  "subregion": "Southern Africa",
+  "lat": -26.534,
+  "lng": 31.467,
+  "areaKm2": 16992,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SXM",
+  "iso2": "SX",
+  "name": "Sint Maarten",
+  "aliases": [
+   "sint maarten",
+   "sint maarten dutch part",
+   "st maarten dutch part"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 18.041,
+  "lng": -63.07,
+  "areaKm2": 42,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "SYC",
+  "iso2": "SC",
+  "name": "Seychelles",
+  "aliases": [
+   "seychelles",
+   "republic of seychelles"
+  ],
+  "continent": "Seven seas (open ocean)",
+  "subregion": "Eastern Africa",
+  "lat": -4.677,
+  "lng": 55.48,
+  "areaKm2": 174,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "SYR",
+  "iso2": "SY",
+  "name": "Syria",
+  "aliases": [
+   "syria",
+   "syrian arab republic"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 35.007,
+  "lng": 38.278,
+  "areaKm2": 185971,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "TCA",
+  "iso2": "TC",
+  "name": "Turks and Caicos Islands",
+  "aliases": [
+   "turks and caicos islands",
+   "turks and caicos is"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 21.817,
+  "lng": -71.753,
+  "areaKm2": 330,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "TCD",
+  "iso2": "TD",
+  "name": "Chad",
+  "aliases": [
+   "chad",
+   "republic of chad"
+  ],
+  "continent": "Africa",
+  "subregion": "Middle Africa",
+  "lat": 15.143,
+  "lng": 18.645,
+  "areaKm2": 1271010,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "TGO",
+  "iso2": "TG",
+  "name": "Togo",
+  "aliases": [
+   "togo",
+   "togolese republic"
+  ],
+  "continent": "Africa",
+  "subregion": "Western Africa",
+  "lat": 8.807,
+  "lng": 1.058,
+  "areaKm2": 57140,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "THA",
+  "iso2": "TH",
+  "name": "Thailand",
+  "aliases": [
+   "thailand",
+   "kingdom of thailand"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 15.46,
+  "lng": 101.073,
+  "areaKm2": 515730,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "TJK",
+  "iso2": "TJ",
+  "name": "Tajikistan",
+  "aliases": [
+   "tajikistan",
+   "republic of tajikistan"
+  ],
+  "continent": "Asia",
+  "subregion": "Central Asia",
+  "lat": 38.2,
+  "lng": 72.587,
+  "areaKm2": 142293,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "TKM",
+  "iso2": "TM",
+  "name": "Turkmenistan",
+  "aliases": [
+   "turkmenistan"
+  ],
+  "continent": "Asia",
+  "subregion": "Central Asia",
+  "lat": 39.855,
+  "lng": 58.677,
+  "areaKm2": 470629,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "TLS",
+  "iso2": "TL",
+  "name": "Timor-Leste",
+  "aliases": [
+   "timor leste",
+   "east timor",
+   "democratic republic of timor leste"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": -8.804,
+  "lng": 125.855,
+  "areaKm2": 15021,
+  "small": false,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "TON",
+  "iso2": "TO",
+  "name": "Tonga",
+  "aliases": [
+   "tonga",
+   "kingdom of tonga"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -21.21,
+  "lng": -175.163,
+  "areaKm2": 432,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "TTO",
+  "iso2": "TT",
+  "name": "Trinidad and Tobago",
+  "aliases": [
+   "trinidad and tobago",
+   "republic of trinidad and tobago",
+   "trinidad"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 10.999,
+  "lng": -60.918,
+  "areaKm2": 5102,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "TUN",
+  "iso2": "TN",
+  "name": "Tunisia",
+  "aliases": [
+   "tunisia",
+   "republic of tunisia"
+  ],
+  "continent": "Africa",
+  "subregion": "Northern Africa",
+  "lat": 33.687,
+  "lng": 9.008,
+  "areaKm2": 156658,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "TUR",
+  "iso2": "TR",
+  "name": "Turkey",
+  "aliases": [
+   "turkey",
+   "republic of turkey",
+   "turkiye"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 39.345,
+  "lng": 34.508,
+  "areaKm2": 779822,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "TUV",
+  "iso2": "TV",
+  "name": "Tuvalu",
+  "aliases": [
+   "tuvalu"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -8.514,
+  "lng": 179.21,
+  "areaKm2": 10,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "TWN",
+  "iso2": "TW",
+  "name": "Taiwan",
+  "aliases": [
+   "taiwan"
+  ],
+  "continent": "Asia",
+  "subregion": "Eastern Asia",
+  "lat": 23.652,
+  "lng": 120.868,
+  "areaKm2": 35998,
+  "small": false,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "TZA",
+  "iso2": "TZ",
+  "name": "Tanzania",
+  "aliases": [
+   "tanzania",
+   "united republic of tanzania"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -6.052,
+  "lng": 34.959,
+  "areaKm2": 945787,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "UGA",
+  "iso2": "UG",
+  "name": "Uganda",
+  "aliases": [
+   "uganda",
+   "republic of uganda"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": 1.973,
+  "lng": 32.949,
+  "areaKm2": 242555,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "UKR",
+  "iso2": "UA",
+  "name": "Ukraine",
+  "aliases": [
+   "ukraine"
+  ],
+  "continent": "Europe",
+  "subregion": "Eastern Europe",
+  "lat": 49.725,
+  "lng": 32.141,
+  "areaKm2": 570154,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "URY",
+  "iso2": "UY",
+  "name": "Uruguay",
+  "aliases": [
+   "uruguay",
+   "oriental republic of uruguay"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": -32.961,
+  "lng": -55.967,
+  "areaKm2": 177565,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "USA",
+  "iso2": "US",
+  "name": "United States",
+  "aliases": [
+   "united states",
+   "united states of america",
+   "usa",
+   "us",
+   "america",
+   "the us",
+   "the usa"
+  ],
+  "continent": "North America",
+  "subregion": "Northern America",
+  "lat": 39.538,
+  "lng": -97.483,
+  "areaKm2": 9439416,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "UZB",
+  "iso2": "UZ",
+  "name": "Uzbekistan",
+  "aliases": [
+   "uzbekistan",
+   "republic of uzbekistan"
+  ],
+  "continent": "Asia",
+  "subregion": "Central Asia",
+  "lat": 41.694,
+  "lng": 64.005,
+  "areaKm2": 447367,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "VAT",
+  "iso2": "VA",
+  "name": "Vatican City",
+  "aliases": [
+   "vatican city",
+   "vatican",
+   "holy see",
+   "state of the vatican city",
+   "vatican holy see"
+  ],
+  "continent": "Europe",
+  "subregion": "Southern Europe",
+  "lat": 41.903,
+  "lng": 12.453,
+  "areaKm2": 1,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "VCT",
+  "iso2": "VC",
+  "name": "Saint Vincent and the Grenadines",
+  "aliases": [
+   "saint vincent and the grenadines",
+   "st vin and gren",
+   "st vincent and the grenadines",
+   "st vincent",
+   "saint vincent"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 13.088,
+  "lng": -61.336,
+  "areaKm2": 311,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "VEN",
+  "iso2": "VE",
+  "name": "Venezuela",
+  "aliases": [
+   "venezuela",
+   "bolivarian republic of venezuela",
+   "venezuela rb"
+  ],
+  "continent": "South America",
+  "subregion": "South America",
+  "lat": 7.182,
+  "lng": -64.599,
+  "areaKm2": 914324,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "VGB",
+  "iso2": "VG",
+  "name": "British Virgin Islands",
+  "aliases": [
+   "british virgin islands",
+   "british virgin is"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 18.427,
+  "lng": -64.637,
+  "areaKm2": 135,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "VIR",
+  "iso2": "VI",
+  "name": "United States Virgin Islands",
+  "aliases": [
+   "united states virgin islands",
+   "us virgin is",
+   "virgin islands of the united states",
+   "virgin islands us"
+  ],
+  "continent": "North America",
+  "subregion": "Caribbean",
+  "lat": 17.747,
+  "lng": -64.779,
+  "areaKm2": 316,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "VNM",
+  "iso2": "VN",
+  "name": "Vietnam",
+  "aliases": [
+   "vietnam",
+   "socialist republic of vietnam"
+  ],
+  "continent": "Asia",
+  "subregion": "South-Eastern Asia",
+  "lat": 21.715,
+  "lng": 105.387,
+  "areaKm2": 328939,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "VUT",
+  "iso2": "VU",
+  "name": "Vanuatu",
+  "aliases": [
+   "vanuatu",
+   "republic of vanuatu"
+  ],
+  "continent": "Oceania",
+  "subregion": "Melanesia",
+  "lat": -15.372,
+  "lng": 166.909,
+  "areaKm2": 11292,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "WLF",
+  "iso2": "WF",
+  "name": "Wallis and Futuna Islands",
+  "aliases": [
+   "wallis and futuna islands",
+   "wallis and futuna is",
+   "wallis and futuna"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -14.286,
+  "lng": -178.137,
+  "areaKm2": 132,
+  "small": true,
+  "inPool": false,
+  "tier": 0
+ },
+ {
+  "id": "WSM",
+  "iso2": "WS",
+  "name": "Samoa",
+  "aliases": [
+   "samoa",
+   "independent state of samoa"
+  ],
+  "continent": "Oceania",
+  "subregion": "Polynesia",
+  "lat": -13.639,
+  "lng": -172.438,
+  "areaKm2": 2702,
+  "small": true,
+  "inPool": true,
+  "tier": 3
+ },
+ {
+  "id": "YEM",
+  "iso2": "YE",
+  "name": "Yemen",
+  "aliases": [
+   "yemen",
+   "republic of yemen",
+   "yemen rep"
+  ],
+  "continent": "Asia",
+  "subregion": "Western Asia",
+  "lat": 15.328,
+  "lng": 45.874,
+  "areaKm2": 454136,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "ZAF",
+  "iso2": "ZA",
+  "name": "South Africa",
+  "aliases": [
+   "south africa",
+   "republic of south africa"
+  ],
+  "continent": "Africa",
+  "subregion": "Southern Africa",
+  "lat": -29.709,
+  "lng": 23.666,
+  "areaKm2": 1221683,
+  "small": false,
+  "inPool": true,
+  "tier": 1
+ },
+ {
+  "id": "ZMB",
+  "iso2": "ZM",
+  "name": "Zambia",
+  "aliases": [
+   "zambia",
+   "republic of zambia"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -14.661,
+  "lng": 26.395,
+  "areaKm2": 755596,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ },
+ {
+  "id": "ZWE",
+  "iso2": "ZW",
+  "name": "Zimbabwe",
+  "aliases": [
+   "zimbabwe",
+   "republic of zimbabwe"
+  ],
+  "continent": "Africa",
+  "subregion": "Eastern Africa",
+  "lat": -18.912,
+  "lng": 29.925,
+  "areaKm2": 390184,
+  "small": false,
+  "inPool": true,
+  "tier": 2
+ }
+]

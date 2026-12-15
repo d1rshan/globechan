@@ -1,0 +1,284 @@
+/* geo-game: soft pastel, squishy, a little 3D. */
+:root {
+  --sky-a: #fff3fa;
+  --sky-b: #eef5ff;
+  --sky-c: #f4efff;
+  --ink: #40375e;
+  --ink-soft: #857ca3;
+  --line: #efe6f7;
+  --card: #ffffff;
+  --card-depth: #eadff5;
+
+  --pink: #ff7eb6;
+  --pink-deep: #e5609b;
+  --lilac: #8e9bff;
+  --lilac-deep: #6f7ce3;
+  --mint: #46d39a;
+  --mint-deep: #2fb37f;
+  --coral: #ff7b7b;
+  --butter: #ffd66e;
+  --sea: #8ecbef;
+
+  --radius: 26px;
+  --radius-sm: 16px;
+  --header-h: 64px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --font-body: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-fun: 'Fredoka Variable', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  color-scheme: light;
+  font-family: var(--font-body);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(60vw 50vh at 10% 0%, #ffe3f1 0%, transparent 60%),
+    radial-gradient(60vw 60vh at 100% 20%, #e1efff 0%, transparent 60%),
+    radial-gradient(70vw 60vh at 50% 110%, #efe6ff 0%, transparent 60%),
+    var(--sky-a);
+  background-attachment: fixed;
+}
+
+a {
+  color: var(--pink-deep);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+.fun {
+  font-family: var(--font-fun);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+/* --- header ------------------------------------------------------------- */
+
+.site-header {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(12px, 3vw, 28px);
+  position: relative;
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-fun);
+  font-weight: 600;
+  font-size: 1.35rem;
+}
+.brand img {
+  filter: drop-shadow(0 3px 0 rgba(143, 120, 190, 0.25));
+  transition: transform 0.4s var(--spring);
+}
+.brand:hover img {
+  transform: rotate(-18deg) scale(1.08);
+}
+.brand b {
+  color: var(--pink);
+  font-weight: 600;
+}
+.site-header nav {
+  display: flex;
+  gap: 6px;
+}
+.site-header nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.site-header nav a:hover,
+.site-header nav a[aria-current='page'] {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 3px 0 var(--card-depth);
+}
+@media (max-width: 520px) {
+  .site-header nav a {
+    padding: 6px 9px;
+    font-size: 0.85rem;
+  }
+  .brand {
+    font-size: 1.15rem;
+  }
+}
+
+.site-footer {
+  padding: 28px 16px 40px;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* --- reading pages -------------------------------------------------------- */
+
+.prose {
+  max-width: 720px;
+  margin: 12px auto 32px;
+  padding: clamp(22px, 5vw, 44px);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow:
+    0 8px 0 var(--card-depth),
+    0 24px 50px rgba(130, 100, 180, 0.13);
+}
+@media (max-width: 760px) {
+  .prose {
+    margin: 8px 12px 28px;
+  }
+}
+.prose h1 {
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  line-height: 1.15;
+  margin-top: 0;
+}
+.prose h2 {
+  margin-top: 1.8em;
+  font-size: 1.35rem;
+}
+.prose h2::before {
+  content: '✿ ';
+  color: var(--pink);
+}
+.prose li {
+  margin: 0.35em 0;
+}
+.prose li::marker {
+  color: var(--pink);
+}
+
+/* --- buttons: chunky, squishy, a little 3D -------------------------------- */
+
+.btn {
+  --b: var(--pink);
+  --d: var(--pink-deep);
+  appearance: none;
+  border: 0;
+  border-radius: 18px;
+  padding: 13px 22px;
+  font: inherit;
+  font-family: var(--font-fun);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--b) 82%, #fff) 0%, var(--b) 60%);
+  box-shadow:
+    0 5px 0 var(--d),
+    0 12px 22px color-mix(in srgb, var(--d) 35%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  transform: translateY(0);
+  transition:
+    transform 0.14s var(--spring),
+    box-shadow 0.14s,
+    filter 0.2s,
+    opacity 0.2s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 7px 0 var(--d),
+    0 16px 26px color-mix(in srgb, var(--d) 35%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 var(--d),
+    0 4px 10px color-mix(in srgb, var(--d) 30%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: saturate(0.6);
+}
+.btn.lilac {
+  --b: var(--lilac);
+  --d: var(--lilac-deep);
+}
+.btn.mint {
+  --b: var(--mint);
+  --d: var(--mint-deep);
+}
+.btn.secondary {
+  color: var(--ink);
+  background: #fff;
+  box-shadow:
+    0 5px 0 var(--card-depth),
+    0 10px 18px rgba(130, 100, 180, 0.12),
+    inset 0 0 0 2px var(--line);
+}
+.btn.secondary:hover:not(:disabled) {
+  box-shadow:
+    0 7px 0 var(--card-depth),
+    0 14px 22px rgba(130, 100, 180, 0.14),
+    inset 0 0 0 2px var(--line);
+}
+.btn.secondary:active:not(:disabled) {
+  box-shadow:
+    0 1px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+}
+.btn:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--lilac);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

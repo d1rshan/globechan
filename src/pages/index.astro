@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import DailyGame from '../components/DailyGame.astro';
+
+const description =
+  'A free daily geography game on a 3D globe. Name three highlighted countries, then find two more. Same five rounds for everyone, every day.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'geo-game',
+  applicationCategory: 'GameApplication',
+  genre: 'Geography quiz',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript and WebGL',
+  description,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Base title="geo-game" description={description} jsonLd={jsonLd}>
+  <main>
+    <DailyGame />
+    <article class="prose">
+      <h1>geo-game: a cosy daily geography puzzle on a 3D globe</h1>
+      <p>
+        Every day there’s one new puzzle with five rounds, the same for every player. Spin the little globe, zoom in, and
+        see how well you know the world’s 195 countries. 🌍
+      </p>
+      <h2>Today's five rounds</h2>
+      <ol>
+        <li><strong>Round 1 (easy):</strong> name the highlighted country.</li>
+        <li><strong>Round 2 (medium):</strong> name the highlighted country.</li>
+        <li><strong>Round 3 (hard):</strong> name the highlighted country, often a tiny one.</li>
+        <li><strong>Round 4:</strong> find a named country on the globe.</li>
+        <li><strong>Round 5:</strong> find a harder named country on the globe.</li>
+      </ol>
+      <p>
+        Each round is worth up to 1,500 points: 1,000 for the answer and up to 500 for being speedy. Typos are fine, we fix them for you. Read the full
+        <a href="/how-to-play/">scoring rules</a>.
+      </p>
+      <h2>Frequently asked questions</h2>
+      <h3>Is it the same puzzle for everyone?</h3>
+      <p>Yes. The countries are picked from the date, so everyone playing on the same calendar day gets the same five rounds.</p>
+      <h3>Do I need an account?</h3>
+      <p>No. Your streak and past scores are saved in your browser on this device.</p>
+      <h3>Which countries can come up?</h3>
+      <p>
+        The 193 member states of the United Nations plus the two observer states, Vatican City and Palestine. Other
+        territories are drawn on the globe but are never the answer.
+      </p>
+    </article>
+  </main>
+</Base>

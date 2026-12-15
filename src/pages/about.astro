@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="About" description="About geo-game, a free daily geography game on a 3D globe, built with open map data from Natural Earth.">
+  <main class="prose">
+    <h1>About geo-game 💕</h1>
+    <p>
+      geo-game is a small, free daily geography puzzle played on a squishy 3D globe. There are no accounts, and nothing
+      about your games ever leaves your browser.
+    </p>
+    <h2>Map data</h2>
+    <p>
+      Country borders come from <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:50m admin-0 countries),
+      which is in the public domain. Borders are simplified for the web. Natural Earth draws some disputed borders in a
+      particular way; showing them is not a political statement.
+    </p>
+    <h2>Privacy</h2>
+    <p>
+      Your scores, streak and today’s progress live in your browser’s local storage on this device only. No cookies, no
+      trackers.
+    </p>
+    <h2>Built with</h2>
+    <ul>
+      <li><a href="https://astro.build">Astro</a></li>
+      <li><a href="https://threejs.org">three.js</a> for the globe</li>
+      <li><a href="https://d3js.org/d3-geo">d3-geo</a> and TopoJSON</li>
+    </ul>
+  </main>
+</Base>

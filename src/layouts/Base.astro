@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/nunito';
+import '@fontsource-variable/fredoka';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Hide the footer and use the full viewport (game page). */
+  app?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, app = false, jsonLd } = Astro.props;
+const site = Astro.site ?? new URL('https://geo-game.pages.dev');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og.png', site).href;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const fullTitle = title === 'geo-game' ? 'geo-game: daily geography game on a 3D globe' : `${title} | geo-game`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#fff3fa" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="geo-game" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body class:list={{ app }}>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="geo-game home">
+        <img src="/favicon.svg" alt="" width="34" height="34" />
+        <span>geo<b>-</b>game</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Play</a>
+        <a href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>
+        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+      </nav>
+    </header>
+    <slot />
+    {
+      !app && (
+        <footer class="site-footer">
+          <p>
+            Made with 💗 and a tiny globe. Borders from <a href="https://www.naturalearthdata.com/">Natural Earth</a>{' '}
+            (public domain), drawn with <a href="https://threejs.org">three.js</a>.
+          </p>
+        </footer>
+      )
+    }
+  </body>
+</html>

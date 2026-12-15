@@ -1,0 +1,903 @@
+/**
+ * The pastel 3D globe, drawn directly with three.js.
+ *
+ * Why not globe.gl any more: it raycast every country mesh on each mouse move and rebuilt
+ * all ~240 polygon objects on every hover change, which is where the lag came from. Here
+ * all land is ONE mesh (one draw call). Each country's colour and "lift" live in a tiny
+ * state texture the GPU reads, so a highlight is a 4-number write, animated smoothly.
+ * Picking is a ray-sphere hit plus a bounding-box filtered point-in-polygon test.
+ *
+ * Browser-only: import it dynamically from client code.
+ */
+import {
+  BackSide,
+  BufferAttribute,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  ColorManagement,
+  DataTexture,
+  FloatType,
+  Group,
+  InstancedMesh,
+  LineSegments,
+  LinearSRGBColorSpace,
+  Matrix4,
+  Mesh,
+  NearestFilter,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Quaternion,
+  RGBAFormat,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  Sphere,
+  SphereGeometry,
+  TubeGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import { feature as topoFeature, neighbors } from 'topojson-client';
+import type { GeometryCollection, Topology } from 'topojson-specification';
+import { geoBounds, geoContains } from 'd3-geo';
+import { COUNTRIES, type CountryMeta } from './countries';
+import { LAND_TOP, R, toLatLng, toXYZ, type LandBuffers } from './globe-coords';
+
+// Colours are authored as sRGB hex and used as-is: no physically-based conversion.
+ColorManagement.enabled = false;
+
+export type CountryFeature = Feature<Geometry, { id: string }>;
+export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong';
+
+export interface CountryHit {
+  /** Country id (Natural Earth ADM0_A3), or null for open ocean. */
+  id: string | null;
+  lat: number;
+  lng: number;
+}
+
+export const PALETTE = {
+  oceanShallow: '#c4e8fb',
+  oceanDeep: '#8ecbef',
+  oceanRim: '#f4fbff',
+  halo: '#ffd6ec',
+  /** Neighbouring countries get different pastels, like a toy globe. */
+  land: ['#c8eed2', '#fbefc1', '#ffdccc', '#e4dcfb', '#dcf1c2'],
+  dot: '#fffafc',
+  target: '#ff7eb6',
+  selected: '#8e9bff',
+  correct: '#46d39a',
+  wrong: '#ff7b7b',
+};
+
+const LIFT: Record<HighlightState | 'hover', number> = {
+  target: 0.024,
+  selected: 0.018,
+  correct: 0.022,
+  wrong: 0.01,
+  hover: 0.009,
+};
+
+/** Taps within this many CSS pixels of a small country's centre select it. */
+const SNAP_PX = 24;
+
+let featuresPromise: Promise<{ features: CountryFeature[]; colorIdx: number[] }> | null = null;
+export function loadFeatures(url = '/data/countries.topo.json') {
+  featuresPromise ??= fetch(url)
+    .then((r) => {
+      if (!r.ok) throw new Error(`Could not load map data (${r.status})`);
+      return r.json() as Promise<Topology>;
+    })
+    .then((topo) => {
+      const obj = Object.values(topo.objects)[0] as GeometryCollection;
+      const fc = topoFeature(topo, obj) as unknown as FeatureCollection<Geometry, { id: string }>;
+      const features = fc.features.map((f) => ({ ...f, properties: { id: String(f.properties?.id ?? f.id) } }));
+      return { features, colorIdx: colorMap(neighbors(obj.geometries), PALETTE.land.length) };
+    });
+  return featuresPromise;
+}
+
+/** Greedy map colouring: neighbours differ, and colours are used about equally often. */
+function colorMap(nb: number[][], k: number): number[] {
+  const out = new Array<number>(nb.length).fill(-1);
+  const used = new Array<number>(k).fill(0);
+  const order = nb.map((_, i) => i).sort((a, b) => nb[b].length - nb[a].length);
+  for (const i of order) {
+    const taken = new Set(nb[i].map((j) => out[j]));
+    let best = -1;
+    for (let c = 0; c < k; c++) if (!taken.has(c) && (best < 0 || used[c] < used[best])) best = c;
+    if (best < 0) best = i % k;
+    out[i] = best;
+    used[best]++;
+  }
+  return out;
+}
+
+function buildBuffers(geoms: Geometry[]): Promise<LandBuffers> {
+  const local = () => import('./globe-mesh').then((m) => m.buildLand(geoms));
+  try {
+    const worker = new Worker(new URL('./globe-worker.ts', import.meta.url), { type: 'module' });
+    return new Promise((resolve) => {
+      worker.onmessage = (e: MessageEvent<LandBuffers>) => {
+        worker.terminate();
+        resolve(e.data);
+      };
+      worker.onerror = (e) => {
+        e.preventDefault();
+        worker.terminate();
+        resolve(local());
+      };
+      worker.postMessage(geoms);
+    });
+  } catch {
+    return local();
+  }
+}
+
+const toRad = (d: number) => (d * Math.PI) / 180;
+function angularDistDeg(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const a =
+    Math.sin(toRad(lat1)) * Math.sin(toRad(lat2)) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+  return (Math.acos(Math.max(-1, Math.min(1, a))) * 180) / Math.PI;
+}
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOutBack = (t: number) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+
+interface Marker {
+  lat: number;
+  lng: number;
+  color: string;
+}
+interface Arc {
+  startLat: number;
+  startLng: number;
+  endLat: number;
+  endLng: number;
+}
+interface Tween {
+  from: { lat: number; lng: number; altitude: number };
+  dLng: number;
+  to: { lat: number; lng: number; altitude: number };
+  hop: number;
+  start: number;
+  ms: number;
+}
+
+// --- shaders -----------------------------------------------------------------
+
+const LIGHT = /* glsl */ `const vec3 L = normalize(vec3(-0.45, 0.6, 0.75));`;
+
+const oceanShader = {
+  vertexShader: /* glsl */ `
+    varying vec3 vN; varying vec3 vV;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vN = normalize(normalMatrix * normal);
+      vV = -mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uRim;
+    varying vec3 vN; varying vec3 vV;
+    ${LIGHT}
+    void main() {
+      vec3 n = normalize(vN); vec3 v = normalize(vV);
+      float ndl = dot(n, L);
+      vec3 col = mix(uDeep, uShallow, smoothstep(-0.5, 0.85, ndl));
+      float spec = pow(max(dot(n, normalize(L + v)), 0.0), 70.0);
+      col += spec * 0.35;
+      float fr = pow(1.0 - max(dot(n, v), 0.0), 2.4);
+      col = mix(col, uRim, fr * 0.7);
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+
+const haloShader = {
+  vertexShader: /* glsl */ `
+    varying vec3 vN;
+    void main() {
+      vN = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor; varying vec3 vN;
+    void main() {
+      // Back faces of a bigger shell: strongest right at the globe's edge, fading outward.
+      float i = pow(clamp(-normalize(vN).z * 2.1, 0.0, 1.0), 2.2);
+      gl_FragColor = vec4(uColor, i * 0.85);
+    }`,
+};
+
+const STATE_LOOKUP = /* glsl */ `
+  uniform sampler2D uState; uniform float uN;
+  attribute float country;
+  vec4 stateOf() { return texture2D(uState, vec2((country + 0.5) / uN, 0.5)); }`;
+
+const landShader = {
+  vertexShader: /* glsl */ `
+    ${STATE_LOOKUP}
+    varying vec3 vColor; varying float vSide; varying vec3 vN; varying vec3 vV;
+    void main() {
+      vec4 st = stateOf();
+      float top = step(${R.toFixed(1)}, length(position));
+      vec3 p = position * (1.0 + top * st.a);
+      vColor = st.rgb;
+      vSide = 1.0 - smoothstep(0.35, 0.8, dot(normalize(normal), normalize(position)));
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vN = normalize(normalMatrix * normal);
+      vV = -mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */ `
+    varying vec3 vColor; varying float vSide; varying vec3 vN; varying vec3 vV;
+    ${LIGHT}
+    void main() {
+      vec3 n = normalize(vN); vec3 v = normalize(vV);
+      vec3 col = vColor * (0.8 + 0.2 * dot(n, L));
+      col *= mix(1.0, 0.8, vSide);
+      col += pow(max(dot(n, normalize(L + v)), 0.0), 45.0) * 0.12 * (1.0 - vSide);
+      col = mix(col, vec3(1.0), pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0) * 0.2);
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+
+const borderShader = {
+  vertexShader: /* glsl */ `
+    ${STATE_LOOKUP}
+    void main() {
+      vec4 st = stateOf();
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position * (1.0 + st.a), 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform float uOpacity;
+    void main() { gl_FragColor = vec4(1.0, 1.0, 1.0, uOpacity); }`,
+};
+
+const dotShader = {
+  vertexShader: /* glsl */ `
+    varying vec3 vN; varying vec3 vC; varying vec3 vV;
+    void main() {
+      vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+      vN = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+      vC = instanceColor;
+      vV = -mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */ `
+    varying vec3 vN; varying vec3 vC; varying vec3 vV;
+    ${LIGHT}
+    void main() {
+      vec3 n = normalize(vN);
+      vec3 col = vC * (0.82 + 0.25 * dot(n, L));
+      col += pow(max(dot(n, normalize(L + normalize(vV))), 0.0), 30.0) * 0.35;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+
+const ringShader = {
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
+    void main() {
+      float d = length(vUv - 0.5) * 2.0;
+      float a = 0.0;
+      for (int k = 0; k < 3; k++) {
+        float t = fract(uTime * 0.55 + float(k) / 3.0);
+        a += (1.0 - t) * smoothstep(0.07, 0.0, abs(d - t));
+      }
+      gl_FragColor = vec4(uColor, clamp(a, 0.0, 1.0) * 0.95);
+    }`,
+};
+
+const arcShader = {
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform float uTime; uniform vec3 uA; uniform vec3 uB; varying vec2 vUv;
+    void main() {
+      float dash = step(0.42, fract(vUv.x * 14.0 - uTime * 1.4));
+      vec3 col = mix(uA, uB, vUv.x);
+      float reveal = smoothstep(0.0, 0.02, clamp(uTime * 0.9, 0.0, 1.2) - vUv.x);
+      gl_FragColor = vec4(col, dash * reveal);
+    }`,
+};
+
+// --- the globe -----------------------------------------------------------------
+
+export class GameGlobe {
+  readonly features: CountryFeature[];
+  readonly featureById: Map<string, CountryFeature>;
+
+  private renderer: WebGLRenderer;
+  private scene = new Scene();
+  private camera = new PerspectiveCamera(40, 1, 1, 4000);
+  private controls: OrbitControls;
+  private root = new Group();
+  private canvas: HTMLCanvasElement;
+  private markerLayer: HTMLDivElement;
+
+  private n: number;
+  private indexById = new Map<string, number>();
+  private bounds: [[number, number], [number, number]][];
+  private baseColor: Float32Array;
+  private cur: Float32Array;
+  private tgt: Float32Array;
+  private stateTex: DataTexture;
+  private states = new Map<string, HighlightState>();
+  private hoverId: string | null = null;
+  private picking = false;
+  private clickHandler: ((hit: CountryHit) => void) | null = null;
+
+  private small: CountryMeta[];
+  private dots: InstancedMesh;
+  private rings: Mesh[] = [];
+  private arcs: Mesh[] = [];
+  private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
+  private ringMat: ShaderMaterial;
+
+  private tween: Tween | null = null;
+  private introStart = -1;
+  private time = 0;
+  private last = 0;
+  private lastDist = 0;
+  private dirty = true;
+  private raf = 0;
+  private ro: ResizeObserver;
+  private down: { x: number; y: number; t: number } | null = null;
+  private hoverQueued: PointerEvent | null = null;
+  private size = { w: 1, h: 1 };
+  private raycaster = new Raycaster();
+  private tmp = new Vector3();
+
+  private constructor(
+    private el: HTMLElement,
+    features: CountryFeature[],
+    colorIdx: number[],
+    land: LandBuffers
+  ) {
+    this.features = features;
+    this.featureById = new Map(features.map((f) => [f.properties.id, f]));
+    features.forEach((f, i) => this.indexById.set(f.properties.id, i));
+    this.bounds = features.map((f) => geoBounds(f) as [[number, number], [number, number]]);
+    this.n = features.length;
+    this.small = COUNTRIES.filter((c) => c.small && this.featureById.has(c.id));
+
+    // Renderer: transparent so the page's pastel sky shows through.
+    const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = LinearSRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
+    this.renderer = renderer;
+    this.canvas = renderer.domElement;
+    this.canvas.className = 'globe-canvas';
+    el.appendChild(this.canvas);
+    this.markerLayer = document.createElement('div');
+    this.markerLayer.className = 'globe-markers';
+    el.appendChild(this.markerLayer);
+
+    this.scene.add(this.root);
+
+    // Sea.
+    const ocean = new Mesh(
+      new SphereGeometry(R, 128, 96),
+      new ShaderMaterial({
+        ...oceanShader,
+        uniforms: {
+          uShallow: { value: new Color(PALETTE.oceanShallow) },
+          uDeep: { value: new Color(PALETTE.oceanDeep) },
+          uRim: { value: new Color(PALETTE.oceanRim) },
+        },
+      })
+    );
+    this.root.add(ocean);
+
+    // Soft pastel halo.
+    const halo = new Mesh(
+      new SphereGeometry(R * 1.14, 64, 48),
+      new ShaderMaterial({
+        ...haloShader,
+        side: BackSide,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uColor: { value: new Color(PALETTE.halo) } },
+      })
+    );
+    this.root.add(halo);
+
+    // Per-country state: rgb = colour, a = lift. Animated on the CPU, read on the GPU.
+    this.baseColor = new Float32Array(this.n * 3);
+    this.cur = new Float32Array(this.n * 4);
+    this.tgt = new Float32Array(this.n * 4);
+    const c = new Color();
+    for (let i = 0; i < this.n; i++) {
+      c.set(PALETTE.land[colorIdx[i] ?? i % PALETTE.land.length]);
+      this.baseColor.set([c.r, c.g, c.b], i * 3);
+      this.cur.set([c.r, c.g, c.b, 0], i * 4);
+      this.tgt.set([c.r, c.g, c.b, 0], i * 4);
+    }
+    this.stateTex = new DataTexture(this.cur, this.n, 1, RGBAFormat, FloatType);
+    this.stateTex.magFilter = this.stateTex.minFilter = NearestFilter;
+    this.stateTex.needsUpdate = true;
+    const stateUniforms = { uState: { value: this.stateTex }, uN: { value: this.n } };
+
+    const landGeo = new BufferGeometry();
+    landGeo.setAttribute('position', new BufferAttribute(land.position, 3));
+    landGeo.setAttribute('normal', new BufferAttribute(land.normal, 3));
+    landGeo.setAttribute('country', new BufferAttribute(land.country, 1));
+    landGeo.setIndex(new BufferAttribute(land.index, 1));
+    landGeo.boundingSphere = new Sphere(new Vector3(), R * 1.1);
+    this.root.add(new Mesh(landGeo, new ShaderMaterial({ ...landShader, uniforms: stateUniforms })));
+
+    const lineGeo = new BufferGeometry();
+    lineGeo.setAttribute('position', new BufferAttribute(land.linePosition, 3));
+    lineGeo.setAttribute('country', new BufferAttribute(land.lineCountry, 1));
+    lineGeo.boundingSphere = new Sphere(new Vector3(), R * 1.1);
+    this.root.add(
+      new LineSegments(
+        lineGeo,
+        new ShaderMaterial({
+          ...borderShader,
+          transparent: true,
+          depthWrite: false,
+          uniforms: { ...stateUniforms, uOpacity: { value: 0.85 } },
+        })
+      )
+    );
+
+    // Pearl dots: enlarged, always-visible tap targets for small countries.
+    this.dots = new InstancedMesh(new SphereGeometry(1, 18, 12), new ShaderMaterial(dotShader), this.small.length);
+    this.small.forEach((_, i) => this.dots.setColorAt(i, c.set(PALETTE.dot)));
+    this.dots.frustumCulled = false;
+    this.root.add(this.dots);
+
+    this.ringMat = new ShaderMaterial({
+      ...ringShader,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new Color(PALETTE.target) } },
+    });
+
+    // Camera + smooth, damped controls.
+    this.scene.add(this.camera);
+    const controls = new OrbitControls(this.camera, this.canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.075;
+    controls.enablePan = false;
+    controls.minDistance = R * 1.16;
+    controls.maxDistance = R * 4.2;
+    controls.zoomSpeed = 0.8;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.6;
+    controls.addEventListener('start', () => {
+      this.tween = null;
+      this.autoRotate(false);
+    });
+    controls.addEventListener('change', () => (this.dirty = true));
+    this.controls = controls;
+    this.setCamera(20, 10, 2.5);
+
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(el);
+    this.resize();
+    this.bindPointer();
+    this.recomputeTargets();
+    this.updateDots();
+
+    this.introStart = performance.now();
+    this.root.scale.setScalar(0.6);
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.loop);
+  }
+
+  static async create(el: HTMLElement): Promise<GameGlobe> {
+    const { features, colorIdx } = await loadFeatures();
+    const land = await buildBuffers(features.map((f) => f.geometry));
+    return new GameGlobe(el, features, colorIdx, land);
+  }
+
+  // --- frame loop ------------------------------------------------------------
+
+  private loop = (now: number): void => {
+    this.raf = requestAnimationFrame(this.loop);
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+    if (document.hidden) return;
+    this.time += dt;
+    let active = false;
+
+    if (this.introStart >= 0) {
+      const t = clamp((now - this.introStart) / 1100, 0, 1);
+      this.root.scale.setScalar(0.6 + 0.4 * easeOutBack(t));
+      if (t >= 1) this.introStart = -1;
+      active = true;
+    }
+
+    if (this.tween) {
+      this.stepTween(now);
+      active = true;
+    } else {
+      const dist = this.camera.position.length();
+      this.controls.rotateSpeed = clamp(((dist - R) / R) * 0.42, 0.07, 0.85);
+      if (this.controls.update(dt)) active = true;
+    }
+
+    const dist = this.camera.position.length();
+    if (Math.abs(dist - this.lastDist) > 0.01) {
+      this.lastDist = dist;
+      this.updateDots();
+      for (const r of this.rings) r.scale.setScalar(this.ringSize());
+    }
+
+    if (this.stepStates(dt)) active = true;
+    if (this.rings.length || this.arcs.length) {
+      this.ringMat.uniforms.uTime.value = this.time;
+      for (const a of this.arcs) (a.material as ShaderMaterial).uniforms.uTime.value += dt;
+      active = true;
+    }
+    if (this.markers.length && (active || this.dirty)) this.placeMarkers();
+
+    if (active || this.dirty) {
+      this.renderer.render(this.scene, this.camera);
+      this.dirty = false;
+    }
+  };
+
+  /** Eases each country's colour and lift toward its target. Returns true while moving. */
+  private stepStates(dt: number): boolean {
+    const k = 1 - Math.exp(-dt * 14);
+    let moving = false;
+    // Highlighted target countries bob gently so they read as "pick me".
+    const bob = 0.005 * Math.sin(this.time * 3.2);
+    for (const [id, s] of this.states) {
+      if (s !== 'target') continue;
+      const i = this.indexById.get(id);
+      if (i !== undefined) this.tgt[i * 4 + 3] = LIFT.target + bob;
+    }
+    for (let j = 0; j < this.cur.length; j++) {
+      const d = this.tgt[j] - this.cur[j];
+      if (Math.abs(d) > 1e-4) {
+        this.cur[j] += d * k;
+        moving = true;
+      } else if (d !== 0) {
+        this.cur[j] = this.tgt[j];
+        moving = true;
+      }
+    }
+    if (moving) {
+      this.stateTex.needsUpdate = true;
+      this.updateDots();
+    }
+    return moving;
+  }
+
+  // --- appearance ------------------------------------------------------------
+
+  private recomputeTargets(): void {
+    const c = new Color();
+    for (let i = 0; i < this.n; i++) {
+      const id = this.features[i].properties.id;
+      const s = this.states.get(id);
+      let lift = 0;
+      if (s) {
+        c.set(PALETTE[s]);
+        lift = LIFT[s];
+      } else {
+        c.setRGB(this.baseColor[i * 3], this.baseColor[i * 3 + 1], this.baseColor[i * 3 + 2]);
+        if (this.picking && id === this.hoverId) {
+          c.lerp(new Color(PALETTE.selected), 0.35);
+          lift = LIFT.hover;
+        }
+      }
+      this.tgt.set([c.r, c.g, c.b, lift], i * 4);
+    }
+    const dc = new Color();
+    this.small.forEach((m, i) => {
+      const s = this.states.get(m.id);
+      if (s) dc.set(PALETTE[s]);
+      else if (this.picking && m.id === this.hoverId) dc.set(PALETTE.selected);
+      else dc.set(PALETTE.dot);
+      this.dots.setColorAt(i, dc);
+    });
+    if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
+    this.dirty = true;
+  }
+
+  private dotScale(): number {
+    return clamp((this.camera.position.length() - R) * 0.0085, 0.22, 2.1);
+  }
+  private ringSize(): number {
+    return clamp((this.camera.position.length() - R) * 0.11, 4, 26);
+  }
+
+  private updateDots(): void {
+    const s = this.dotScale();
+    const m = new Matrix4();
+    const q = new Quaternion();
+    const scl = new Vector3(s, s, s);
+    this.small.forEach((c, i) => {
+      const idx = this.indexById.get(c.id);
+      const lift = idx === undefined ? 0 : this.cur[idx * 4 + 3];
+      const [x, y, z] = toXYZ(c.lat, c.lng, LAND_TOP * (1 + lift) + s * 0.35);
+      m.compose(this.tmp.set(x, y, z), q, scl);
+      this.dots.setMatrixAt(i, m);
+    });
+    this.dots.instanceMatrix.needsUpdate = true;
+  }
+
+  private placeMarkers(): void {
+    const { w, h } = this.size;
+    const camDir = this.camera.position.clone().normalize();
+    for (const m of this.markers) {
+      const facing = m.pos.clone().normalize().dot(camDir);
+      const v = m.pos.clone().multiplyScalar(this.root.scale.x).project(this.camera);
+      m.el.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`;
+      m.el.style.opacity = facing > 0.08 ? '1' : '0';
+    }
+  }
+
+  private resize(): void {
+    const r = this.el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    this.size = { w: r.width, h: r.height };
+    this.renderer.setSize(r.width, r.height, false);
+    this.camera.aspect = r.width / r.height;
+    // Keep the globe clear of the answer card: on the left on wide screens and along
+    // the bottom on narrow ones (see DailyGame.astro).
+    const [ox, oy] = r.width >= 900 ? [Math.min(210, r.width * 0.14), 0] : [0, -Math.round(r.height * 0.17)];
+    this.camera.setViewOffset(r.width, r.height, -ox, -oy, r.width, r.height);
+    this.camera.updateProjectionMatrix();
+    this.dirty = true;
+  }
+
+  // --- camera ----------------------------------------------------------------
+
+  private setCamera(lat: number, lng: number, altitude: number): void {
+    const [x, y, z] = toXYZ(clamp(lat, -85, 85), lng, R * (1 + altitude));
+    this.camera.position.set(x, y, z);
+    this.camera.lookAt(0, 0, 0);
+  }
+
+  pointOfView(): { lat: number; lng: number; altitude: number } {
+    const p = this.camera.position;
+    return { ...toLatLng(p.x, p.y, p.z), altitude: p.length() / R - 1 };
+  }
+
+  flyTo(lat: number, lng: number, altitude: number, ms = 1200): void {
+    const from = this.pointOfView();
+    let dLng = lng - from.lng;
+    if (dLng > 180) dLng -= 360;
+    if (dLng < -180) dLng += 360;
+    const ang = angularDistDeg(from.lat, from.lng, lat, lng);
+    this.tween = {
+      from,
+      dLng,
+      to: { lat, lng, altitude },
+      // Far hops pull back a little mid-flight, which feels smoother than a flat slide.
+      hop: clamp((ang - 30) / 150, 0, 1) * 0.6,
+      start: performance.now(),
+      ms,
+    };
+  }
+
+  private stepTween(now: number): void {
+    const tw = this.tween!;
+    const t = clamp((now - tw.start) / tw.ms, 0, 1);
+    const e = easeInOut(t);
+    const lat = tw.from.lat + (tw.to.lat - tw.from.lat) * e;
+    const lng = tw.from.lng + tw.dLng * e;
+    const alt = tw.from.altitude + (tw.to.altitude - tw.from.altitude) * e + tw.hop * Math.sin(Math.PI * e);
+    this.setCamera(lat, lng, alt);
+    if (t >= 1) {
+      this.tween = null;
+      this.controls.update();
+    }
+  }
+
+  autoRotate(on: boolean): void {
+    this.controls.autoRotate = on;
+  }
+
+  // --- public API --------------------------------------------------------------
+
+  setStates(states: Record<string, HighlightState>): void {
+    this.states = new Map(Object.entries(states));
+    this.recomputeTargets();
+  }
+
+  /** Pulsing rings, used so small highlighted countries cannot be missed. */
+  setRings(points: { lat: number; lng: number }[]): void {
+    for (const r of this.rings) {
+      this.root.remove(r);
+      r.geometry.dispose();
+    }
+    this.rings = points.map((p) => {
+      const mesh = new Mesh(new PlaneGeometry(2, 2), this.ringMat);
+      const [x, y, z] = toXYZ(p.lat, p.lng, LAND_TOP + 0.6);
+      mesh.position.set(x, y, z);
+      mesh.lookAt(x * 2, y * 2, z * 2);
+      mesh.scale.setScalar(this.ringSize());
+      mesh.renderOrder = 2;
+      this.root.add(mesh);
+      return mesh;
+    });
+    this.dirty = true;
+  }
+
+  setMarkers(markers: Marker[]): void {
+    this.markerLayer.replaceChildren();
+    this.markers = markers.map((m) => {
+      const el = document.createElement('div');
+      el.className = 'globe-marker';
+      el.style.setProperty('--c', m.color);
+      el.innerHTML = '<span></span>';
+      this.markerLayer.appendChild(el);
+      const [x, y, z] = toXYZ(m.lat, m.lng, LAND_TOP + 0.3);
+      return { ...m, el, pos: new Vector3(x, y, z) };
+    });
+    this.dirty = true;
+  }
+
+  setArcs(arcs: Arc[]): void {
+    for (const a of this.arcs) {
+      this.root.remove(a);
+      a.geometry.dispose();
+      (a.material as ShaderMaterial).dispose();
+    }
+    this.arcs = arcs.map((a) => {
+      const s = new Vector3(...toXYZ(a.startLat, a.startLng, 1));
+      const e = new Vector3(...toXYZ(a.endLat, a.endLng, 1));
+      const ang = s.angleTo(e);
+      const height = R * (0.04 + 0.32 * (ang / Math.PI));
+      const pts: Vector3[] = [];
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        // Spherical interpolation along the great circle, lifted in a smooth hump.
+        const p = slerp(s, e, ang, t).multiplyScalar(LAND_TOP + Math.sin(Math.PI * t) * height + 0.4);
+        pts.push(p);
+      }
+      const geo = new TubeGeometry(new CatmullRomCurve3(pts), 96, 0.55, 8, false);
+      const mesh = new Mesh(
+        geo,
+        new ShaderMaterial({
+          ...arcShader,
+          transparent: true,
+          depthWrite: false,
+          uniforms: {
+            uTime: { value: 0 },
+            uA: { value: new Color(PALETTE.selected) },
+            uB: { value: new Color(PALETTE.target) },
+          },
+        })
+      );
+      this.root.add(mesh);
+      return mesh;
+    });
+    this.dirty = true;
+  }
+
+  setPicking(on: boolean, handler: ((hit: CountryHit) => void) | null = null): void {
+    this.picking = on;
+    this.clickHandler = on ? handler : null;
+    this.hoverId = null;
+    this.el.style.cursor = '';
+    this.recomputeTargets();
+  }
+
+  /** Country containing a lat/lng, or null for the sea. */
+  countryAt(lat: number, lng: number): string | null {
+    for (let i = 0; i < this.n; i++) {
+      const [[w, s], [e, n]] = this.bounds[i];
+      if (lat < s - 0.01 || lat > n + 0.01) continue;
+      const inLng = w <= e ? lng >= w - 0.01 && lng <= e + 0.01 : lng >= w - 0.01 || lng <= e + 0.01;
+      if (!inLng) continue;
+      if (geoContains(this.features[i], [lng, lat])) return this.features[i].properties.id;
+    }
+    return null;
+  }
+
+  destroy(): void {
+    cancelAnimationFrame(this.raf);
+    this.ro.disconnect();
+    this.controls.dispose();
+    this.renderer.dispose();
+    this.canvas.remove();
+    this.markerLayer.remove();
+  }
+
+  // --- picking -------------------------------------------------------------------
+
+  private bindPointer(): void {
+    const cv = this.canvas;
+    cv.addEventListener('pointerdown', (e) => {
+      this.down = { x: e.clientX, y: e.clientY, t: performance.now() };
+      this.autoRotate(false);
+      this.tween = null;
+    });
+    cv.addEventListener('pointerup', (e) => {
+      const d = this.down;
+      this.down = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7 || performance.now() - d.t > 700) return;
+      this.handleTap(e);
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!this.picking || e.buttons || e.pointerType !== 'mouse') return;
+      if (!this.hoverQueued) requestAnimationFrame(() => this.doHover());
+      this.hoverQueued = e;
+    });
+    cv.addEventListener('pointerleave', () => this.setHover(null));
+  }
+
+  private doHover(): void {
+    const e = this.hoverQueued;
+    this.hoverQueued = null;
+    if (!e || !this.picking) return;
+    const hit = this.hitAt(e);
+    this.setHover(hit?.id ?? null);
+  }
+
+  private setHover(id: string | null): void {
+    if (id === this.hoverId) return;
+    this.hoverId = id;
+    this.el.style.cursor = id ? 'pointer' : '';
+    if (this.picking) this.recomputeTargets();
+  }
+
+  private hitAt(ev: { clientX: number; clientY: number }): CountryHit | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    const y = ev.clientY - rect.top;
+    const ndc = new Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const p = this.raycaster.ray.intersectSphere(new Sphere(new Vector3(), LAND_TOP * this.root.scale.x), new Vector3());
+    if (!p) return null;
+    const { lat, lng } = toLatLng(p.x, p.y, p.z);
+    // A tap close to a small country selects it, even on the sea or a big neighbour.
+    const snapped = this.snapToSmall(x, y);
+    if (snapped) return { id: snapped.id, lat: snapped.lat, lng: snapped.lng };
+    return { id: this.countryAt(lat, lng), lat, lng };
+  }
+
+  private handleTap(ev: PointerEvent): void {
+    if (!this.picking || !this.clickHandler) return;
+    const hit = this.hitAt(ev);
+    if (hit) this.clickHandler(hit);
+  }
+
+  private snapToSmall(x: number, y: number): CountryMeta | null {
+    const pov = this.pointOfView();
+    const { w, h } = this.size;
+    let best: CountryMeta | null = null;
+    let bestD = SNAP_PX;
+    const v = new Vector3();
+    for (const c of this.small) {
+      if (angularDistDeg(pov.lat, pov.lng, c.lat, c.lng) > 70) continue; // far side
+      v.set(...toXYZ(c.lat, c.lng, LAND_TOP)).project(this.camera);
+      const d = Math.hypot(((v.x + 1) / 2) * w - x, ((1 - v.y) / 2) * h - y);
+      if (d < bestD) {
+        bestD = d;
+        best = c;
+      }
+    }
+    return best;
+  }
+}
+
+function slerp(a: Vector3, b: Vector3, ang: number, t: number): Vector3 {
+  if (ang < 1e-6) return a.clone();
+  const s = Math.sin(ang);
+  return a
+    .clone()
+    .multiplyScalar(Math.sin((1 - t) * ang) / s)
+    .add(b.clone().multiplyScalar(Math.sin(t * ang) / s));
+}
+
