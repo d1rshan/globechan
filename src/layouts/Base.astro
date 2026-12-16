@@ -16,6 +16,8 @@ const { title, description, app = false, jsonLd } = Astro.props;
 const site = Astro.site ?? new URL('https://globie.pages.dev');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL('/og.png', site).href;
+const ogImageAlt =
+  "Globie, a daily geography game on a 3D globe: a soft pastel globe with one country highlighted in orange, and a \"Play today's puzzle\" button.";
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D globe' : `${title} | Globie`;
 ---
@@ -32,6 +34,7 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#f7f5ef" />
 
@@ -43,10 +46,12 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
