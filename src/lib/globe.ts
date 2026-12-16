@@ -681,16 +681,20 @@ export class GameGlobe {
     // bottom on narrow ones, see DailyGame.astro) and of the header + HUD at the top.
     // The globe is centred in the band that is left over.
     const wide = w >= 900;
+    // Desktop: the card is on the left (28px + 416px wide, see DailyGame.astro) and the
+    // globe buttons on the right (about 76px); phones: the card covers the bottom ~30%.
+    const left = wide ? 460 : 0;
+    const right = wide ? w - 76 : w;
     const top = wide ? 64 : 112; // header (+ HUD on phones; on desktop the HUD sits in the header row)
-    const bottom = wide ? h : h * 0.7; // phones: the card covers roughly the bottom 30%
-    const ox = wide ? Math.min(210, w * 0.14) : 0;
+    const bottom = wide ? h : h * 0.7;
+    const ox = Math.round((left + right) / 2 - w / 2);
     const oy = wide ? 0 : Math.round((top + bottom) / 2 - h / 2);
     this.camera.setViewOffset(w, h, -ox, -oy, w, h);
     this.camera.updateProjectionMatrix();
 
     // Distance at which the whole globe fits that band, with a small margin. The FOV is
     // vertical, so on a tall, narrow phone the width is usually the limit.
-    const halfW = wide ? w / 2 - ox : w / 2;
+    const halfW = (right - left) / 2;
     const halfH = wide ? h / 2 - top : (bottom - top) / 2;
     const tanHalf = Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
     const k = (Math.min(halfW, halfH) * tanHalf) / (h / 2); // tan of the usable half-angle
