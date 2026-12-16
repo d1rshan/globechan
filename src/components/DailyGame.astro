@@ -838,62 +838,65 @@
     right: 22px;
     top: 50%;
     transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     z-index: 3;
     animation: fade-in 0.4s ease-out both;
   }
   .globe-controls[hidden] {
     display: none;
   }
-  /* One rounded pill holding all four buttons, split by hairlines. */
-  .gc-group {
+  .gc-view-btns {
     display: flex;
     flex-direction: column;
-    border-radius: 16px;
-    background: #fff;
-    overflow: hidden;
-    box-shadow:
-      0 4px 0 var(--card-depth),
-      0 10px 22px rgba(70, 90, 120, 0.12);
+    gap: 10px;
+  }
+  /* The zoom/reset row inside the settings menu is for phones only. */
+  .gc-panel-view {
+    display: none;
   }
   .gc-btn {
     appearance: none;
     border: 0;
     width: 44px;
     height: 44px;
+    border-radius: 15px;
     display: grid;
     place-items: center;
     color: var(--ink);
-    background: transparent;
+    background: #fff;
     cursor: pointer;
+    box-shadow:
+      0 4px 0 var(--card-depth),
+      0 10px 20px rgba(70, 90, 120, 0.12);
     transition:
-      background 0.15s,
-      color 0.15s;
-  }
-  .gc-btn + .gc-btn {
-    border-top: 1.5px solid var(--line);
-  }
-  .gc-btn svg {
-    transition: transform 0.2s var(--spring);
+      transform 0.14s var(--spring),
+      box-shadow 0.14s,
+      background 0.2s,
+      color 0.2s;
   }
   .gc-btn:hover {
-    background: #f5f7fa;
+    transform: translateY(-2px);
   }
   .gc-btn:active {
-    background: #eef1f5;
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--card-depth);
   }
-  .gc-btn:active svg {
-    transform: scale(0.86);
+  .gc-btn svg {
+    transition: transform 0.25s var(--spring);
   }
   .gc-btn.on {
-    color: var(--primary-deep);
-    background: #e7f7f4;
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 4px 0 var(--primary-deep);
   }
   .gc-btn.on svg {
     transform: rotate(60deg);
   }
   .gc-btn:focus-visible {
     outline: 3px solid var(--lilac);
-    outline-offset: -3px;
+    outline-offset: 3px;
   }
   .gc-panel {
     position: absolute;
@@ -977,34 +980,40 @@
     outline-offset: 2px;
   }
   @media (max-width: 899px) {
-    /* Phones: a slimmer pill tucked in the top-right corner; settings drop down below it. */
+    /* Phones: just the settings button in the top-right corner. Zoom and reset move into
+       its menu (pinch zoom works too), and the menu drops down below the button. */
     .globe-controls {
       top: calc(var(--header-h) + 54px);
       right: 10px;
       transform: none;
       z-index: 1;
     }
-    .gc-group {
-      border-radius: 14px;
-      box-shadow:
-        0 3px 0 var(--card-depth),
-        0 8px 18px rgba(70, 90, 120, 0.12);
+    .gc-view-btns {
+      display: none;
     }
     .gc-btn {
-      width: 40px;
-      height: 40px;
-    }
-    .gc-btn svg {
-      width: 18px;
-      height: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
     }
     .gc-panel {
       right: 0;
       top: calc(100% + 10px);
       width: min(290px, calc(100vw - 20px));
     }
-    /* A tall card (results) may cover the pill rather than the pill covering the card's
-       text; an open settings menu always comes to the front. */
+    .gc-panel-view {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 2px 2px 14px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #f3f5f8;
+    }
+    .gc-panel-view .gc-btn {
+      width: 100%;
+    }
+    /* A tall card (results) may cover the button rather than the button covering the
+       card's text; an open settings menu always comes to the front. */
     .globe-controls:has(.gc-btn.on) {
       z-index: 4;
     }

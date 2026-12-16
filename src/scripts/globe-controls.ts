@@ -37,15 +37,19 @@ export function initGlobeControls(globe: GameGlobe): void {
   };
   apply();
 
+  // Zoom and reset: their own buttons on wide screens; on phones they live inside the
+  // settings menu, so only one button sits on the globe.
+  const viewButtons = `
+    <button class="gc-btn" data-act="in" type="button" aria-label="Zoom in" title="Zoom in">${ICON.plus}</button>
+    <button class="gc-btn" data-act="out" type="button" aria-label="Zoom out" title="Zoom out">${ICON.minus}</button>
+    <button class="gc-btn" data-act="home" type="button" aria-label="Reset view" title="Reset view">${ICON.reset}</button>`;
+
   root.innerHTML = `
-    <div class="gc-group">
-      <button class="gc-btn" data-act="in" type="button" aria-label="Zoom in" title="Zoom in">${ICON.plus}</button>
-      <button class="gc-btn" data-act="out" type="button" aria-label="Zoom out" title="Zoom out">${ICON.minus}</button>
-      <button class="gc-btn" data-act="home" type="button" aria-label="Reset view" title="Reset view">${ICON.reset}</button>
-      <button class="gc-btn" data-act="settings" type="button" aria-label="Globe settings" title="Settings"
-        aria-expanded="false" aria-controls="gc-panel">${ICON.gear}</button>
-    </div>
+    <div class="gc-view-btns">${viewButtons}</div>
+    <button class="gc-btn" data-act="settings" type="button" aria-label="Globe settings" title="Settings"
+      aria-expanded="false" aria-controls="gc-panel">${ICON.gear}</button>
     <div class="gc-panel" id="gc-panel" role="dialog" aria-label="Globe settings" hidden>
+      <div class="gc-panel-view">${viewButtons}</div>
       <h3>Globe settings</h3>
       ${TOGGLES.map(
         (t) => `<label class="gc-row" title="${t.hint}">
