@@ -56,10 +56,10 @@ JetPunk/Sporcle style: **exact match only**, against curated accepted names. Cas
 src/pages/index.astro          home = the full-screen game (Base with `app`: no footer)
 src/pages/how-to-play.astro    rules
 src/pages/about.astro          about, credits, author
-src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, nav, mute button), footer
+src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, nav, settings slot on the game page), footer
 src/components/DailyGame.astro game shell markup + ALL game CSS
 src/scripts/daily-game.ts      game controller: rounds, scoring, saving, renders the answer card
-src/scripts/globe-controls.ts  globe buttons (zoom, reset view, settings menu)
+src/scripts/globe-controls.ts  header settings menu, floating zoom/reset buttons (desktop)
 src/lib/globe.ts               the three.js globe (GameGlobe class)
 src/lib/globe-mesh.ts          builds land mesh + border lines (runs in globe-worker.ts)
 src/lib/globe-coords.ts        lat/lng <-> xyz, globe radius constants
@@ -89,7 +89,7 @@ Hand-written three.js, not globe.gl (that was replaced because it was laggy).
   - `fitAltitude`/`overviewAltitude` make the whole globe fit narrow phone screens.
   - `resize()` keeps the globe clear of the answer card and the HUD.
 - **Idle spin:** only between rounds, if the setting is on. Any touch pauses it for 3 s.
-- **Settings** (⚙ menu, saved): tiny-country indicators (off by default), borders, idle spin. Sound is only the 🔊 button in the header.
+- **Settings** (⚙ button in the header, game page only, saved): sound, tiny-country indicators (off by default), borders, idle spin.
 
 ## Design
 
@@ -108,7 +108,7 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
   - Inputs ≥16px (stops iOS zooming).
   - No page zoom or long-press selection on the game.
   - Tap targets ≥40px.
-  - The phone ⚙ menu also holds zoom and reset.
+  - Phones have no floating globe buttons: pinch to zoom, and reset is in the ⚙ menu.
 - **Sounds** are synthesized with Web Audio (`sound.ts`); there are no audio files.
 
 ## Never change (it would break live data)

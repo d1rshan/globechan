@@ -93,19 +93,3 @@ export const sfx = {
     [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(f, 0.36, 0.9, { vol: 0.06, type: 'triangle' }));
   },
 };
-
-/** Wires the header's sound on/off button. */
-export function bindSoundToggle(btn: HTMLButtonElement): void {
-  const paint = () => {
-    const m = isMuted();
-    btn.setAttribute('aria-pressed', String(!m));
-    btn.title = m ? 'Sound off' : 'Sound on';
-  };
-  paint();
-  window.addEventListener('geo-sound', paint);
-  btn.addEventListener('click', () => {
-    setMuted(!isMuted());
-    paint();
-    sfx.tap();
-  });
-}

@@ -1,13 +1,13 @@
 /**
- * Floating globe buttons (zoom in / out, reset view) and the settings popover
- * (tiny-country indicators, borders, idle spin). Sound has its own button in the header.
+ * The header's settings menu (sound, tiny-country indicators, borders, idle spin, reset view)
+ * and, on wide screens, the floating zoom / reset buttons.
  */
 import type { GameGlobe } from '../lib/globe';
 import { loadSettings, saveSettings, type Settings } from '../lib/settings';
-import { sfx } from '../lib/sound';
+import { isMuted, setMuted, sfx } from '../lib/sound';
 
 const TOGGLES: { key: keyof Settings; label: string; hint: string }[] = [
-  { key: 'dots', label: 'Tiny-country indicators', hint: 'Mark very small countries with a dot' },
+  { key: 'dots', label: 'Tiny-country dots', hint: 'Mark very small countries with a dot' },
   { key: 'borders', label: 'Borders', hint: 'White lines between countries' },
   { key: 'spin', label: 'Idle spin', hint: 'Slowly turn the globe when you’re not playing' },
 ];
@@ -17,6 +17,11 @@ const svg = (d: string) =>
   `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  sound: svg('<path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>'),
+  // A ringed dot, like the marker on a tiny country.
+  dots: svg('<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8.5"/>'),
+  borders: svg('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/>'),
+  spin: svg('<circle cx="12" cy="12" r="6"/><path d="M3 15c-2 3 4 3 10 .5S23 8 21 7"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   minus: svg('<path d="M5 12h14"/>'),
   // Counter-clockwise arrow: "reset the view".
@@ -28,7 +33,8 @@ const ICON = {
 
 export function initGlobeControls(globe: GameGlobe): void {
   const root = document.getElementById('globe-controls');
-  if (!root) return;
+  const menu = document.getElementById('settings');
+  if (!root || !menu) return;
   const settings = loadSettings();
   const apply = () => {
     globe.setDotsVisible(settings.dots);
@@ -37,66 +43,74 @@ export function initGlobeControls(globe: GameGlobe): void {
   };
   apply();
 
-  // Zoom and reset: their own buttons on wide screens; on phones they live inside the
-  // settings menu, so only one button sits on the globe.
-  const viewButtons = `
+  // Zoom and reset float over the globe on wide screens only: phones pinch to zoom,
+  // and have reset in the menu.
+  root.innerHTML = `
     <button class="gc-btn" data-act="in" type="button" aria-label="Zoom in" title="Zoom in">${ICON.plus}</button>
     <button class="gc-btn" data-act="out" type="button" aria-label="Zoom out" title="Zoom out">${ICON.minus}</button>
     <button class="gc-btn" data-act="home" type="button" aria-label="Reset view" title="Reset view">${ICON.reset}</button>`;
 
-  root.innerHTML = `
-    <div class="gc-view-btns">${viewButtons}</div>
-    <button class="gc-btn" data-act="settings" type="button" aria-label="Globe settings" title="Settings"
+  const tile = (icon: keyof typeof ICON) => `<span class="gc-icon ${icon}">${ICON[icon]}</span>`;
+  const row = (key: keyof Settings | 'sound', label: string, hint: string) =>
+    `<label class="gc-row" title="${hint}">
+      ${tile(key)}
+      <span>${label}</span>
+      <input type="checkbox" role="switch" data-key="${key}" />
+      <i class="switch" aria-hidden="true"></i>
+    </label>`;
+  menu.innerHTML = `
+    <button class="settings-toggle" type="button" aria-label="Settings" title="Settings"
       aria-expanded="false" aria-controls="gc-panel">${ICON.gear}</button>
-    <div class="gc-panel" id="gc-panel" role="dialog" aria-label="Globe settings" hidden>
-      <div class="gc-panel-view">${viewButtons}</div>
-      <h3>Globe settings</h3>
-      ${TOGGLES.map(
-        (t) => `<label class="gc-row" title="${t.hint}">
-          <span><b>${t.label}</b><small>${t.hint}</small></span>
-          <input type="checkbox" role="switch" data-key="${t.key}" />
-          <i class="switch" aria-hidden="true"></i>
-        </label>`
-      ).join('')}
+    <div class="gc-panel" id="gc-panel" role="dialog" aria-label="Settings" hidden>
+      ${row('sound', 'Sounds', 'Sound effects')}
+      ${TOGGLES.map((t) => row(t.key, t.label, t.hint)).join('')}
+      <button class="gc-row gc-reset" data-act="home" type="button">${tile('reset')} Reset view</button>
     </div>`;
 
-  const panel = root.querySelector<HTMLElement>('.gc-panel')!;
-  const gear = root.querySelector<HTMLButtonElement>('[data-act="settings"]')!;
-  const boxes = [...root.querySelectorAll<HTMLInputElement>('input[data-key]')];
-  const paint = () => {
-    for (const b of boxes) b.checked = settings[b.dataset.key as keyof Settings];
-  };
-  paint();
+  const panel = menu.querySelector<HTMLElement>('.gc-panel')!;
+  const gear = menu.querySelector<HTMLButtonElement>('.settings-toggle')!;
+  const boxes = [...menu.querySelectorAll<HTMLInputElement>('input[data-key]')];
+  for (const b of boxes) {
+    const key = b.dataset.key as keyof Settings | 'sound';
+    b.checked = key === 'sound' ? !isMuted() : settings[key];
+    b.addEventListener('change', () => {
+      if (key === 'sound') setMuted(!b.checked);
+      else {
+        settings[key] = b.checked;
+        saveSettings(settings);
+        apply();
+      }
+      sfx.tap();
+    });
+  }
 
   const open = (on: boolean) => {
     panel.hidden = !on;
     gear.setAttribute('aria-expanded', String(on));
     gear.classList.toggle('on', on);
   };
-
-  root.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-act]');
-    if (!btn) return;
+  gear.addEventListener('click', () => {
     sfx.tap();
-    const act = btn.dataset.act;
-    if (act === 'in') globe.zoomBy(0.72);
-    else if (act === 'out') globe.zoomBy(1.38);
-    else if (act === 'home') globe.recenter();
-    else if (act === 'settings') open(gear.getAttribute('aria-expanded') !== 'true');
+    open(gear.getAttribute('aria-expanded') !== 'true');
   });
 
-  for (const b of boxes) {
-    b.addEventListener('change', () => {
-      settings[b.dataset.key as keyof Settings] = b.checked;
-      saveSettings(settings);
-      apply();
-      sfx.tap();
-    });
-  }
+  const act = (e: Event) => {
+    const name = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-act]')?.dataset.act;
+    if (!name) return;
+    sfx.tap();
+    if (name === 'in') globe.zoomBy(0.72);
+    else if (name === 'out') globe.zoomBy(1.38);
+    else {
+      globe.recenter();
+      open(false);
+    }
+  };
+  root.addEventListener('click', act);
+  panel.addEventListener('click', act);
 
   // Close the popover on outside click or Escape.
   document.addEventListener('pointerdown', (e) => {
-    if (!panel.hidden && !root.contains(e.target as Node)) open(false);
+    if (!panel.hidden && !menu.contains(e.target as Node)) open(false);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !panel.hidden) {

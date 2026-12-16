@@ -135,7 +135,7 @@ h3,
   background: rgba(255, 255, 255, 0.8);
   box-shadow: 0 3px 0 var(--card-depth);
 }
-/* Small screens: tighter header so the logo, three links and the sound button
+/* Small screens: tighter header so the logo, three links and the settings button
    always fit on one line (checked down to 320px wide). */
 @media (max-width: 560px) {
   .site-header {
@@ -173,20 +173,27 @@ h3,
     width: 26px;
     height: 26px;
   }
-  .sound-toggle {
+  .settings,
+  .settings-toggle {
+    min-width: 32px;
     width: 32px;
     height: 32px;
+  }
+  .settings {
     margin-left: 2px;
   }
 }
 
-.sound-toggle {
+.settings {
+  margin-left: 4px;
+  height: 36px;
+}
+.settings-toggle {
   appearance: none;
   border: 0;
   cursor: pointer;
   width: 36px;
   height: 36px;
-  margin-left: 4px;
   border-radius: 50%;
   /* iOS tints button text blue by default; the icon follows this colour */
   color: var(--ink);
@@ -197,27 +204,16 @@ h3,
   box-shadow: 0 3px 0 var(--card-depth);
   transition: transform 0.15s var(--spring);
 }
-/* an SVG, not an emoji, so it looks the same on every device */
-.sound-toggle svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.sound-toggle .speaker {
-  fill: currentColor;
-}
-.sound-toggle[aria-pressed='true'] .off,
-.sound-toggle[aria-pressed='false'] .on {
-  display: none;
-}
-.sound-toggle:hover {
+.settings-toggle:hover {
   transform: translateY(-2px);
 }
-.sound-toggle:active {
+.settings-toggle:active {
   transform: translateY(2px);
   box-shadow: none;
+}
+.settings-toggle.on {
+  color: #fff;
+  background: var(--primary);
 }
 
 .site-footer {
