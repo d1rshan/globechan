@@ -47,7 +47,7 @@ JetPunk/Sporcle style: **exact match only**, against curated accepted names. Cas
 - **No fuzzy matching.** No typo correction and no completing partial names. This is deliberate; don't add it back.
 - **Accepted names:** `aliases` in countries.json, plus `EXTRA_ALIASES` in countries.ts. Add real alternative names and abbreviations only, never misspellings.
 - **Ambiguous names are rejected:** "korea", "congo" and "dr" (the `AMBIGUOUS` set).
-- **Places that are never answers** (Greenland, Puerto Rico…) return `kind: 'other'`, and the game says "{name} isn't in this game".
+- **Places that are never answers** (Greenland, Puerto Rico…) return `kind: 'other'`; like unknown names, the input just shakes.
 - **Each alias belongs to one country only.** `buildIndex` throws on a clash, and a test checks it.
 
 ## Code map

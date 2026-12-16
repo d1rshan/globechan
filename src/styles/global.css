@@ -177,7 +177,6 @@ h3,
     width: 32px;
     height: 32px;
     margin-left: 2px;
-    font-size: 0.9rem;
   }
 }
 
@@ -189,10 +188,29 @@ h3,
   height: 36px;
   margin-left: 4px;
   border-radius: 50%;
-  font-size: 1rem;
+  /* iOS tints button text blue by default; the icon follows this colour */
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
   background: rgba(255, 255, 255, 0.85);
   box-shadow: 0 3px 0 var(--card-depth);
   transition: transform 0.15s var(--spring);
+}
+/* an SVG, not an emoji, so it looks the same on every device */
+.sound-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound-toggle .speaker {
+  fill: currentColor;
+}
+.sound-toggle[aria-pressed='true'] .off,
+.sound-toggle[aria-pressed='false'] .on {
+  display: none;
 }
 .sound-toggle:hover {
   transform: translateY(-2px);

@@ -98,7 +98,6 @@ export const sfx = {
 export function bindSoundToggle(btn: HTMLButtonElement): void {
   const paint = () => {
     const m = isMuted();
-    btn.textContent = m ? '🔇' : '🔊';
     btn.setAttribute('aria-pressed', String(!m));
     btn.title = m ? 'Sound off' : 'Sound on';
   };

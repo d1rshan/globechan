@@ -195,7 +195,7 @@ function showIntro(): void {
       <li><span aria-hidden="true">📍</span> <b>Rounds 4–5:</b> find a country on the globe</li>
       <li><span aria-hidden="true">✨</span> <b>Be quick:</b> up to +${SPEED_BONUS_MAX} bonus</li>
     </ul>
-    <div class="row"><button class="btn" id="start" disabled>Waking up the globe…</button></div>`);
+    <div class="row"><button class="btn" id="start" disabled>Loading…</button></div>`);
   const btn = $<HTMLButtonElement>('start');
   globeReady.then((g) => {
     g?.setIdle(true);
@@ -300,7 +300,6 @@ function nameRound(round: Round): void {
       <button class="btn enter" id="submit" type="submit">Enter ↵</button>
     </form>
     <div class="wrong-guesses" id="wrong"></div>
-    <p class="muted feedback" id="feedback"></p>
     ${meterHtml()}
     <div class="foot">
       <div class="tries" id="tries">${hearts(0)}</div>
@@ -309,17 +308,13 @@ function nameRound(round: Round): void {
   startClock(FLY_MS);
 
   const input = $<HTMLInputElement>('answer');
-  const feedback = $('feedback');
   const form = $('answer-form');
   // On touch screens, opening the keyboard straight away would hide the highlighted country.
   if (!isTouch()) input.focus({ preventScroll: true });
 
-  const say = (html: string) => (feedback.innerHTML = html);
-
   const guess = (c: CountryMeta) => {
     if (wrong.includes(c)) {
       sfx.hm();
-      say(`Already tried ${esc(c.name)}`);
       shake(form);
       return;
     }
@@ -332,7 +327,6 @@ function nameRound(round: Round): void {
     if (left <= 0) return finishName(round, 0);
     shake(form);
     sfx.wrong();
-    say(`<span class="bad">Not ${esc(c.name)}</span>`);
     input.value = '';
     if (!isTouch()) input.focus();
   };
@@ -342,14 +336,12 @@ function nameRound(round: Round): void {
     const typed = raw.trim();
     if (!typed) {
       shake(form);
-      say('Type a country first');
       return;
     }
     const r = checkAnswer(typed);
     if (r.kind === 'country') return guess(r.country);
     shake(form);
     sfx.hm();
-    say(r.kind === 'other' ? `${esc(r.country.name)} isn’t in this game` : 'Not a country 🤔');
   };
 
   form.addEventListener('submit', (e) => {
@@ -491,7 +483,7 @@ function showRoundResult(round: Round, res: RoundResult, headline: string): void
       <tr><td>Speed bonus ✨</td><td>+${fmt(res.speedBonus)}</td></tr>
       <tr class="total"><td>Round score</td><td>${fmt(res.points)} <span class="muted">/ ${fmt(MAX_ROUND_POINTS)}</span></td></tr>
     </table>
-    <div class="row"><button class="btn" id="next">${last ? 'See my results 🎁' : 'Next round →'}</button></div>`);
+    <div class="row"><button class="btn" id="next">${last ? 'See my results' : 'Next round →'}</button></div>`);
   const next = $<HTMLButtonElement>('next');
   next.focus({ preventScroll: true });
   next.addEventListener('click', () => (last ? finishGame() : beginRound(round.index + 1)));
@@ -557,7 +549,7 @@ function showFinal(rec: DayRecord, celebrate = false): void {
         <span>Next puzzle</span>
         <b id="countdown">--:--:--</b>
       </div>
-      <button class="btn" id="share">Share 📤</button>
+      <button class="btn" id="share" aria-live="polite">Share</button>
     </div>
     <div class="toast" id="toast" role="status"></div>`);
   countUp($('final-score'), 0, rec.total, 1100);
@@ -577,19 +569,17 @@ function showFinal(rec: DayRecord, celebrate = false): void {
   runCountdown();
 }
 
+let copiedTimer = 0;
+
 async function shareResult(text: string): Promise<void> {
   const toast = $('toast');
-  if (isTouch() && navigator.share) {
-    try {
-      await navigator.share({ text });
-      return;
-    } catch (e) {
-      if ((e as DOMException).name === 'AbortError') return;
-    }
-  }
   try {
     await navigator.clipboard.writeText(text);
-    toast.textContent = 'Copied! 🏆';
+    toast.textContent = '';
+    const btn = $('share');
+    btn.textContent = 'Copied ✓';
+    clearTimeout(copiedTimer);
+    copiedTimer = window.setTimeout(() => (btn.textContent = 'Share'), 2000);
   } catch {
     toast.innerHTML = `<textarea readonly rows="6">${esc(text)}</textarea>`;
     toast.querySelector('textarea')?.select();
