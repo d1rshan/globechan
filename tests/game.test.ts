@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { feature as topoFeature } from 'topojson-client';
 import type { Feature, FeatureCollection } from 'geojson';
 import { addDays, getPuzzle, puzzleNumber } from '../src/lib/daily';
-import { POOL, autocorrect, resolveAnswer } from '../src/lib/countries';
+import { ALIAS_INDEX, POOL, buildIndex, checkAnswer, normalizeName, resolveAnswer } from '../src/lib/countries';
 import { findBase, scoreFind, scoreName, MAX_ROUND_POINTS } from '../src/lib/scoring';
 import { distanceToFeatureKm, haversineKm } from '../src/lib/geo';
 import { computeStats, recordDay, type SaveData } from '../src/lib/storage';
@@ -55,38 +55,90 @@ describe('answers', () => {
     expect(resolveAnswer('the gambia')?.id).toBe('GMB');
     expect(resolveAnswer('gambia')?.id).toBe('GMB');
     expect(resolveAnswer('DRC')?.id).toBe('COD');
-    expect(resolveAnswer('Congo')?.id).toBe('COG');
+    expect(resolveAnswer('Congo')).toBeNull(); // could be either Congo
+    expect(resolveAnswer('Republic of the Congo')?.id).toBe('COG');
+    expect(resolveAnswer('Congo-Brazzaville')?.id).toBe('COG');
+    expect(resolveAnswer('Congo-Kinshasa')?.id).toBe('COD');
     expect(resolveAnswer('usa')?.id).toBe('USA');
     expect(resolveAnswer('Atlantis')).toBeNull();
   });
-  it('autocorrects typos and unfinished names on enter', () => {
-    const id = (s: string) => {
-      const r = autocorrect(s);
-      return r.kind === 'country' ? r.country.id : r.kind;
-    };
-    expect(id('France')).toBe('FRA');
-    expect(id('frnace')).toBe('FRA');
-    expect(id('germna')).toBe('DEU');
-    expect(id('germn')).toBe('DEU');
-    expect(id('switz')).toBe('CHE');
-    expect(id('austrlia')).toBe('AUS');
-    expect(id('brazl')).toBe('BRA');
-    expect(id('kazakstan')).toBe('KAZ');
-    expect(id('phillipines')).toBe('PHL');
-    expect(id('new zeeland')).toBe('NZL');
-    expect(id('the gambia')).toBe('GMB');
-    expect(id('qwertyuiop')).toBe('none');
-    expect(id('x')).toBe('none');
+
+  const id = (s: string) => {
+    const r = checkAnswer(s);
+    return r.kind === 'none' ? 'none' : r.kind === 'other' ? `other:${r.country.id}` : r.country.id;
+  };
+
+  it('accepts exact names and curated aliases', () => {
+    const cases: [string, string][] = [
+      ['France', 'FRA'],
+      ['uk', 'GBR'],
+      ['usa', 'USA'],
+      ['us', 'USA'],
+      ['ivory coast', 'CIV'],
+      ["cote d'ivoire", 'CIV'],
+      ['czech republic', 'CZE'],
+      ['czech', 'CZE'],
+      ['burma', 'MMR'],
+      ['holland', 'NLD'],
+      ['the netherlands', 'NLD'],
+      ['the gambia', 'GMB'],
+      ['gambia', 'GMB'],
+      ['drc', 'COD'],
+      ['dr congo', 'COD'],
+      ['uae', 'ARE'],
+      ['st lucia', 'LCA'],
+      ['St. Kitts', 'KNA'],
+      ['saudi', 'SAU'],
+      ['guinea', 'GIN'],
+      ['niger', 'NER'],
+      ['dominica', 'DMA'],
+    ];
+    for (const [typed, want] of cases) expect(id(typed), typed).toBe(want);
   });
-  it('asks for more letters when a guess is ambiguous', () => {
-    const r = autocorrect('ira');
-    expect(r.kind).toBe('ambiguous');
-    if (r.kind === 'ambiguous') expect(r.options.map((c) => c.id).sort()).toEqual(['IRN', 'IRQ']);
-    expect(autocorrect('united').kind).toBe('ambiguous');
+
+  it('ignores capitals, accents, punctuation and spacing', () => {
+    expect(id('CÔTE D’IVOIRE')).toBe('CIV');
+    expect(id('  united   states  ')).toBe('USA');
+    expect(id('São Tomé & Príncipe')).toBe('STP');
+    expect(id('Guinea-Bissau')).toBe('GNB');
   });
+
+  it('never fixes typos or finishes names', () => {
+    for (const s of ['frnace', 'fin', 'switz', 'germn', 'kazakstan', 'austrlia', 'qwertyuiop', 'x', '']) {
+      expect(id(s), s).toBe('none');
+    }
+  });
+
+  it('does not accept short forms that could mean two countries', () => {
+    expect(id('korea')).toBe('none');
+    expect(id('congo')).toBe('none');
+    expect(id('the congo')).toBe('none');
+    expect(id('dr')).toBe('none');
+    expect(id('south korea')).toBe('KOR');
+    expect(id('north korea')).toBe('PRK');
+  });
+
   it('recognises places that are never the answer', () => {
-    const r = autocorrect('greenland');
-    expect(r.kind).toBe('other');
+    expect(id('greenland')).toBe('other:GRL');
+    expect(id('Puerto Rico')).toBe('other:PRI');
+  });
+
+  it('maps every alias to exactly one pool country', () => {
+    // Building the index throws on a clash, so importing it already checks this; double-check here.
+    const owners = new Map<string, Set<string>>();
+    for (const c of POOL) {
+      for (const a of [c.name, ...c.aliases].map(normalizeName)) {
+        if (!ALIAS_INDEX.has(a)) continue; // dropped as ambiguous
+        owners.set(a, (owners.get(a) ?? new Set()).add(c.id));
+      }
+    }
+    for (const [a, ids] of owners) expect([...ids], a).toHaveLength(1);
+    for (const [a, c] of ALIAS_INDEX) expect(c.inPool, a).toBe(true);
+    // A clash between two countries throws.
+    const [a, b] = POOL;
+    expect(() => buildIndex([a, b], { [b.id]: [a.name] })).toThrow(/alias of both/);
+    // Every pool country can be answered by its own display name.
+    for (const c of POOL) expect(resolveAnswer(c.name)?.id, c.name).toBe(c.id);
   });
 });
 

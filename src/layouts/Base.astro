@@ -2,6 +2,7 @@
 import '@fontsource-variable/nunito';
 import '@fontsource-variable/fredoka';
 import '../styles/global.css';
+import GithubIcon from '../components/GithubIcon.astro';
 
 interface Props {
   title: string;
@@ -23,7 +24,10 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -64,8 +68,9 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
       !app && (
         <footer class="site-footer">
           <p>
-            Made with ☕ and a tiny globe. Borders from <a href="https://www.naturalearthdata.com/">Natural Earth</a>{' '}
-            (public domain), drawn with <a href="https://threejs.org">three.js</a>.
+            Made with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by <a href="https://github.com/d1rshan">d1rshan</a>
+            {' · '}
+            <a href="https://github.com/d1rshan/globie"><GithubIcon />d1rshan/globie</a>
           </p>
         </footer>
       )

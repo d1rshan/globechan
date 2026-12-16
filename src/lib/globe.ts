@@ -45,6 +45,7 @@ import { feature as topoFeature, neighbors } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import { geoBounds, geoContains } from 'd3-geo';
 import { COUNTRIES, type CountryMeta } from './countries';
+import { loadSettings } from './settings';
 import { LAND_TOP, R, toLatLng, toXYZ, type LandBuffers } from './globe-coords';
 
 // Colours are authored as sRGB hex and used as-is: no physically-based conversion.
@@ -344,11 +345,19 @@ export class GameGlobe {
 
   private tween: Tween | null = null;
   private borders: LineSegments;
-  /** Where "re-center" goes: the last place the game flew the camera to. */
-  private home = { lat: 20, lng: 10, altitude: 2.5 };
-  /** The player's "spin when idle" setting, and whether the game currently wants spin. */
+  /** Where "re-center" goes: the last place the game flew the camera to.
+   *  A NaN altitude means "the whole-globe overview", recomputed for the current screen. */
+  private home = { lat: 20, lng: 10, altitude: NaN };
+  /** Camera distance at which the whole globe fits the visible area (see resize()). */
+  private fitDist = R * 3.5;
+  /** How much narrower the visible area is than a typical desktop view (>= 1). */
+  private narrowness = 1;
+  /** The player's "Idle spin" setting. */
   private spinAllowed = true;
-  private spinWanted = true;
+  /** Set by the game: true between rounds (intro, results), when the globe may spin. */
+  private idleMode = true;
+  /** Any touch, drag, zoom or flight pauses the idle spin until this time. */
+  private resumeAt = 0;
   private introStart = -1;
   private time = 0;
   private last = 0;
@@ -462,6 +471,11 @@ export class GameGlobe {
     this.small.forEach((_, i) => this.dots.setColorAt(i, c.set(PALETTE.dot)));
     this.dots.frustumCulled = false;
     this.root.add(this.dots);
+    // Apply saved settings before the first frame, so hidden dots never flash on load.
+    const saved = loadSettings();
+    this.dots.visible = saved.dots;
+    this.borders.visible = saved.borders;
+    this.spinAllowed = saved.spin;
 
     this.ringMat = new ShaderMaterial({
       ...ringShader,
@@ -480,19 +494,21 @@ export class GameGlobe {
     controls.minDistance = R * 1.45;
     controls.maxDistance = R * 4.2;
     controls.zoomSpeed = 0.8;
-    controls.autoRotate = true;
+    controls.autoRotate = false; // driven by the frame loop, see loop()
     controls.autoRotateSpeed = 0.6;
     controls.addEventListener('start', () => {
       this.tween = null;
-      this.autoRotate(false);
+      this.pauseSpin();
     });
+    controls.addEventListener('end', () => this.pauseSpin());
     controls.addEventListener('change', () => (this.dirty = true));
     this.controls = controls;
-    this.setCamera(20, 10, 2.5);
 
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
     this.resize();
+    // Start on the whole-globe overview, sized so it fits this screen.
+    this.setCamera(this.home.lat, this.home.lng, this.overviewAltitude());
     this.bindPointer();
     this.recomputeTargets();
     this.updateDots();
@@ -525,6 +541,10 @@ export class GameGlobe {
       if (t >= 1) this.introStart = -1;
       active = true;
     }
+
+    // Idle spin: only between rounds, only if the player allows it, and never while
+    // they are touching the globe or within a few seconds of their last interaction.
+    this.controls.autoRotate = this.idleMode && this.spinAllowed && now >= this.resumeAt && !this.tween && !this.down;
 
     if (this.tween) {
       this.stepTween(now);
@@ -654,13 +674,47 @@ export class GameGlobe {
     if (!r.width || !r.height) return;
     this.size = { w: r.width, h: r.height };
     this.renderer.setSize(r.width, r.height, false);
-    this.camera.aspect = r.width / r.height;
-    // Keep the globe clear of the answer card: on the left on wide screens and along
-    // the bottom on narrow ones (see DailyGame.astro).
-    const [ox, oy] = r.width >= 900 ? [Math.min(210, r.width * 0.14), 0] : [0, -Math.round(r.height * 0.17)];
-    this.camera.setViewOffset(r.width, r.height, -ox, -oy, r.width, r.height);
+    const w = r.width;
+    const h = r.height;
+    this.camera.aspect = w / h;
+    // Keep the globe clear of the answer card (on the left on wide screens, along the
+    // bottom on narrow ones, see DailyGame.astro) and of the header + HUD at the top.
+    // The globe is centred in the band that is left over.
+    const wide = w >= 900;
+    const top = wide ? 64 : 112; // header (+ HUD on phones; on desktop the HUD sits in the header row)
+    const bottom = wide ? h : h * 0.7; // phones: the card covers roughly the bottom 30%
+    const ox = wide ? Math.min(210, w * 0.14) : 0;
+    const oy = wide ? 0 : Math.round((top + bottom) / 2 - h / 2);
+    this.camera.setViewOffset(w, h, -ox, -oy, w, h);
     this.camera.updateProjectionMatrix();
+
+    // Distance at which the whole globe fits that band, with a small margin. The FOV is
+    // vertical, so on a tall, narrow phone the width is usually the limit.
+    const halfW = wide ? w / 2 - ox : w / 2;
+    const halfH = wide ? h / 2 - top : (bottom - top) / 2;
+    const tanHalf = Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
+    const k = (Math.min(halfW, halfH) * tanHalf) / (h / 2); // tan of the usable half-angle
+    const margin = wide ? 1.03 : 1.08;
+    this.fitDist = R / Math.sin(Math.atan(k / margin));
+    this.controls.maxDistance = Math.max(R * 4.2, this.fitDist * 1.05);
+    // A desktop-sized view has k of about 0.3; narrower views pull round cameras back.
+    this.narrowness = clamp(0.3 / k, 1, 1.8);
     this.dirty = true;
+  }
+
+  /** Altitude (in globe radii above the surface) at which the whole globe is visible. */
+  fitAltitude(): number {
+    return this.fitDist / R - 1;
+  }
+
+  /** Altitude for whole-globe views: never closer than `min`, and always fits the screen. */
+  overviewAltitude(min = 2.4): number {
+    return Math.max(min, this.fitAltitude());
+  }
+
+  /** Scale a country-framing altitude so a narrow (phone) view shows as much as a desktop one. */
+  frameScale(): number {
+    return this.narrowness;
   }
 
   // --- camera ----------------------------------------------------------------
@@ -678,6 +732,7 @@ export class GameGlobe {
 
   flyTo(lat: number, lng: number, altitude: number, ms = 1200, setHome = true): void {
     if (setHome) this.home = { lat, lng, altitude };
+    this.pauseSpin();
     const from = this.pointOfView();
     let dLng = lng - from.lng;
     if (dLng > 180) dLng -= 360;
@@ -708,9 +763,21 @@ export class GameGlobe {
     }
   }
 
-  autoRotate(on: boolean): void {
-    this.spinWanted = on;
-    this.controls.autoRotate = on && this.spinAllowed;
+  /** Fly to a whole-globe view; "re-center" then returns to the overview for the current screen size. */
+  flyToOverview(lat: number, lng: number, ms = 1200): void {
+    this.flyTo(lat, lng, this.overviewAltitude(), ms, false);
+    this.home = { lat, lng, altitude: NaN };
+  }
+
+  /** The game says whether it is between rounds (the globe may idle-spin) or in one (never spins). */
+  setIdle(on: boolean): void {
+    this.idleMode = on;
+    this.dirty = true;
+  }
+
+  /** Pause the idle spin; it resumes by itself after a few quiet seconds. */
+  private pauseSpin(ms = 3000): void {
+    this.resumeAt = performance.now() + ms;
   }
 
   // --- player settings & buttons -------------------------------------------------
@@ -726,7 +793,8 @@ export class GameGlobe {
 
   /** Fly back to the current round's view (or the starting view). */
   recenter(): void {
-    this.flyTo(this.home.lat, this.home.lng, this.home.altitude, 900, false);
+    const alt = Number.isNaN(this.home.altitude) ? this.overviewAltitude() : this.home.altitude;
+    this.flyTo(this.home.lat, this.home.lng, alt, 900, false);
   }
 
   setDotsVisible(on: boolean): void {
@@ -741,7 +809,7 @@ export class GameGlobe {
 
   setSpinAllowed(on: boolean): void {
     this.spinAllowed = on;
-    this.controls.autoRotate = on && this.spinWanted;
+    this.dirty = true;
   }
 
   // --- public API --------------------------------------------------------------
@@ -858,12 +926,15 @@ export class GameGlobe {
     const cv = this.canvas;
     cv.addEventListener('pointerdown', (e) => {
       this.down = { x: e.clientX, y: e.clientY, t: performance.now() };
-      this.autoRotate(false);
+      this.pauseSpin();
       this.tween = null;
     });
+    cv.addEventListener('wheel', () => this.pauseSpin(), { passive: true });
+    cv.addEventListener('pointercancel', () => (this.down = null));
     cv.addEventListener('pointerup', (e) => {
       const d = this.down;
       this.down = null;
+      this.pauseSpin();
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7 || performance.now() - d.t > 700) return;
       this.handleTap(e);
     });

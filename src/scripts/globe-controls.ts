@@ -1,16 +1,15 @@
 /**
  * Floating globe buttons (zoom in / out, re-center) and the settings popover
- * (small-country dots, borders, idle spin, sound).
+ * (tiny-country indicators, borders, idle spin). Sound has its own button in the header.
  */
 import type { GameGlobe } from '../lib/globe';
 import { loadSettings, saveSettings, type Settings } from '../lib/settings';
-import { isMuted, setMuted, sfx } from '../lib/sound';
+import { sfx } from '../lib/sound';
 
-const TOGGLES: { key: keyof Settings | 'sound'; label: string; hint: string }[] = [
-  { key: 'dots', label: 'Tiny-country dots', hint: 'Mark very small countries with a dot' },
+const TOGGLES: { key: keyof Settings; label: string; hint: string }[] = [
+  { key: 'dots', label: 'Tiny-country indicators', hint: 'Mark very small countries with a dot' },
   { key: 'borders', label: 'Borders', hint: 'White lines between countries' },
   { key: 'spin', label: 'Idle spin', hint: 'Slowly turn the globe when you’re not playing' },
-  { key: 'sound', label: 'Sound effects', hint: 'Little clicks and chimes' },
 ];
 
 export function initGlobeControls(globe: GameGlobe): void {
@@ -45,13 +44,9 @@ export function initGlobeControls(globe: GameGlobe): void {
   const gear = root.querySelector<HTMLButtonElement>('[data-act="settings"]')!;
   const boxes = [...root.querySelectorAll<HTMLInputElement>('input[data-key]')];
   const paint = () => {
-    for (const b of boxes) {
-      const k = b.dataset.key as keyof Settings | 'sound';
-      b.checked = k === 'sound' ? !isMuted() : settings[k];
-    }
+    for (const b of boxes) b.checked = settings[b.dataset.key as keyof Settings];
   };
   paint();
-  window.addEventListener('geo-sound', paint);
 
   const open = (on: boolean) => {
     panel.hidden = !on;
@@ -72,13 +67,9 @@ export function initGlobeControls(globe: GameGlobe): void {
 
   for (const b of boxes) {
     b.addEventListener('change', () => {
-      const k = b.dataset.key as keyof Settings | 'sound';
-      if (k === 'sound') setMuted(!b.checked);
-      else {
-        settings[k] = b.checked;
-        saveSettings(settings);
-        apply();
-      }
+      settings[b.dataset.key as keyof Settings] = b.checked;
+      saveSettings(settings);
+      apply();
       sfx.tap();
     });
   }

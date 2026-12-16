@@ -75,11 +75,9 @@ export const sfx = {
   tap: () => tone(560, 0, 0.09, { to: 760, vol: 0.07, type: 'triangle' }),
   /** New round: gentle rising swoosh while the globe turns. */
   swoosh: () => tone(260, 0, 0.45, { to: 620, vol: 0.05, attack: 0.12 }),
-  /** Autocorrect fixed the spelling: two quick high blips. */
-  fix: () => notes([1175, 1568], 0.07, 0.09, { vol: 0.06 }),
   /** Placed a pin on the globe. */
   pin: () => tone(720, 0, 0.14, { to: 420, vol: 0.09, type: 'triangle' }),
-  /** Not a name we know / ambiguous: a neutral "hm?". */
+  /** Not a name we know: a neutral "hm?". */
   hm: () => notes([440, 392], 0.09, 0.12, { vol: 0.06, type: 'triangle' }),
   /** Wrong guess: a soft low "bonk". */
   wrong: () => tone(300, 0, 0.28, { to: 180, vol: 0.12, type: 'triangle' }),

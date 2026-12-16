@@ -9,7 +9,7 @@ export interface Settings {
 }
 
 const KEY = 'geo-game:settings';
-export const DEFAULTS: Settings = { dots: true, borders: true, spin: true };
+export const DEFAULTS: Settings = { dots: false, borders: true, spin: true };
 
 export function loadSettings(): Settings {
   try {

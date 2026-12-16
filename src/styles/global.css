@@ -34,6 +34,19 @@
   box-sizing: border-box;
 }
 
+/* No double-tap zoom anywhere (pinch zoom still works on the reading pages). */
+html {
+  touch-action: manipulation;
+}
+/* Game page: no pull-to-refresh or rubber-band bounce while dragging the globe, and
+   no page pinch-zoom from the header either. */
+body.app {
+  overscroll-behavior: none;
+}
+body.app .site-header {
+  touch-action: none;
+}
+
 html,
 body {
   margin: 0;
@@ -154,10 +167,16 @@ h3,
 }
 
 .site-footer {
-  padding: 28px 16px 40px;
+  padding: 24px 16px max(32px, env(safe-area-inset-bottom));
   color: var(--ink-soft);
   font-size: 0.85rem;
   text-align: center;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer .heart {
+  color: var(--coral);
 }
 
 /* --- reading pages -------------------------------------------------------- */

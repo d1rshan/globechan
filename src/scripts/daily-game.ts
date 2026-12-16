@@ -3,7 +3,7 @@
  * streak in localStorage, and renders the HUD and answer card.
  */
 import { getPuzzle, localDateKey, type Puzzle, type Round } from '../lib/daily';
-import { autocorrect, getCountry, type CountryMeta } from '../lib/countries';
+import { checkAnswer, getCountry, type CountryMeta } from '../lib/countries';
 import {
   MAX_ROUND_POINTS,
   NAME_ATTEMPTS,
@@ -23,8 +23,6 @@ import { sfx } from '../lib/sound';
 
 /** Camera flight before a round's clock starts. */
 const FLY_MS = 1100;
-/** How long the autocorrected name stays on screen before the guess is checked. */
-const FIX_MS = 520;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) =>
@@ -66,6 +64,8 @@ export function start(): void {
     .then((g) => {
       globe = g;
       import('./globe-controls').then((m) => m.initGlobeControls(g));
+      // A long press on a phone would otherwise open the context menu / callout over the globe.
+      $('globe').addEventListener('contextmenu', (e) => e.preventDefault());
       const loading = $('loading');
       loading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = () =>
         loading.remove();
@@ -190,15 +190,15 @@ function showIntro(): void {
   render(`
     <span class="kicker primary">🌍 Daily puzzle #${puzzle.number}</span>
     <h2>${resuming ? `Welcome back! Round ${results.length + 1} is waiting.` : 'Ready, explorer? 🧭'}</h2>
-    <p class="muted">${resuming ? 'Your progress is saved. Let’s pick up where you left off.' : 'Five countries are hiding on the globe today. Can you spot them all?'}</p>
     <ul class="rules">
-      <li><span class="ico">🔍</span><span><b>Rounds 1–3:</b> a country lights up in orange. Type its name!</span></li>
-      <li><span class="ico">📍</span><span><b>Rounds 4–5:</b> we say a name, you tap it on the globe.</span></li>
-      <li><span class="ico">✨</span><span><b>Be quick:</b> fast answers earn up to +${SPEED_BONUS_MAX} bonus points.</span></li>
+      <li><span aria-hidden="true">🔍</span> <b>Rounds 1–3:</b> name the orange country</li>
+      <li><span aria-hidden="true">📍</span> <b>Rounds 4–5:</b> find a country on the globe</li>
+      <li><span aria-hidden="true">✨</span> <b>Be quick:</b> up to +${SPEED_BONUS_MAX} bonus</li>
     </ul>
     <div class="row"><button class="btn" id="start" disabled>Waking up the globe…</button></div>`);
   const btn = $<HTMLButtonElement>('start');
   globeReady.then((g) => {
+    g?.setIdle(true);
     if (!g) {
       btn.textContent = 'Globe is sleepy 😴';
       return;
@@ -247,24 +247,24 @@ function tickMeter(): void {
   if (!label) return;
   label.textContent = `+${Math.round(SPEED_BONUS_MAX * speedFactor(elapsed()))}`;
 }
-const meterHtml = () => `
-  <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
-  <div class="meter-label"><span>✨ speed bonus</span><span id="meter-val">+${SPEED_BONUS_MAX}</span></div>`;
+const meterHtml = () => `<div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>`;
+const bonusHtml = () =>
+  `<span class="bonus" title="Speed bonus"><span aria-hidden="true">✨</span> <span id="meter-val">+${SPEED_BONUS_MAX}</span></span>`;
 
 function beginRound(i: number): void {
   if (!globe) return;
   const round = puzzle.rounds[i];
   resetGlobe();
-  globe.autoRotate(false);
+  globe.setIdle(false);
   sfx.swoosh();
   updateHud(i);
   if (round.mode === 'name') nameRound(round);
   else findRound(round);
 }
 
-/** Narrow screens show less of the globe, so pull the camera back a little. */
+/** Narrow screens show less of the globe, so the camera pulls back to match (see GameGlobe.frameScale). */
 function frameAltitude(areaKm2: number): number {
-  return cameraAltitudeFor(areaKm2) * (window.innerWidth < 600 ? 1.3 : 1);
+  return cameraAltitudeFor(areaKm2) * (globe?.frameScale() ?? 1);
 }
 
 function needsRing(c: CountryMeta): boolean {
@@ -295,17 +295,19 @@ function nameRound(round: Round): void {
         autocorrect="off" enterkeyhint="go" />
       <button class="btn enter" id="submit" type="submit">Enter ↵</button>
     </form>
-    <div class="tries" id="tries">${hearts(0)}<span>· typos are okay, we’ll fix them ✎</span></div>
     <div class="wrong-guesses" id="wrong"></div>
     <p class="muted feedback" id="feedback"></p>
     ${meterHtml()}
-    <div class="row"><button class="btn secondary" id="give-up" type="button">Reveal it</button></div>`);
+    <div class="foot">
+      <div class="tries" id="tries">${hearts(0)}</div>
+      ${bonusHtml()}
+      <button class="btn secondary small" id="give-up" type="button">Reveal it</button>
+    </div>`);
   startClock(FLY_MS);
 
   const input = $<HTMLInputElement>('answer');
   const feedback = $('feedback');
   const form = $('answer-form');
-  let busy = false;
   // On touch screens, opening the keyboard straight away would hide the highlighted country.
   if (!isTouch()) input.focus({ preventScroll: true });
 
@@ -314,7 +316,7 @@ function nameRound(round: Round): void {
   const guess = (c: CountryMeta) => {
     if (wrong.includes(c)) {
       sfx.hm();
-      say(`You already tried ${esc(c.name)} 😉`);
+      say(`Already tried ${esc(c.name)}`);
       shake(form);
       return;
     }
@@ -322,68 +324,29 @@ function nameRound(round: Round): void {
     wrong.push(c);
     g.setStates({ [target.id]: 'target', ...Object.fromEntries(wrong.map((w) => [w.id, 'wrong' as HighlightState])) });
     $('wrong').innerHTML = wrong.map((w) => `<span>${esc(w.name)}</span>`).join('');
-    $('tries').innerHTML = `${hearts(wrong.length)}<span>· ${NAME_ATTEMPTS - wrong.length} left</span>`;
+    $('tries').innerHTML = `${hearts(wrong.length)}<span>${NAME_ATTEMPTS - wrong.length} left</span>`;
     const left = NAME_ATTEMPTS - wrong.length;
     if (left <= 0) return finishName(round, 0);
     shake(form);
     sfx.wrong();
-    say(`<span class="bad">Not ${esc(c.name)}!</span> ${pick(['So close… maybe?', 'Try again 💪', 'Keep looking 👀'])}`);
+    say(`<span class="bad">Not ${esc(c.name)}</span>`);
     input.value = '';
     if (!isTouch()) input.focus();
   };
 
+  // Quiz-style: only exact accepted names count, and a name the game doesn't know never costs a try.
   const submit = (raw: string) => {
-    if (busy) return;
     const typed = raw.trim();
     if (!typed) {
       shake(form);
-      say('Type a country name first ✍️');
+      say('Type a country first');
       return;
     }
-    const r = autocorrect(typed);
-    if (r.kind === 'none') {
-      shake(form);
-      sfx.hm();
-      say(`Hmm, I don’t know “${esc(typed)}” 🤔 Try another spelling? <span class="tag">(no try used)</span>`);
-      return;
-    }
-    if (r.kind === 'other') {
-      shake(form);
-      sfx.hm();
-      say(`${esc(r.country.name)} is a real place, but it isn’t one of the 195 countries in this game. <span class="tag">(no try used)</span>`);
-      return;
-    }
-    if (r.kind === 'ambiguous') {
-      sfx.hm();
-      say(
-        `Did you mean…<div class="choices">${r.options
-          .map((c) => `<button type="button" class="chip-btn" data-id="${c.id}">${esc(c.name)}</button>`)
-          .join('')}</div>`
-      );
-      feedback.querySelectorAll<HTMLButtonElement>('.chip-btn').forEach((b) =>
-        b.addEventListener('click', () => {
-          input.value = getCountry(b.dataset.id!).name;
-          submit(input.value);
-        })
-      );
-      return;
-    }
-    if (r.exact) return guess(r.country);
-    // Autocorrect: show the fixed name for a beat, then check it.
-    busy = true;
-    input.value = r.country.name;
-    input.classList.remove('fixed');
-    void input.offsetWidth;
-    input.classList.add('fixed');
-    sfx.fix();
-    say(`<span class="fix-note">✎ <s>${esc(typed)}</s> → ${esc(r.country.name)}</span>`);
-    setTimeout(() => {
-      busy = false;
-      if (input.isConnected) {
-        input.classList.remove('fixed');
-        guess(r.country);
-      }
-    }, FIX_MS);
+    const r = checkAnswer(typed);
+    if (r.kind === 'country') return guess(r.country);
+    shake(form);
+    sfx.hm();
+    say(r.kind === 'other' ? `${esc(r.country.name)} isn’t in this game` : 'Not a country 🤔');
   };
 
   form.addEventListener('submit', (e) => {
@@ -415,7 +378,7 @@ function finishName(round: Round, attempt: number): void {
           `${attempt === 1 ? pick(['Yay', 'Woohoo', 'Nailed it']) : 'Got it'}! ${esc(target.name)}`,
           `${attempt === 1 ? 'First try' : `On try ${attempt}`} in ${seconds.toFixed(1)}s ✨`
         )
-      : verdict('no', '💡', `It was <span class="target-name">${esc(target.name)}</span>`, `It lives in ${esc(target.subregion)}. Now you know!`)
+      : verdict('no', '💡', `It was <span class="target-name">${esc(target.name)}</span>`, `In ${esc(target.subregion)}`)
   );
   if (attempt === 1) {
     sfx.correct();
@@ -431,14 +394,18 @@ function findRound(round: Round): void {
   const g = globe!;
   const target = round.country;
   const pov = g.pointOfView();
-  g.flyTo(pov.lat * 0.5, pov.lng, 2.5, FLY_MS);
+  // Start with the whole globe in view, however narrow the screen.
+  g.flyTo(pov.lat * 0.5, pov.lng, g.overviewAltitude(2.5), FLY_MS);
 
   render(`
     ${kicker(round, 'Find it')}
-    <h2>Can you find <span class="target-name">${esc(target.name)}</span>?</h2>
-    <p class="muted feedback" id="feedback">Spin the globe and tap where you think it is. Closer means more points!</p>
+    <h2>Find <span class="target-name">${esc(target.name)}</span></h2>
+    <p class="muted feedback" id="feedback"></p>
     ${meterHtml()}
-    <div class="row"><button class="btn lilac" id="confirm" disabled>Tap the globe 👆</button></div>`);
+    <div class="foot">
+      ${bonusHtml()}
+      <button class="btn lilac small grow" id="confirm" disabled>Tap the globe 👆</button>
+    </div>`);
   startClock(FLY_MS);
 
   let hit: CountryHit | null = null;
@@ -451,9 +418,7 @@ function findRound(round: Round): void {
     confirm.disabled = false;
     confirm.textContent = 'Lock it in! 📍';
     // Deliberately no country name here: it would let players hunt by tapping around.
-    $('feedback').textContent = h.id
-      ? pick(['Ooh, good pick? Lock it in, or tap somewhere else.', 'Pin placed! Lock it in, or try another spot.'])
-      : 'That’s the big blue sea 🌊 Lock it in, or tap again.';
+    $('feedback').textContent = h.id ? '' : 'Open sea 🌊';
   });
   confirm.addEventListener('click', () => hit && finishFind(round, hit));
 }
@@ -488,7 +453,7 @@ function finishFind(round: Round, hit: CountryHit): void {
           close ? 'meh' : 'no',
           close ? '🧭' : '🗺️',
           `${formatKm(distanceKm)} away${close ? ', so close!' : ''}`,
-          `You picked ${esc(guessName)}. <span class="target-name">${esc(target.name)}</span> is the orange one.`
+          `You picked ${esc(guessName)} · it’s the orange one`
         )
   );
   if (distanceKm === 0) {
@@ -518,7 +483,7 @@ function showRoundResult(round: Round, res: RoundResult, headline: string): void
   const last = round.index === puzzle.rounds.length - 1;
   render(`
     <span class="kicker">Round ${round.index + 1} of 5</span>
-    <div style="margin-top:10px">${headline}</div>
+    <div class="headline">${headline}</div>
     <table class="breakdown">
       <tr><td>${round.mode === 'name' ? 'Answer' : 'Accuracy'}</td><td>${fmt(res.base)}</td></tr>
       <tr><td>Speed bonus ✨</td><td>+${fmt(res.speedBonus)}</td></tr>
@@ -557,8 +522,8 @@ function showFinal(rec: DayRecord, celebrate = false): void {
       states[r.countryId] = e === '🟩' ? 'correct' : e === '🟨' ? 'target' : 'wrong';
     });
     globe.setStates(states);
-    globe.flyTo(20, 10, 2.4, 1500);
-    globe.autoRotate(true);
+    globe.flyToOverview(20, 10, 1500);
+    globe.setIdle(true);
   }
 
   const max = MAX_ROUND_POINTS * rec.rounds.length;
@@ -574,8 +539,10 @@ function showFinal(rec: DayRecord, celebrate = false): void {
 
   render(`
     <span class="kicker primary">🏁 Puzzle #${rec.number} complete</span>
-    <h2 style="margin-top:10px">${icon} ${title}</h2>
-    <div class="big-score"><span id="final-score">0</span> <small>/ ${fmt(max)}</small></div>
+    <div class="final-head">
+      <h2>${icon} ${title}</h2>
+      <div class="big-score"><span id="final-score">0</span> <small>/ ${fmt(max)}</small></div>
+    </div>
     <table class="breakdown">${rows}</table>
     <div class="stats">
       <div><b>${stats.played}</b><span>Played</span></div>
@@ -615,9 +582,9 @@ async function shareResult(text: string): Promise<void> {
   }
   try {
     await navigator.clipboard.writeText(text);
-    toast.textContent = 'Copied! Now go challenge a friend 🏆';
+    toast.textContent = 'Copied! 🏆';
   } catch {
-    toast.innerHTML = `<textarea readonly rows="6" style="width:100%">${esc(text)}</textarea>`;
+    toast.innerHTML = `<textarea readonly rows="6">${esc(text)}</textarea>`;
     toast.querySelector('textarea')?.select();
   }
 }
@@ -637,7 +604,7 @@ function runCountdown(): void {
     const h = Math.floor(ms / 3.6e6);
     const m = Math.floor((ms % 3.6e6) / 6e4);
     const s = Math.floor((ms % 6e4) / 1000);
-    el.textContent = `Next puzzle in ${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s ⏰`;
+    el.textContent = `Next puzzle in ${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
   };
   const id = window.setInterval(tick, 1000);
   tick();
