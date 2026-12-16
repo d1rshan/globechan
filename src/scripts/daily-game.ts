@@ -247,9 +247,13 @@ function tickMeter(): void {
   if (!label) return;
   label.textContent = `+${Math.round(SPEED_BONUS_MAX * speedFactor(elapsed()))}`;
 }
-const meterHtml = () => `<div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>`;
-const bonusHtml = () =>
-  `<span class="bonus" title="Speed bonus"><span aria-hidden="true">✨</span> <span id="meter-val">+${SPEED_BONUS_MAX}</span></span>`;
+/** Speed bonus: label, shrinking bar and current value on one row, so it explains itself. */
+const meterHtml = () => `
+  <div class="speed">
+    <span class="speed-label"><span aria-hidden="true">✨</span> Speed bonus</span>
+    <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
+    <span class="speed-val" id="meter-val">+${SPEED_BONUS_MAX}</span>
+  </div>`;
 
 function beginRound(i: number): void {
   if (!globe) return;
@@ -300,7 +304,6 @@ function nameRound(round: Round): void {
     ${meterHtml()}
     <div class="foot">
       <div class="tries" id="tries">${hearts(0)}</div>
-      ${bonusHtml()}
       <button class="btn secondary small" id="give-up" type="button">Reveal it</button>
     </div>`);
   startClock(FLY_MS);
@@ -403,7 +406,6 @@ function findRound(round: Round): void {
     <p class="muted feedback" id="feedback"></p>
     ${meterHtml()}
     <div class="foot">
-      ${bonusHtml()}
       <button class="btn lilac small grow" id="confirm" disabled>Tap the globe 👆</button>
     </div>`);
   startClock(FLY_MS);
@@ -550,9 +552,14 @@ function showFinal(rec: DayRecord, celebrate = false): void {
       <div><b>${stats.maxStreak}</b><span>Best streak</span></div>
       <div><b>${fmt(stats.best)}</b><span>Best score</span></div>
     </div>
-    <div class="row"><button class="btn" id="share">Share my score 📤</button></div>
-    <div class="toast" id="toast" role="status"></div>
-    <p class="muted countdown" id="countdown"></p>`);
+    <div class="final-actions">
+      <div class="next-puzzle" id="next-puzzle">
+        <span>Next puzzle</span>
+        <b id="countdown">--:--:--</b>
+      </div>
+      <button class="btn" id="share">Share 📤</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>`);
   countUp($('final-score'), 0, rec.total, 1100);
   if (celebrate) {
     sfx.fanfare();
@@ -598,13 +605,17 @@ function runCountdown(): void {
     const ms = next.getTime() - now.getTime();
     if (localDateKey(now) !== today) {
       clearInterval(id);
-      el.innerHTML = 'A fresh puzzle is ready! <a href="/">Play it 🌍</a>';
+      const box = $('next-puzzle');
+      box.classList.add('ready');
+      box.innerHTML = '<a href="/">New puzzle ready →</a>';
       return;
     }
     const h = Math.floor(ms / 3.6e6);
     const m = Math.floor((ms % 3.6e6) / 6e4);
     const s = Math.floor((ms % 6e4) / 1000);
-    el.textContent = `Next puzzle in ${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    el.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    el.setAttribute('aria-label', `${h} hours ${m} minutes`);
   };
   const id = window.setInterval(tick, 1000);
   tick();
