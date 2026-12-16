@@ -3,9 +3,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // Set SITE_URL to the production origin (e.g. https://globie.example.com) so canonical
-// URLs, Open Graph tags, robots.txt and the sitemap use it. On Vercel the production
-// domain is picked up automatically if SITE_URL is not set.
-const site = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://globie.pages.dev');
+// URLs, Open Graph tags, robots.txt and the sitemap use it.
+const site = process.env.SITE_URL || 'https://globie.pages.dev';
 
 export default defineConfig({
   site,
@@ -14,5 +13,7 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     build: { chunkSizeWarningLimit: 800 },
+    // `npm run dev` serves pages; the API comes from the Worker (`npm run dev:api`).
+    server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
   },
 });

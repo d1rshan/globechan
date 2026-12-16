@@ -4,14 +4,15 @@
 
 <p align="center">
   <b>A little geography game on a soft, pastel 3D globe.</b><br />
-  Five countries a day. Same puzzle for everyone. 🌍
+  Five countries a day. Same puzzle for everyone. 🌍<br />
+  Or speedrun: name every country you can, against the clock. ⏱
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/daily-puzzle-3fbfae?style=flat-square" alt="daily puzzle" />
   <img src="https://img.shields.io/badge/made%20with-three.js-7f93ff?style=flat-square" alt="made with three.js" />
   <img src="https://img.shields.io/badge/built%20with-astro-ff9a3d?style=flat-square" alt="built with astro" />
-  <img src="https://img.shields.io/badge/no-accounts-8fd3b6?style=flat-square" alt="no accounts" />
+  <img src="https://img.shields.io/badge/runs%20on-cloudflare-8fd3b6?style=flat-square" alt="runs on Cloudflare" />
 </p>
 
 ---
@@ -27,12 +28,18 @@
 - ✨ **Be quick:** fast answers earn up to +500 bonus points.
 - 🏆 **Share** your score as 🟩🟨🟥 squares, with no spoilers, and keep your daily streak going.
 
+### ⏱ Speedrun
+
+Pick the world or a region and name as many countries as you can before time runs out. No Enter key: names go in as you
+type them, and the globe celebrates each one. End whenever you like. Make an account (just a username and password) to
+get on the leaderboard.
+
 ## 🌱 What makes it nice
 
 - A soft pastel globe you can spin, zoom and tap. It's smooth on phones too.
 - Tiny countries are easy to tap, even without zooming in.
 - Soft sound effects, made in the browser.
-- No accounts, no cookies, no trackers. Your streak lives in your browser.
+- No trackers. Your daily streak lives in your browser; an account is only for the speedrun leaderboard.
 
 ## 🛠️ Run it locally
 
@@ -40,9 +47,11 @@ Needs Node 22+.
 
 ```sh
 npm install
-npm run dev     # → http://localhost:4321
+npm run db:migrate:local   # once: local database for the API
+npm run dev:api            # the API (Cloudflare Worker) on :8787
+npm run dev                # → http://localhost:4321, /api proxied to the Worker
 npm test
-npm run build   # static site in dist/
+npm run build              # static site in dist/
 ```
 
 Want to work on the code? Everything about how Globie works is in **[CLAUDE.md](CLAUDE.md)**, including the few things that must never change.

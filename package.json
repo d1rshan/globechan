@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "astro dev",
+    "dev:api": "wrangler dev --port 8787",
     "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check",
+    "preview": "astro build && wrangler dev",
+    "check": "astro check && tsc -p worker",
     "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply globie --local",
+    "db:migrate": "wrangler d1 migrations apply globie --remote",
+    "deploy": "astro build && wrangler d1 migrations apply globie --remote && wrangler deploy",
     "build:data": "node scripts/build-data.mjs",
     "build:og": "node scripts/build-og.mjs"
   },
@@ -22,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.8",
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/three": "^0.187.0",
@@ -29,7 +34,8 @@
     "mapshaper": "^0.8.23",
     "topojson-server": "^3.0.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.174.0"
   },
   "private": true,
   "type": "module",

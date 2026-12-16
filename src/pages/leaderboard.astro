@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import { QUIZZES } from '../lib/speedrun';
+---
+
+<Base title="Leaderboard" description="Globie speedrun leaderboards: who can name the most countries in the world, or in each region, the fastest.">
+  <main class="prose board">
+    <h1>Leaderboard 🏆</h1>
+    <p class="board-sub">Best speedrun per player. Ties go to the faster run.</p>
+
+    <div class="board-tabs" role="tablist" aria-label="Quiz">
+      {
+        QUIZZES.map((q) => (
+          <button type="button" role="tab" data-quiz={q.id} aria-selected="false">
+            <span aria-hidden="true">{q.emoji}</span> {q.name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="board-period" role="group" aria-label="Period">
+      <button type="button" data-period="all" aria-pressed="true">All time</button>
+      <button type="button" data-period="week" aria-pressed="false">Last 7 days</button>
+    </div>
+
+    <div id="board" aria-live="polite"></div>
+    <p class="board-cta" id="board-cta"></p>
+  </main>
+</Base>
+
+<style is:global>
+  .board {
+    max-width: 760px;
+  }
+  .board-sub {
+    margin-top: -8px;
+    color: var(--ink-soft);
+  }
+  .board-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .board-tabs button,
+  .board-period button {
+    appearance: none;
+    border: 0;
+    font: 600 0.92rem var(--font-fun);
+    color: var(--ink-soft);
+    background: #f4f6f9;
+    padding: 8px 14px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--card-depth);
+    transition: transform 0.15s var(--spring);
+  }
+  .board-tabs button:active,
+  .board-period button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .board-tabs button[aria-selected='true'] {
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 3px 0 var(--primary-deep);
+  }
+  .board-period {
+    display: inline-flex;
+    gap: 4px;
+    margin: 12px 0 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #f4f6f9;
+  }
+  .board-period button {
+    box-shadow: none;
+    background: none;
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+  .board-period button[aria-pressed='true'] {
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 2px 0 var(--card-depth);
+  }
+  .board-table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    font-variant-numeric: tabular-nums;
+    animation: fade-up 0.35s var(--spring);
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .board-table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    text-align: left;
+    padding: 0 10px;
+  }
+  .board-table td {
+    padding: 9px 10px;
+    background: #f7f8fa;
+  }
+  .board-table td:first-child {
+    border-radius: 12px 0 0 12px;
+    width: 3.2em;
+    font: 600 1rem var(--font-fun);
+    text-align: center;
+  }
+  .board-table td:last-child {
+    border-radius: 0 12px 12px 0;
+  }
+  .board-table .num {
+    text-align: right;
+  }
+  .board-table td.score {
+    font: 600 1.05rem var(--font-fun);
+  }
+  .board-table td.name {
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  .board-table tr.me td {
+    background: #e9f8f5;
+  }
+  .board-table tr.gap td {
+    background: none;
+    padding: 0;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .board-empty {
+    margin: 24px 0;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .board-cta {
+    margin: 18px 0 0;
+    text-align: center;
+  }
+  @media (max-width: 380px) {
+    .board-table .hide-xs {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .board-table .hide-sm {
+      display: none;
+    }
+    .board-table td {
+      padding: 8px 6px;
+    }
+  }
+</style>
+
+<script>
+  import { start } from '../scripts/leaderboard';
+  start();
+</script>

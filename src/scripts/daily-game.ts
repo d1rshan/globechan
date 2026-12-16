@@ -20,17 +20,12 @@ import { formatKm, shareText } from '../lib/share';
 import { cameraAltitudeFor, distanceToFeatureKm } from '../lib/geo';
 import type { CountryHit, GameGlobe, HighlightState } from '../lib/globe';
 import { sfx } from '../lib/sound';
+import { bootGlobe } from './globe-boot';
+import { $, confetti as burstConfetti, copyText, countUp, esc, fmt, isTouch, pick, render as renderCard, shake, verdict } from './ui';
 
 /** Camera flight before a round's clock starts. */
 const FLY_MS = 1100;
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const fmt = (n: number) => n.toLocaleString('en-US');
-const isTouch = () => matchMedia('(pointer: coarse)').matches;
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 const DIFFICULTY = ['', 'Easy', 'Medium', 'Hard'];
 const TIER_ICON = ['', '🌱', '🌷', '🌵'];
 const PIP_CLASS: Record<string, string> = { '🟩': 'g', '🟨': 'y', '🟥': 'r' };
@@ -59,26 +54,7 @@ export function start(): void {
   data = load();
   $('hud-num').textContent = `#${puzzle.number}`;
 
-  globeReady = import('../lib/globe')
-    .then(({ GameGlobe }) => GameGlobe.create($('globe')))
-    .then((g) => {
-      globe = g;
-      import('./globe-controls').then((m) => m.initGlobeControls(g));
-      // A long press on a phone would otherwise open the context menu / callout over the globe.
-      $('globe').addEventListener('contextmenu', (e) => e.preventDefault());
-      const loading = $('loading');
-      loading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = () =>
-        loading.remove();
-      // Dev-only hook for browser tests; stripped from production builds.
-      if (import.meta.env.DEV) Object.assign(window, { __geo: { globe: g, puzzle } });
-      return g;
-    })
-    .catch((err) => {
-      console.error(err);
-      $('loading').innerHTML =
-        '<p class="fun">Oh no, the globe couldn’t start 😕<br><span style="font-size:.9rem">It needs WebGL: try another browser or turn on hardware acceleration.</span></p>';
-      return null;
-    });
+  globeReady = bootGlobe({ puzzle }).then((g) => (globe = g));
 
   const done = data.days[today];
   if (done) {
@@ -92,71 +68,8 @@ export function start(): void {
 
 // --- rendering helpers ---------------------------------------------------------
 
-/** Swaps the card's content with a soft springy pop. */
-function render(html: string): void {
-  panel.innerHTML = `<div class="panel-inner">${html}</div>`;
-  if (reducedMotion()) return;
-  panel.firstElementChild!.animate(
-    [
-      { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
-      { opacity: 1, transform: 'none' },
-    ],
-    { duration: 380, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
-  );
-}
-
-function shake(el: HTMLElement): void {
-  el.classList.remove('shake');
-  void el.offsetWidth; // restart the animation
-  el.classList.add('shake');
-}
-
-const CONFETTI = ['#3fbfae', '#7f93ff', '#3fcf8e', '#ffd66e', '#86c0e6', '#ff9a3d'];
-function confetti(count = 36): void {
-  if (reducedMotion()) return;
-  const layer = $('confetti');
-  const r = panel.getBoundingClientRect();
-  const host = layer.getBoundingClientRect();
-  const ox = r.left - host.left + r.width / 2;
-  const oy = r.top - host.top + 30;
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('i');
-    p.style.background = pick(CONFETTI);
-    p.style.left = `${ox}px`;
-    p.style.top = `${oy}px`;
-    if (i % 3 === 0) p.style.borderRadius = '50%';
-    layer.appendChild(p);
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-    const v = 160 + Math.random() * 220;
-    const dx = Math.cos(angle) * v;
-    const dy = Math.sin(angle) * v;
-    const spin = (Math.random() - 0.5) * 900;
-    p.animate(
-      [
-        { transform: 'translate(0,0) rotate(0) scale(0.6)', opacity: 1 },
-        { transform: `translate(${dx * 0.7}px, ${dy * 0.7}px) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${dx}px, ${dy + 260}px) rotate(${spin}deg) scale(0.8)`, opacity: 0 },
-      ],
-      { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }
-    ).onfinish = () => p.remove();
-  }
-}
-
-/** Rolls a number up smoothly. */
-function countUp(el: HTMLElement, from: number, to: number, ms = 700): void {
-  if (reducedMotion() || from === to) {
-    el.textContent = fmt(to);
-    return;
-  }
-  const t0 = performance.now();
-  const step = (now: number) => {
-    const t = Math.min(1, (now - t0) / ms);
-    const e = 1 - Math.pow(1 - t, 3);
-    el.textContent = fmt(Math.round(from + (to - from) * e));
-    if (t < 1 && el.isConnected) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
+const render = (html: string) => renderCard(panel, html);
+const confetti = (count?: number) => burstConfetti(panel, count);
 
 // --- HUD ---------------------------------------------------------------------
 
@@ -349,11 +262,6 @@ function nameRound(round: Round): void {
     submit(input.value);
   });
   $('give-up').addEventListener('click', () => finishName(round, 0));
-}
-
-function verdict(kind: 'yay' | 'meh' | 'no', icon: string, title: string, sub: string): string {
-  return `<div class="verdict"><span class="badge ${kind === 'yay' ? '' : kind}">${icon}</span>
-    <div><h2>${title}</h2><p class="muted" style="margin:2px 0 0">${sub}</p></div></div>`;
 }
 
 function finishName(round: Round, attempt: number): void {
@@ -565,25 +473,8 @@ function showFinal(rec: DayRecord, celebrate = false): void {
     streak: stats.currentStreak,
     url: location.origin + '/',
   });
-  $('share').addEventListener('click', () => shareResult(text));
+  $('share').addEventListener('click', () => copyText(text, $('share'), $('toast')));
   runCountdown();
-}
-
-let copiedTimer = 0;
-
-async function shareResult(text: string): Promise<void> {
-  const toast = $('toast');
-  try {
-    await navigator.clipboard.writeText(text);
-    toast.textContent = '';
-    const btn = $('share');
-    btn.textContent = 'Copied ✓';
-    clearTimeout(copiedTimer);
-    copiedTimer = window.setTimeout(() => (btn.textContent = 'Share'), 2000);
-  } catch {
-    toast.innerHTML = `<textarea readonly rows="6">${esc(text)}</textarea>`;
-    toast.querySelector('textarea')?.select();
-  }
 }
 
 function runCountdown(): void {

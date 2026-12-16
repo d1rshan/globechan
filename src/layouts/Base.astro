@@ -62,9 +62,11 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
         <span>glob<b>ie</b></span>
       </a>
       <nav aria-label="Main">
-        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Play</a>
-        <a href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>
-        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Daily</a>
+        <a href="/speedrun/" aria-current={path === '/speedrun/' ? 'page' : undefined}>Speedrun</a>
+        <a class="wide-only" href="/leaderboard/" aria-current={path === '/leaderboard/' ? 'page' : undefined}>Leaderboard</a>
+        <a class="wide-only" href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>
+        <div class="account" id="account"></div>
         {app && <div class="settings" id="settings" />}
       </nav>
     </header>
@@ -80,5 +82,8 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
         </footer>
       )
     }
+    <script>
+      import '../scripts/account';
+    </script>
   </body>
 </html>

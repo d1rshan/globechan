@@ -86,7 +86,9 @@ export const ALIAS_INDEX = buildIndex(POOL, EXTRA_ALIASES);
 /** Places on the map that are never answers (Greenland, Puerto Rico...). */
 const OTHER_INDEX = buildIndex(COUNTRIES.filter((c) => !c.inPool));
 
-const key = (input: string) => normalizeName(input).replace(/^the /, '');
+/** The lookup key for typed text: normalised, with a leading "the" dropped. */
+export const answerKey = (input: string) => normalizeName(input).replace(/^the /, '');
+const key = answerKey;
 
 /** Resolve a typed answer to a puzzle country, or null if it is not an accepted name. */
 export function resolveAnswer(input: string): CountryMeta | null {
