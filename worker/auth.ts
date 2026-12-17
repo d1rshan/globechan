@@ -6,7 +6,7 @@
  * - Sessions: a random 32-byte token in an HttpOnly, Secure, SameSite=Lax cookie. The
  *   database keeps only its SHA-256, so a leaked table can't be used to log in.
  */
-export const SESSION_COOKIE = 'globie_session';
+export const SESSION_COOKIE = 'globechan_session';
 export const SESSION_DAYS = 60;
 const ITERATIONS = 100_000;
 

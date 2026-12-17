@@ -13,13 +13,13 @@ interface Props {
 }
 
 const { title, description, app = false, jsonLd } = Astro.props;
-const site = Astro.site ?? new URL('https://globie.pages.dev');
+const site = Astro.site ?? new URL('https://globechan.d1rshan.workers.dev');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL('/og.png', site).href;
 const ogImageAlt =
-  "Globie, a daily geography game on a 3D globe: a soft pastel globe with one country highlighted in orange, and a \"Play today's puzzle\" button.";
+  "globechan, a daily geography game on a 3D globe: a soft pastel globe with one country highlighted in orange, and a \"Play today's puzzle\" button.";
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D globe' : `${title} | Globie`;
+const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on a 3D globe' : `${title} | globechan`;
 ---
 
 <!doctype html>
@@ -39,7 +39,7 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
     <meta name="theme-color" content="#f7f5ef" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Globie" />
+    <meta property="og:site_name" content="globechan" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -57,9 +57,9 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
   </head>
   <body class:list={{ app }}>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Globie home">
+      <a class="brand" href="/" aria-label="globechan home">
         <img src="/favicon.svg" alt="" width="34" height="34" />
-        <span>glob<b>ie</b></span>
+        <span>globe<b>chan</b></span>
       </a>
       <nav aria-label="Main">
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Daily</a>
@@ -77,7 +77,7 @@ const fullTitle = title === 'Globie' ? 'Globie: a daily geography game on a 3D g
           <p>
             Made with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by <a href="https://github.com/d1rshan">d1rshan</a>
             {' · '}
-            <a href="https://github.com/d1rshan/globie"><GithubIcon />d1rshan/globie</a>
+            <a href="https://github.com/d1rshan/globechan"><GithubIcon />d1rshan/globechan</a>
           </p>
         </footer>
       )

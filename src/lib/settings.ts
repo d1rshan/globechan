@@ -8,7 +8,7 @@ export interface Settings {
   spin: boolean;
 }
 
-const KEY = 'geo-game:settings';
+const KEY = 'globechan:settings';
 export const DEFAULTS: Settings = { dots: false, borders: true, spin: true };
 
 export function loadSettings(): Settings {

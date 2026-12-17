@@ -29,7 +29,7 @@ export function start(): void {
       load();
     }
   });
-  window.addEventListener('globie-account', () => load());
+  window.addEventListener('globechan-account', () => load());
   load();
 }
 

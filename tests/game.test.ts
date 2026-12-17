@@ -32,6 +32,12 @@ describe('daily puzzle', () => {
     }
   });
 
+  it('keeps the same puzzles (EPOCH, tiers and the globechan seed are fixed)', () => {
+    const ids = (date: string) => getPuzzle(date).rounds.map((r) => r.country.id);
+    expect(ids('2026-12-15')).toEqual(['NZL', 'PRK', 'MDV', 'AGO', 'GMB']);
+    expect(ids('2027-06-01')).toEqual(['PRT', 'GTM', 'SMR', 'SVK', 'TLS']);
+  });
+
   it('does not repeat the easy-round country within a full pass', () => {
     const tier1 = POOL.filter((c) => c.tier === 1).length;
     const seen = new Set<string>();
@@ -212,6 +218,6 @@ describe('share', () => {
         { mode: 'find', countryId: 'TGO', distanceKm: 412.3, points: 800, base: 760, speedBonus: 40, seconds: 25 },
       ],
     });
-    expect(t).toBe('Globie #7 🌍 6,123/7,500\n🟩🟨🟥🟩🟨\n📍 bullseye · 📍 412 km\n🔥 3-day streak\nhttps://example.com/');
+    expect(t).toBe('globechan #7 🌍 6,123/7,500\n🟩🟨🟥🟩🟨\n📍 bullseye · 📍 412 km\n🔥 3-day streak\nhttps://example.com/');
   });
 });

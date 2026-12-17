@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/og.png" alt="Globie: a daily geography game on a 3D globe" width="720" />
+  <img src="public/og.png" alt="globechan: a daily geography game on a 3D globe" width="720" />
 </p>
 
 <p align="center">
@@ -54,7 +54,7 @@ npm test
 npm run build              # static site in dist/
 ```
 
-Want to work on the code? Everything about how Globie works is in **[CLAUDE.md](CLAUDE.md)**, including the few things that must never change.
+Want to work on the code? Everything about how globechan works is in **[CLAUDE.md](CLAUDE.md)**, including the few things that must never change.
 
 ## 💌 Credits
 

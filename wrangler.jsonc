@@ -2,7 +2,7 @@
 // Setup and deploy steps are in CLAUDE.md ("Deploy").
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "globie",
+	"name": "globechan",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-12-01",
 	"assets": {

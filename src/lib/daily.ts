@@ -98,8 +98,8 @@ const TIER_LISTS: Record<1 | 2 | 3, CountryMeta[]> = {
 function pickFromTier(tier: 1 | 2 | 3, slot: number): CountryMeta {
   const list = TIER_LISTS[tier];
   const pass = Math.floor(slot / list.length);
-  // The seed keeps the old project name on purpose: changing it would change every puzzle.
-  const order = shuffled(list, `geo-game:tier${tier}:pass${pass}`);
+  // Changing the seed would change every past and future puzzle.
+  const order = shuffled(list, `globechan:tier${tier}:pass${pass}`);
   return order[((slot % list.length) + list.length) % list.length];
 }
 

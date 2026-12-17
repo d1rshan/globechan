@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <!--
-    Globie social share image (public/og.png). Rendered by scripts/build-og.mjs:
+    globechan social share image (public/og.png). Rendered by scripts/build-og.mjs:
       npm run build:og
     The globe's countries are generated from public/data/countries.topo.json and
     inserted where the GLOBE_LAND marker is. Text uses the Fredoka and Nunito fonts
@@ -71,9 +71,9 @@
 
   <!-- ===== left: brand, tagline, pips, button ===== -->
   <g transform="translate(84 0)">
-    <!-- wordmark: "glob" in ink, "ie" in teal, with the brand's soft drop -->
-    <text x="0" y="214" font-family="Fredoka" font-weight="600" font-size="164" letter-spacing="1" fill="#e3e7ee">glob<tspan fill="#2c9d8f" fill-opacity="0.35">ie</tspan></text>
-    <text x="0" y="208" font-family="Fredoka" font-weight="600" font-size="164" letter-spacing="1" fill="#34405a">glob<tspan fill="#3fbfae">ie</tspan></text>
+    <!-- wordmark: "globe" in ink, "chan" in teal, with the brand's soft drop -->
+    <text x="0" y="212" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
+    <text x="0" y="208" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#34405a">globe<tspan fill="#3fbfae">chan</tspan></text>
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
