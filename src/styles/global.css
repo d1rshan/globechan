@@ -174,6 +174,7 @@ h3,
     height: 26px;
   }
   .settings,
+  .account,
   .settings-toggle {
     min-width: 32px;
     width: 32px;
@@ -214,6 +215,209 @@ h3,
 .settings-toggle.on {
   color: #fff;
   background: var(--primary);
+}
+
+/* --- account button, menu and dialog (src/scripts/account.ts) --- */
+.account {
+  position: relative;
+  margin-left: 4px;
+  height: 36px;
+  min-width: 36px;
+}
+.acct-toggle .avatar {
+  font: 600 1rem var(--font-fun);
+}
+.acct-toggle.signed-in {
+  color: #fff;
+  background: linear-gradient(180deg, #8fdccf, var(--primary));
+  box-shadow: 0 3px 0 var(--primary-deep);
+}
+.acct-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 250px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 6px 0 var(--card-depth),
+    0 18px 40px rgba(70, 90, 120, 0.2);
+  z-index: 20;
+  animation: menu-in 0.28s var(--spring);
+}
+.acct-menu[hidden] {
+  display: none;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+.acct-who {
+  margin: 4px 6px 8px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+.acct-who b {
+  color: var(--ink);
+}
+.acct-btns {
+  display: flex;
+  gap: 8px;
+  margin: 0 4px 8px;
+}
+.acct-btns .btn {
+  flex: 1;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: 0.95rem;
+  border-radius: 14px;
+}
+.site-header nav .acct-row,
+.acct-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  font: 700 0.95rem var(--font-body);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.site-header nav .acct-row:hover,
+.acct-row:hover {
+  background: #f4f6f9;
+  box-shadow: none;
+}
+
+dialog.auth {
+  border: 0;
+  padding: 0;
+  background: none;
+  width: min(380px, calc(100% - 24px));
+  overflow: visible;
+}
+dialog.auth::backdrop {
+  background: rgba(52, 64, 90, 0.35);
+  backdrop-filter: blur(3px);
+}
+dialog.auth[open] .auth-card {
+  animation: menu-in 0.35s var(--spring);
+}
+.auth-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 24px 22px 18px;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 7px 0 var(--card-depth),
+    0 24px 50px rgba(70, 90, 120, 0.25);
+}
+.auth-card h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.auth-card .muted {
+  margin: -4px 0 4px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.auth-card label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.auth-card input {
+  font: inherit;
+  font-size: 17px; /* >= 16px: no iOS zoom */
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2.5px solid var(--line);
+  background: #f7f8fa;
+  color: var(--ink);
+}
+.auth-card input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #fff;
+}
+.auth-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.auth-err {
+  margin: 0;
+  min-height: 1.2em;
+  color: #d94c58;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.auth-err:empty {
+  min-height: 0;
+}
+.auth-switch {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.auth-switch button,
+.auth-x {
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--primary-deep);
+  cursor: pointer;
+  padding: 4px;
+}
+.auth-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+.auth-x:hover {
+  background: #f4f6f9;
+}
+
+/* "Leaderboard" and "How to play" sit in the account menu on small screens. */
+@media (max-width: 760px) {
+  .site-header nav .wide-only {
+    display: none;
+  }
+}
+/* Game pages: on desktop the HUD sits centred in the header row, so the extra links
+   would run under it until the window is very wide. */
+@media (max-width: 1399px) {
+  body.app .site-header nav .wide-only {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .brand span {
+    display: none;
+  }
 }
 
 .site-footer {
@@ -356,6 +560,21 @@ input:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--lilac);
   outline-offset: 3px;
+}
+
+/* A button that looks like a text link. */
+.linklike {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  font-weight: 800;
+  color: var(--primary-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .visually-hidden {

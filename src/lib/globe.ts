@@ -52,7 +52,8 @@ import { LAND_TOP, R, toLatLng, toXYZ, type LandBuffers } from './globe-coords';
 ColorManagement.enabled = false;
 
 export type CountryFeature = Feature<Geometry, { id: string }>;
-export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong';
+/** `muted`: greyed out, for countries outside a speedrun quiz's region. */
+export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong' | 'muted';
 
 export interface CountryHit {
   /** Country id (Natural Earth ADM0_A3), or null for open ocean. */
@@ -74,6 +75,7 @@ export const PALETTE = {
   selected: '#7f93ff',
   correct: '#3fcf8e',
   wrong: '#f0646e',
+  muted: '#e9eaee',
 };
 
 const LIFT: Record<HighlightState | 'hover', number> = {
@@ -81,6 +83,7 @@ const LIFT: Record<HighlightState | 'hover', number> = {
   selected: 0.018,
   correct: 0.022,
   wrong: 0.01,
+  muted: 0,
   hover: 0.009,
 };
 
@@ -150,6 +153,7 @@ function angularDistDeg(lat1: number, lng1: number, lat2: number, lng2: number):
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOutBack = (t: number) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 interface Marker {
   lat: number;
@@ -169,6 +173,17 @@ interface Tween {
   hop: number;
   start: number;
   ms: number;
+  ease: (t: number) => number;
+}
+interface Burst {
+  mesh: Mesh;
+  start: number;
+  ms: number;
+}
+interface Float {
+  el: HTMLElement;
+  pos: Vector3;
+  until: number;
 }
 
 // --- shaders -----------------------------------------------------------------
@@ -310,6 +325,21 @@ const arcShader = {
     }`,
 };
 
+/** One-shot ripple: a ring that grows and fades, with a soft glow inside it. */
+const burstShader = {
+  vertexShader: ringShader.vertexShader,
+  fragmentShader: /* glsl */ `
+    uniform float uT; uniform vec3 uColor; varying vec2 vUv;
+    void main() {
+      float d = length(vUv - 0.5) * 2.0;
+      float r = 0.15 + 0.85 * (1.0 - pow(1.0 - uT, 3.0));
+      float fade = 1.0 - uT;
+      float ring = smoothstep(0.09, 0.0, abs(d - r));
+      float glow = 0.35 * (1.0 - smoothstep(0.0, r, d)) * step(d, r);
+      gl_FragColor = vec4(mix(uColor, vec3(1.0), ring * 0.25), clamp((ring + glow) * fade, 0.0, 1.0));
+    }`,
+};
+
 // --- the globe -----------------------------------------------------------------
 
 export class GameGlobe {
@@ -341,6 +371,8 @@ export class GameGlobe {
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
   private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
+  private bursts: Burst[] = [];
+  private floats: Float[] = [];
   private ringMat: ShaderMaterial;
 
   private tween: Tween | null = null;
@@ -568,6 +600,14 @@ export class GameGlobe {
       for (const a of this.arcs) (a.material as ShaderMaterial).uniforms.uTime.value += dt;
       active = true;
     }
+    if (this.bursts.length) {
+      this.stepBursts(now);
+      active = true;
+    }
+    if (this.floats.length) {
+      this.placeFloats(now);
+      active = true;
+    }
     if (this.markers.length && (active || this.dirty)) this.placeMarkers();
 
     if (active || this.dirty) {
@@ -734,7 +774,8 @@ export class GameGlobe {
     return { ...toLatLng(p.x, p.y, p.z), altitude: p.length() / R - 1 };
   }
 
-  flyTo(lat: number, lng: number, altitude: number, ms = 1200, setHome = true): void {
+  /** `ease: 'out'` starts at full speed: smoother when one flight interrupts another (speedrun). */
+  flyTo(lat: number, lng: number, altitude: number, ms = 1200, setHome = true, ease: 'inOut' | 'out' = 'inOut'): void {
     if (setHome) this.home = { lat, lng, altitude };
     this.pauseSpin();
     const from = this.pointOfView();
@@ -750,13 +791,14 @@ export class GameGlobe {
       hop: clamp((ang - 30) / 150, 0, 1) * 0.6,
       start: performance.now(),
       ms,
+      ease: ease === 'out' ? easeOut : easeInOut,
     };
   }
 
   private stepTween(now: number): void {
     const tw = this.tween!;
     const t = clamp((now - tw.start) / tw.ms, 0, 1);
-    const e = easeInOut(t);
+    const e = tw.ease(t);
     const lat = tw.from.lat + (tw.to.lat - tw.from.lat) * e;
     const lng = tw.from.lng + tw.dLng * e;
     const alt = tw.from.altitude + (tw.to.altitude - tw.from.altitude) * e + tw.hop * Math.sin(Math.PI * e);
@@ -893,6 +935,86 @@ export class GameGlobe {
       return mesh;
     });
     this.dirty = true;
+  }
+
+  /** A quick celebratory pop: the country flashes bright and jumps up, then settles. */
+  pop(id: string): void {
+    const i = this.indexById.get(id);
+    if (i === undefined) return;
+    for (let k = 0; k < 3; k++) this.cur[i * 4 + k] += (1 - this.cur[i * 4 + k]) * 0.75;
+    this.cur[i * 4 + 3] = 0.085;
+    this.stateTex.needsUpdate = true;
+    this.dirty = true;
+  }
+
+  /** A one-off ripple on the globe's surface. */
+  burst(lat: number, lng: number, color: string = PALETTE.correct, scale = 1.6, ms = 900): void {
+    const mesh = new Mesh(
+      new PlaneGeometry(2, 2),
+      new ShaderMaterial({
+        ...burstShader,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uT: { value: 0 }, uColor: { value: new Color(color) } },
+      })
+    );
+    const [x, y, z] = toXYZ(lat, lng, LAND_TOP + 0.7);
+    mesh.position.set(x, y, z);
+    mesh.lookAt(x * 2, y * 2, z * 2);
+    mesh.scale.setScalar(this.ringSize() * scale);
+    mesh.renderOrder = 3;
+    this.root.add(mesh);
+    this.bursts.push({ mesh, start: performance.now(), ms });
+    this.dirty = true;
+  }
+
+  private stepBursts(now: number): void {
+    this.bursts = this.bursts.filter((b) => {
+      const t = (now - b.start) / b.ms;
+      if (t >= 1) {
+        this.root.remove(b.mesh);
+        b.mesh.geometry.dispose();
+        (b.mesh.material as ShaderMaterial).dispose();
+        return false;
+      }
+      (b.mesh.material as ShaderMaterial).uniforms.uT.value = t;
+      return true;
+    });
+  }
+
+  /** A short label that floats up from a place on the globe and fades (e.g. "+142"). */
+  floatText(lat: number, lng: number, html: string, className = '', ms = 1300): void {
+    const el = document.createElement('div');
+    el.className = `globe-float ${className}`;
+    el.innerHTML = `<span>${html}</span>`;
+    el.style.setProperty('--ms', `${ms}ms`);
+    this.markerLayer.appendChild(el);
+    const [x, y, z] = toXYZ(lat, lng, LAND_TOP + 0.3);
+    const f = { el, pos: new Vector3(x, y, z), until: performance.now() + ms };
+    this.floats.push(f);
+    this.placeFloats(performance.now());
+    this.dirty = true;
+  }
+
+  private placeFloats(now: number): void {
+    const { w, h } = this.size;
+    const camDir = this.camera.position.clone().normalize();
+    this.floats = this.floats.filter((f) => {
+      if (now >= f.until) {
+        f.el.remove();
+        return false;
+      }
+      const v = f.pos.clone().multiplyScalar(this.root.scale.x).project(this.camera);
+      f.el.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`;
+      f.el.style.visibility = f.pos.clone().normalize().dot(camDir) > 0.05 ? 'visible' : 'hidden';
+      return true;
+    });
+  }
+
+  /** Degrees between the centre of the view and a place. */
+  angleFromView(lat: number, lng: number): number {
+    const pov = this.pointOfView();
+    return angularDistDeg(pov.lat, pov.lng, lat, lng);
   }
 
   setPicking(on: boolean, handler: ((hit: CountryHit) => void) | null = null): void {

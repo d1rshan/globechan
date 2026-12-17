@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import SpeedrunGame from '../components/SpeedrunGame.astro';
+
+const description =
+  'Name every country in the world, or in one region, against the clock on a 3D globe. No Enter key: names go in as you type. Free, with a leaderboard.';
+---
+
+<Base title="Speedrun" description={description} app>
+  <main>
+    <h1 class="visually-hidden">Globie speedrun: name every country you can</h1>
+    <SpeedrunGame />
+  </main>
+</Base>
