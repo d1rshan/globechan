@@ -215,17 +215,19 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   if (path === '/api/me' && method === 'GET') {
     const user = await currentUser(env, req);
     if (!user) return json(null);
+    // Only this player's own runs (runs_user index): no leaderboard ranking on every page load.
     const { results } = await env.DB.prepare(
-      `SELECT quiz, MAX(score) AS score FROM runs WHERE user_id = ? AND finished_at IS NOT NULL GROUP BY quiz`
+      `SELECT quiz, score, found, total, duration_ms, finished_at FROM (
+         SELECT *, ROW_NUMBER() OVER (PARTITION BY quiz ORDER BY score DESC, duration_ms ASC, finished_at ASC) AS n
+         FROM runs WHERE user_id = ? AND finished_at IS NOT NULL
+       ) WHERE n = 1`
     )
       .bind(user.id)
-      .all<{ quiz: string; score: number }>();
+      .all<{ quiz: string; score: number; found: number; total: number; duration_ms: number; finished_at: number }>();
     const bests: Me['bests'] = {};
     for (const r of results) {
       const quiz = getQuiz(r.quiz);
-      if (!quiz) continue;
-      const me = (await board(env, quiz, 'all', user.id)).me;
-      if (me) bests[quiz.id] = me;
+      if (quiz) bests[quiz.id] = { score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms, at: r.finished_at };
     }
     return json({ username: user.username, bests } satisfies Me);
   }

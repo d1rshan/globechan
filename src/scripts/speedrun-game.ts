@@ -12,13 +12,13 @@ import type { FinishedRun } from '../lib/api-types';
 import type { GameGlobe, HighlightState } from '../lib/globe';
 import { api, ApiError } from '../lib/api';
 import {
-  MIN_GAP_MS,
   QUIZZES,
   answerPoints,
   continuesName,
   formatClock,
   getQuiz,
   matchTyped,
+  minGapMs,
   regionOf,
   scoreRun,
   startsAnyName,
@@ -160,7 +160,7 @@ function flyToQuiz(q: Quiz, ms: number): void {
 
 function bestLine(q: Quiz): string {
   const online = account.me?.bests[q.id];
-  if (online) return `★ ${fmt(online.score)} · #${online.rank}`;
+  if (online) return `★ ${fmt(online.score)}`;
   const local = localBests()[q.id];
   return local ? `★ ${fmt(local.score)}` : '';
 }
@@ -478,7 +478,7 @@ function accept(c: CountryMeta): void {
   const g = globe!;
   const prev = answers.at(-1)?.t ?? 0;
   // The server rejects inhumanly quick pairs; a paste could produce one, so space them out.
-  const t = Math.max(Math.round(now()), prev + MIN_GAP_MS + 1);
+  const t = Math.max(Math.round(now()), prev + minGapMs(c.id) + 1);
   const points = answerPoints(t, prev);
   combo = answers.length && t - prev < COMBO_GAP_MS ? combo + 1 : 0;
   bestCombo = Math.max(bestCombo, combo);

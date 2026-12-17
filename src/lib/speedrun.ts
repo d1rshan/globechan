@@ -130,7 +130,19 @@ export function scoreRun(quiz: Quiz, answers: RunAnswer[]): RunScore {
 // --- validation (used by the API) ------------------------------------------------------
 
 /** Nobody types a country name (even with auto-enter) faster than this. */
-export const MIN_GAP_MS = 120;
+export const MIN_GAP_MS = 200;
+/** Typing speed no human reaches (about 260 words a minute), applied to the shortest accepted name. */
+export const MIN_MS_PER_CHAR = 45;
+
+/**
+ * The least time a human needs to type this country's shortest accepted name after the
+ * previous answer. Stops a script from posting every country a fraction of a second apart.
+ */
+export function minGapMs(id: string): number {
+  const keys = KEYS_BY_ID.get(id) ?? [];
+  const shortest = keys.length ? Math.min(...keys.map((k) => k.length)) : 0;
+  return Math.max(MIN_GAP_MS, shortest * MIN_MS_PER_CHAR);
+}
 /** Slack for the client's clock vs the server's when a run ends. */
 export const CLOCK_SLACK_MS = 2500;
 
@@ -156,7 +168,7 @@ export function checkRun(quiz: Quiz, raw: unknown, durationRaw: unknown, serverE
     if (typeof id !== 'string' || !ids.has(id)) return { ok: false, reason: 'unknown country' };
     if (seen.has(id)) return { ok: false, reason: 'duplicate answer' };
     if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) return { ok: false, reason: 'bad time' };
-    if (t - prev < MIN_GAP_MS) return { ok: false, reason: 'too fast' };
+    if (t - prev < minGapMs(id)) return { ok: false, reason: 'too fast' };
     if (t > limitMs + CLOCK_SLACK_MS) return { ok: false, reason: 'after the time limit' };
     seen.add(id);
     answers.push({ id, t: Math.round(t) });

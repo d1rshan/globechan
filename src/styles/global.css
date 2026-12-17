@@ -407,6 +407,13 @@ dialog.auth[open] .auth-card {
     display: none;
   }
 }
+/* Game pages: on desktop the HUD sits centred in the header row, so the extra links
+   would run under it until the window is very wide. */
+@media (max-width: 1399px) {
+  body.app .site-header nav .wide-only {
+    display: none;
+  }
+}
 @media (max-width: 360px) {
   .brand span {
     display: none;

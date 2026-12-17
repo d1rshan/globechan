@@ -3,8 +3,8 @@ import type { QuizId, RunScore } from './speedrun';
 
 export interface Me {
   username: string;
-  /** Personal best score per quiz. */
-  bests: Partial<Record<QuizId, BoardEntry>>;
+  /** Personal best run per quiz (no rank: ranking needs the whole leaderboard). */
+  bests: Partial<Record<QuizId, Omit<BoardEntry, 'rank' | 'username'>>>;
 }
 
 export interface BoardEntry {

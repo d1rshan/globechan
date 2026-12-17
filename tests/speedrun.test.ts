@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { POOL } from '../src/lib/countries';
 import {
   MIN_GAP_MS,
+  minGapMs,
   QUIZZES,
   checkRun,
   clearBonus,
@@ -100,6 +101,14 @@ describe('run validation', () => {
     expect(bad([{ id: 'FRA', t: 1000 }, { id: 'ESP', t: 1000 + MIN_GAP_MS - 1 }])).toBe(false); // too fast
     expect(bad([{ id: 'FRA', t: europe.limitS * 1000 + 10000 }], 0, 1e9)).toBe(false); // after the limit
     expect(bad(run, 60000, 5000)).toBe(false); // longer than the server has seen
+  });
+  it('rejects scripted runs that post names faster than anyone could type them', () => {
+    const fast = world.countries.map((c, i) => ({ id: c.id, t: (i + 1) * 121 }));
+    expect(checkRun(world, fast, 30000, 30000).ok).toBe(false);
+    expect(minGapMs('GBR')).toBe(MIN_GAP_MS); // "uk"
+    expect(minGapMs('FRA')).toBe(6 * 45); // "france"
+    const human = world.countries.slice(0, 20).map((c, i) => ({ id: c.id, t: (i + 1) * 1500 }));
+    expect(checkRun(world, human, 30000, 31000).ok).toBe(true);
   });
   it('caps the duration at the time limit', () => {
     const r = checkRun(europe, run, 1e9, 1e9);
