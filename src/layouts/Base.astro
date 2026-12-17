@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { title, description, app = false, jsonLd } = Astro.props;
-const site = Astro.site ?? new URL('https://globechan.d1rshan.workers.dev');
+const site = Astro.site ?? new URL('https://globechan.lol');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL('/og.png', site).href;
 const ogImageAlt =

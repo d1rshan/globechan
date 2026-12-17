@@ -170,7 +170,7 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 - **Automatic deploys:** every push to `master` builds and deploys the `globechan` Worker.
 - **Manual deploy:** `npm run deploy`.
 - **Build environment variables:**
-  - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.d1rshan.workers.dev`.
+  - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.lol`.
   - `NODE_VERSION=22`.
 - **Cache headers** for static files are in `public/_headers`; API responses are `no-store`.
 

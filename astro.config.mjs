@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Set SITE_URL to the production origin (e.g. https://globechan.example.com) so canonical
+// Set SITE_URL to the production origin (e.g. https://globechan.lol) so canonical
 // URLs, Open Graph tags, robots.txt and the sitemap use it.
-const site = process.env.SITE_URL || 'https://globechan.d1rshan.workers.dev';
+const site = process.env.SITE_URL || 'https://globechan.lol';
 
 export default defineConfig({
   site,
