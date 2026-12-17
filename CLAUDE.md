@@ -162,9 +162,9 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
 A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/` and the API together).
 
 - **One-time setup:**
-  1. `npx wrangler d1 create globie`, then put the `database_id` it prints into `wrangler.jsonc`.
+  1. `npx wrangler d1 create <name>`, then put its name and `database_id` into the `DB` entry in `wrangler.jsonc` (the live one is `globechan`). Scripts refer to it by the binding `DB`.
   2. `npm run db:migrate` to create the tables.
-  3. Connect the repo in Workers & Pages → Create → Worker → Import a repository. Build command `npm run build`, deploy command `npx wrangler d1 migrations apply globie --remote && npx wrangler deploy`.
+  3. Connect the repo in Workers & Pages → Create → Worker → Import a repository. Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`.
   4. Point the domain at the Worker, and delete the old Pages project.
 - **Manual deploy:** `npm run deploy`.
 - **Build environment variables:**
