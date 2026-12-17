@@ -165,8 +165,9 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 - **One-time setup:**
   1. `npx wrangler d1 create <name>`, then put its name and `database_id` into the `DB` entry in `wrangler.jsonc` (the live one is `globechan`). Scripts refer to it by the binding `DB`.
   2. `npm run db:migrate` to create the tables.
-  3. Connect the repo in Workers & Pages → Create → Worker → Import a repository. Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`.
-  4. Point the domain at the Worker, and delete the old Pages project.
+  3. Connect the repo in the Worker's Settings → Builds (done for the live `globechan` Worker: branch `master`). Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, build variables `SITE_URL` and `NODE_VERSION=22`.
+  4. Point any custom domain at the Worker.
+- **Automatic deploys:** every push to `master` builds and deploys the `globechan` Worker.
 - **Manual deploy:** `npm run deploy`.
 - **Build environment variables:**
   - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.d1rshan.workers.dev`.
