@@ -1,10 +1,10 @@
-# Globie
+# globechan
 
 A free daily geography game on a 3D globe. Five rounds a day, the same for everyone, plus a **speedrun** mode (name every country you can against the clock) with accounts and a leaderboard.
 
 Astro + TypeScript + three.js static site, served by a **Cloudflare Worker** that also runs a small API (`/api/*`) on **D1** (SQLite). The daily game needs no backend and is saved in the browser; only speedrun uses the API.
 
-Live repo: github.com/d1rshan/globie · Author: d1rshan
+Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
 ## Commands
 
@@ -48,16 +48,16 @@ Run `test`, `check` and `build` before calling work done.
 - **Scoring** (shared by browser and Worker): 100 per country + pace bonus `50 × e^(−gap/8 s)` per answer (gap = time since the previous answer) + clear bonus `n × 50 × (0.5 + 0.5 × time left)` for naming all. The score never goes down during a run, so stopping early costs nothing and short runs still score fairly.
 - **Globe:** countries outside the region are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple, a floating `+points` (`floatText`), and a gentle ease-out glide toward it if it's off-centre. Sound climbs a scale as the combo grows. At the end, missed countries turn red, and tapping one flies to it.
 - **Guests** play the same game. Their run is started on the server too, so they can make an account on the results card and claim it (`/claim`, within 24 h).
-- Local bests per quiz are kept in localStorage `globie:speedrun`.
+- Local bests per quiz are kept in localStorage `globechan:speedrun`.
 
 ## Backend (`worker/`, `wrangler.jsonc`, `migrations/`)
 
 - `worker/index.ts`: routes `/api/*`, everything else is static assets (`run_worker_first: ["/api/*"]`). The API: `me`, `signup`, `login`, `logout`, `runs` (start), `runs/:id/finish`, `runs/:id/claim`, `leaderboard?quiz=&period=all|week`. Response shapes are in `src/lib/api-types.ts`; the browser client is `src/lib/api.ts`.
-- **Auth** (`worker/auth.ts`), no library: username (3–20 `[A-Za-z0-9_]`, unique ignoring case) + password (8+). PBKDF2-SHA256, 100k iterations (the Workers maximum). Session = random token in an HttpOnly Secure SameSite=Lax cookie `globie_session`; D1 stores only its SHA-256. CSRF: POSTs must be JSON, and `Sec-Fetch-Site: cross-site` is refused. Login/signup are rate-limited per IP (`AUTH_LIMITER`).
+- **Auth** (`worker/auth.ts`), no library: username (3–20 `[A-Za-z0-9_]`, unique ignoring case) + password (8+). PBKDF2-SHA256, 100k iterations (the Workers maximum). Session = random token in an HttpOnly Secure SameSite=Lax cookie `globechan_session`; D1 stores only its SHA-256. CSRF: POSTs must be JSON, and `Sec-Fetch-Site: cross-site` is refused. Login/signup are rate-limited per IP (`AUTH_LIMITER`).
 - **Anti-cheat, within reason:** runs are started on the server; on finish the Worker re-validates the timestamped answers with `checkRun` (known, unique, in order, ≥120 ms apart, within the limit, not longer than the run has really existed on the server) and computes the score itself.
 - **Leaderboard:** each player's best run per quiz (score, then faster time), all time or last 7 days, top 50 plus your own rank.
 - A daily cron deletes expired sessions, abandoned runs and unclaimed guest runs.
-- Header account button + login/signup dialog: `src/scripts/account.ts` (on every page; fires `globie-account` on change).
+- Header account button + login/signup dialog: `src/scripts/account.ts` (on every page; fires `globechan-account` on change).
 
 ## Daily puzzle selection (`src/lib/daily.ts`)
 
@@ -151,11 +151,12 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
 
 ## Never change (it would break live data)
 
-- **`EPOCH`, `ROUNDS`, the tier lists, or the shuffle seed** `geo-game:tier…` in `daily.ts`. Changing them changes every past and future puzzle. The seed keeps the old project name on purpose.
+- **`EPOCH`, `ROUNDS`, the tier lists, or the shuffle seed** `globechan:tier…` in `daily.ts`. Changing them changes every past and future puzzle (a test pins puzzle #1).
 - **Regenerating `countries.json` / `countries.topo.json`** can change tiers, and with them the puzzles. Adding aliases is safe.
-- **localStorage keys** `geo-game:v1`, `geo-game:settings`, `geo-game:muted` and `globie:speedrun`. Renaming them wipes players' streaks and settings.
+- **The `globechan` names:** localStorage keys `globechan:v1`, `globechan:settings`, `globechan:muted` and `globechan:speedrun`. Renaming them wipes players' streaks and settings.
 - **Speedrun quiz ids, time limits, regions and scoring constants** in `speedrun.ts`. Leaderboard scores are only comparable while these stay the same.
-- **Applied D1 migrations.** Add a new numbered file instead of editing one. The cookie name `globie_session` (renaming it logs everyone out).
+- **Applied D1 migrations.** Add a new numbered file instead of editing one.
+- **The session cookie name** `globechan_session`. Renaming it logs everyone out.
 
 ## Deploy
 
@@ -168,7 +169,7 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
   4. Point the domain at the Worker, and delete the old Pages project.
 - **Manual deploy:** `npm run deploy`.
 - **Build environment variables:**
-  - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globie.pages.dev`.
+  - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.d1rshan.workers.dev`.
   - `NODE_VERSION=22`.
 - **Cache headers** for static files are in `public/_headers`; API responses are `no-store`.
 

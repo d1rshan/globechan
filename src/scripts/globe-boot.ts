@@ -13,7 +13,7 @@ export function bootGlobe(devHook: Record<string, unknown> = {}): Promise<GameGl
       loading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = () =>
         loading.remove();
       // Dev-only hook for browser tests; stripped from production builds.
-      if (import.meta.env.DEV) Object.assign(window, { __geo: { globe: g, ...devHook } });
+      if (import.meta.env.DEV) Object.assign(window, { __globechan: { globe: g, ...devHook } });
       return g;
     })
     .catch((err) => {

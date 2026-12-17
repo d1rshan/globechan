@@ -1,7 +1,7 @@
 /**
  * The header's account button and menu, and the log in / sign up dialog. Runs on every
  * page. Other scripts read the signed-in player through `account` and hear about changes
- * through the `globie-account` window event.
+ * through the `globechan-account` window event.
  */
 import type { Me } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
@@ -33,7 +33,7 @@ function set(m: Me | null, announce = true): void {
   const changed = (m?.username ?? null) !== (me?.username ?? null);
   me = m;
   renderButton();
-  if (announce || changed) window.dispatchEvent(new CustomEvent('globie-account', { detail: me }));
+  if (announce || changed) window.dispatchEvent(new CustomEvent('globechan-account', { detail: me }));
 }
 
 const svg = (d: string) =>

@@ -38,7 +38,7 @@ const WAIT_MS = 650;
 const COMBO_GAP_MS = 5000;
 /** After a name goes in, keep swallowing a longer form of it for this long. */
 const SWALLOW_MS = 1500;
-const LOCAL_KEY = 'globie:speedrun';
+const LOCAL_KEY = 'globechan:speedrun';
 
 type Phase = 'menu' | 'countdown' | 'play' | 'done';
 type EndReason = 'clear' | 'time' | 'quit';
@@ -125,7 +125,7 @@ export function start(): void {
     if (phase === 'play' && answers.length) e.preventDefault();
   });
   // Logging in from the header mid-game: refresh the hints, and save a finished guest run.
-  window.addEventListener('globie-account', () => {
+  window.addEventListener('globechan-account', () => {
     if (phase === 'menu') showMenu(false);
     if (phase === 'play') updateGuestNote();
     if (phase === 'done' && account.me && unsavedRun) void claim();
@@ -708,7 +708,7 @@ async function claim(): Promise<void> {
   const id = unsavedRun;
   if (!id) return;
   if (!account.me) {
-    // Signing in fires globie-account, which calls claim() again.
+    // Signing in fires globechan-account, which calls claim() again.
     await account.openAuth('signup', 'Make an account to put this run on the leaderboard.');
     return;
   }

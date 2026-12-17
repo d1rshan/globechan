@@ -3,7 +3,7 @@
  * Soft sine/triangle tones with quick envelopes, kept quiet on purpose.
  * Muting is remembered in localStorage and toggled from the header button.
  */
-const KEY = 'geo-game:muted';
+const KEY = 'globechan:muted';
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 
@@ -21,7 +21,7 @@ export function setMuted(m: boolean): void {
   } catch {
     /* private mode: just don't remember */
   }
-  window.dispatchEvent(new Event('geo-sound'));
+  window.dispatchEvent(new Event('globechan-sound'));
 }
 
 function audio(): AudioContext | null {

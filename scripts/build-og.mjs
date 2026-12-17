@@ -23,7 +23,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ogDir = join(root, 'scripts/og');
 
 // fontconfig must be configured before sharp (and so libvips/librsvg) loads.
-const fcDir = join(tmpdir(), 'globie-og-fontconfig');
+const fcDir = join(tmpdir(), 'globechan-og-fontconfig');
 mkdirSync(fcDir, { recursive: true });
 const fontsConf = join(fcDir, 'fonts.conf');
 // The fontsource subsets carry odd family names ("Fredoka Light", "Nunito ExtraLight") but

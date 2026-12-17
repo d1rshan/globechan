@@ -1,7 +1,7 @@
 import { addDays } from './daily';
 import type { RoundResult } from './scoring';
 
-const KEY = 'geo-game:v1';
+const KEY = 'globechan:v1';
 
 export interface DayRecord {
   date: string;

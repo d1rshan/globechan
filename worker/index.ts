@@ -1,5 +1,5 @@
 /**
- * Globie's Worker. Static pages and assets are served by Cloudflare straight from dist/
+ * globechan's Worker. Static pages and assets are served by Cloudflare straight from dist/
  * (see wrangler.jsonc); only /api/* runs this code.
  *
  *   GET  /api/me                   signed-in player + personal bests, or null
