@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { MAX_ROUND_POINTS, NAME_ATTEMPTS, SPEED_BONUS_MAX, SPEED_WINDOW_S } from '../lib/scoring';
-import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/speedrun';
+import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/blitz';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
@@ -57,7 +57,7 @@ const max = MAX_ROUND_POINTS * 5;
       resets it.
     </p>
 
-    <h2>Speedrun ⏱</h2>
+    <h2>Blitz ⏱</h2>
     <p>
       Name as many countries as you can before the clock runs out: the whole world, or one region at a time. There’s
       no Enter key: a name goes in the moment you finish typing it. If it could still be the start of another country
@@ -81,6 +81,6 @@ const max = MAX_ROUND_POINTS * 5;
       <a href="/leaderboard/">the leaderboard</a> needs you to sign in with Google and pick a username. Played as a guest
       and want to keep a great run? Sign in right after, and it’s saved.
     </p>
-    <p><a class="btn" href="/">Play today’s puzzle →</a> <a class="btn lilac" href="/speedrun/">Try a speedrun ⏱</a></p>
+    <p><a class="btn" href="/">Play today’s puzzle →</a> <a class="btn lilac" href="/blitz/">Try a blitz ⏱</a></p>
   </main>
 </Base>

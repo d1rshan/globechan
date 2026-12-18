@@ -1,8 +1,8 @@
 # globechan
 
-A free daily geography game on a 3D globe. Five rounds a day, the same for everyone, plus a **speedrun** mode (name every country you can against the clock) with accounts and a leaderboard.
+A free daily geography game on a 3D globe. Five rounds a day, the same for everyone, plus a **blitz** mode (name every country you can against the clock) with accounts and a leaderboard.
 
-Astro + TypeScript + three.js static site, served by a **Cloudflare Worker** that also runs a small API (`/api/*`) on **D1** (SQLite). The daily game needs no backend and is saved in the browser; only speedrun uses the API.
+Astro + TypeScript + three.js static site, served by a **Cloudflare Worker** that also runs a small API (`/api/*`) on **D1** (SQLite). The daily game needs no backend and is saved in the browser; only blitz uses the API.
 
 Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
@@ -40,15 +40,15 @@ Run `test`, `check` and `build` before calling work done.
   - Speed bonus: up to +500, falling to 0 over 30 s, scaled by the round's accuracy. The clock starts after the camera finishes flying.
 - **Results:** score, per-round breakdown, stats (played, streak, best streak, best score), a spoiler-free share text with 🟩🟨🟥 squares, and a countdown to the next puzzle.
 
-## Speedrun (`src/lib/speedrun.ts`, `src/scripts/speedrun-game.ts`)
+## Blitz (`src/lib/blitz.ts`, `src/scripts/blitz-game.ts`)
 
 - **Quizzes:** World (195, 15:00) and six regions: Europe 45, Asia 47, Africa 54, North America 23, South America 12, Oceania 14. Regions come from Natural Earth's continents via `regionOf`, with fixes: the "Seven seas" islands go by subregion (Seychelles, Mauritius → Africa; Maldives → Asia) and Cyprus is in Europe.
 - **Auto-enter, no Enter key.** Uses the same exact-match answer checking as the daily game. `matchTyped` returns `wait: true` when the text also starts another *unnamed* quiz country's name ("niger"/"nigeria", "uk"/"ukraine", "guinea", "dominica"); the game then waits 650 ms for more typing (Enter settles it at once). After a name goes in, `continuesName` swallows a longer form of it being typed ("united states of america"), and gives the letters back if they turn out to start another country (`startsAnyName`).
 - **End anytime.** Two taps on "End run". Time-up and clearing the quiz end it too.
 - **Scoring** (shared by browser and Worker): 100 per country + pace bonus `50 × e^(−gap/8 s)` per answer (gap = time since the previous answer) + clear bonus `n × 50 × (0.5 + 0.5 × time left)` for naming all. The score never goes down during a run, so stopping early costs nothing and short runs still score fairly.
 - **Globe:** countries outside the region are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple, a floating `+points` (`floatText`), and a gentle ease-out glide toward it if it's off-centre. Sound climbs a scale as the combo grows. At the end, missed countries turn red, and tapping one flies to it.
-- **Guests** play the same game. Their run is started on the server too, so they can sign in from the results card and claim it (`/claim`, within 24 h). Sign-in leaves the page for Google, so the run id waits in sessionStorage `globechan:claim` (written on the `globechan-before-auth` event) and `resumeClaim` saves it when the speedrun page loads again, after the username step for a new player.
-- Local bests per quiz are kept in localStorage `globechan:speedrun`.
+- **Guests** play the same game. Their run is started on the server too, so they can sign in from the results card and claim it (`/claim`, within 24 h). Sign-in leaves the page for Google, so the run id waits in sessionStorage `globechan:claim` (written on the `globechan-before-auth` event) and `resumeClaim` saves it when the blitz page loads again, after the username step for a new player.
+- Local bests per quiz are kept in localStorage `globechan:blitz`.
 
 ## Backend (`worker/`, `wrangler.jsonc`, `migrations/`)
 
@@ -86,16 +86,16 @@ JetPunk/Sporcle style: **exact match only**, against curated accepted names. Cas
 
 ```
 src/pages/index.astro          home = the full-screen daily game (Base with `app`: no footer)
-src/pages/speedrun.astro       speedrun mode (full-screen)
+src/pages/blitz.astro       blitz mode (full-screen)
 src/pages/leaderboard.astro    leaderboard (src/scripts/leaderboard.ts)
 src/pages/how-to-play.astro    rules
 src/pages/about.astro          about, credits, author
 src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, nav, account button, settings slot on game pages), footer
 src/components/GameShell.astro full-screen game shell (globe, HUD slot, card, confetti) + the shared game CSS
 src/components/DailyGame.astro daily HUD on the shell
-src/components/SpeedrunGame.astro speedrun HUD, countdown + speedrun CSS
+src/components/BlitzGame.astro blitz HUD, countdown + blitz CSS
 src/scripts/daily-game.ts      daily controller: rounds, scoring, saving, renders the answer card
-src/scripts/speedrun-game.ts   speedrun controller
+src/scripts/blitz-game.ts   blitz controller
 src/scripts/ui.ts              shared card helpers (render, shake, confetti, countUp…)
 src/scripts/globe-boot.ts      starts the globe on a game page
 src/scripts/account.ts         header account menu + sign-in dialog + username picker
@@ -106,7 +106,7 @@ src/lib/globe-coords.ts        lat/lng <-> xyz, globe radius constants
 src/lib/countries.ts           country data, answer checking
 src/lib/daily.ts               which countries each day
 src/lib/scoring.ts             daily points
-src/lib/speedrun.ts            speedrun quizzes, scoring, run validation, auto-enter (browser AND Worker)
+src/lib/blitz.ts            blitz quizzes, scoring, run validation, auto-enter (browser AND Worker)
 src/lib/api.ts, api-types.ts   API client and response types
 src/lib/storage.ts             saved games, streaks, stats
 src/lib/settings.ts            globe settings (saved)
@@ -127,7 +127,7 @@ Hand-written three.js, not globe.gl (that was replaced because it was laggy).
 - **All land is one mesh**, built off the main thread in a Web Worker. Each country's colour and "lift" live in a small data texture, so highlighting is cheap and animates smoothly.
 - **Picking** is a ray-sphere hit plus a point-in-polygon test. Taps near a tiny country snap to it, even when its dot is hidden.
 - **Frames are drawn only when something changes or animates.**
-- **States:** `target` (orange, bobbing), `selected` (periwinkle), `correct` (green), `wrong` (red), `muted` (grey, outside a speedrun region). Small targets also get pulsing rings.
+- **States:** `target` (orange, bobbing), `selected` (periwinkle), `correct` (green), `wrong` (red), `muted` (grey, outside a blitz region). Small targets also get pulsing rings.
 - **Effects:** `pop(id)` (flash + jump), `burst(lat, lng)` (one-off ripple), `floatText(lat, lng, html)` (rising label).
 - **Camera:**
   - `flyTo`, `zoomBy` and `recenter`.
@@ -160,8 +160,8 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
 
 - **`EPOCH`, `ROUNDS`, the tier lists, or the shuffle seed** `globechan:tier…` in `daily.ts`. Changing them changes every past and future puzzle (a test pins puzzle #1).
 - **Regenerating `countries.json` / `countries.topo.json`** can change tiers, and with them the puzzles. Adding aliases is safe.
-- **The `globechan` names:** localStorage keys `globechan:v1`, `globechan:settings`, `globechan:muted` and `globechan:speedrun`. Renaming them wipes players' streaks and settings.
-- **Speedrun quiz ids, time limits, regions and scoring constants** in `speedrun.ts`. Leaderboard scores are only comparable while these stay the same.
+- **The `globechan` names:** localStorage keys `globechan:v1`, `globechan:settings`, `globechan:muted` and `globechan:blitz` (renamed from `speedrun` before launch). Renaming them wipes players' streaks and settings.
+- **Blitz quiz ids, time limits, regions and scoring constants** in `blitz.ts`. Leaderboard scores are only comparable while these stay the same.
 - **Applied D1 migrations.** Add a new numbered file instead of editing one.
 - **The session cookie name** `globechan_session`. Renaming it logs everyone out.
 - **`BETTER_AUTH_SECRET`.** Rotating it logs everyone out (session cookies are signed with it).
@@ -174,17 +174,18 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 - **One-time setup:**
   1. `npx wrangler d1 create <name>`, then put its name and `database_id` into the `DB` entry in `wrangler.jsonc` (the live one is `globechan`). Scripts refer to it by the binding `DB`.
   2. `npm run db:migrate` to create the tables.
-  3. Secrets: `npx wrangler secret put BETTER_AUTH_SECRET` (e.g. `openssl rand -base64 32`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, from a Google Cloud OAuth client (Web application) whose authorized redirect URIs include `https://globechan.lol/api/auth/callback/google` (and `http://localhost:4321/api/auth/callback/google` for dev and preview).
-  4. Connect the repo in the Worker's Settings → Builds (done for the live `globechan` Worker: branch `master`). Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, build variables `SITE_URL` and `NODE_VERSION=22`.
+  3. Create a Cloudflare API token from the "Edit Cloudflare Workers" template, plus **D1 → Edit** (for migrations). Add it and the account id as GitHub repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+  4. Worker secrets: `npx wrangler secret put BETTER_AUTH_SECRET` (e.g. `openssl rand -base64 32`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, from the Google Cloud OAuth client "globechan web" (Web application) whose authorized redirect URIs include `https://globechan.lol/api/auth/callback/google` (and `http://localhost:4321/api/auth/callback/google` for dev and preview). Worker secrets live on Cloudflare, not in GitHub, and survive deploys.
   5. Point any custom domain at the Worker, and set `BETTER_AUTH_URL` in wrangler.jsonc to it.
-- **Automatic deploys:** every push to `master` builds and deploys the `globechan` Worker.
+- **CI** (`.github/workflows/ci.yml`): every PR and push to `master` runs `check`, `test`, `build`, and applies the migrations to a throwaway local D1.
+- **Automatic deploys:** a push to `master` that passes CI runs the `deploy` job: build with `SITE_URL`, migrate the production D1, `wrangler deploy`. Cloudflare's own Workers Builds is not used (it can't wait for CI).
 - **Manual deploy:** `npm run deploy`.
-- **Build environment variables:**
-  - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.lol`.
-  - `NODE_VERSION=22`.
+- **`SITE_URL`** (the real origin, set in the deploy job) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.lol`.
 - **Cache headers** for static files are in `public/_headers`; API responses are `no-store`.
 
 ## Conventions
 
 - **Commits:** short lowercase one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
+- **Pull requests:** squash-merged, so the PR title becomes the commit message on `master`: write it in the same style as a commit subject (short, lowercase, one line). The body is a short bullet summary.
+- **Dependabot** opens one grouped PR a week for npm and one for GitHub Actions, titled `chore: bump …`, from `.github/dependabot.yml`. Squash-merge them like any PR.
 - **Comments:** explain *why*, briefly.

@@ -1,7 +1,7 @@
 /** The leaderboard page: quiz tabs, all-time / last-7-days, and the player's own rank. */
 import type { Board, BoardEntry, Period } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
-import { QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/speedrun';
+import { QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/blitz';
 import { account } from './account';
 import { avatar, esc, fmt } from './ui';
 
@@ -79,7 +79,7 @@ async function load(): Promise<void> {
   }
 
   const cta = document.getElementById('board-cta')!;
-  cta.innerHTML = `<a class="btn" href="/speedrun/?quiz=${quiz}">Play ${esc(q.name)} ${QUIZZES.find((x) => x.id === quiz)!.emoji}</a>`;
+  cta.innerHTML = `<a class="btn" href="/blitz/?quiz=${quiz}">Play ${esc(q.name)} ${QUIZZES.find((x) => x.id === quiz)!.emoji}</a>`;
   if (!account.me) {
     cta.insertAdjacentHTML('beforeend', '<br><button type="button" class="linklike" id="board-login" style="margin-top:12px">Sign in to get on the board</button>');
     document.getElementById('board-login')!.addEventListener('click', () => account.openAuth());

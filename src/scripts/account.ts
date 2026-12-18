@@ -72,8 +72,8 @@ const GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="t
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
 </svg>`;
 
-const LINKS = `<a class="acct-row" href="/leaderboard/">🏆 Leaderboard</a>
-  <a class="acct-row" href="/how-to-play/">📖 How to play</a>
+const LINKS = `<a class="acct-row narrow-only" href="/leaderboard/">🏆 Leaderboard</a>
+  <a class="acct-row narrow-only" href="/how-to-play/">📖 How to play</a>
   <a class="acct-row" href="/about/">💌 About</a>`;
 
 let root: HTMLElement | null;
@@ -99,7 +99,7 @@ function renderButton(): void {
          <div class="acct-btns"><button class="btn small" type="button" data-act="username">Pick a username</button></div>
          ${LINKS}
          <button class="acct-row" type="button" data-act="logout">👋 Log out</button>`
-      : `<p class="acct-who">Sign in to put your speedrun scores on the leaderboard.</p>
+      : `<p class="acct-who">Sign in to put your blitz scores on the leaderboard.</p>
          <div class="acct-btns"><button class="btn small" type="button" data-act="login">Sign in</button></div>
          ${LINKS}`;
 }
@@ -135,7 +135,7 @@ export function openAuth(opts: AuthOptions = {}, error = ''): Promise<Me | null>
         <div class="auth-card">
           <button class="auth-x" type="button" data-act="close" aria-label="Close">✕</button>
           <h2>Sign in 👋</h2>
-          <p class="muted">${esc(opts.reason || 'Put your speedrun scores on the leaderboard.')}</p>
+          <p class="muted">${esc(opts.reason || 'Put your blitz scores on the leaderboard.')}</p>
           <button class="btn secondary google" type="button" data-act="google">${GOOGLE_G}<span>Continue with Google</span></button>
           <p class="auth-err" role="alert">${esc(error)}</p>
           <p class="auth-note">Only your username and Google picture are shown, never your name or email.</p>

@@ -1,6 +1,6 @@
 /** Browser client for the Worker API (worker/index.ts). */
 import type { Board, FinishedRun, Me, Period, StartedRun } from './api-types';
-import type { QuizId, RunAnswer } from './speedrun';
+import type { QuizId, RunAnswer } from './blitz';
 
 export class ApiError extends Error {
   constructor(

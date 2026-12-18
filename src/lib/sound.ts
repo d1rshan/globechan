@@ -87,19 +87,19 @@ export const sfx = {
   close: () => notes([523.25, 659.25], 0.1, 0.3, { vol: 0.09, type: 'triangle' }),
   /** Missed: two descending notes, not too sad. */
   miss: () => notes([392, 311.13], 0.14, 0.35, { vol: 0.09, type: 'triangle' }),
-  /** Speedrun: a country named. Climbs a pentatonic scale as the combo grows, so a hot streak sings. */
+  /** Blitz: a country named. Climbs a pentatonic scale as the combo grows, so a hot streak sings. */
   ding: (combo = 0) => {
     const steps = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
     const f = 587.33 * Math.pow(2, steps[Math.min(combo, steps.length - 1)] / 12);
     tone(f, 0, 0.22, { vol: 0.09, type: 'triangle' });
     tone(f * 2, 0.045, 0.16, { vol: 0.035 });
   },
-  /** Speedrun: already named, or not in this quiz. */
+  /** Blitz: already named, or not in this quiz. */
   nope: () => tone(360, 0, 0.12, { to: 300, vol: 0.05, type: 'triangle' }),
-  /** Speedrun countdown beeps and the "go!". */
+  /** Blitz countdown beeps and the "go!". */
   count: () => tone(523.25, 0, 0.14, { vol: 0.08, type: 'triangle' }),
   go: () => notes([659.25, 1046.5], 0.06, 0.3, { vol: 0.1, type: 'triangle' }),
-  /** Speedrun: the last seconds ticking away. */
+  /** Blitz: the last seconds ticking away. */
   tick: () => tone(1200, 0, 0.04, { vol: 0.03, type: 'square' }),
   /** End of the game. */
   fanfare: () => {

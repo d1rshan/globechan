@@ -5,7 +5,7 @@
 <p align="center">
   <b>A little geography game on a soft, pastel 3D globe.</b><br />
   Five countries a day. Same puzzle for everyone. 🌍<br />
-  Or speedrun: name every country you can, against the clock. ⏱
+  Or blitz: name every country you can, against the clock. ⏱
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 - ✨ **Be quick:** fast answers earn up to +500 bonus points.
 - 🏆 **Share** your score as 🟩🟨🟥 squares, with no spoilers, and keep your daily streak going.
 
-### ⏱ Speedrun
+### ⏱ Blitz
 
 Pick the world or a region and name as many countries as you can before time runs out. No Enter key: names go in as you
 type them, and the globe celebrates each one. End whenever you like. Make an account (just a username and password) to
@@ -39,7 +39,7 @@ get on the leaderboard.
 - A soft pastel globe you can spin, zoom and tap. It's smooth on phones too.
 - Tiny countries are easy to tap, even without zooming in.
 - Soft sound effects, made in the browser.
-- No trackers. Your daily streak lives in your browser; an account is only for the speedrun leaderboard.
+- No trackers. Your daily streak lives in your browser; an account is only for the blitz leaderboard.
 
 ## 🛠️ Run it locally
 

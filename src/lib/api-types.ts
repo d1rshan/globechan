@@ -1,5 +1,5 @@
 /** Shapes of the API's JSON responses, shared by the Worker and the browser. */
-import type { QuizId, RunScore } from './speedrun';
+import type { QuizId, RunScore } from './blitz';
 
 export interface Me {
   /** Null right after the first Google sign-in, until a username is picked. */

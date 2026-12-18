@@ -71,7 +71,7 @@ CREATE TABLE verifications (
 CREATE INDEX verifications_identifier ON verifications(identifier);
 CREATE INDEX verifications_expires ON verifications(expires_at);
 
--- Speedrun runs, as in 0001 but with text user ids.
+-- Blitz runs, as in 0001 but with text user ids.
 CREATE TABLE runs (
   id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,

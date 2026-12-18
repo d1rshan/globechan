@@ -52,7 +52,7 @@ import { LAND_TOP, R, toLatLng, toXYZ, type LandBuffers } from './globe-coords';
 ColorManagement.enabled = false;
 
 export type CountryFeature = Feature<Geometry, { id: string }>;
-/** `muted`: greyed out, for countries outside a speedrun quiz's region. */
+/** `muted`: greyed out, for countries outside a blitz quiz's region. */
 export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong' | 'muted';
 
 export interface CountryHit {
@@ -774,7 +774,7 @@ export class GameGlobe {
     return { ...toLatLng(p.x, p.y, p.z), altitude: p.length() / R - 1 };
   }
 
-  /** `ease: 'out'` starts at full speed: smoother when one flight interrupts another (speedrun). */
+  /** `ease: 'out'` starts at full speed: smoother when one flight interrupts another (blitz). */
   flyTo(lat: number, lng: number, altitude: number, ms = 1200, setHome = true, ease: 'inOut' | 'out' = 'inOut'): void {
     if (setHome) this.home = { lat, lng, altitude };
     this.pauseSpin();

@@ -11,7 +11,7 @@
  *   GET  /api/leaderboard?quiz=europe&period=all|week
  */
 import type { Board, BoardEntry, FinishedRun, Me, Period } from '../src/lib/api-types';
-import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/speedrun';
+import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
 import { USERNAME_RE, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
 
 interface RateLimiter {
