@@ -210,9 +210,11 @@ const { label } = Astro.props;
   }
 
   /* --- loading --- */
+  /* Sits where the globe will appear, in the band the card and HUD leave free
+     (the same numbers as GameGlobe.resize()), so it never overlaps the card. */
   .loading {
     position: absolute;
-    inset: 0;
+    inset: 112px 0 30% 0;
     display: grid;
     place-content: center;
     justify-items: center;
@@ -220,6 +222,11 @@ const { label } = Astro.props;
     color: var(--ink-soft);
     pointer-events: none;
     font-size: 1.1rem;
+  }
+  @media (min-width: 900px) {
+    .loading {
+      inset: 0 76px 0 460px;
+    }
   }
   .bouncer {
     position: relative;
