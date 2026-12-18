@@ -1,12 +1,12 @@
 ---
 /**
- * Speedrun mode: the shared game shell plus a timer HUD and the 3-2-1 countdown.
- * Game logic lives in src/scripts/speedrun-game.ts.
+ * Blitz mode: the shared game shell plus a timer HUD and the 3-2-1 countdown.
+ * Game logic lives in src/scripts/blitz-game.ts.
  */
 import GameShell from './GameShell.astro';
 ---
 
-<GameShell label="Speedrun: name every country you can">
+<GameShell label="Blitz: name every country you can">
   <div class="hud sr-hud" id="hud" slot="hud" hidden>
     <span class="sr-clock fun" aria-label="Time left"><i aria-hidden="true">⏱</i><span id="sr-time">0:00</span></span>
     <span class="hud-score fun" aria-label="Score"><i aria-hidden="true">★</i><span id="hud-score">0</span></span>
@@ -470,6 +470,6 @@ import GameShell from './GameShell.astro';
 </style>
 
 <script>
-  import { start } from '../scripts/speedrun-game';
+  import { start } from '../scripts/blitz-game';
   start();
 </script>

@@ -1,5 +1,5 @@
 /**
- * Speedrun controller: pick a quiz, 3-2-1, then name as many countries as you can before
+ * Blitz controller: pick a quiz, 3-2-1, then name as many countries as you can before
  * the clock runs out. Names go in by themselves the moment they match (no Enter), and
  * the run can be ended at any time.
  *
@@ -26,7 +26,7 @@ import {
   type QuizId,
   type RunAnswer,
   type TypedMatch,
-} from '../lib/speedrun';
+} from '../lib/blitz';
 import { sfx } from '../lib/sound';
 import { account } from './account';
 import { bootGlobe } from './globe-boot';
@@ -38,7 +38,7 @@ const WAIT_MS = 650;
 const COMBO_GAP_MS = 5000;
 /** After a name goes in, keep swallowing a longer form of it for this long. */
 const SWALLOW_MS = 1500;
-const LOCAL_KEY = 'globechan:speedrun';
+const LOCAL_KEY = 'globechan:blitz';
 
 type Phase = 'menu' | 'countdown' | 'play' | 'done';
 type EndReason = 'clear' | 'time' | 'quit';
@@ -179,7 +179,7 @@ function showMenu(animate = true): void {
       </button>`
   ).join('');
   const html = `
-    <span class="kicker primary">⏱ Speedrun</span>
+    <span class="kicker primary">⏱ Blitz</span>
     <h2>Name every country you can!</h2>
     <p class="muted">Just type: names go in by themselves. Stop whenever you like.</p>
     <div class="quiz-grid" role="group" aria-label="Pick a quiz">${tiles}</div>
@@ -230,7 +230,7 @@ function guestHint(what: string): string {
 function bindGuestHint(): void {
   panel.querySelectorAll<HTMLElement>('[data-auth]').forEach((b) =>
     b.addEventListener('click', () =>
-      account.openAuth(b.dataset.auth as 'login' | 'signup', 'Your speedrun scores will go on the leaderboard.')
+      account.openAuth(b.dataset.auth as 'login' | 'signup', 'Your blitz scores will go on the leaderboard.')
     )
   );
 }
@@ -323,7 +323,7 @@ function renderPlay(): void {
       : '';
   render(`
     <div class="sr-head">
-      <span class="kicker">${quiz.emoji} ${quiz.name} · Speedrun</span>
+      <span class="kicker">${quiz.emoji} ${quiz.name} · Blitz</span>
       <span class="sr-count fun"><b id="sr-found">0</b> / ${quiz.countries.length}</span>
     </div>
     <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>

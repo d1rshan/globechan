@@ -13,13 +13,13 @@ import {
   paceBonus,
   regionOf,
   scoreRun,
-} from '../src/lib/speedrun';
+} from '../src/lib/blitz';
 
 const world = getQuiz('world')!;
 const europe = getQuiz('europe')!;
 const ids = (q = world) => new Set(q.countries.map((c) => c.id));
 
-describe('speedrun quizzes', () => {
+describe('blitz quizzes', () => {
   it('splits all 195 countries into regions, each in exactly one', () => {
     const regions = QUIZZES.filter((q) => q.id !== 'world');
     expect(regions.reduce((n, q) => n + q.countries.length, 0)).toBe(195);
@@ -46,7 +46,7 @@ describe('speedrun quizzes', () => {
   });
 });
 
-describe('speedrun scoring', () => {
+describe('blitz scoring', () => {
   it('rewards pace per answer and never takes points away', () => {
     expect(paceBonus(0)).toBe(50);
     expect(paceBonus(8000)).toBe(18);
@@ -151,7 +151,7 @@ describe('auto-enter', () => {
 
 describe('swallowed letters', () => {
   it('knows when text starts some country name', async () => {
-    const { startsAnyName } = await import('../src/lib/speedrun');
+    const { startsAnyName } = await import('../src/lib/blitz');
     expect(startsAnyName('ar')).toBe(true);
     expect(startsAnyName(' of great britain and northern irelandp')).toBe(false);
   });

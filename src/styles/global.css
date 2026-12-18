@@ -414,6 +414,17 @@ dialog.auth[open] .auth-card {
     display: none;
   }
 }
+/* The menu rows for those same two links only show where the bar hides them. */
+@media (min-width: 761px) {
+  body:not(.app) .site-header nav .acct-row.narrow-only {
+    display: none;
+  }
+}
+@media (min-width: 1400px) {
+  body.app .site-header nav .acct-row.narrow-only {
+    display: none;
+  }
+}
 @media (max-width: 360px) {
   .brand span {
     display: none;
