@@ -1,18 +1,82 @@
 ---
 /**
- * The daily game: the shared game shell plus the five-round HUD. All game state lives in
- * the browser (src/scripts/daily-game.ts).
+ * The daily game: the shared game shell plus the five-round status bar. All game state
+ * lives in the browser (src/scripts/daily-game.ts).
  */
 import GameShell from './GameShell.astro';
+import { icon } from '../lib/icons';
 ---
 
 <GameShell label="Daily geography puzzle">
   <div class="hud" id="hud" slot="hud" hidden>
     <span class="hud-num fun" id="hud-num"></span>
     <ol class="pips" id="pips" aria-label="Rounds"></ol>
-    <span class="hud-score fun" aria-label="Score"><i aria-hidden="true">★</i><span id="hud-score">0</span></span>
+    <span class="hud-score fun" aria-label="Score"><Fragment set:html={icon('star', 15)} /><span id="hud-score">0</span></span>
   </div>
 </GameShell>
+
+<style is:global>
+  /* Intro: the three things to know, side by side. */
+  .steps {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .steps li {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 10px 4px 8px;
+    border-radius: var(--radius-sm);
+    background: #f7f8fa;
+    text-align: center;
+    font-size: 0.84rem;
+    line-height: 1.2;
+    color: var(--ink-soft);
+  }
+  .steps b {
+    display: block;
+    font: 600 0.95rem var(--font-fun);
+    color: var(--ink);
+  }
+  .step-ic {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    box-shadow: inset 0 -3px 0 rgba(70, 90, 120, 0.1);
+  }
+  .step-ic.name {
+    color: var(--accent-deep);
+    background: #ffeedd;
+  }
+  .step-ic.find {
+    color: var(--lilac-deep);
+    background: #e6e9ff;
+  }
+  .step-ic.fast {
+    color: #b98a00;
+    background: #fdf3cf;
+  }
+  @media (min-width: 900px) and (min-height: 600px) {
+    .steps {
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .steps li {
+      padding: 14px 6px 12px;
+      font-size: 0.9rem;
+    }
+    .step-ic {
+      width: 38px;
+      height: 38px;
+    }
+  }
+</style>
 
 <script>
   import { start } from '../scripts/daily-game';

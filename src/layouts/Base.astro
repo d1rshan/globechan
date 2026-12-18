@@ -3,6 +3,7 @@ import '@fontsource-variable/nunito';
 import '@fontsource-variable/fredoka';
 import '../styles/global.css';
 import GithubIcon from '../components/GithubIcon.astro';
+import { icon } from '../lib/icons';
 
 interface Props {
   title: string;
@@ -19,6 +20,11 @@ const ogImage = new URL('/og.png', site).href;
 const ogImageAlt =
   "globechan, a daily geography game on a 3D globe: a soft pastel globe with one country highlighted in orange, and a \"Play today's puzzle\" button.";
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+const tabs = [
+  { href: '/', label: 'Daily', icon: 'calendar' },
+  { href: '/blitz/', label: 'Blitz', icon: 'bolt' },
+  { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
+] as const;
 const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on a 3D globe' : `${title} | globechan`;
 ---
 
@@ -61,23 +67,37 @@ const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on 
         <img src="/favicon.svg" alt="" width="34" height="34" />
         <span>globe<b>chan</b></span>
       </a>
-      <nav aria-label="Main">
-        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Daily</a>
-        <a href="/blitz/" aria-current={path === '/blitz/' ? 'page' : undefined}>Blitz</a>
-        <a class="wide-only" href="/leaderboard/" aria-current={path === '/leaderboard/' ? 'page' : undefined}>Leaderboard</a>
-        <a class="wide-only" href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>
-        <div class="account" id="account"></div>
-        {app && <div class="settings" id="settings" />}
+      <nav class="tabs" aria-label="Main">
+        {
+          tabs.map((t) => (
+            <a class="tab" href={t.href} aria-current={path === t.href ? 'page' : undefined} title={t.label}>
+              <Fragment set:html={icon(t.icon, 20)} />
+              <span>{t.label}</span>
+            </a>
+          ))
+        }
       </nav>
+      <div class="account" id="account">
+        <button class="acct-toggle" type="button" aria-label="Sign in" disabled>
+          <Fragment set:html={icon('user', 20)} />
+        </button>
+      </div>
     </header>
     <slot />
     {
       !app && (
         <footer class="site-footer">
+          <nav aria-label="More">
+            <a href="/how-to-play/">How to play</a>
+            <a href="/about/">About</a>
+            <a href="https://github.com/d1rshan/globechan">
+              <GithubIcon />
+              GitHub
+            </a>
+          </nav>
           <p>
-            Made with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by <a href="https://github.com/d1rshan">d1rshan</a>
-            {' · '}
-            <a href="https://github.com/d1rshan/globechan"><GithubIcon />d1rshan/globechan</a>
+            Made with <span class="heart" aria-hidden="true">♥</span>
+            <span class="visually-hidden">love</span> by <a href="https://github.com/d1rshan">d1rshan</a>
           </p>
         </footer>
       )

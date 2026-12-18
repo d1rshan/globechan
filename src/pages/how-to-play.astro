@@ -2,12 +2,13 @@
 import Base from '../layouts/Base.astro';
 import { MAX_ROUND_POINTS, NAME_ATTEMPTS, SPEED_BONUS_MAX, SPEED_WINDOW_S } from '../lib/scoring';
 import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/blitz';
+import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
 <Base title="How to play" description="Rules and scoring for globechan, the daily geography puzzle: name highlighted countries, find countries on a 3D globe, earn speed bonuses and keep your streak.">
   <main class="prose">
-    <h1>How to play globechan 🌍</h1>
+    <h1>How to play</h1>
     <p>
       One puzzle a day, five rounds, and everyone gets the same ones. A perfect game scores{' '}
       {max.toLocaleString('en-US')} points.
@@ -17,8 +18,8 @@ const max = MAX_ROUND_POINTS * 5;
     <ul>
       <li>Drag to spin it, scroll or pinch to zoom.</li>
       <li>
-        Tiny countries can be marked with a little white dot: turn on <strong>Tiny-country indicators</strong> in the
-        globe’s ⚙ settings. Either way, tapping near a tiny country picks it, no need to zoom all the way in.
+        Tiny countries can be marked with a little white dot: turn on <strong>Tiny-country dots</strong> in the
+        globe settings (the <span class="inline-ic" set:html={icon('globeSettings', 18)} /> button by the globe). Either way, tapping near a tiny country picks it, no need to zoom all the way in.
       </li>
     </ul>
 
@@ -27,7 +28,7 @@ const max = MAX_ROUND_POINTS * 5;
       A country lights up in orange and the globe turns to face it. Type its name and press <strong>Enter</strong>.
       Common alternative names and abbreviations are accepted too, like <em>UK</em>, <em>USA</em>, <em>Ivory Coast</em>,{' '}
       <em>Czech Republic</em> or <em>Burma</em>. Spelling has to be right, but a name the game doesn’t recognise never
-      uses up a try. Rounds go from easy 🌱 to hard 🌵.
+      uses up a try. Rounds go from easy to hard.
     </p>
     <p>You get {NAME_ATTEMPTS} tries.</p>
     <ul>
@@ -43,7 +44,7 @@ const max = MAX_ROUND_POINTS * 5;
       500 km, 370 at 1,500 km, and fewer the further away you land.
     </p>
 
-    <h2>Speed bonus ✨</h2>
+    <h2>Speed bonus</h2>
     <p>
       Every round has a sparkly bonus of up to {SPEED_BONUS_MAX} points. It shrinks steadily and is gone after{' '}
       {SPEED_WINDOW_S} seconds. The clock starts once the globe has stopped turning, and the bonus is scaled by how well
@@ -53,26 +54,35 @@ const max = MAX_ROUND_POINTS * 5;
     <h2>Sharing and streaks</h2>
     <p>
       After round 5 you can share your score with a row of coloured squares (🟩 great, 🟨 close or a later try, 🟥 missed).
-      No spoilers! Play on days in a row to grow your streak 🔥. Everything is kept in your browser, so clearing site data
+      No spoilers! Play on days in a row to grow your streak. Everything is kept in your browser, so clearing site data
       resets it.
     </p>
 
-    <h2>Blitz ⏱</h2>
+    <h2 id="blitz">Blitz</h2>
     <p>
       Name as many countries as you can before the clock runs out: the whole world, or one region at a time. There’s
       no Enter key: a name goes in the moment you finish typing it. If it could still be the start of another country
       (<em>Niger</em> → <em>Nigeria</em>, <em>UK</em> → <em>Ukraine</em>), the game gives you a blink to keep typing.
       You can end a run whenever you like.
     </p>
-    <ul>
-      {QUIZZES.map((q) => <li>{q.emoji} {q.name}: {q.countries.length} countries, {formatClock(q.limitS * 1000)}</li>)}
+    <ul class="quiz-list">
+      {
+        QUIZZES.map((q) => (
+          <li>
+            <Fragment set:html={regionIcon(q.id, 26)} />
+            <span>
+              <b>{q.name}</b> · {q.countries.length} countries, {formatClock(q.limitS * 1000)}
+            </span>
+          </li>
+        ))
+      }
     </ul>
     <p>Scoring, so every run counts, however long it is:</p>
     <ul>
       <li>{POINTS_PER_COUNTRY} points for every country you name.</li>
       <li>
         A pace bonus of up to +{PACE_MAX} on each one, for naming it soon after the last. Keep a quick streak going for a
-        🔥 combo.
+        combo.
       </li>
       <li>Name them all for a clear bonus: up to +{CLEAR_PER_COUNTRY} per country, more the more time you have left.</li>
     </ul>
@@ -81,6 +91,30 @@ const max = MAX_ROUND_POINTS * 5;
       <a href="/leaderboard/">the leaderboard</a> needs you to sign in with Google and pick a username. Played as a guest
       and want to keep a great run? Sign in right after, and it’s saved.
     </p>
-    <p><a class="btn" href="/">Play today’s puzzle →</a> <a class="btn lilac" href="/blitz/">Try a blitz ⏱</a></p>
+    <p class="cta-row">
+      <a class="btn" href="/"><Fragment set:html={icon('calendar')} /> Today’s puzzle</a>
+      <a class="btn lilac" href="/blitz/"><Fragment set:html={icon('bolt')} /> Blitz</a>
+    </p>
   </main>
 </Base>
+
+<style>
+  .quiz-list {
+    list-style: none;
+    padding: 0;
+  }
+  .quiz-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .inline-ic :global(svg) {
+    vertical-align: -3px;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 1.6em;
+  }
+</style>

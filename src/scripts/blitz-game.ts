@@ -29,6 +29,7 @@ import {
   type TypedMatch,
 } from '../lib/blitz';
 import { sfx } from '../lib/sound';
+import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import { account } from './account';
 import { bootGlobe } from './globe-boot';
 import { $, confetti as burstConfetti, countUp, esc, fmt, isTouch, render as renderCard, replay, shake } from './ui';
@@ -68,9 +69,8 @@ let swallow: { typed: string; id: string; tail: string; until: number } | null =
 let lastTick = -1;
 
 const render = (html: string) => renderCard(panel, html);
-const confetti = (n?: number) => burstConfetti(panel, n);
+const confetti = (n?: number) => burstConfetti($('panel'), n);
 const now = () => performance.now() - t0;
-const regionName: Record<string, string> = Object.fromEntries(QUIZZES.map((q) => [q.id, q.name]));
 
 // --- local bests (guests see theirs too) ---------------------------------------------
 
@@ -115,7 +115,7 @@ function rememberQuiz(id: QuizId): void {
 // --- start ---------------------------------------------------------------------------
 
 export function start(): void {
-  panel = $('panel');
+  panel = $('panel-body');
   panel.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (b && !b.disabled && !b.classList.contains('quiz-tile')) sfx.tap();
@@ -130,7 +130,6 @@ export function start(): void {
   // Signing in (or picking a username) mid-game: refresh the hints, and save a finished guest run.
   window.addEventListener('globechan-account', () => {
     if (phase === 'menu') showMenu(false);
-    if (phase === 'play') updateGuestNote();
     if (phase === 'done' && account.me && unsavedRun) void claim();
   });
   // Leaving for Google, from the card or the header: remember a finished guest run.
@@ -175,17 +174,12 @@ async function resumeClaim(c: StashedClaim): Promise<void> {
   phase = 'done';
   unsavedRun = c.id;
   render(`
-    <span class="kicker primary">🏁 ${quiz.emoji} ${quiz.name} · Your run</span>
-    <div class="final-head"><h2>🧭 Your run</h2></div>
+    <span class="kicker primary">${regionIcon(quiz.id, 18)} ${quiz.name}</span>
+    <div class="final-head"><h2>Your run</h2></div>
     <div id="resume-stats"></div>
     <div class="sr-save" id="sr-save" aria-live="polite"><p class="muted">One moment…</p></div>
-    <div class="row">
-      <button class="btn" id="again">Play again ↻</button>
-      <button class="btn secondary" id="menu">Quizzes</button>
-    </div>
-    <p class="sr-board-link"><a href="/leaderboard/?quiz=${quiz.id}">See the ${esc(quiz.name)} leaderboard →</a></p>`);
-  $('again').addEventListener('click', begin);
-  $('menu').addEventListener('click', () => showMenu());
+    ${actionsHtml()}`);
+  bindActions();
   void globeReady.then((g) => {
     if (g && phase === 'done') previewQuiz(quiz);
   });
@@ -194,7 +188,7 @@ async function resumeClaim(c: StashedClaim): Promise<void> {
   if (account.me) return void claim();
   // A new player picks a username first (account.ts opens the picker); saving follows
   // from the globechan-account event. Signed out means sign-in failed or was cancelled.
-  saveStatus(account.pending ? '<p class="muted">Pick a username to save this run.</p>' + guestSave(true) : guestSave(true));
+  saveStatus(guestSave(true));
 }
 
 // --- menu ----------------------------------------------------------------------------
@@ -223,59 +217,61 @@ function flyToQuiz(q: Quiz, ms: number): void {
 }
 
 function bestLine(q: Quiz): string {
-  const online = account.me?.bests[q.id];
-  if (online) return `★ ${fmt(online.score)}`;
-  const local = localBests()[q.id];
-  return local ? `★ ${fmt(local.score)}` : '';
+  const best = account.me?.bests[q.id]?.score ?? localBests()[q.id]?.score;
+  return best ? `${icon('star', 12)}${fmt(best)}` : '';
+}
+
+function tile(q: Quiz): string {
+  return `
+    <button class="quiz-tile${q.id === quiz.id ? ' on' : ''}${q.id === 'world' ? ' wide' : ''}" type="button"
+      data-quiz="${q.id}" aria-pressed="${q.id === quiz.id}" style="--tile-bg:${REGION_COLORS[q.id].bg}">
+      <span class="qt-art">${regionIcon(q.id, 32)}</span>
+      <span class="qt-name">${q.name}</span>
+      <span class="qt-meta">${q.countries.length} · ${formatClock(q.limitS * 1000)}</span>
+      <span class="qt-best">${bestLine(q)}</span>
+    </button>`;
 }
 
 function showMenu(animate = true): void {
   phase = 'menu';
   $('hud').hidden = true;
-  const tiles = QUIZZES.map(
-    (q) => `
-      <button class="quiz-tile${q.id === quiz.id ? ' on' : ''}${q.id === 'world' ? ' wide' : ''}" type="button"
-        data-quiz="${q.id}" aria-pressed="${q.id === quiz.id}">
-        <span class="qt-emoji" aria-hidden="true">${q.emoji}</span>
-        <span class="qt-name">${q.name}</span>
-        <span class="qt-meta">${q.countries.length} · ${formatClock(q.limitS * 1000)}</span>
-        <span class="qt-best">${bestLine(q)}</span>
-      </button>`
-  ).join('');
   const html = `
-    <span class="kicker primary">⏱ Blitz</span>
-    <h2>Name every country you can!</h2>
-    <p class="muted">Just type: names go in by themselves. Stop whenever you like.</p>
-    <div class="quiz-grid" role="group" aria-label="Pick a quiz">${tiles}</div>
-    <div class="row"><button class="btn" id="go" disabled>Loading…</button></div>
-    ${guestHint('get on the leaderboard')}`;
+    <div class="head-row">
+      <h2>Name every country you can</h2>
+      <a class="icon-btn" href="/how-to-play/#blitz" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
+    </div>
+    <div class="quiz-grid" role="group" aria-label="Pick a quiz">${QUIZZES.map(tile).join('')}</div>
+    <div class="row"><button class="btn" id="go" disabled>Loading…</button></div>`;
   if (animate) render(html);
   else panel.innerHTML = `<div class="panel-inner">${html}</div>`;
 
   const go = $<HTMLButtonElement>('go');
-  const label = () => (go.textContent = `Start ${quiz.name} →`);
-  panel.querySelector('.quiz-grid')!.addEventListener('click', (e) => {
-    const tile = (e.target as HTMLElement).closest<HTMLButtonElement>('.quiz-tile');
-    if (!tile) return;
-    const q = getQuiz(tile.dataset.quiz!)!;
+  const label = () => (go.innerHTML = `${icon('bolt')} Start ${quiz.name}`);
+  const grid = panel.querySelector<HTMLElement>('.quiz-grid')!;
+  // Phones show the quizzes as a swipeable row: bring the chosen one into view.
+  const on = grid.querySelector<HTMLElement>('.on');
+  if (on) grid.scrollLeft = on.offsetLeft - grid.clientWidth / 2 + on.clientWidth / 2;
+  grid.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLButtonElement>('.quiz-tile');
+    if (!t) return;
+    const q = getQuiz(t.dataset.quiz!)!;
     if (q.id === quiz.id) return;
     sfx.swoosh();
     quiz = q;
     rememberQuiz(q.id);
     history.replaceState(null, '', `?quiz=${q.id}`);
-    for (const t of panel.querySelectorAll<HTMLElement>('.quiz-tile')) {
-      const on = t === tile;
-      t.classList.toggle('on', on);
-      t.setAttribute('aria-pressed', String(on));
+    for (const x of panel.querySelectorAll<HTMLElement>('.quiz-tile')) {
+      const on = x === t;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', String(on));
     }
-    replay(tile, 'picked');
+    replay(t, 'picked');
     label();
     previewQuiz(q);
   });
-  bindGuestHint();
   globeReady.then((g) => {
     if (phase !== 'menu') return;
-    if (!g) return void (go.textContent = 'Globe is sleepy 😴');
+    if (!g) return void (go.textContent = 'The globe couldn’t load');
     g.setIdle(true);
     previewQuiz(quiz);
     go.disabled = false;
@@ -285,16 +281,8 @@ function showMenu(animate = true): void {
   go.addEventListener('click', begin);
 }
 
-function guestHint(what: string): string {
-  if (account.me) return '';
-  return `<p class="guest-hint" id="guest-hint"><span aria-hidden="true">🔒</span> Playing as a guest.
-    <button type="button" class="linklike" data-auth>Sign in</button> to ${what}.</p>`;
-}
-
 function bindGuestHint(): void {
-  panel.querySelectorAll<HTMLElement>('[data-auth]').forEach((b) =>
-    b.addEventListener('click', () => account.openAuth({ reason: 'Your blitz scores will go on the leaderboard.' }))
-  );
+  panel.querySelectorAll<HTMLElement>('[data-auth]').forEach((b) => b.addEventListener('click', () => account.openAuth()));
 }
 
 // --- play ----------------------------------------------------------------------------
@@ -342,30 +330,37 @@ function begin(): void {
   });
 }
 
+/** Race start: three lights and beeps, then "Go!" (the run starts on the go). */
 function countdown(then: () => void): void {
   const el = $('countdown');
+  const lights = [...el.querySelectorAll('.lights i')];
+  const lightsBox = el.querySelector('.lights')!;
+  const num = $('count-num');
+  lights.forEach((l) => l.classList.remove('on'));
+  lightsBox.classList.remove('go');
+  num.textContent = '';
   el.hidden = false;
-  const steps = ['3', '2', '1', 'Go!'];
   let i = 0;
   const next = () => {
     if (phase !== 'countdown') return void (el.hidden = true);
-    if (i === steps.length) {
-      el.hidden = true;
-      return then();
-    }
-    el.innerHTML = `<span class="${i === 3 ? 'go' : ''}">${steps[i]}</span>`;
-    if (i === 3) {
+    const go = i === 3;
+    num.textContent = go ? 'Go!' : String(3 - i);
+    num.className = `count-num fun${go ? ' go' : ''}`;
+    replay(num, 'tick');
+    if (go) {
+      lightsBox.classList.add('go');
       sfx.go();
       then();
-      setTimeout(() => (el.hidden = true), 550);
-      i++;
+      setTimeout(() => (el.hidden = true), 700);
       return;
     }
+    lights[i].classList.add('on');
     sfx.count();
     i++;
-    setTimeout(next, 620);
+    setTimeout(next, 800);
   };
-  next();
+  // A beat before the first light, so the camera has settled.
+  setTimeout(next, 350);
 }
 
 function renderPlay(): void {
@@ -373,21 +368,19 @@ function renderPlay(): void {
   $('sr-time').textContent = formatClock(quiz.limitS * 1000);
   $('sr-time').parentElement!.classList.remove('low');
   $('hud-score').textContent = '0';
+  $('sr-found').textContent = '0';
+  $('sr-total').textContent = String(quiz.countries.length);
   $('sr-combo').hidden = true;
   const regions =
     quiz.id === 'world'
       ? `<div class="sr-regions" id="sr-regions">${QUIZZES.filter((q) => q.id !== 'world')
           .map(
             (q) =>
-              `<span data-region="${q.id}" title="${q.name}"><i aria-hidden="true">${q.emoji}</i><b>0</b>/${q.countries.length}</span>`
+              `<span data-region="${q.id}" title="${q.name}">${regionIcon(q.id, 18)}<span><b>0</b>/${q.countries.length}</span></span>`
           )
           .join('')}</div>`
       : '';
   render(`
-    <div class="sr-head">
-      <span class="kicker">${quiz.emoji} ${quiz.name} · Blitz</span>
-      <span class="sr-count fun"><b id="sr-found">0</b> / ${quiz.countries.length}</span>
-    </div>
     <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>
     <form class="answer sr-answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
@@ -395,13 +388,11 @@ function renderPlay(): void {
         autocorrect="off" autocomplete="off" enterkeyhint="done" />
       <span class="sr-badge" id="sr-badge" aria-live="polite"></span>
     </form>
-    <div class="sr-recent" id="sr-recent" aria-label="Named so far"></div>
-    ${regions}
     <div class="foot">
-      <span class="guest-note" id="guest-note"></span>
-      <button class="btn secondary small" id="end" type="button">End run</button>
-    </div>`);
-  updateGuestNote();
+      <div class="sr-recent" id="sr-recent" aria-label="Named so far"></div>
+      <button class="btn secondary small" id="end" type="button">End</button>
+    </div>
+    ${regions}`);
 
   const input = $<HTMLInputElement>('answer');
   input.addEventListener('input', onInput);
@@ -424,12 +415,12 @@ function renderPlay(): void {
     if (phase !== 'play') return;
     // Two taps, so a stray tap can't end a good run.
     if (!armed) {
-      end.textContent = 'Tap again to end';
+      end.textContent = 'Tap to end';
       end.classList.add('armed');
       armed = window.setTimeout(() => {
         armed = 0;
         if (end.isConnected) {
-          end.textContent = 'End run';
+          end.textContent = 'End';
           end.classList.remove('armed');
         }
       }, 2500);
@@ -438,15 +429,6 @@ function renderPlay(): void {
     clearTimeout(armed);
     finish('quit');
   });
-}
-
-function updateGuestNote(): void {
-  const note = document.getElementById('guest-note');
-  if (!note) return;
-  note.innerHTML = account.me
-    ? `<span aria-hidden="true">🏆</span> ${esc(account.me.username)}`
-    : `<span aria-hidden="true">🔒</span> Guest run · <button type="button" class="linklike" data-auth>sign in</button> to save`;
-  bindGuestHint();
 }
 
 function tick(): void {
@@ -526,7 +508,7 @@ function act(m: TypedMatch, typed: string, settled: boolean): void {
   if (m.kind === 'hit') return accept(m.country);
   sfx.nope();
   if (m.kind === 'already') {
-    badge(`${m.country.name} ✓ already`, 'meh');
+    badge(`${m.country.name}: got it already`, 'meh');
     const chip = document.querySelector<HTMLElement>(`#sr-recent [data-id="${m.country.id}"]`);
     if (chip) replay(chip, 'again');
     globe?.pop(m.country.id);
@@ -556,7 +538,7 @@ function accept(c: CountryMeta): void {
   glideToward(c);
 
   sfx.ding(combo);
-  badge(`${c.name} ✓`, 'ok');
+  badge(c.name, 'ok');
   updateProgress(c);
 }
 
@@ -608,7 +590,7 @@ function updateProgress(c: CountryMeta): void {
   const comboEl = $('sr-combo');
   comboEl.hidden = combo < 2;
   if (combo >= 2) {
-    comboEl.textContent = `🔥 ×${combo + 1}`;
+    comboEl.innerHTML = `${icon('flame', 15)}×${combo + 1}`;
     replay(comboEl, 'bump');
   }
 
@@ -632,6 +614,9 @@ function finish(reason: EndReason): void {
   $('sr-time').parentElement!.classList.remove('low');
   $('sr-time').textContent = formatClock(durationMs);
   $('sr-combo').hidden = true;
+  // The results card shows all of it, bigger.
+  $('hud').hidden = true;
+  // Drop the phone keyboard: the results and the globe need the room now.
   $<HTMLInputElement>('answer')?.blur();
 
   // Reveal: everything missed turns red, and the camera pulls back to show the whole quiz.
@@ -646,23 +631,23 @@ function finish(reason: EndReason): void {
 
   const isLocalBest = saveLocalBest(quiz.id, { score: s.score, found: s.found });
   const f = s.found / s.total;
-  const [icon, title] =
+  const title =
     reason === 'clear'
-      ? ['🏆', 'Every single one!']
+      ? 'Every single one!'
       : f >= 0.75
-        ? ['🌟', 'Geography whiz!']
+        ? 'Geography whiz!'
         : f >= 0.4
-          ? ['🧭', 'Great run!']
+          ? 'Great run!'
           : s.found > 0
-            ? ['🌱', 'Nice start!']
-            : ['🌍', 'Next time!'];
-  const kicker = reason === 'clear' ? 'All found!' : reason === 'time' ? 'Time’s up' : 'Run ended';
+            ? 'Nice start!'
+            : 'Next time!';
+  const kicker = reason === 'clear' ? 'All found' : reason === 'time' ? 'Time’s up' : 'Run ended';
   const pace = durationMs > 0 ? (s.found / (durationMs / 60000)).toFixed(1) : '0';
 
   render(`
-    <span class="kicker primary">🏁 ${quiz.emoji} ${quiz.name} · ${kicker}</span>
+    <span class="kicker primary">${regionIcon(quiz.id, 18)} ${quiz.name} · ${kicker}</span>
     <div class="final-head">
-      <h2>${icon} ${title}</h2>
+      <h2>${title}</h2>
       <div class="big-score"><span id="final-score">0</span></div>
     </div>
     <div class="stats">
@@ -671,25 +656,22 @@ function finish(reason: EndReason): void {
       <div><b>${pace}</b><span>Per min</span></div>
       <div><b>×${bestCombo + 1}</b><span>Best combo</span></div>
     </div>
-    <table class="breakdown">
-      <tr><td>Countries <span class="muted">· ${s.found} × 100</span></td><td>${fmt(s.base)}</td></tr>
-      <tr><td>Pace bonus ✨</td><td>+${fmt(s.pace)}</td></tr>
-      ${s.clear ? `<tr><td>Clear bonus 🏆</td><td>+${fmt(s.clear)}</td></tr>` : ''}
-      <tr class="total"><td>Score</td><td>${fmt(s.score)}</td></tr>
-    </table>
-    <div class="sr-save" id="sr-save" aria-live="polite">${isLocalBest && !account.me && s.found ? '<p>⭐ New personal best on this device!</p>' : ''}</div>
+    <div class="split">
+      <span>Countries <b>${fmt(s.base)}</b></span>
+      <span>Pace <b>+${fmt(s.pace)}</b></span>
+      ${s.clear ? `<span>Clear <b>+${fmt(s.clear)}</b></span>` : ''}
+    </div>
+    <div class="sr-save" id="sr-save" aria-live="polite">${
+      isLocalBest && !account.me && s.found ? `<p class="sr-saved">${icon('star', 18)} <b>New personal best!</b></p>` : ''
+    }</div>
     ${
       missed.length
-        ? `<details class="sr-missed"><summary>Missed ${missed.length} · tap one to see it</summary>
+        ? `<details class="sr-missed"><summary>Missed ${missed.length}</summary>
             <div class="sr-chips">${missed.map((c) => `<button type="button" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
           </details>`
         : ''
     }
-    <div class="row">
-      <button class="btn" id="again">Play again ↻</button>
-      <button class="btn secondary" id="menu">Quizzes</button>
-    </div>
-    <p class="sr-board-link"><a href="/leaderboard/?quiz=${quiz.id}">See the ${esc(quiz.name)} leaderboard →</a></p>`);
+    ${actionsHtml()}`);
 
   countUp($('final-score'), 0, s.score, 1100);
   if (reason === 'clear' || f >= 0.75) {
@@ -697,11 +679,7 @@ function finish(reason: EndReason): void {
     confetti(reason === 'clear' ? 80 : 50);
   } else sfx.fanfare();
 
-  $('again').addEventListener('click', begin);
-  $('menu').addEventListener('click', () => {
-    g.setStates(baseStates(quiz));
-    showMenu();
-  });
+  bindActions();
   panel.querySelector('.sr-chips')?.addEventListener('click', (e) => {
     const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset.id;
     const c = id ? quiz.countries.find((x) => x.id === id) : null;
@@ -712,8 +690,25 @@ function finish(reason: EndReason): void {
     g.flyTo(c.lat, c.lng, Math.max(0.9, Math.min(2.2, 0.75 + Math.sqrt(c.areaKm2) / 1800)) * g.frameScale(), 1000);
   });
 
-  if (s.found === 0) return void saveStatus('<p class="muted">Name at least one country to get on the leaderboard.</p>');
+  if (s.found === 0) return;
   void submit(durationMs);
+}
+
+function actionsHtml(): string {
+  return `
+    <div class="row">
+      <button class="btn" id="again">${icon('replay')} Play again</button>
+      <button class="btn secondary" id="menu">Quizzes</button>
+    </div>
+    <p class="sr-board-link"><a href="/leaderboard/?quiz=${quiz.id}">${icon('trophy', 18)} ${esc(quiz.name)} leaderboard</a></p>`;
+}
+
+function bindActions(): void {
+  $('again').addEventListener('click', begin);
+  $('menu').addEventListener('click', () => {
+    globe?.setStates(baseStates(quiz));
+    showMenu();
+  });
 }
 
 function saveStatus(html: string): void {
@@ -729,7 +724,7 @@ async function submit(durationMs: number): Promise<void> {
   if (signedIn) saveStatus('<p class="muted">Saving to the leaderboard…</p>');
   const id = await Promise.race([runStart, new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
   if (!id) {
-    if (signedIn) saveStatus('<p class="muted">😕 Couldn’t reach the leaderboard when this run started, so it can’t be saved.</p>');
+    if (signedIn) saveStatus('<p class="muted">Offline when this run started, so it can’t be saved.</p>');
     else saveStatus(guestSave(false));
     return;
   }
@@ -742,17 +737,17 @@ async function submit(durationMs: number): Promise<void> {
     saveStatus(guestSave(true));
   } catch (e) {
     const msg = e instanceof ApiError ? e.message : 'Something went wrong';
-    saveStatus(`<p class="muted">😕 Couldn’t save: ${esc(msg)} <button type="button" class="linklike" id="retry">Try again</button></p>`);
+    saveStatus(`<p class="muted">Couldn’t save: ${esc(msg)} <button type="button" class="linklike" id="retry">Try again</button></p>`);
     document.getElementById('retry')?.addEventListener('click', () => submit(durationMs));
   }
 }
 
 function guestSave(canClaim: boolean): string {
   if (!canClaim)
-    return '<p class="guest-hint"><span aria-hidden="true">🔒</span> Guest run. <button type="button" class="linklike" data-auth>Sign in</button> before your next run to get on the leaderboard.</p>';
+    return '<p><button type="button" class="linklike" data-auth>Sign in</button> to put your next run on the leaderboard.</p>';
   return `<div class="sr-claim">
-      <p><span aria-hidden="true">🔒</span> Guest run, so it’s not on the leaderboard yet.</p>
-      <button class="btn small" type="button" id="claim">Save my score</button>
+      <p>Not on the leaderboard yet</p>
+      <button class="btn small" type="button" id="claim">${icon('trophy', 18)} Save score</button>
     </div>`;
 }
 
@@ -762,7 +757,7 @@ function showSaved(res: FinishedRun): void {
   // Back from signing in, the card has no score yet: fill it in.
   const stats = document.getElementById('resume-stats');
   if (stats) {
-    panel.querySelector('.final-head')!.innerHTML = `<h2>🏆 Saved!</h2><div class="big-score"><span>${fmt(res.score)}</span></div>`;
+    panel.querySelector('.final-head')!.innerHTML = `<h2>Saved!</h2><div class="big-score"><span>${fmt(res.score)}</span></div>`;
     stats.outerHTML = `<div class="stats">
       <div><b>${res.found}<small>/${res.total}</small></b><span>Found</span></div>
       <div><b>${formatClock(res.durationMs)}</b><span>Time</span></div>
@@ -770,7 +765,7 @@ function showSaved(res: FinishedRun): void {
   }
   const rank = res.rank ? `#${res.rank} on the ${esc(quiz.name)} leaderboard` : 'Saved to the leaderboard';
   saveStatus(
-    `<p class="sr-saved">🏆 <b>${rank}</b>${res.newBest ? ' · <span class="new-best">New best!</span>' : ''}</p>`
+    `<p class="sr-saved">${icon('trophy', 20)} <span><b>${rank}</b>${res.newBest ? ' · <span class="new-best">New best!</span>' : ''}</span></p>`
   );
   if (res.newBest && res.rank && res.rank <= 3) confetti(30);
 }
@@ -781,14 +776,14 @@ async function claim(): Promise<void> {
   if (!account.me) {
     // Signing in leaves for Google and comes back (resumeClaim); picking a username fires
     // globechan-account, which calls claim() again.
-    await account.openAuth({ reason: 'Sign in to put this run on the leaderboard.' });
+    await account.openAuth();
     return;
   }
   saveStatus('<p class="muted">Saving to the leaderboard…</p>');
   try {
     showSaved(await api.claimRun(id));
   } catch (e) {
-    saveStatus(`<p class="muted">😕 Couldn’t save: ${esc(e instanceof ApiError ? e.message : 'Something went wrong')}</p>`);
+    saveStatus(`<p class="muted">Couldn’t save: ${esc(e instanceof ApiError ? e.message : 'Something went wrong')}</p>`);
   }
 }
 

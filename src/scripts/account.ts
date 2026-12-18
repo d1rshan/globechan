@@ -10,6 +10,7 @@
  */
 import type { Me } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
+import { icon } from '../lib/icons';
 import { avatar, esc } from './ui';
 
 /** Set just before the Google redirect, so the page we come back to knows to finish up. */
@@ -22,11 +23,6 @@ let me: Player | null = null;
 let pending: Me | null = null;
 let resolveReady: (m: Player | null) => void;
 const ready = new Promise<Player | null>((r) => (resolveReady = r));
-
-export interface AuthOptions {
-  /** One line under the title, e.g. why signing in helps right now. */
-  reason?: string;
-}
 
 export const account = {
   /** Resolves once we know whether someone is signed in. */
@@ -60,10 +56,6 @@ function set(m: Me | null, announce = true): void {
   if (announce || changed) window.dispatchEvent(new CustomEvent('globechan-account', { detail: me }));
 }
 
-const svg = (d: string) =>
-  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
-    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const PERSON = svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>');
 /** Google's "G", as its sign-in branding guidelines ask. */
 const GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
   <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -72,10 +64,6 @@ const GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="t
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
 </svg>`;
 
-const LINKS = `<a class="acct-row narrow-only" href="/leaderboard/">🏆 Leaderboard</a>
-  <a class="acct-row narrow-only" href="/how-to-play/">📖 How to play</a>
-  <a class="acct-row" href="/about/">💌 About</a>`;
-
 let root: HTMLElement | null;
 let menu: HTMLElement;
 let toggle: HTMLButtonElement;
@@ -83,31 +71,28 @@ let toggle: HTMLButtonElement;
 function renderButton(): void {
   if (!root) return;
   const who = me ?? pending;
-  toggle.innerHTML = who ? avatar(me?.username ?? null, who.avatar) : PERSON;
+  toggle.disabled = false;
+  toggle.innerHTML = who
+    ? avatar(me?.username ?? null, who.avatar)
+    : `${icon('user', 20)}<span class="label">Sign in</span>`;
+  toggle.classList.toggle('guest', !who);
   toggle.classList.toggle('signed-in', !!who);
   toggle.classList.toggle('has-pic', !!who?.avatar);
   toggle.classList.toggle('needs-name', !!pending);
   const label = me ? `Account: ${me.username}` : pending ? 'Pick a username' : 'Sign in';
   toggle.setAttribute('aria-label', label);
   toggle.title = me ? me.username : label;
+  // Only a signed-in player has a menu; otherwise the button opens the dialog.
+  toggle.setAttribute('aria-haspopup', me ? 'menu' : 'dialog');
   menu.innerHTML = me
-    ? `<p class="acct-who">Signed in as <b>${esc(me.username)}</b></p>
-       ${LINKS}
-       <button class="acct-row" type="button" data-act="logout">👋 Log out</button>`
-    : pending
-      ? `<p class="acct-who">One more step: pick a username for the leaderboard.</p>
-         <div class="acct-btns"><button class="btn small" type="button" data-act="username">Pick a username</button></div>
-         ${LINKS}
-         <button class="acct-row" type="button" data-act="logout">👋 Log out</button>`
-      : `<p class="acct-who">Sign in to put your blitz scores on the leaderboard.</p>
-         <div class="acct-btns"><button class="btn small" type="button" data-act="login">Sign in</button></div>
-         ${LINKS}`;
+    ? `<div class="acct-who">${avatar(me.username, me.avatar)}<span>${esc(me.username)}</span></div>
+       <button class="menu-row" type="button" data-act="logout">${icon('logout', 20)} Sign out</button>`
+    : '';
 }
 
 function openMenu(on: boolean): void {
   menu.hidden = !on;
   toggle.setAttribute('aria-expanded', String(on));
-  toggle.classList.toggle('on', on);
 }
 
 // --- dialog ------------------------------------------------------------------------
@@ -120,7 +105,7 @@ let dialog: HTMLDialogElement | null = null;
  * or null if they closed it. (Continuing with Google leaves the page, so that path never
  * resolves; the page we come back to picks up from there.)
  */
-export function openAuth(opts: AuthOptions = {}, error = ''): Promise<Me | null> {
+export function openAuth(error = ''): Promise<Me | null> {
   dialog?.remove();
   const d = document.createElement('dialog');
   d.className = 'auth';
@@ -130,43 +115,42 @@ export function openAuth(opts: AuthOptions = {}, error = ''): Promise<Me | null>
   return new Promise((resolve) => {
     let done: Me | null = null;
 
+    const close = `<button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>`;
+
     const drawGoogle = () => {
       d.innerHTML = `
         <div class="auth-card">
-          <button class="auth-x" type="button" data-act="close" aria-label="Close">✕</button>
-          <h2>Sign in 👋</h2>
-          <p class="muted">${esc(opts.reason || 'Put your blitz scores on the leaderboard.')}</p>
-          <button class="btn secondary google" type="button" data-act="google">${GOOGLE_G}<span>Continue with Google</span></button>
+          ${close}
+          <img class="auth-art" src="/favicon.svg" alt="" width="64" height="64" />
+          <h2>Sign in to globechan</h2>
+          <button class="btn secondary google" type="button" data-act="google" autofocus>${GOOGLE_G}<span>Continue with Google</span></button>
           <p class="auth-err" role="alert">${esc(error)}</p>
-          <p class="auth-note">Only your username and Google picture are shown, never your name or email.</p>
         </div>`;
-      d.querySelector<HTMLButtonElement>('[data-act=google]')!.focus();
     };
 
     const drawUsername = () => {
       d.innerHTML = `
         <form class="auth-card" novalidate>
-          <button class="auth-x" type="button" data-act="close" aria-label="Close">✕</button>
-          <div class="auth-hello">${avatar(null, pending?.avatar ?? null, 'big')}<h2>Pick a username ✨</h2></div>
-          <p class="muted">${esc(opts.reason || 'It’s how you’ll show up on the leaderboard.')}</p>
-          <label>Username
-            <input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
-              minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" />
-          </label>
-          <p class="auth-note">3–20 letters, numbers or _. You can’t change it later.</p>
+          ${close}
+          ${avatar(null, pending?.avatar ?? null, 'big')}
+          <h2>Pick a username</h2>
+          <label class="visually-hidden" for="auth-username">Username</label>
+          <input id="auth-username" autofocus name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
+            minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="username" enterkeyhint="done" />
+          <p class="auth-note">3–20 letters, numbers or _ · can’t be changed</p>
           <p class="auth-err" role="alert"></p>
-          <button class="btn" type="submit">Save username</button>
-          <p class="auth-switch">Not you? <button type="button" data-act="logout">Log out</button></p>
+          <button class="btn" type="submit">Save</button>
         </form>`;
       const form = d.querySelector('form')!;
       const input = form.elements.namedItem('username') as HTMLInputElement;
       const err = d.querySelector<HTMLElement>('.auth-err')!;
       const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
       input.focus();
+      input.addEventListener('input', () => (err.textContent = ''));
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const username = input.value.trim();
-        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return void (err.textContent = 'Usernames are 3–20 letters, numbers or _');
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return void (err.textContent = 'Use 3–20 letters, numbers or _');
         submit.disabled = true;
         err.textContent = '';
         try {
@@ -242,7 +226,7 @@ function afterRedirect(): void {
   }
   if (!returning) return;
   if (error !== null && !me && !pending) {
-    void openAuth({}, error === 'access_denied' ? '' : 'Couldn’t sign in with Google. Try again?');
+    void openAuth(error === 'access_denied' ? '' : 'Couldn’t sign in with Google. Try again?');
   } else if (pending) void openAuth();
 }
 
@@ -266,19 +250,19 @@ function init(): void {
 
   root = document.getElementById('account');
   if (root) {
-    root.innerHTML = `
-      <button class="settings-toggle acct-toggle" type="button" aria-expanded="false" aria-controls="acct-menu"></button>
-      <div class="acct-menu" id="acct-menu" hidden></div>`;
+    root.insertAdjacentHTML('beforeend', '<div class="popover acct-menu" id="acct-menu" role="menu" hidden></div>');
     toggle = root.querySelector('button')!;
+    toggle.setAttribute('aria-controls', 'acct-menu');
     menu = root.querySelector<HTMLElement>('.acct-menu')!;
-    renderButton();
-    toggle.addEventListener('click', () => openMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+    toggle.addEventListener('click', () => {
+      if (me) openMenu(Boolean(menu.hidden));
+      else void openAuth();
+    });
     menu.addEventListener('click', async (e) => {
       const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
       if (!act) return;
       openMenu(false);
       if (act === 'logout') await logout();
-      else void openAuth();
     });
     document.addEventListener('pointerdown', (e) => {
       if (!menu.hidden && !root!.contains(e.target as Node)) openMenu(false);

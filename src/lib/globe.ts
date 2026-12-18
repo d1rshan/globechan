@@ -55,6 +55,14 @@ export type CountryFeature = Feature<Geometry, { id: string }>;
 /** `muted`: greyed out, for countries outside a blitz quiz's region. */
 export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong' | 'muted';
 
+/** Space taken by the page's own UI at each edge of the globe's element, in px. */
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface CountryHit {
   /** Country id (Natural Earth ADM0_A3), or null for open ocean. */
   id: string | null;
@@ -400,6 +408,10 @@ export class GameGlobe {
   private down: { x: number; y: number; t: number } | null = null;
   private hoverQueued: PointerEvent | null = null;
   private size = { w: 1, h: 1 };
+  private insets: Insets = { top: 64, right: 0, bottom: 0, left: 0 };
+  /** Where the globe's centre sits relative to the screen centre (px), and where it is heading. */
+  private offset = { x: 0, y: 0 };
+  private offsetTarget = { x: 0, y: 0 };
   private raycaster = new Raycaster();
   private tmp = new Vector3();
 
@@ -594,6 +606,7 @@ export class GameGlobe {
       for (const r of this.rings) r.scale.setScalar(this.ringSize());
     }
 
+    if (this.stepOffset(dt)) active = true;
     if (this.stepStates(dt)) active = true;
     if (this.rings.length || this.arcs.length) {
       this.ringMat.uniforms.uTime.value = this.time;
@@ -709,41 +722,78 @@ export class GameGlobe {
     }
   }
 
+  /**
+   * The part of the screen the globe may use, as distances from each edge in px: the game
+   * page measures its header and answer card and passes them in (see globe-boot.ts).
+   * The globe centres itself in what is left, and slides there smoothly when it changes
+   * (a new card, the phone keyboard opening).
+   */
+  setInsets(insets: Insets): void {
+    const same = (Object.keys(insets) as (keyof Insets)[]).every((k) => Math.abs(insets[k] - this.insets[k]) < 1);
+    if (same) return;
+    // An overview stays an overview: if the camera sits at the whole-globe distance,
+    // keep it there for the new space.
+    const wasOverview =
+      !this.tween && Number.isNaN(this.home.altitude) && Math.abs(this.camera.position.length() - this.overviewDist()) < R * 0.05;
+    this.insets = { ...insets };
+    this.resize();
+    // Mid-flight to an overview (results): land at the overview for the new space.
+    if (this.tween && Number.isNaN(this.home.altitude)) this.tween.to.altitude = this.overviewAltitude();
+    if (wasOverview) {
+      const pov = this.pointOfView();
+      this.flyTo(pov.lat, pov.lng, this.overviewAltitude(), 450, false, 'out');
+    }
+  }
+
+  private overviewDist(): number {
+    return R * (1 + this.overviewAltitude());
+  }
+
   private resize(): void {
     const r = this.el.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    const first = this.size.w === 1;
     this.size = { w: r.width, h: r.height };
     this.renderer.setSize(r.width, r.height, false);
     const w = r.width;
     const h = r.height;
     this.camera.aspect = w / h;
-    // Keep the globe clear of the answer card (on the left on wide screens, along the
-    // bottom on narrow ones, see DailyGame.astro) and of the header + HUD at the top.
-    // The globe is centred in the band that is left over.
-    const wide = w >= 900;
-    // Desktop: the card is on the left (28px + 416px wide, see DailyGame.astro) and the
-    // globe buttons on the right (about 76px); phones: the card covers the bottom ~30%.
-    const left = wide ? 460 : 0;
-    const right = wide ? w - 76 : w;
-    const top = wide ? 64 : 112; // header (+ HUD on phones; on desktop the HUD sits in the header row)
-    const bottom = wide ? h : h * 0.7;
-    const ox = Math.round((left + right) / 2 - w / 2);
-    const oy = wide ? 0 : Math.round((top + bottom) / 2 - h / 2);
-    this.camera.setViewOffset(w, h, -ox, -oy, w, h);
-    this.camera.updateProjectionMatrix();
+    // Centre the globe in the band the header and the card leave free.
+    const { top, right, bottom, left } = this.insets;
+    const bandW = Math.max(120, w - left - right);
+    const bandH = Math.max(120, h - top - bottom);
+    this.offsetTarget = { x: Math.round(left + bandW / 2 - w / 2), y: Math.round(top + bandH / 2 - h / 2) };
+    if (first) this.offset = { ...this.offsetTarget };
+    this.applyOffset();
 
     // Distance at which the whole globe fits that band, with a small margin. The FOV is
     // vertical, so on a tall, narrow phone the width is usually the limit.
-    const halfW = (right - left) / 2;
-    const halfH = wide ? h / 2 - top : (bottom - top) / 2;
     const tanHalf = Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
-    const k = (Math.min(halfW, halfH) * tanHalf) / (h / 2); // tan of the usable half-angle
-    const margin = wide ? 1.03 : 1.08;
+    const k = (Math.min(bandW, bandH) / 2) * tanHalf / (h / 2); // tan of the usable half-angle
+    const margin = 1.04;
     this.fitDist = R / Math.sin(Math.atan(k / margin));
-    this.controls.maxDistance = Math.max(R * 4.2, this.fitDist * 1.05);
-    // A desktop-sized view has k of about 0.3; narrower views pull round cameras back.
+    this.controls.maxDistance = Math.max(R * 4.2, this.fitDist * 1.02);
+    // A desktop-sized view has k of about 0.3; smaller bands pull country framings back.
     this.narrowness = clamp(0.3 / k, 1, 1.8);
     this.dirty = true;
+  }
+
+  private applyOffset(): void {
+    const { w, h } = this.size;
+    this.camera.setViewOffset(w, h, -this.offset.x, -this.offset.y, w, h);
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Eases the globe toward the centre of its band. Returns true while moving. */
+  private stepOffset(dt: number): boolean {
+    const dx = this.offsetTarget.x - this.offset.x;
+    const dy = this.offsetTarget.y - this.offset.y;
+    if (!dx && !dy) return false;
+    const k = 1 - Math.exp(-dt * 12);
+    this.offset.x = Math.abs(dx) < 0.5 ? this.offsetTarget.x : this.offset.x + dx * k;
+    this.offset.y = Math.abs(dy) < 0.5 ? this.offsetTarget.y : this.offset.y + dy * k;
+    this.applyOffset();
+    return true;
   }
 
   /** Altitude (in globe radii above the surface) at which the whole globe is visible. */

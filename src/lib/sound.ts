@@ -48,6 +48,12 @@ interface ToneOpts {
   /** Glide to this frequency over the note. */
   to?: number;
   attack?: number;
+  /** Soften with a low-pass filter at this frequency (Hz). */
+  lp?: number;
+  /** Wobble the pitch by this many Hz, six times a second. */
+  vibrato?: number;
+  /** Hold near full volume for this share of the note before fading (0-1). */
+  hold?: number;
 }
 
 function tone(freq: number, at: number, dur: number, o: ToneOpts = {}): void {
@@ -60,10 +66,28 @@ function tone(freq: number, at: number, dur: number, o: ToneOpts = {}): void {
   osc.frequency.setValueAtTime(freq, t);
   if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
   const vol = o.vol ?? 0.12;
+  const attack = o.attack ?? 0.012;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + (o.attack ?? 0.012));
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  if (o.hold) g.gain.setValueAtTime(vol * 0.85, t + attack + (dur - attack) * o.hold);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g).connect(master);
+  let out: AudioNode = osc;
+  if (o.lp) {
+    const f = ac.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = o.lp;
+    out = osc.connect(f);
+  }
+  if (o.vibrato) {
+    const lfo = ac.createOscillator();
+    const depth = ac.createGain();
+    lfo.frequency.value = 6;
+    depth.gain.value = o.vibrato;
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(t);
+    lfo.stop(t + dur + 0.02);
+  }
+  out.connect(g).connect(master);
   osc.start(t);
   osc.stop(t + dur + 0.02);
 }
@@ -96,9 +120,17 @@ export const sfx = {
   },
   /** Blitz: already named, or not in this quiz. */
   nope: () => tone(360, 0, 0.12, { to: 300, vol: 0.05, type: 'triangle' }),
-  /** Blitz countdown beeps and the "go!". */
-  count: () => tone(523.25, 0, 0.14, { vol: 0.08, type: 'triangle' }),
-  go: () => notes([659.25, 1046.5], 0.06, 0.3, { vol: 0.1, type: 'triangle' }),
+  /** Blitz countdown, like a kart race start: three beeps on the same note, then a higher,
+   *  longer "go!". A soft square wave (filtered) for that arcade feel, with a sine under it. */
+  count: () => {
+    tone(440, 0, 0.3, { vol: 0.07, type: 'square', lp: 1800, hold: 0.55 });
+    tone(440, 0, 0.3, { vol: 0.08, hold: 0.55 });
+  },
+  go: () => {
+    tone(880, 0, 0.95, { vol: 0.08, type: 'square', lp: 2600, hold: 0.6, vibrato: 7 });
+    tone(880, 0, 0.95, { vol: 0.09, hold: 0.6, vibrato: 7 });
+    tone(1318.5, 0.02, 0.6, { vol: 0.025, hold: 0.4 });
+  },
   /** Blitz: the last seconds ticking away. */
   tick: () => tone(1200, 0, 0.04, { vol: 0.03, type: 'square' }),
   /** End of the game. */

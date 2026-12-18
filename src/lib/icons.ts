@@ -1,0 +1,81 @@
+/**
+ * The site's icons, as SVG strings: rounded line icons drawn in the current text colour,
+ * and filled region silhouettes for blitz (drawn from the real map by
+ * scripts/build-icons.mjs). Used instead of emoji, which look different on every device.
+ */
+import REGION_PATHS from '../data/region-icons.json';
+import type { QuizId } from './blitz';
+
+const PATHS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  bolt: '<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>',
+  trophy:
+    '<path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>',
+  user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>',
+  logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  reset: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/>',
+  replay: '<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v4.5H16"/>',
+  sound: '<path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+  mute: '<path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+  dots: '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8.5"/>',
+  borders: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/>',
+  spin: '<circle cx="12" cy="12" r="6"/><path d="M3 15c-2 3 4 3 10 .5S23 8 21 7"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z"/>',
+  /** A globe with a little cog: "globe settings". */
+  globeSettings:
+    '<path d="M12.2 20.9A9 9 0 1 1 20.9 11"/><path d="M3.3 9.5h17.4M3.4 14.5h7.6M12 3c-2.4 2.5-3.6 5.5-3.6 9s1.2 6.5 3.6 9M12 3c1.9 2 3.1 4.3 3.5 7"/><circle cx="18" cy="18" r="2"/><path d="M18 13.8v1.4M18 20.8v1.4M13.8 18h1.4M20.8 18h1.4M15 15l1 1M20 20l1 1M15 21l1-1M20 16l1-1"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
+  share: '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  bulb: '<path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-.6c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/>',
+  sparkle: '<path d="M12 3.5c.6 4.4 2.1 5.9 6.5 6.5-4.4.6-5.9 2.1-6.5 6.5-.6-4.4-2.1-5.9-6.5-6.5 4.4-.6 5.9-2.1 6.5-6.5z" fill="currentColor"/><path d="M19 15.5c.3 1.9.9 2.5 2.8 2.8-1.9.3-2.5.9-2.8 2.8-.3-1.9-.9-2.5-2.8-2.8 1.9-.3 2.5-.9 2.8-2.8z" fill="currentColor" stroke="none"/>',
+  flame:
+    '<path d="M12 21.5c-3.8 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.4 3.6-7.6.5 1.6 1.4 2.6 2.4 3.1C11.6 7.4 12.6 5 15 2.5c.4 3.5 3.5 6.2 3.5 11.2 0 4.6-2.8 7.8-6.5 7.8z" fill="currentColor"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.6 1.6M10 2.5h4"/>',
+  flag: '<path d="M5.5 21V4M5.5 4.5c4-2 6.5 2 11 0v8c-4.5 2-7-2-11 0"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  medal: '<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 5.5 3h4l2.5 5M15.5 10.5l3-7.5h-4L12 8"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+/** A line icon. `size` is in px; the stroke scales with it. */
+export function icon(name: IconName, size = 20, cls = ''): string {
+  return `<svg class="ic ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor"
+    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
+}
+
+/** Each quiz's colour: a soft tile background and a deeper silhouette colour. */
+export const REGION_COLORS: Record<QuizId, { bg: string; fg: string }> = {
+  world: { bg: '#dff1fb', fg: '#4aa3d8' },
+  europe: { bg: '#e6e9ff', fg: '#6f82ec' },
+  asia: { bg: '#ffeedd', fg: '#ec8a3a' },
+  africa: { bg: '#fdf3cf', fg: '#d9a520' },
+  'north-america': { bg: '#dcf4e6', fg: '#3fb37a' },
+  'south-america': { bg: '#d8f3ef', fg: '#2fae9e' },
+  oceania: { bg: '#ffe6e3', fg: '#ec7a6e' },
+};
+
+/** A quiz's picture: the region's silhouette, or a little globe for World. */
+export function regionIcon(id: QuizId, size = 28): string {
+  const { fg } = REGION_COLORS[id];
+  const body =
+    id === 'world'
+      ? `<circle cx="24" cy="24" r="20" fill="${fg}" opacity=".22"/><circle cx="24" cy="24" r="20" fill="none" stroke="${fg}" stroke-width="3"/>
+         <path d="M8 18c5 1 7 4 11 3s4-6 9-6 6 4 11 2M10 31c4-1 6 2 10 2s6-4 10-3 5 3 9 1" fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round"/>`
+      : `<path d="${(REGION_PATHS as Record<string, string>)[id]}" fill="${fg}"/>`;
+  return `<svg class="region-ic" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+}
