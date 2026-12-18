@@ -20,6 +20,7 @@ npm run build      # static site in dist/
 npm run db:migrate:local / db:migrate   # apply migrations/ to the local / production D1
 npm run deploy     # build, migrate production D1, wrangler deploy
 npm run build:og   # regenerate public/og.png and public/apple-touch-icon.png
+npm run build:icons # regenerate the blitz region silhouettes (src/data/region-icons.json)
 npm run build:data # regenerate country data (see "Never change" first)
 ```
 
@@ -46,6 +47,8 @@ Run `test`, `check` and `build` before calling work done.
 - **Auto-enter, no Enter key.** Uses the same exact-match answer checking as the daily game. `matchTyped` returns `wait: true` when the text also starts another *unnamed* quiz country's name ("niger"/"nigeria", "uk"/"ukraine", "guinea", "dominica"); the game then waits 650 ms for more typing (Enter settles it at once). After a name goes in, `continuesName` swallows a longer form of it being typed ("united states of america"), and gives the letters back if they turn out to start another country (`startsAnyName`).
 - **End anytime.** Two taps on "End run". Time-up and clearing the quiz end it too.
 - **Scoring** (shared by browser and Worker): 100 per country + pace bonus `50 × e^(−gap/8 s)` per answer (gap = time since the previous answer) + clear bonus `n × 50 × (0.5 + 0.5 × time left)` for naming all. The score never goes down during a run, so stopping early costs nothing and short runs still score fairly.
+- **Countdown:** three race lights with beeps on one note, then a higher, longer "Go!" (`sfx.count` / `sfx.go`).
+- **Region icons:** each quiz is drawn as its region's silhouette (`regionIcon` in `src/lib/icons.ts`), made from the real map by `scripts/build-icons.mjs`; World is the land on one face of the globe (orthographic, clipped to a disc, with the sea drawn behind by `regionIcon`).
 - **Globe:** countries outside the region are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple, a floating `+points` (`floatText`), and a gentle ease-out glide toward it if it's off-centre. Sound climbs a scale as the combo grows. At the end, missed countries turn red, and tapping one flies to it.
 - **Guests** play the same game. Their run is started on the server too, so they can sign in from the results card and claim it (`/claim`, within 24 h). Sign-in leaves the page for Google, so the run id waits in sessionStorage `globechan:claim` (written on the `globechan-before-auth` event) and `resumeClaim` saves it when the blitz page loads again, after the username step for a new player.
 - Local bests per quiz are kept in localStorage `globechan:blitz`.
@@ -64,7 +67,7 @@ Run `test`, `check` and `build` before calling work done.
 - **Anti-cheat, within reason:** runs are started on the server; on finish the Worker re-validates the timestamped answers with `checkRun` (known, unique, in order, ≥120 ms apart, within the limit, not longer than the run has really existed on the server) and computes the score itself.
 - **Leaderboard:** each player's best run per quiz (score, then faster time), all time or last 7 days, top 50 plus your own rank.
 - A daily cron deletes expired sessions and OAuth state, sign-ups that never picked a username (after 2 days), abandoned runs and unclaimed guest runs.
-- Header account button + sign-in dialog ("Continue with Google", then the username picker): `src/scripts/account.ts` (on every page; fires `globechan-account` on change and `globechan-before-auth` just before leaving for Google). Back from Google, it strips `?error=` and reopens the dialog: the picker for a new player, or the Google button with a message if sign-in failed.
+- Header account button: signed out (or no username yet) it opens the sign-in dialog straight away ("Continue with Google", then the username picker); signed in it opens a small menu with just the player and Sign out. `src/scripts/account.ts` (on every page; fires `globechan-account` on change and `globechan-before-auth` just before leaving for Google). Back from Google, it strips `?error=` and reopens the dialog: the picker for a new player, or the Google button with a message if sign-in failed. Keep the dialog copy minimal: no explanations.
 
 ## Daily puzzle selection (`src/lib/daily.ts`)
 
@@ -90,19 +93,22 @@ src/pages/blitz.astro       blitz mode (full-screen)
 src/pages/leaderboard.astro    leaderboard (src/scripts/leaderboard.ts)
 src/pages/how-to-play.astro    rules
 src/pages/about.astro          about, credits, author
-src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, nav, account button, settings slot on game pages), footer
-src/components/GameShell.astro full-screen game shell (globe, HUD slot, card, confetti) + the shared game CSS
-src/components/DailyGame.astro daily HUD on the shell
-src/components/BlitzGame.astro blitz HUD, countdown + blitz CSS
+src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, Daily/Blitz/Leaderboard tabs, account button; `tabs={false}` on reading pages drops the tabs and keeps the full wordmark on phones), footer (How to play, About, GitHub)
+src/components/GameShell.astro full-screen game shell (globe, globe tools, card with status-bar slot, confetti) + the shared game CSS
+src/components/DailyGame.astro daily status bar + first card on the shell
+src/components/BlitzGame.astro blitz status bar + quiz menu, race-light countdown + blitz CSS
 src/scripts/daily-game.ts      daily controller: rounds, scoring, saving, renders the answer card
 src/scripts/blitz-game.ts   blitz controller
+src/scripts/first-cards.ts     HTML of each mode's first card (daily intro, blitz menu): rendered into the page at build time, redrawn by the controllers
 src/scripts/ui.ts              shared card helpers (render, shake, confetti, countUp…)
-src/scripts/globe-boot.ts      starts the globe on a game page
+src/scripts/globe-boot.ts      starts the globe; measures header + card so the globe fits the free space; phone keyboard handling; card fold
 src/scripts/account.ts         header account menu + sign-in dialog + username picker
-src/scripts/globe-controls.ts  header settings menu, floating zoom/reset buttons (desktop)
+src/scripts/globe-controls.ts  globe tools: settings popover (sound on <900px), sound + zoom/reset buttons (desktop); work before the globe loads
 src/lib/globe.ts               the three.js globe (GameGlobe class)
+src/lib/globe-data.ts          loads the map data + land mesh (worker, cached); small, started before the globe chunk
 src/lib/globe-mesh.ts          builds land mesh + border lines (runs in globe-worker.ts)
 src/lib/globe-coords.ts        lat/lng <-> xyz, globe radius constants
+src/lib/icons.ts               line icons + region silhouettes as SVG strings (use these, not emoji)
 src/lib/countries.ts           country data, answer checking
 src/lib/daily.ts               which countries each day
 src/lib/scoring.ts             daily points
@@ -116,6 +122,7 @@ src/lib/geo.ts                 distances, camera framing
 src/styles/global.css          design tokens, header, buttons, reading pages
 scripts/build-data.mjs         builds countries.json + countries.topo.json from Natural Earth
 scripts/build-og.mjs           renders the share image from scripts/og/og.svg
+scripts/build-icons.mjs        draws the region silhouettes into src/data/region-icons.json
 worker/                        the Cloudflare Worker (API; auth.ts = Better Auth setup); own tsconfig
 migrations/                    D1 schema migrations
 ```
@@ -125,6 +132,7 @@ migrations/                    D1 schema migrations
 Hand-written three.js, not globe.gl (that was replaced because it was laggy).
 
 - **All land is one mesh**, built off the main thread in a Web Worker. Each country's colour and "lift" live in a small data texture, so highlighting is cheap and animates smoothly.
+- **Loading fast:** building the mesh is the slow step (~0.7 s on a laptop, more on phones). `globe-boot.ts` starts `loadLand()` (globe-data.ts, no three.js) before importing the globe chunk, so the map download and mesh build overlap three.js loading; game pages preload `/data/countries.topo.json` (Base.astro, `app`). The built mesh is kept in Cache Storage (`globechan-globe`, ~5 MB), keyed by a hash of the map file + the worker's hashed URL, so repeat visits skip the build.
 - **Picking** is a ray-sphere hit plus a point-in-polygon test. Taps near a tiny country snap to it, even when its dot is hidden.
 - **Frames are drawn only when something changes or animates.**
 - **States:** `target` (orange, bobbing), `selected` (periwinkle), `correct` (green), `wrong` (red), `muted` (grey, outside a blitz region). Small targets also get pulsing rings.
@@ -132,9 +140,10 @@ Hand-written three.js, not globe.gl (that was replaced because it was laggy).
 - **Camera:**
   - `flyTo`, `zoomBy` and `recenter`.
   - `fitAltitude`/`overviewAltitude` make the whole globe fit narrow phone screens.
-  - `resize()` keeps the globe clear of the answer card and the HUD.
+  - `setInsets()` gets the space the header and card take (measured by globe-boot.ts); the globe centres itself in what is left and glides there when it changes (new card, keyboard). Overviews refit to the new space.
+- **First card:** each mode's first card (daily intro, blitz menu) is server-rendered from `first-cards.ts`, with tiny inline scripts that fill in today's number / greeting / last quiz before the first paint and measure the card, so the loader is centred in the globe's free space from the start and never jumps.
 - **Idle spin:** only between rounds, if the setting is on. Any touch pauses it for 3 s.
-- **Settings** (⚙ button in the header, game page only, saved): sound, tiny-country indicators (off by default), borders, idle spin.
+- **Globe tools** (GameShell.astro, in the page from the first paint so they never pop in): a settings button (plain gear) whose popover holds borders, tiny-country dots (off by default), idle spin and, below 900px, sound and reset view. Desktop (≥900px) has its own sound button plus zoom in/out/reset. They sit by the globe (right side on desktop, top-right under the header on phones), not in the header.
 
 ## Design
 
@@ -148,12 +157,16 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
 - **Fonts:** Fredoka (headings), Nunito (body), self-hosted via @fontsource.
 - **Copy:** short and friendly. No filler hints.
 - **Mobile first.** Most players are on phones.
-  - Answer card at the bottom on phones, on the left on desktop.
+  - Answer card at the bottom on phones, on the left on desktop. Its status bar (round pips / blitz clock, score) is the card's top row.
+  - The whole globe always fits above the card when zoomed out. Phones can fold the card to its status bar with the handle.
+  - Keyboard: the game page follows `visualViewport` (works on iOS too); while typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once.
   - Same elements on every screen size; desktop is just roomier.
   - Inputs ≥16px (stops iOS zooming).
   - No page zoom or long-press selection on the game.
   - Tap targets ≥40px.
-  - Phones have no floating globe buttons: pinch to zoom, and reset is in the ⚙ menu.
+  - Phones have no zoom buttons: pinch to zoom; reset and sound are in the settings popover.
+  - Phone header: logo only, icon tabs truly centred, account on the right.
+- **Icons, not emoji,** in the UI (`src/lib/icons.ts`). Emoji only where they are the content (the share text's squares).
 - **Sounds** are synthesized with Web Audio (`sound.ts`); there are no audio files.
 
 ## Never change (it would break live data)

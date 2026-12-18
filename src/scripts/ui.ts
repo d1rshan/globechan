@@ -1,3 +1,5 @@
+import { icon } from '../lib/icons';
+
 /** Small DOM helpers shared by the game modes: rendering the card, shakes, confetti, count-ups. */
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const esc = (s: string) =>
@@ -7,10 +9,10 @@ export const isTouch = () => matchMedia('(pointer: coarse)').matches;
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 
-/** Swaps the card's content with a soft springy pop. */
-export function render(panel: HTMLElement, html: string): void {
+/** Swaps the card's content, with a soft springy pop unless `animate` is false. */
+export function render(panel: HTMLElement, html: string, animate = true): void {
   panel.innerHTML = `<div class="panel-inner">${html}</div>`;
-  if (reducedMotion()) return;
+  if (!animate || reducedMotion()) return;
   panel.firstElementChild!.animate(
     [
       { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
@@ -77,19 +79,21 @@ export function countUp(el: HTMLElement, from: number, to: number, ms = 700): vo
   requestAnimationFrame(step);
 }
 
-export function verdict(kind: 'yay' | 'meh' | 'no', icon: string, title: string, sub: string): string {
-  return `<div class="verdict"><span class="badge ${kind === 'yay' ? '' : kind}">${icon}</span>
-    <div><h2>${title}</h2><p class="muted" style="margin:2px 0 0">${sub}</p></div></div>`;
+/** A round's result line: badge, headline, detail and (optionally) the points won. */
+export function verdict(kind: 'yay' | 'meh' | 'no', badge: string, title: string, sub: string, points?: number): string {
+  return `<div class="verdict"><span class="badge ${kind === 'yay' ? '' : kind}">${badge}</span>
+    <div><h2>${title}</h2><p class="muted" style="margin:2px 0 0">${sub}</p></div>
+    ${points === undefined ? '' : `<span class="pts">+${fmt(points)}</span>`}</div>`;
 }
 
 /** Copies text, or shows it in a box to copy by hand when the clipboard is blocked. */
 export async function copyText(text: string, btn: HTMLElement, toast: HTMLElement): Promise<void> {
-  const label = btn.textContent;
+  const label = btn.innerHTML;
   try {
     await navigator.clipboard.writeText(text);
     toast.textContent = '';
-    btn.textContent = 'Copied ✓';
-    setTimeout(() => (btn.textContent = label), 2000);
+    btn.innerHTML = `${icon('check')} Copied`;
+    setTimeout(() => (btn.innerHTML = label), 2000);
   } catch {
     toast.innerHTML = `<textarea readonly rows="6">${esc(text)}</textarea>`;
     toast.querySelector('textarea')?.select();

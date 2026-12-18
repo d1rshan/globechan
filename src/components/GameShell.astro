@@ -1,9 +1,15 @@
 ---
 /**
- * The full-screen game shell shared by the daily game and blitz: globe, loading
- * bouncer, HUD slot, floating globe buttons, the answer card and the confetti layer.
+ * The full-screen game shell shared by the daily game and blitz: globe, loading bouncer,
+ * globe tools, the answer card (status bar slot + body) and the confetti layer.
  * Holds the CSS for all of it; each mode's own extras live in its component.
+ *
+ * Layout: the header floats over the top, the card sits at the bottom on phones (a sheet
+ * that can be folded away) and on the left on desktop. globe-boot.ts measures both and
+ * the globe centres itself in the space that's left, so it always fits whole.
  */
+import { icon } from '../lib/icons';
+
 interface Props {
   label: string;
 }
@@ -19,45 +25,141 @@ const { label } = Astro.props;
     <p class="fun">Spinning up the globe…</p>
   </div>
 
-  <slot name="hud" />
+  <!-- Drawn with the page (not after the globe loads), so the buttons never pop in late. -->
+  <div class="globe-tools" id="globe-tools" aria-label="Globe">
+    <!-- Sound has its own button on wide screens; smaller ones keep it in the settings. -->
+    <button class="gt-btn wide" type="button" data-act="sound" aria-pressed="true" aria-label="Sound" title="Sound">
+      <span class="on" set:html={icon('sound', 21)} /><span class="off" set:html={icon('mute', 21)} />
+    </button>
+    <div class="gt-settings">
+      <button class="gt-btn" type="button" data-act="settings" aria-label="Settings" title="Settings"
+        aria-expanded="false" aria-controls="gt-panel" set:html={icon('settings', 22)} />
+      <div class="popover gt-panel" id="gt-panel" role="dialog" aria-label="Settings" hidden>
+        <p class="gt-title">Settings</p>
+        <label class="gt-row gt-sound">
+          <span class="gt-icon sound" set:html={icon('sound', 17)} />
+          <span>Sound</span>
+          <input type="checkbox" role="switch" data-sound />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+        <label class="gt-row">
+          <span class="gt-icon borders" set:html={icon('borders', 17)} />
+          <span>Borders</span>
+          <input type="checkbox" role="switch" data-key="borders" />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+        <label class="gt-row">
+          <span class="gt-icon dots" set:html={icon('dots', 17)} />
+          <span>Tiny-country dots</span>
+          <input type="checkbox" role="switch" data-key="dots" />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+        <label class="gt-row">
+          <span class="gt-icon spin" set:html={icon('spin', 17)} />
+          <span>Idle spin</span>
+          <input type="checkbox" role="switch" data-key="spin" />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+        <button class="gt-row gt-reset" type="button" data-act="home">
+          <span class="gt-icon reset" set:html={icon('reset', 17)} />
+          <span>Reset view</span>
+        </button>
+      </div>
+    </div>
+    <span class="gt-gap wide" aria-hidden="true"></span>
+    <button class="gt-btn wide" type="button" data-act="in" aria-label="Zoom in" title="Zoom in" set:html={icon('plus', 21)} />
+    <button class="gt-btn wide" type="button" data-act="out" aria-label="Zoom out" title="Zoom out" set:html={icon('minus', 21)} />
+    <button class="gt-btn wide" type="button" data-act="home" aria-label="Reset view" title="Reset view" set:html={icon('reset', 21)} />
+  </div>
 
-  <div class="globe-controls" id="globe-controls" hidden></div>
-
-  <div class="panel" id="panel" aria-live="polite"></div>
+  <div class="panel" id="panel">
+    <button class="grabber" id="grabber" type="button" aria-label="Fold the card away" aria-expanded="true"><i></i></button>
+    <slot name="hud" />
+    <div class="panel-body" id="panel-body" aria-live="polite"><slot name="card" /></div>
+  </div>
   <div class="confetti" id="confetti" aria-hidden="true"></div>
   <slot />
+  <!-- The card is in the page from the start (each mode passes its first card), so the
+       globe's free space can be measured before the first paint (after the mode's own
+       first-paint script in the slot above, which fills in the card's text): the loader is
+       centred there straight away and never jumps. Same sums as measure() in globe-boot.ts, which
+       takes over once the scripts load. -->
+  <script is:inline>
+    (() => {
+      const game = document.getElementById('game');
+      const panel = document.getElementById('panel');
+      const band = () => {
+        const g = game.getBoundingClientRect();
+        const p = panel.getBoundingClientRect();
+        const header = document.querySelector('.site-header');
+        const headerH = header ? header.getBoundingClientRect().bottom - g.top : 0;
+        const shown = p.height > 0;
+        const b = matchMedia('(min-width: 900px)').matches
+          ? [headerH, 0, shown ? p.right - g.left + 16 : 0, 84]
+          : [headerH + 4, shown ? g.bottom - p.top + 8 : 0, 0, 0];
+        ['top', 'bottom', 'left', 'right'].forEach((k, i) => game.style.setProperty('--band-' + k, b[i] + 'px'));
+      };
+      band();
+      // Until globe-boot.ts takes over: follow the card as the fonts swap in. Resize
+      // observers run between layout and paint, so the loader never shows in a stale spot.
+      const ro = new ResizeObserver(band);
+      ro.observe(panel);
+      ro.observe(game);
+      window.__bandWatch = ro;
+    })();
+  </script>
 
   <noscript>
     <div class="panel"><div class="panel-inner">
-      <p>globechan needs JavaScript and WebGL to show its little 3D globe. 🌍</p>
+      <p>globechan needs JavaScript and WebGL to show its little 3D globe.</p>
     </div></div>
   </noscript>
 </section>
 
+<script>
+  import '../scripts/globe-controls';
+</script>
+
 <style is:global>
-  /* The game fills the whole window and the header floats over it, so the globe is
-     never cut off by a hard edge under the header when you zoom in. */
+  /* The game page is one fixed screen. Its height follows the visual viewport (see
+     globe-boot.ts), so on phones it shrinks above the keyboard instead of scrolling. */
+  body.app {
+    position: fixed;
+    inset: 0;
+    height: var(--app-h, 100dvh);
+    transform: translateY(var(--app-top, 0));
+    overflow: hidden;
+  }
+  body.app .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    transition: transform 0.3s var(--spring);
+  }
+  /* Phone keyboard open: the header steps aside to give the globe that room. */
+  body.app.kb .site-header {
+    transform: translateY(-110%);
+  }
   .game {
     position: relative;
-    margin-top: calc(-1 * var(--header-h));
-    height: 100dvh;
-    min-height: 480px;
-    overflow: hidden;
-    /* clip, unlike hidden, can't be scrolled by focus or script either (confetti and
-       floating labels near the edge used to nudge the whole game sideways). */
+    height: var(--app-h, 100dvh);
     overflow: clip;
     isolation: isolate;
     /* No page pinch / double-tap zoom over the game; the globe handles its own pinch,
        and the card re-allows vertical scrolling (touch-action: pan-y). */
     touch-action: none;
+    /* Where the globe's free space is, set by globe-boot.ts: the loader and the
+       blitz countdown centre themselves in it too. */
+    --band-top: var(--header-h);
+    --band-bottom: 40%;
+    --band-left: 0px;
+    --band-right: 0px;
   }
   /* Holding the globe on a phone must not select page text or pop up the iOS
      callout / grey tap flash. Typing fields opt back in below. */
   .game,
   .globe,
   .globe-canvas,
-  .hud,
-  .globe-controls {
+  .globe-tools {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -209,12 +311,16 @@ const { label } = Astro.props;
     }
   }
 
-  /* --- loading --- */
-  /* Sits where the globe will appear, in the band the card and HUD leave free
-     (the same numbers as GameGlobe.resize()), so it never overlaps the card. */
+  /* --- loading: centred where the globe will appear (hidden until that's measured) --- */
+  .game:not([style]) .loading {
+    visibility: hidden;
+  }
   .loading {
     position: absolute;
-    inset: 112px 0 30% 0;
+    top: var(--band-top);
+    bottom: var(--band-bottom);
+    left: var(--band-left);
+    right: var(--band-right);
     display: grid;
     place-content: center;
     justify-items: center;
@@ -222,11 +328,6 @@ const { label } = Astro.props;
     color: var(--ink-soft);
     pointer-events: none;
     font-size: 1.1rem;
-  }
-  @media (min-width: 900px) {
-    .loading {
-      inset: 0 76px 0 460px;
-    }
   }
   .bouncer {
     position: relative;
@@ -281,50 +382,431 @@ const { label } = Astro.props;
     }
   }
 
-  /* --- HUD --- */
-  .hud {
+  /* --- globe tools: settings (with sound on smaller screens), and sound and zoom on desktop --- */
+  .globe-tools {
     position: absolute;
-    top: calc(var(--header-h) + 4px);
-    left: 50%;
-    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    transition:
+      opacity 0.25s,
+      transform 0.3s var(--spring);
+  }
+  .gt-gap {
+    height: 4px;
+  }
+  .gt-btn {
+    appearance: none;
+    border: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    background: #fff;
+    cursor: pointer;
+    box-shadow:
+      0 4px 0 var(--card-depth),
+      0 10px 20px rgba(70, 90, 120, 0.12);
+    transition:
+      transform 0.14s var(--spring),
+      box-shadow 0.14s,
+      background 0.2s,
+      color 0.2s;
+  }
+  .gt-btn:hover {
+    transform: translateY(-2px);
+  }
+  .gt-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--card-depth);
+  }
+  .gt-btn:focus-visible {
+    outline: 3px solid var(--lilac);
+    outline-offset: 3px;
+  }
+  .gt-btn[aria-expanded='true'] {
+    color: #fff;
+    background: var(--lilac);
+    box-shadow: 0 4px 0 var(--lilac-deep);
+  }
+  .gt-btn .off,
+  .gt-btn[aria-pressed='false'] .on {
+    display: none;
+  }
+  .gt-btn[aria-pressed='false'] .off {
+    display: grid;
+    color: var(--ink-soft);
+  }
+  .gt-btn > span {
+    display: grid;
+  }
+  .gt-settings {
+    position: relative;
+  }
+  /* Desktop: the settings open to the left of the button stack. */
+  .gt-panel {
+    top: 0;
+    right: calc(100% + 12px);
+    width: 250px;
+    transform-origin: top right;
+  }
+  .gt-title {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 7px 8px 7px 14px;
+    gap: 8px;
+    margin: 4px 8px 6px;
+    font: 600 0.82rem var(--font-fun);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .gt-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 8px;
+    border-radius: 14px;
+    font-family: var(--font-fun);
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .gt-row:hover {
+    background: #f7f5ef;
+  }
+  .gt-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 11px;
+    box-shadow: inset 0 -3px 0 rgba(70, 90, 120, 0.1);
+    transition: transform 0.25s var(--spring);
+  }
+  .gt-row:hover .gt-icon {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  .gt-icon.dots {
+    color: #c26a12;
+    background: #ffe8d1;
+  }
+  .gt-icon.borders {
+    color: #4f62c9;
+    background: #e4e8ff;
+  }
+  .gt-icon.spin {
+    color: #3d8a55;
+    background: #dcf2e1;
+  }
+  .gt-icon.reset {
+    color: #8a6d1f;
+    background: #fbf0c8;
+  }
+  .gt-icon.sound {
+    color: var(--primary-deep);
+    background: #dcf3ef;
+  }
+  .gt-row .switch {
+    margin-left: auto;
+  }
+  .gt-reset {
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .gt-row input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .switch {
+    flex: none;
+    position: relative;
+    width: 38px;
+    height: 23px;
     border-radius: 999px;
+    background: #e3e7ee;
+    box-shadow: inset 0 2px 0 rgba(70, 90, 120, 0.1);
+    transition: background 0.2s;
+  }
+  .switch::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
     background: #fff;
+    box-shadow: 0 2px 0 rgba(70, 90, 120, 0.18);
+    transition: transform 0.25s var(--spring);
+  }
+  .gt-row input:checked + .switch {
+    background: var(--primary);
+  }
+  .gt-row input:checked + .switch::after {
+    transform: translateX(15px);
+  }
+  .gt-row input:focus-visible + .switch {
+    outline: 3px solid var(--lilac);
+    outline-offset: 2px;
+  }
+  @media (min-width: 900px) {
+    .gt-reset,
+    .gt-sound {
+      display: none;
+    }
+  }
+  /* Phones and small windows: a small stack in the top-right corner, under the header;
+     pinch to zoom, and "Reset view" is in the settings. */
+  @media (max-width: 899px) {
+    .globe-tools {
+      top: calc(var(--header-h) + env(safe-area-inset-top) + 6px);
+      right: 10px;
+      transform: none;
+      gap: 8px;
+    }
+    .globe-tools .wide {
+      display: none;
+    }
+    .gt-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 0 var(--card-depth);
+    }
+    .gt-panel {
+      top: 0;
+      right: calc(100% + 8px);
+      width: min(250px, calc(100vw - 80px));
+    }
+    /* Out of the way while typing; the keyboard covers most of the screen anyway. */
+    body.kb .globe-tools {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* --- the card ---
+     One layout at every width; media queries below only move and size it. */
+  .panel {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: 460px;
+    margin: 0 auto;
+    max-height: calc(100% - var(--header-h) - 24px);
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius);
+    background: var(--card);
     box-shadow:
-      0 5px 0 var(--card-depth),
-      0 14px 30px rgba(70, 90, 120, 0.14);
+      0 6px 0 var(--card-depth),
+      0 22px 46px rgba(70, 90, 120, 0.18);
+    z-index: 3;
+    transition: transform 0.35s var(--spring);
+  }
+  .panel:has(.panel-body:empty) {
+    display: none;
+  }
+  .panel-body {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    /* Entrance animations overflow the card for a moment, which flashed scrollbars.
+       It can still be swiped or wheeled on screens too short to fit it. */
+    scrollbar-width: none;
+    min-height: 0;
+  }
+  .panel-body::-webkit-scrollbar {
+    display: none;
+  }
+  .panel-inner {
+    padding: 12px 16px 16px;
+  }
+  /* The status bar's own top padding replaces the body's. */
+  .hud:not([hidden]) + .panel-body .panel-inner {
+    padding-top: 10px;
+  }
+
+  /* Phones: a handle folds the card down to its status bar, to look around the globe. */
+  .grabber {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .grabber {
+      appearance: none;
+      border: 0;
+      background: none;
+      display: grid;
+      place-items: center;
+      height: 18px;
+      margin: 0 auto -6px;
+      width: 80px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .grabber i {
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: #dfe3ea;
+    }
+    .panel.folded .panel-body {
+      display: none;
+    }
+    .panel.folded .grabber i {
+      background: var(--primary);
+    }
+    /* Folded, the status bar (or just the handle, on the blitz menu) sits in a neat
+       little sheet with even room above and below. */
+    .panel.folded .hud {
+      padding-bottom: 14px;
+    }
+    .panel.folded:has(.hud[hidden]) .grabber {
+      height: 34px;
+      margin-bottom: 0;
+    }
+  }
+
+  .panel h2 {
+    margin: 4px 0 2px;
+    font-size: 1.22rem;
+    line-height: 1.25;
+  }
+  .panel p {
+    margin: 4px 0;
+  }
+  .panel .muted {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+  .panel .row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .panel .row > .btn {
+    flex: 1;
+  }
+  .panel .row > .btn.secondary {
+    flex: 0 0 auto;
+  }
+  .panel .btn {
+    min-height: 48px;
+    padding: 10px 18px;
+    font-size: 1.02rem;
+  }
+  /* Small buttons inside the card (still >= 40px tall to tap). */
+  .panel .btn.small {
+    min-height: 42px;
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 0.92rem;
+  }
+  .btn .ic {
+    flex: none;
+  }
+  .kicker {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font: 600 0.74rem var(--font-fun);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--lilac-deep);
     white-space: nowrap;
-    animation: pop-in 0.5s var(--spring) both;
-    z-index: 2;
+  }
+  .kicker .ic {
+    width: 15px;
+    height: 15px;
+  }
+  .kicker.primary {
+    color: var(--primary-deep);
+  }
+  .kicker .tier {
+    padding: 1px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: 0.78rem;
+  }
+  .tier.t1 {
+    color: #2f8f62;
+    background: #e3f8ee;
+  }
+  .tier.t2 {
+    color: #a06a00;
+    background: #fff3d1;
+  }
+  .tier.t3 {
+    color: #c2453f;
+    background: #ffe9e6;
+  }
+  .target-name {
+    color: var(--accent-deep);
+  }
+  /* Room is short with the keyboard up: drop what the kicker already says. */
+  body.kb .kb-hide {
+    display: none;
+  }
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .head-row .icon-btn {
+    margin: -4px -8px -4px 0;
+    flex: none;
+  }
+
+  /* --- status bar (the HUD) at the top of the card --- */
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px 0;
+    white-space: nowrap;
   }
   .hud[hidden] {
     display: none;
   }
   .hud-num {
-    color: var(--ink-soft);
     font-size: 0.95rem;
+    color: var(--ink-soft);
   }
   .hud-score {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    margin-left: auto;
     font-variant-numeric: tabular-nums;
     color: #fff;
     background: linear-gradient(180deg, #a5b2ff, var(--lilac));
     box-shadow: inset 0 -3px 0 var(--lilac-deep);
-    padding: 3px 12px 5px;
+    padding: 3px 12px 5px 9px;
     border-radius: 999px;
     min-width: 4.5ch;
     justify-content: center;
   }
-  .hud-score i {
-    font-style: normal;
+  .hud-score .ic {
     color: #fff3c4;
   }
-  .hud-score.bump {
+  .bump {
     animation: bump 0.45s var(--spring);
   }
   @keyframes bump {
@@ -358,7 +840,6 @@ const { label } = Astro.props;
     background: var(--lilac);
     box-shadow: inset 0 -3px 0 var(--lilac-deep);
     transform: scale(1.15);
-    animation: wiggle 2.4s ease-in-out infinite;
   }
   .pips li.g {
     color: #fff;
@@ -375,127 +856,13 @@ const { label } = Astro.props;
     background: var(--coral);
     box-shadow: inset 0 -3px 0 #e45c5c;
   }
-  @keyframes wiggle {
-    0%,
-    80%,
-    100% {
-      transform: scale(1.15) rotate(0);
-    }
-    85% {
-      transform: scale(1.15) rotate(-10deg);
-    }
-    92% {
-      transform: scale(1.15) rotate(10deg);
-    }
+  .hud .icon-btn {
+    width: 36px;
+    height: 36px;
+    margin: -6px -6px -6px -4px;
   }
 
-  /* --- answer card ---
-     One compact layout at every width; media queries below only move and size it. */
-  .panel {
-    position: absolute;
-    left: 50%;
-    bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px));
-    transform: translateX(-50%);
-    width: min(420px, calc(100% - 20px));
-    max-height: calc(100% - var(--header-h) - 64px);
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow:
-      0 7px 0 var(--card-depth),
-      0 22px 46px rgba(70, 90, 120, 0.18);
-    z-index: 2;
-    /* Entrance animations overflow the card for a moment, which flashed scrollbars.
-       It can still be swiped or wheeled on screens too short to fit it. */
-    scrollbar-width: none;
-  }
-  .panel::-webkit-scrollbar {
-    display: none;
-  }
-  .panel:empty {
-    display: none;
-  }
-  .panel-inner {
-    padding: 14px 16px 16px;
-  }
-  .panel h2 {
-    margin: 6px 0 2px;
-    font-size: 1.2rem;
-    line-height: 1.25;
-  }
-  .panel p {
-    margin: 4px 0;
-  }
-  .panel .muted {
-    color: var(--ink-soft);
-    font-size: 0.9rem;
-  }
-  .panel .row {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .panel .row > .btn {
-    flex: 1;
-  }
-  .panel .row > .btn.secondary {
-    flex: 0 0 auto;
-  }
-  .panel .btn {
-    min-height: 46px;
-    padding: 10px 18px;
-    font-size: 1rem;
-  }
-  /* Small buttons inside the card's footer row (still >= 40px tall to tap). */
-  .panel .btn.small {
-    min-height: 40px;
-    padding: 6px 14px;
-    border-radius: 14px;
-    font-size: 0.92rem;
-  }
-  .kicker {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    font: 600 0.72rem var(--font-fun);
-    letter-spacing: 0.04em;
-    color: var(--lilac-deep);
-    background: #f0f1ff;
-    padding: 3px 9px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .kicker.primary {
-    color: var(--primary-deep);
-    background: #e7f7f4;
-  }
-  .tag {
-    color: var(--ink-soft);
-    font-weight: 700;
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-  .target-name {
-    color: var(--accent-deep);
-  }
-  .rules {
-    list-style: none;
-    padding: 8px 12px;
-    margin: 8px 0 0;
-    display: grid;
-    gap: 3px;
-    border-radius: var(--radius-sm);
-    background: #f7f8fa;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-  .rules b {
-    font-family: var(--font-fun);
-    font-weight: 600;
-  }
-
+  /* --- typing a name --- */
   .answer {
     position: relative;
     margin-top: 10px;
@@ -505,7 +872,7 @@ const { label } = Astro.props;
     font: inherit;
     font-size: 17px; /* >= 16px avoids iOS zoom on focus */
     font-weight: 700;
-    padding: 11px 90px 11px 14px;
+    padding: 11px 92px 11px 14px;
     border-radius: 16px;
     border: 2.5px solid var(--line);
     background: #f7f8fa;
@@ -532,9 +899,9 @@ const { label } = Astro.props;
     top: 50%;
     transform: translateY(-50%);
     min-height: 0;
-    height: 40px;
+    height: 38px;
     padding: 0 12px;
-    border-radius: 13px;
+    border-radius: 12px;
     font-size: 0.95rem;
     box-shadow:
       0 3px 0 var(--d),
@@ -542,9 +909,6 @@ const { label } = Astro.props;
   }
   .panel .answer .enter:hover:not(:disabled) {
     transform: translateY(calc(-50% - 1px));
-    box-shadow:
-      0 4px 0 var(--d),
-      inset 0 2px 0 rgba(255, 255, 255, 0.45);
   }
   .panel .answer .enter:active:not(:disabled) {
     transform: translateY(calc(-50% + 2px));
@@ -584,35 +948,25 @@ const { label } = Astro.props;
     text-decoration-thickness: 2px;
     animation: pop-in 0.35s var(--spring) both;
   }
-  /* Short status line; takes no room until there is something to say. */
   .feedback:empty {
     display: none;
   }
 
-  /* Footer row: tries dots and the round's button on one line. */
+  /* Footer row: speed bonus and the round's button on one line. */
   .foot {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 8px;
+    gap: 12px;
+    margin-top: 10px;
   }
   .foot .btn {
     margin-left: auto;
-  }
-  .foot .btn.grow {
-    flex: 1;
+    flex: none;
   }
   .tries {
     display: flex;
     gap: 5px;
     align-items: center;
-    font-size: 0.85rem;
-    color: var(--ink-soft);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .tries span {
-    margin-left: 3px;
   }
   .tries i {
     width: 12px;
@@ -630,19 +984,25 @@ const { label } = Astro.props;
     filter: grayscale(1);
     transform: scale(0.8);
   }
-  /* speed bonus: label, bar and value on one row */
+  /* Speed bonus: icon, shrinking bar and current value. */
   .speed {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-    font-size: 0.82rem;
-    font-weight: 700;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
     color: var(--ink-soft);
     white-space: nowrap;
   }
+  .speed .ic {
+    color: var(--butter);
+    flex: none;
+    filter: drop-shadow(0 1px 0 #e9b93f);
+  }
   .speed-val {
-    min-width: 3.4ch;
+    min-width: 3.6ch;
     text-align: right;
     color: var(--primary-deep);
     font-variant-numeric: tabular-nums;
@@ -666,37 +1026,67 @@ const { label } = Astro.props;
     transform-origin: left;
   }
 
-  /* results */
-  .headline {
-    margin-top: 8px;
-  }
+  /* --- results --- */
   .verdict {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
   .verdict .badge {
     flex: none;
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
     display: grid;
     place-items: center;
-    font-size: 1.3rem;
-    background: #eafaf2;
-    box-shadow: 0 3px 0 #c9efdc;
+    color: #fff;
+    background: var(--mint);
+    box-shadow: inset 0 -4px 0 var(--mint-deep);
     animation: pop-in 0.5s var(--spring) both;
   }
   .verdict .badge.meh {
-    background: #fff8e2;
-    box-shadow: 0 3px 0 #f6e3a8;
+    background: var(--butter);
+    color: #8a6400;
+    box-shadow: inset 0 -4px 0 #e9b93f;
   }
   .verdict .badge.no {
-    background: #fff0f0;
-    box-shadow: 0 3px 0 #f8d3d3;
+    background: var(--coral);
+    box-shadow: inset 0 -4px 0 #e45c5c;
+  }
+  .verdict > div {
+    flex: 1;
+    min-width: 0;
   }
   .panel .verdict h2 {
     margin: 0;
+  }
+  .verdict .pts {
+    font: 600 1.35rem var(--font-fun);
+    color: var(--primary-deep);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .split {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .split span {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: #f7f8fa;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .split b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
   }
   .breakdown {
     width: 100%;
@@ -750,11 +1140,10 @@ const { label } = Astro.props;
 
   .final-head {
     display: flex;
-    align-items: baseline;
+    align-items: flex-end;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 2px 12px;
-    margin-top: 6px;
+    margin-top: 4px;
   }
   .panel .final-head h2 {
     margin: 0;
@@ -787,10 +1176,16 @@ const { label } = Astro.props;
       inset 0 0 0 2px var(--line);
   }
   .stats b {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     font: 600 1.15rem var(--font-fun);
   }
+  .stats b .ic {
+    color: var(--accent);
+  }
   .stats span {
+    display: block;
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--ink-soft);
@@ -863,15 +1258,6 @@ const { label } = Astro.props;
       transform: scale(0.6);
     }
   }
-  .hud {
-    animation-name: hud-in;
-  }
-  @keyframes hud-in {
-    from {
-      opacity: 0;
-      transform: translate(-50%, -20px) scale(0.8);
-    }
-  }
 
   /* confetti */
   .confetti {
@@ -879,7 +1265,7 @@ const { label } = Astro.props;
     inset: 0;
     pointer-events: none;
     overflow: hidden;
-    z-index: 3;
+    z-index: 5;
   }
   .confetti i {
     position: absolute;
@@ -888,195 +1274,16 @@ const { label } = Astro.props;
     border-radius: 4px;
   }
 
-
-  /* --- globe buttons + header settings menu --- */
-  .globe-controls {
-    position: absolute;
-    right: 22px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 3;
-    animation: fade-in 0.4s ease-out both;
-  }
-  .globe-controls[hidden] {
-    display: none;
-  }
-  .gc-btn {
-    appearance: none;
-    border: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    color: var(--ink);
-    background: #fff;
-    cursor: pointer;
-    box-shadow:
-      0 4px 0 var(--card-depth),
-      0 10px 20px rgba(70, 90, 120, 0.12);
-    transition:
-      transform 0.14s var(--spring),
-      box-shadow 0.14s,
-      background 0.2s,
-      color 0.2s;
-  }
-  .gc-btn:hover {
-    transform: translateY(-2px);
-  }
-  .gc-btn:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--card-depth);
-  }
-  .gc-btn:focus-visible {
-    outline: 3px solid var(--lilac);
-    outline-offset: 3px;
-  }
-  /* holds the gear's place in the header while the globe loads */
-  .settings {
-    position: relative;
-    min-width: 36px;
-  }
-  .gc-panel {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 10px);
-    width: 224px;
-    padding: 8px;
-    border: 2px solid var(--card-depth);
-    border-radius: 22px;
-    background: #fff;
-    box-shadow:
-      0 5px 0 var(--card-depth),
-      0 16px 32px rgba(70, 90, 120, 0.18);
-    animation: pop-in 0.3s var(--spring) both;
-    transform-origin: top right;
-  }
-  .gc-row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 6px;
-    border-radius: 14px;
-    font-family: var(--font-fun);
-    font-size: 0.98rem;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .gc-row:hover {
-    background: #f7f5ef;
-  }
-  .gc-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 11px;
-    box-shadow: inset 0 -3px 0 rgba(70, 90, 120, 0.1);
-    transition: transform 0.25s var(--spring);
-  }
-  .gc-icon svg {
-    width: 17px;
-    height: 17px;
-  }
-  .gc-row:hover .gc-icon {
-    transform: rotate(-8deg) scale(1.08);
-  }
-  .gc-icon.sound {
-    color: #25877a;
-    background: #d5f2ed;
-  }
-  .gc-icon.dots {
-    color: #c26a12;
-    background: #ffe8d1;
-  }
-  .gc-icon.borders {
-    color: #4f62c9;
-    background: #e4e8ff;
-  }
-  .gc-icon.spin {
-    color: #3d8a55;
-    background: #dcf2e1;
-  }
-  .gc-icon.reset {
-    color: #8a6d1f;
-    background: #fbf0c8;
-  }
-  /* switches sit at the far end of their rows */
-  .gc-row .switch {
-    margin-left: auto;
-  }
-  .gc-reset {
-    width: 100%;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    text-align: left;
-  }
-  .gc-row input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .switch {
-    flex: none;
-    position: relative;
-    width: 36px;
-    height: 22px;
-    border-radius: 999px;
-    background: #e3e7ee;
-    box-shadow: inset 0 2px 0 rgba(70, 90, 120, 0.1);
-    transition: background 0.2s;
-  }
-  .switch::after {
-    content: '';
-    position: absolute;
-    left: 3px;
-    top: 3px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 0 rgba(70, 90, 120, 0.18);
-    transition: transform 0.25s var(--spring);
-  }
-  .gc-row input:checked + .switch {
-    background: var(--primary);
-  }
-  .gc-row input:checked + .switch::after {
-    transform: translateX(14px);
-  }
-  .gc-row input:focus-visible + .switch {
-    outline: 3px solid var(--lilac);
-    outline-offset: 2px;
-  }
-  @media (max-width: 899px) {
-    .globe-controls {
-      display: none;
-    }
-  }
-  @media (min-width: 900px) {
-    .gc-reset {
-      display: none;
-    }
-  }
-
+  /* --- desktop: the card on the left, vertically centred --- */
   @media (min-width: 900px) {
     .panel {
       left: 28px;
+      right: auto;
       bottom: auto;
-      top: 50%;
+      top: calc(50% + var(--header-h) / 2);
       transform: translateY(-50%);
-      width: 416px;
-    }
-    .hud {
-      top: 12px;
+      width: 420px;
+      max-height: calc(100% - var(--header-h) - 40px);
     }
   }
 
@@ -1085,11 +1292,14 @@ const { label } = Astro.props;
      sideways keeps the compact sizes. */
   @media (min-width: 900px) and (min-height: 600px) {
     .panel-inner {
-      padding: 24px 26px 26px;
+      padding: 18px 26px 26px;
+    }
+    .hud {
+      padding: 20px 24px 0;
     }
     .panel h2 {
-      margin: 10px 0 4px;
-      font-size: 1.55rem;
+      margin: 8px 0 4px;
+      font-size: 1.5rem;
     }
     .panel p {
       margin: 6px 0;
@@ -1101,7 +1311,7 @@ const { label } = Astro.props;
       margin-top: 18px;
     }
     .panel .btn {
-      min-height: 50px;
+      min-height: 52px;
       padding: 12px 22px;
       font-size: 1.05rem;
     }
@@ -1112,16 +1322,6 @@ const { label } = Astro.props;
     }
     .kicker {
       font-size: 0.8rem;
-      padding: 4px 12px;
-    }
-    .tag {
-      font-size: 0.92rem;
-    }
-    .rules {
-      margin-top: 14px;
-      padding: 12px 16px;
-      gap: 6px;
-      font-size: 0.97rem;
     }
     .answer {
       margin-top: 16px;
@@ -1138,36 +1338,34 @@ const { label } = Astro.props;
     .wrong-guesses {
       margin-top: 12px;
     }
-    .speed {
+    .foot {
       margin-top: 16px;
+      gap: 14px;
+    }
+    .speed {
       font-size: 0.9rem;
-      gap: 12px;
     }
     .meter {
       height: 13px;
-    }
-    .foot {
-      gap: 14px;
-      margin-top: 14px;
-    }
-    .tries {
-      font-size: 0.92rem;
     }
     .tries i {
       width: 14px;
       height: 14px;
     }
-    .headline {
-      margin-top: 14px;
-    }
-    .verdict {
-      gap: 14px;
-    }
     .verdict .badge {
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 18px;
+    }
+    .verdict .pts {
       font-size: 1.6rem;
+    }
+    .split {
+      margin-top: 16px;
+    }
+    .split span {
+      padding: 9px 14px;
+      font-size: 0.92rem;
     }
     .breakdown {
       margin-top: 16px;
@@ -1177,8 +1375,7 @@ const { label } = Astro.props;
       padding: 9px 14px;
     }
     .final-head {
-      margin-top: 12px;
-      gap: 4px 16px;
+      margin-top: 10px;
     }
     .big-score {
       font-size: 2.8rem;
@@ -1213,10 +1410,9 @@ const { label } = Astro.props;
       font-size: 1.4rem;
     }
   }
-  @media (max-width: 420px) {
+  @media (max-width: 380px) {
     .hud {
-      gap: 8px;
-      padding-left: 10px;
+      gap: 7px;
     }
     .pips {
       gap: 4px;

@@ -12,7 +12,8 @@
     "db:migrate": "wrangler d1 migrations apply DB --remote",
     "deploy": "astro build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "build:data": "node scripts/build-data.mjs",
-    "build:og": "node scripts/build-og.mjs"
+    "build:og": "node scripts/build-og.mjs",
+    "build:icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",

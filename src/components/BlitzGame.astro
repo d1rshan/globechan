@@ -1,18 +1,45 @@
 ---
 /**
- * Blitz mode: the shared game shell plus a timer HUD and the 3-2-1 countdown.
+ * Blitz mode: the shared game shell plus a timer status bar and the race-start countdown.
  * Game logic lives in src/scripts/blitz-game.ts.
  */
 import GameShell from './GameShell.astro';
+import { icon } from '../lib/icons';
+import { blitzMenuHtml } from '../scripts/first-cards';
 ---
 
 <GameShell label="Blitz: name every country you can">
   <div class="hud sr-hud" id="hud" slot="hud" hidden>
-    <span class="sr-clock fun" aria-label="Time left"><i aria-hidden="true">⏱</i><span id="sr-time">0:00</span></span>
-    <span class="hud-score fun" aria-label="Score"><i aria-hidden="true">★</i><span id="hud-score">0</span></span>
+    <span class="sr-clock fun" aria-label="Time left"><Fragment set:html={icon('clock', 16)} /><span id="sr-time">0:00</span></span>
+    <span class="sr-count fun" aria-label="Countries named"><b id="sr-found">0</b>/<span id="sr-total">0</span></span>
     <span class="sr-combo fun" id="sr-combo" hidden></span>
+    <span class="hud-score fun" aria-label="Score"><Fragment set:html={icon('star', 15)} /><span id="hud-score">0</span></span>
   </div>
-  <div class="countdown fun" id="countdown" hidden aria-live="assertive"></div>
+  <div class="countdown" id="countdown" hidden aria-live="assertive">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="count-num fun" id="count-num"></span>
+  </div>
+  <div class="panel-inner" slot="card" set:html={blitzMenuHtml('world')} />
+  <!-- Before the first paint: pick the quiz from ?quiz= or the last one played, as
+       blitz-game.ts will, and bring it into view in the phone's swipeable row. -->
+  <script is:inline>
+    try {
+      const want =
+        new URLSearchParams(location.search).get('quiz') || JSON.parse(localStorage.getItem('globechan:blitz') || '{}').last;
+      const tiles = document.querySelectorAll('.quiz-tile');
+      const pick = [...tiles].find((t) => t.dataset.quiz === want);
+      if (pick) {
+        tiles.forEach((t) => {
+          t.classList.toggle('on', t === pick);
+          t.setAttribute('aria-pressed', String(t === pick));
+        });
+        const grid = pick.parentElement;
+        grid.scrollLeft = pick.offsetLeft - grid.clientWidth / 2 + pick.clientWidth / 2;
+      }
+    } catch {
+      /* storage blocked: World it is */
+    }
+  </script>
 </GameShell>
 
 <style is:global>
@@ -29,13 +56,14 @@ import GameShell from './GameShell.astro';
     font: inherit;
     color: var(--ink);
     cursor: pointer;
+    position: relative;
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 0;
-    min-height: 74px;
-    padding: 8px 4px 7px;
-    border-radius: 16px;
+    gap: 2px;
+    min-height: 92px;
+    padding: 10px 4px 8px;
+    border-radius: 18px;
     background: #f6f7fa;
     box-shadow:
       0 4px 0 var(--card-depth),
@@ -53,64 +81,125 @@ import GameShell from './GameShell.astro';
     box-shadow: 0 1px 0 var(--card-depth);
   }
   .quiz-tile.on {
-    background: #e9f8f5;
+    background: #fff;
     box-shadow:
       0 4px 0 var(--primary-deep),
       inset 0 0 0 2.5px var(--primary);
   }
-  .quiz-tile.wide {
-    grid-column: 1 / -1;
-    grid-template-columns: auto auto auto;
-    justify-content: center;
-    align-items: center;
-    column-gap: 8px;
-    min-height: 54px;
-  }
-  .quiz-tile.wide .qt-best {
-    grid-column: 1 / -1;
-  }
-  .quiz-tile.wide .qt-best:empty {
-    display: none;
-  }
   .quiz-tile.picked {
     animation: bump 0.4s var(--spring);
   }
-  .qt-emoji {
-    font-size: 1.3rem;
-    line-height: 1.2;
+  .qt-art {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 2px;
+    border-radius: 14px;
+    background: var(--tile-bg);
+    transition: transform 0.3s var(--spring);
+  }
+  .quiz-tile.on .qt-art {
+    transform: rotate(-6deg) scale(1.08);
   }
   .qt-name {
-    font: 600 0.88rem var(--font-fun);
-    line-height: 1.15;
+    font: 600 0.9rem var(--font-fun);
+    line-height: 1.1;
     text-align: center;
+    white-space: nowrap;
   }
   .qt-meta {
     font-size: 0.72rem;
     font-weight: 700;
     color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
   }
+  /* Your best, as a little sticker on the tile's corner: it never changes the tile's
+     size, so the card (and the loader centred above it) doesn't move when it shows up. */
   .qt-best {
-    font-size: 0.7rem;
+    position: absolute;
+    top: -7px;
+    right: -4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 7px 1px 5px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 0 var(--card-depth);
+    font-size: 0.72rem;
     font-weight: 800;
+    line-height: 1.4;
     color: var(--lilac-deep);
   }
-  .guest-hint {
-    margin: 12px 0 0 !important;
-    font-size: 0.85rem;
-    color: var(--ink-soft);
-    text-align: center;
+  .qt-best:empty {
+    display: none;
   }
-  /* --- HUD --- */
+  /* World spans the row, laid out sideways. */
+  .quiz-tile.wide {
+    grid-column: 1 / -1;
+    grid-template-columns: auto auto 1fr auto;
+    justify-items: start;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 60px;
+    padding: 8px 14px 8px 10px;
+  }
+  .quiz-tile.wide .qt-art {
+    margin: 0;
+  }
+  .quiz-tile.wide .qt-best {
+    position: static;
+    justify-self: end;
+    box-shadow: none;
+    background: none;
+  }
+  /* Phones: one swipeable row, so the globe keeps most of the screen. */
+  @media (max-width: 899px) {
+    .quiz-grid {
+      display: flex;
+      gap: 8px;
+      margin: 4px -16px 0;
+      padding: 8px 16px 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding: 0 16px;
+      scrollbar-width: none;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+    }
+    .quiz-grid::-webkit-scrollbar {
+      display: none;
+    }
+    .quiz-tile,
+    .quiz-tile.wide {
+      flex: none;
+      width: 104px;
+      scroll-snap-align: start;
+      display: grid;
+      grid-template-columns: none;
+      justify-items: center;
+      column-gap: 0;
+      min-height: 100px;
+      padding: 10px 4px 8px;
+    }
+    .quiz-tile.wide .qt-best {
+      position: absolute;
+      background: #fff;
+      box-shadow: 0 2px 0 var(--card-depth);
+    }
+  }
+
+  /* --- status bar --- */
   .sr-hud {
     gap: 8px;
-    padding: 7px 8px;
   }
   .sr-clock {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     min-width: 5.2ch;
-    padding: 3px 12px 5px;
+    padding: 3px 12px 5px 9px;
     border-radius: 999px;
     background: #f1f3f7;
     box-shadow: inset 0 -3px 0 #e0e4eb;
@@ -119,8 +208,8 @@ import GameShell from './GameShell.astro';
       background 0.3s,
       color 0.3s;
   }
-  .sr-clock i {
-    font-style: normal;
+  .sr-clock .ic {
+    color: var(--ink-soft);
   }
   .sr-clock.low {
     color: #fff;
@@ -128,50 +217,108 @@ import GameShell from './GameShell.astro';
     box-shadow: inset 0 -3px 0 #e45c5c;
     animation: throb 1s ease-in-out infinite;
   }
+  .sr-clock.low .ic {
+    color: #fff;
+  }
   @keyframes throb {
     50% {
       transform: scale(1.08);
     }
   }
+  .sr-count {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .sr-count b {
+    display: inline-block;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
   .sr-combo {
-    padding: 3px 10px 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 10px 5px 7px;
     border-radius: 999px;
-    color: #8a4a00;
+    color: #a34a00;
     background: linear-gradient(180deg, #ffe39b, var(--butter));
     box-shadow: inset 0 -3px 0 #e9b93f;
+  }
+  .sr-combo .ic {
+    color: var(--accent-deep);
   }
   .sr-combo[hidden] {
     display: none;
   }
-  .bump {
-    animation: bump 0.4s var(--spring);
-  }
 
-  /* --- countdown --- */
+  /* --- countdown: race lights, then a big number, in the middle of the globe --- */
   .countdown {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 22%;
+    top: var(--band-top);
+    bottom: var(--band-bottom);
+    left: var(--band-left);
+    right: var(--band-right);
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
     pointer-events: none;
-    z-index: 3;
+    z-index: 4;
   }
   .countdown[hidden] {
     display: none;
   }
-  .countdown span {
-    font-size: clamp(4.5rem, 16vw, 8rem);
+  .lights {
+    display: flex;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 5px 0 var(--card-depth),
+      0 14px 30px rgba(70, 90, 120, 0.18);
+    animation: pop-in 0.35s var(--spring) both;
+  }
+  .lights i {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #eef1f5;
+    box-shadow: inset 0 -3px 0 #dde2ea;
+    transition:
+      background 0.15s,
+      box-shadow 0.15s,
+      transform 0.3s var(--spring);
+  }
+  .lights i.on {
+    background: var(--coral);
+    box-shadow:
+      inset 0 -3px 0 #e45c5c,
+      0 0 16px rgba(255, 123, 123, 0.7);
+    transform: scale(1.12);
+  }
+  .lights.go i {
+    background: var(--mint);
+    box-shadow:
+      inset 0 -3px 0 var(--mint-deep),
+      0 0 18px rgba(70, 211, 154, 0.8);
+    transform: scale(1.18);
+  }
+  .count-num {
+    font-size: clamp(4rem, 15vw, 7rem);
+    line-height: 1.1;
     color: #fff;
     -webkit-text-stroke: 3px var(--lilac-deep);
     paint-order: stroke fill;
-    text-shadow: 0 8px 0 var(--lilac-deep);
-    animation: count-pop 0.6s var(--spring) both;
+    text-shadow: 0 7px 0 var(--lilac-deep);
   }
-  .countdown span.go {
+  .count-num.tick {
+    animation: count-pop 0.55s var(--spring) both;
+  }
+  .count-num.go {
     -webkit-text-stroke-color: var(--primary-deep);
-    text-shadow: 0 8px 0 var(--primary-deep);
+    text-shadow: 0 7px 0 var(--primary-deep);
   }
   @keyframes count-pop {
     from {
@@ -185,34 +332,10 @@ import GameShell from './GameShell.astro';
       transform: scale(1);
     }
   }
-  @media (min-width: 900px) {
-    .countdown {
-      left: 460px;
-      top: 30%;
-    }
-  }
 
   /* --- playing --- */
-  .sr-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .sr-count {
-    font-size: 1rem;
-    color: var(--ink-soft);
-    font-variant-numeric: tabular-nums;
-  }
-  .sr-count b {
-    display: inline-block;
-    color: var(--ink);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
   .sr-progress {
     height: 8px;
-    margin-top: 8px;
     border-radius: 999px;
     background: #eef1f5;
     overflow: hidden;
@@ -233,7 +356,7 @@ import GameShell from './GameShell.astro';
     position: absolute;
     right: 8px;
     top: 50%;
-    max-width: 55%;
+    max-width: 60%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -297,18 +420,21 @@ import GameShell from './GameShell.astro';
     }
   }
   .sr-recent {
+    flex: 1;
+    min-width: 0;
     display: flex;
     gap: 6px;
-    margin-top: 10px;
     height: 28px;
     overflow: hidden;
-    mask-image: linear-gradient(90deg, #000 80%, transparent);
+    mask-image: linear-gradient(90deg, #000 75%, transparent);
   }
   .sr-recent:empty::before {
-    content: 'Countries you name show up here';
+    content: 'Just type: no Enter needed';
     font-size: 0.85rem;
+    font-weight: 700;
     color: var(--ink-soft);
     line-height: 28px;
+    white-space: nowrap;
   }
   .sr-recent span {
     flex: none;
@@ -332,23 +458,21 @@ import GameShell from './GameShell.astro';
   }
   .sr-regions {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
     margin-top: 10px;
   }
   .sr-regions span {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    padding: 4px 2px 3px;
     border-radius: 12px;
     background: #f6f7fa;
-    font-size: 0.82rem;
+    font-size: 0.74rem;
+    font-weight: 700;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
-  }
-  .sr-regions i {
-    font-style: normal;
   }
   .sr-regions b {
     color: var(--ink);
@@ -357,17 +481,9 @@ import GameShell from './GameShell.astro';
     background: #e3f8ee;
     color: #1f7a55;
   }
-  /* No room for the region counts on short screens (a phone with its keyboard open). */
-  @media (max-height: 560px) {
-    .sr-regions {
-      display: none;
-    }
-  }
-  .guest-note {
-    flex: 1;
-    min-width: 0;
-    font-size: 0.82rem;
-    color: var(--ink-soft);
+  /* No room for the region counts with a phone keyboard open. */
+  body.kb .sr-regions {
+    display: none;
   }
   #end.armed {
     color: #fff;
@@ -384,7 +500,7 @@ import GameShell from './GameShell.astro';
     display: none;
   }
   .sr-save {
-    margin-top: 12px;
+    margin-top: 10px;
     padding: 10px 14px;
     border-radius: var(--radius-sm);
     background: #f7f8fa;
@@ -396,8 +512,15 @@ import GameShell from './GameShell.astro';
   .sr-save p {
     margin: 0;
   }
-  .sr-save .guest-hint {
-    margin: 0 !important;
+  .sr-saved {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sr-saved .ic {
+    color: var(--butter);
+    filter: drop-shadow(0 1px 0 #e9b93f);
+    flex: none;
   }
   .sr-saved b {
     font-family: var(--font-fun);
@@ -414,9 +537,10 @@ import GameShell from './GameShell.astro';
   }
   .sr-claim p {
     flex: 1;
+    font-weight: 700;
   }
   .sr-missed {
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .sr-missed summary {
     cursor: pointer;
@@ -425,6 +549,25 @@ import GameShell from './GameShell.astro';
     min-height: 40px;
     display: flex;
     align-items: center;
+    gap: 8px;
+    list-style: none;
+  }
+  .sr-missed summary::-webkit-details-marker {
+    display: none;
+  }
+  .sr-missed summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border: solid var(--ink-soft);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+    transition: transform 0.25s var(--spring);
+  }
+  .sr-missed[open] summary::after {
+    margin-top: 3px;
+    transform: rotate(-135deg);
   }
   .sr-chips {
     display: flex;
@@ -438,6 +581,7 @@ import GameShell from './GameShell.astro';
     font: inherit;
     font-size: 0.85rem;
     font-weight: 800;
+    min-height: 32px;
     padding: 4px 10px;
     border-radius: 999px;
     color: #b8434d;
@@ -447,10 +591,29 @@ import GameShell from './GameShell.astro';
   .sr-chips button:hover {
     background: #ffdada;
   }
-  .sr-board-link {
-    margin: 12px 0 0 !important;
-    text-align: center;
-    font-size: 0.92rem;
+  /* Results actions: a full-width Play again, then two matching secondary buttons. */
+  .sr-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .sr-actions #again {
+    grid-column: 1 / -1;
+  }
+  .panel .sr-actions .btn.secondary {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+  .sr-actions .btn .ic {
+    color: var(--primary-deep);
+  }
+  .sr-actions #again .ic {
+    color: inherit;
+  }
+  .sr-actions .sr-board .ic {
+    color: #e9b93f;
   }
   @media (min-width: 900px) and (min-height: 600px) {
     .quiz-grid {
@@ -458,12 +621,12 @@ import GameShell from './GameShell.astro';
       margin-top: 16px;
     }
     .quiz-tile {
-      min-height: 86px;
+      min-height: 104px;
     }
-    .qt-emoji {
-      font-size: 1.5rem;
+    .quiz-tile.wide {
+      min-height: 64px;
     }
-    .sr-recent {
+    .sr-regions {
       margin-top: 14px;
     }
   }

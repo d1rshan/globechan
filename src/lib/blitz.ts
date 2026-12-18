@@ -13,7 +13,6 @@ export type RegionId = Exclude<QuizId, 'world'>;
 export interface Quiz {
   id: QuizId;
   name: string;
-  emoji: string;
   /** Time limit in seconds. Part of what makes leaderboard scores comparable: never change it. */
   limitS: number;
   countries: CountryMeta[];
@@ -51,13 +50,13 @@ const byName = (a: CountryMeta, b: CountryMeta) => a.name.localeCompare(b.name);
 const inRegion = (r: RegionId) => POOL.filter((c) => regionOf(c) === r).sort(byName);
 
 export const QUIZZES: Quiz[] = [
-  { id: 'world', name: 'World', emoji: '🌍', limitS: 15 * 60, countries: [...POOL].sort(byName), view: { lat: 20, lng: 10, altitude: NaN } },
-  { id: 'europe', name: 'Europe', emoji: '🏰', limitS: 6 * 60, countries: inRegion('europe'), view: { lat: 53, lng: 18, altitude: 1.15 } },
-  { id: 'asia', name: 'Asia', emoji: '🏯', limitS: 6 * 60, countries: inRegion('asia'), view: { lat: 30, lng: 85, altitude: 1.75 } },
-  { id: 'africa', name: 'Africa', emoji: '🦒', limitS: 7 * 60, countries: inRegion('africa'), view: { lat: 2, lng: 18, altitude: 1.6 } },
-  { id: 'north-america', name: 'North America', emoji: '🌵', limitS: 3 * 60, countries: inRegion('north-america'), view: { lat: 30, lng: -88, altitude: 1.6 } },
-  { id: 'south-america', name: 'South America', emoji: '🦜', limitS: 90, countries: inRegion('south-america'), view: { lat: -20, lng: -62, altitude: 1.4 } },
-  { id: 'oceania', name: 'Oceania', emoji: '🐨', limitS: 2 * 60, countries: inRegion('oceania'), view: { lat: -15, lng: 162, altitude: 1.7 } },
+  { id: 'world', name: 'World', limitS: 15 * 60, countries: [...POOL].sort(byName), view: { lat: 20, lng: 10, altitude: NaN } },
+  { id: 'europe', name: 'Europe', limitS: 6 * 60, countries: inRegion('europe'), view: { lat: 53, lng: 18, altitude: 1.15 } },
+  { id: 'asia', name: 'Asia', limitS: 6 * 60, countries: inRegion('asia'), view: { lat: 30, lng: 85, altitude: 1.75 } },
+  { id: 'africa', name: 'Africa', limitS: 7 * 60, countries: inRegion('africa'), view: { lat: 2, lng: 18, altitude: 1.6 } },
+  { id: 'north-america', name: 'North America', limitS: 3 * 60, countries: inRegion('north-america'), view: { lat: 30, lng: -88, altitude: 1.6 } },
+  { id: 'south-america', name: 'South America', limitS: 90, countries: inRegion('south-america'), view: { lat: -20, lng: -62, altitude: 1.4 } },
+  { id: 'oceania', name: 'Oceania', limitS: 2 * 60, countries: inRegion('oceania'), view: { lat: -15, lng: 162, altitude: 1.7 } },
 ];
 
 export const QUIZ_BY_ID = new Map(QUIZZES.map((q) => [q.id, q]));

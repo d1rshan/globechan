@@ -20,14 +20,15 @@ import { formatKm, shareText } from '../lib/share';
 import { cameraAltitudeFor, distanceToFeatureKm } from '../lib/geo';
 import type { CountryHit, GameGlobe, HighlightState } from '../lib/globe';
 import { sfx } from '../lib/sound';
+import { icon } from '../lib/icons';
 import { bootGlobe } from './globe-boot';
+import { dailyIntroHtml } from './first-cards';
 import { $, confetti as burstConfetti, copyText, countUp, esc, fmt, isTouch, pick, render as renderCard, shake, verdict } from './ui';
 
 /** Camera flight before a round's clock starts. */
 const FLY_MS = 1100;
 
 const DIFFICULTY = ['', 'Easy', 'Medium', 'Hard'];
-const TIER_ICON = ['', '🌱', '🌷', '🌵'];
 const PIP_CLASS: Record<string, string> = { '🟩': 'g', '🟨': 'y', '🟥': 'r' };
 
 let globe: GameGlobe | null = null;
@@ -43,7 +44,7 @@ let panel: HTMLElement;
 let shownScore = 0;
 
 export function start(): void {
-  panel = $('panel');
+  panel = $('panel-body');
   // A soft click for every button press in the game card.
   panel.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest('button');
@@ -69,7 +70,7 @@ export function start(): void {
 // --- rendering helpers ---------------------------------------------------------
 
 const render = (html: string) => renderCard(panel, html);
-const confetti = (count?: number) => burstConfetti(panel, count);
+const confetti = (count?: number) => burstConfetti($('panel'), count);
 
 // --- HUD ---------------------------------------------------------------------
 
@@ -100,24 +101,17 @@ function updateHud(current: number | null): void {
 function showIntro(): void {
   updateHud(null);
   const resuming = results.length > 0;
-  render(`
-    <span class="kicker primary">🌍 Daily puzzle #${puzzle.number}</span>
-    <h2>${resuming ? `Welcome back! Round ${results.length + 1} is waiting.` : 'Ready, explorer? 🧭'}</h2>
-    <ul class="rules">
-      <li><span aria-hidden="true">🔍</span> <b>Rounds 1–3:</b> name the orange country</li>
-      <li><span aria-hidden="true">📍</span> <b>Rounds 4–5:</b> find a country on the globe</li>
-      <li><span aria-hidden="true">✨</span> <b>Be quick:</b> up to +${SPEED_BONUS_MAX} bonus</li>
-    </ul>
-    <div class="row"><button class="btn" id="start" disabled>Loading…</button></div>`);
+  // The page already shows this card (DailyGame.astro): redraw it in place, no entrance.
+  renderCard(panel, dailyIntroHtml(resuming ? `Round ${results.length + 1} is waiting!` : 'Ready, explorer?'), false);
   const btn = $<HTMLButtonElement>('start');
   globeReady.then((g) => {
     g?.setIdle(true);
     if (!g) {
-      btn.textContent = 'Globe is sleepy 😴';
+      btn.textContent = 'The globe couldn’t load';
       return;
     }
     btn.disabled = false;
-    btn.textContent = resuming ? 'Keep going →' : 'Let’s go! →';
+    btn.innerHTML = `${resuming ? 'Keep going' : 'Let’s go!'} ${icon('arrow')}`;
     if (!isTouch()) btn.focus({ preventScroll: true });
   });
   btn.addEventListener('click', () => beginRound(results.length));
@@ -160,10 +154,11 @@ function tickMeter(): void {
   if (!label) return;
   label.textContent = `+${Math.round(SPEED_BONUS_MAX * speedFactor(elapsed()))}`;
 }
-/** Speed bonus: label, shrinking bar and current value on one row, so it explains itself. */
+/** Speed bonus: icon, shrinking bar and current value on one row. */
 const meterHtml = () => `
-  <div class="speed">
-    <span class="speed-label"><span aria-hidden="true">✨</span> Speed bonus</span>
+  <div class="speed" title="Speed bonus">
+    ${icon('bolt', 18)}
+    <span class="visually-hidden">Speed bonus</span>
     <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
     <span class="speed-val" id="meter-val">+${SPEED_BONUS_MAX}</span>
   </div>`;
@@ -189,7 +184,7 @@ function needsRing(c: CountryMeta): boolean {
 }
 
 const kicker = (round: Round, mode: string) =>
-  `<span class="kicker">Round ${round.index + 1} of 5 · ${mode}</span> <span class="tag">${TIER_ICON[round.tier]} ${DIFFICULTY[round.tier]}</span>`;
+  `<span class="kicker">${icon(round.mode === 'name' ? 'eye' : 'pin')} ${mode} <span class="tier t${round.tier}">${DIFFICULTY[round.tier]}</span></span>`;
 
 const hearts = (used: number) =>
   Array.from({ length: NAME_ATTEMPTS }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('');
@@ -204,26 +199,29 @@ function nameRound(round: Round): void {
   g.flyTo(target.lat, target.lng, frameAltitude(target.areaKm2), FLY_MS);
 
   render(`
-    ${kicker(round, 'Name it')}
-    <h2>${pick(['Which country is this?', 'Know this one?', 'Where are we?'])}</h2>
+    <div class="head-row">
+      ${kicker(round, 'Name it')}
+      <div class="tries" id="tries" aria-label="${NAME_ATTEMPTS} tries">${hearts(0)}</div>
+    </div>
+    <h2 class="kb-hide">Name the <span class="target-name">orange</span> country</h2>
     <form class="answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
       <input id="answer" type="text" placeholder="Type a country…" spellcheck="false" autocapitalize="words"
         autocorrect="off" enterkeyhint="go" />
-      <button class="btn enter" id="submit" type="submit">Enter ↵</button>
+      <button class="btn enter" id="submit" type="submit">Enter</button>
     </form>
     <div class="wrong-guesses" id="wrong"></div>
-    ${meterHtml()}
     <div class="foot">
-      <div class="tries" id="tries">${hearts(0)}</div>
-      <button class="btn secondary small" id="give-up" type="button">Reveal it</button>
+      ${meterHtml()}
+      <button class="btn secondary small" id="give-up" type="button">Reveal</button>
     </div>`);
   startClock(FLY_MS);
 
   const input = $<HTMLInputElement>('answer');
   const form = $('answer-form');
-  // On touch screens, opening the keyboard straight away would hide the highlighted country.
-  if (!isTouch()) input.focus({ preventScroll: true });
+  // Straight into typing. On phones this opens the keyboard (we're still inside the tap
+  // that started the round); the globe slides up above it, so the country stays in view.
+  input.focus({ preventScroll: true });
 
   const guess = (c: CountryMeta) => {
     if (wrong.includes(c)) {
@@ -235,13 +233,14 @@ function nameRound(round: Round): void {
     wrong.push(c);
     g.setStates({ [target.id]: 'target', ...Object.fromEntries(wrong.map((w) => [w.id, 'wrong' as HighlightState])) });
     $('wrong').innerHTML = wrong.map((w) => `<span>${esc(w.name)}</span>`).join('');
-    $('tries').innerHTML = `${hearts(wrong.length)}<span>${NAME_ATTEMPTS - wrong.length} left</span>`;
     const left = NAME_ATTEMPTS - wrong.length;
+    $('tries').innerHTML = hearts(wrong.length);
+    $('tries').setAttribute('aria-label', `${left} ${left === 1 ? 'try' : 'tries'} left`);
     if (left <= 0) return finishName(round, 0);
     shake(form);
     sfx.wrong();
     input.value = '';
-    if (!isTouch()) input.focus();
+    input.focus();
   };
 
   // Quiz-style: only exact accepted names count, and a name the game doesn't know never costs a try.
@@ -269,6 +268,8 @@ function finishName(round: Round, attempt: number): void {
   const target = round.country;
   const s = scoreName(attempt, seconds);
   const res: RoundResult = { mode: 'name', countryId: target.id, attempt, seconds, ...s };
+  // Drop the keyboard: the result is about the globe.
+  (document.activeElement as HTMLElement | null)?.blur();
   globe!.setStates({ [target.id]: attempt ? 'correct' : 'wrong' });
   globe!.setPicking(false);
   showRoundResult(
@@ -277,11 +278,12 @@ function finishName(round: Round, attempt: number): void {
     attempt
       ? verdict(
           attempt === 1 ? 'yay' : 'meh',
-          attempt === 1 ? '🎉' : '😊',
+          icon(attempt === 1 ? 'star' : 'check', 26),
           `${attempt === 1 ? pick(['Yay', 'Woohoo', 'Nailed it']) : 'Got it'}! ${esc(target.name)}`,
-          `${attempt === 1 ? 'First try' : `On try ${attempt}`} in ${seconds.toFixed(1)}s ✨`
+          `${attempt === 1 ? 'First try' : `On try ${attempt}`} · ${seconds.toFixed(1)}s`,
+          res.points
         )
-      : verdict('no', '💡', `It was <span class="target-name">${esc(target.name)}</span>`, `In ${esc(target.subregion)}`)
+      : verdict('no', icon('bulb', 26), `It was <span class="target-name">${esc(target.name)}</span>`, esc(target.subregion), 0)
   );
   if (attempt === 1) {
     sfx.correct();
@@ -303,11 +305,11 @@ function findRound(round: Round): void {
   render(`
     ${kicker(round, 'Find it')}
     <h2>Find <span class="target-name">${esc(target.name)}</span></h2>
-    <p class="muted feedback" id="feedback"></p>
-    ${meterHtml()}
     <div class="foot">
-      <button class="btn lilac small grow" id="confirm" disabled>Tap the globe 👆</button>
-    </div>`);
+      ${meterHtml()}
+      <button class="btn lilac small" id="confirm" disabled>${icon('pin', 18)} Tap the globe</button>
+    </div>
+    <p class="muted feedback" id="feedback"></p>`);
   startClock(FLY_MS);
 
   let hit: CountryHit | null = null;
@@ -318,9 +320,9 @@ function findRound(round: Round): void {
     g.setStates(h.id ? { [h.id]: 'selected' } : {});
     g.setMarkers([{ lat: h.lat, lng: h.lng, color: '#7f93ff' }]);
     confirm.disabled = false;
-    confirm.textContent = 'Lock it in! 📍';
+    confirm.innerHTML = `${icon('check', 18)} Lock it in`;
     // Deliberately no country name here: it would let players hunt by tapping around.
-    $('feedback').textContent = h.id ? '' : 'Open sea 🌊';
+    $('feedback').textContent = h.id ? '' : 'That’s open sea';
   });
   confirm.addEventListener('click', () => hit && finishFind(round, hit));
 }
@@ -350,12 +352,13 @@ function finishFind(round: Round, hit: CountryHit): void {
     round,
     res,
     distanceKm === 0
-      ? verdict('yay', '🎯', `Bullseye! ${esc(target.name)}`, `Found it in ${seconds.toFixed(1)}s ✨`)
+      ? verdict('yay', icon('target', 26), `Bullseye! ${esc(target.name)}`, `Found it · ${seconds.toFixed(1)}s`, res.points)
       : verdict(
           close ? 'meh' : 'no',
-          close ? '🧭' : '🗺️',
+          icon('pin', 26),
           `${formatKm(distanceKm)} away${close ? ', so close!' : ''}`,
-          `You picked ${esc(guessName)} · it’s the orange one`
+          `You picked ${esc(guessName)} · ${esc(target.name)} is orange`,
+          res.points
         )
   );
   if (distanceKm === 0) {
@@ -384,14 +387,12 @@ function showRoundResult(round: Round, res: RoundResult, headline: string): void
 
   const last = round.index === puzzle.rounds.length - 1;
   render(`
-    <span class="kicker">Round ${round.index + 1} of 5</span>
-    <div class="headline">${headline}</div>
-    <table class="breakdown">
-      <tr><td>${round.mode === 'name' ? 'Answer' : 'Accuracy'}</td><td>${fmt(res.base)}</td></tr>
-      <tr><td>Speed bonus ✨</td><td>+${fmt(res.speedBonus)}</td></tr>
-      <tr class="total"><td>Round score</td><td>${fmt(res.points)} <span class="muted">/ ${fmt(MAX_ROUND_POINTS)}</span></td></tr>
-    </table>
-    <div class="row"><button class="btn" id="next">${last ? 'See my results' : 'Next round →'}</button></div>`);
+    <div class="verdict-wrap">${headline}</div>
+    <div class="split">
+      <span>${round.mode === 'name' ? 'Answer' : 'Accuracy'} <b>${fmt(res.base)}</b></span>
+      <span>Speed bonus <b>+${fmt(res.speedBonus)}</b></span>
+    </div>
+    <div class="row"><button class="btn" id="next">${last ? 'See my results' : 'Next round'} ${icon('arrow')}</button></div>`);
   const next = $<HTMLButtonElement>('next');
   next.focus({ preventScroll: true });
   next.addEventListener('click', () => (last ? finishGame() : beginRound(round.index + 1)));
@@ -405,12 +406,12 @@ function finishGame(): void {
   showFinal(rec, true);
 }
 
-function cheer(total: number, max: number): [string, string] {
+function cheer(total: number, max: number): string {
   const f = total / max;
-  if (f >= 0.85) return ['🌟', 'Geography genius!'];
-  if (f >= 0.65) return ['🧭', 'Super explorer!'];
-  if (f >= 0.4) return ['🗺️', 'What a nice adventure!'];
-  return ['🌱', 'Every explorer starts somewhere!'];
+  if (f >= 0.85) return 'Geography genius!';
+  if (f >= 0.65) return 'Super explorer!';
+  if (f >= 0.4) return 'Nice adventure!';
+  return 'Every explorer starts somewhere!';
 }
 
 function showFinal(rec: DayRecord, celebrate = false): void {
@@ -429,7 +430,7 @@ function showFinal(rec: DayRecord, celebrate = false): void {
   }
 
   const max = MAX_ROUND_POINTS * rec.rounds.length;
-  const [icon, title] = cheer(rec.total, max);
+  const title = cheer(rec.total, max);
   const rows = rec.rounds
     .map((r) => {
       const c = safeName(r.countryId);
@@ -440,15 +441,14 @@ function showFinal(rec: DayRecord, celebrate = false): void {
     .join('');
 
   render(`
-    <span class="kicker primary">🏁 Puzzle #${rec.number} complete</span>
     <div class="final-head">
-      <h2>${icon} ${title}</h2>
+      <h2>${title}</h2>
       <div class="big-score"><span id="final-score">0</span> <small>/ ${fmt(max)}</small></div>
     </div>
     <table class="breakdown">${rows}</table>
     <div class="stats">
       <div><b>${stats.played}</b><span>Played</span></div>
-      <div><b>${stats.currentStreak}${stats.currentStreak > 1 ? '🔥' : ''}</b><span>Streak</span></div>
+      <div><b>${stats.currentStreak}${stats.currentStreak > 1 ? icon('flame', 16) : ''}</b><span>Streak</span></div>
       <div><b>${stats.maxStreak}</b><span>Best streak</span></div>
       <div><b>${fmt(stats.best)}</b><span>Best score</span></div>
     </div>
@@ -457,7 +457,7 @@ function showFinal(rec: DayRecord, celebrate = false): void {
         <span>Next puzzle</span>
         <b id="countdown">--:--:--</b>
       </div>
-      <button class="btn" id="share" aria-live="polite">Share</button>
+      <button class="btn" id="share" aria-live="polite">${icon('share')} Share</button>
     </div>
     <div class="toast" id="toast" role="status"></div>`);
   countUp($('final-score'), 0, rec.total, 1100);
@@ -488,7 +488,7 @@ function runCountdown(): void {
       clearInterval(id);
       const box = $('next-puzzle');
       box.classList.add('ready');
-      box.innerHTML = '<a href="/">New puzzle ready →</a>';
+      box.innerHTML = `<a href="/">New puzzle ready ${icon('arrow', 18)}</a>`;
       return;
     }
     const h = Math.floor(ms / 3.6e6);
