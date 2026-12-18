@@ -591,17 +591,29 @@ import { blitzMenuHtml } from '../scripts/first-cards';
   .sr-chips button:hover {
     background: #ffdada;
   }
-  .sr-board-link {
-    margin: 12px 0 0 !important;
-    text-align: center;
-    font-size: 0.92rem;
+  /* Results actions: a full-width Play again, then two matching secondary buttons. */
+  .sr-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
   }
-  .sr-board-link a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    text-decoration: none;
+  .sr-actions #again {
+    grid-column: 1 / -1;
+  }
+  .panel .sr-actions .btn.secondary {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+  .sr-actions .btn .ic {
+    color: var(--primary-deep);
+  }
+  .sr-actions #again .ic {
+    color: inherit;
+  }
+  .sr-actions .sr-board .ic {
+    color: #e9b93f;
   }
   @media (min-width: 900px) and (min-height: 600px) {
     .quiz-grid {

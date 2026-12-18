@@ -677,13 +677,15 @@ function finish(reason: EndReason): void {
   void submit(durationMs);
 }
 
+/** Play again across the card, then the quiz menu and this quiz's board as a matching pair. */
 function actionsHtml(): string {
   return `
-    <div class="row">
+    <div class="sr-actions">
       <button class="btn" id="again">${icon('replay')} Play again</button>
-      <button class="btn secondary" id="menu">Quizzes</button>
-    </div>
-    <p class="sr-board-link"><a href="/leaderboard/?quiz=${quiz.id}">${icon('trophy', 18)} ${esc(quiz.name)} leaderboard</a></p>`;
+      <button class="btn secondary" id="menu">${icon('globe', 19)} Quizzes</button>
+      <a class="btn secondary sr-board" href="/leaderboard/?quiz=${quiz.id}"
+        aria-label="${esc(quiz.name)} leaderboard">${icon('trophy', 19)} Leaderboard</a>
+    </div>`;
 }
 
 function bindActions(): void {
