@@ -40,18 +40,16 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Feature, FeatureCollection, Geometry } from 'geojson';
-import { feature as topoFeature, neighbors } from 'topojson-client';
-import type { GeometryCollection, Topology } from 'topojson-specification';
 import { geoBounds, geoContains } from 'd3-geo';
 import { COUNTRIES, type CountryMeta } from './countries';
 import { loadSettings } from './settings';
 import { LAND_TOP, R, toLatLng, toXYZ, type LandBuffers } from './globe-coords';
+import { loadLand, type CountryFeature } from './globe-data';
 
 // Colours are authored as sRGB hex and used as-is: no physically-based conversion.
 ColorManagement.enabled = false;
 
-export type CountryFeature = Feature<Geometry, { id: string }>;
+export type { CountryFeature };
 /** `muted`: greyed out, for countries outside a blitz quiz's region. */
 export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong' | 'muted';
 
@@ -98,22 +96,6 @@ const LIFT: Record<HighlightState | 'hover', number> = {
 /** Taps within this many CSS pixels of a small country's centre select it. */
 const SNAP_PX = 24;
 
-let featuresPromise: Promise<{ features: CountryFeature[]; colorIdx: number[] }> | null = null;
-export function loadFeatures(url = '/data/countries.topo.json') {
-  featuresPromise ??= fetch(url)
-    .then((r) => {
-      if (!r.ok) throw new Error(`Could not load map data (${r.status})`);
-      return r.json() as Promise<Topology>;
-    })
-    .then((topo) => {
-      const obj = Object.values(topo.objects)[0] as GeometryCollection;
-      const fc = topoFeature(topo, obj) as unknown as FeatureCollection<Geometry, { id: string }>;
-      const features = fc.features.map((f) => ({ ...f, properties: { id: String(f.properties?.id ?? f.id) } }));
-      return { features, colorIdx: colorMap(neighbors(obj.geometries), PALETTE.land.length) };
-    });
-  return featuresPromise;
-}
-
 /** Greedy map colouring: neighbours differ, and colours are used about equally often. */
 function colorMap(nb: number[][], k: number): number[] {
   const out = new Array<number>(nb.length).fill(-1);
@@ -128,27 +110,6 @@ function colorMap(nb: number[][], k: number): number[] {
     used[best]++;
   }
   return out;
-}
-
-function buildBuffers(geoms: Geometry[]): Promise<LandBuffers> {
-  const local = () => import('./globe-mesh').then((m) => m.buildLand(geoms));
-  try {
-    const worker = new Worker(new URL('./globe-worker.ts', import.meta.url), { type: 'module' });
-    return new Promise((resolve) => {
-      worker.onmessage = (e: MessageEvent<LandBuffers>) => {
-        worker.terminate();
-        resolve(e.data);
-      };
-      worker.onerror = (e) => {
-        e.preventDefault();
-        worker.terminate();
-        resolve(local());
-      };
-      worker.postMessage(geoms);
-    });
-  } catch {
-    return local();
-  }
 }
 
 const toRad = (d: number) => (d * Math.PI) / 180;
@@ -564,9 +525,9 @@ export class GameGlobe {
   }
 
   static async create(el: HTMLElement): Promise<GameGlobe> {
-    const { features, colorIdx } = await loadFeatures();
-    const land = await buildBuffers(features.map((f) => f.geometry));
-    return new GameGlobe(el, features, colorIdx, land);
+    // Usually already on its way: globe-boot.ts starts it before this chunk loads.
+    const { features, neighbors, land } = await loadLand();
+    return new GameGlobe(el, features, colorMap(neighbors, PALETTE.land.length), land);
   }
 
   // --- frame loop ------------------------------------------------------------

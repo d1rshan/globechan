@@ -160,7 +160,7 @@ h3,
 }
 
 /* Phones: the logo alone on the left, icon-only tabs in the true centre, account on the
-   right. Pages without tabs (how to play) keep the full wordmark. */
+   right. Pages without tabs (how to play, about) keep the full wordmark. */
 @media (max-width: 640px) {
   .site-header {
     padding: 0 10px;

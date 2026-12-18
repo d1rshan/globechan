@@ -7,6 +7,7 @@
  * visualViewport), the header steps aside, and the globe slides into the space left.
  */
 import type { GameGlobe, Insets } from '../lib/globe';
+import { loadLand } from '../lib/globe-data';
 import { attachGlobe } from './globe-controls';
 import { $ } from './ui';
 
@@ -14,6 +15,8 @@ let globe: GameGlobe | null = null;
 const WIDE = matchMedia('(min-width: 900px)');
 
 export function bootGlobe(devHook: Record<string, unknown> = {}): Promise<GameGlobe | null> {
+  // The map data and land mesh first, so they load and build while three.js downloads.
+  void loadLand().catch(() => {});
   fitViewport();
   trackBand();
   foldable();

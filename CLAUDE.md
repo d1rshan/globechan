@@ -105,6 +105,7 @@ src/scripts/globe-boot.ts      starts the globe; measures header + card so the g
 src/scripts/account.ts         header account menu + sign-in dialog + username picker
 src/scripts/globe-controls.ts  globe tools: settings popover (sound on <900px), sound + zoom/reset buttons (desktop); work before the globe loads
 src/lib/globe.ts               the three.js globe (GameGlobe class)
+src/lib/globe-data.ts          loads the map data + land mesh (worker, cached); small, started before the globe chunk
 src/lib/globe-mesh.ts          builds land mesh + border lines (runs in globe-worker.ts)
 src/lib/globe-coords.ts        lat/lng <-> xyz, globe radius constants
 src/lib/icons.ts               line icons + region silhouettes as SVG strings (use these, not emoji)
@@ -131,6 +132,7 @@ migrations/                    D1 schema migrations
 Hand-written three.js, not globe.gl (that was replaced because it was laggy).
 
 - **All land is one mesh**, built off the main thread in a Web Worker. Each country's colour and "lift" live in a small data texture, so highlighting is cheap and animates smoothly.
+- **Loading fast:** building the mesh is the slow step (~0.7 s on a laptop, more on phones). `globe-boot.ts` starts `loadLand()` (globe-data.ts, no three.js) before importing the globe chunk, so the map download and mesh build overlap three.js loading; game pages preload `/data/countries.topo.json` (Base.astro, `app`). The built mesh is kept in Cache Storage (`globechan-globe`, ~5 MB), keyed by a hash of the map file + the worker's hashed URL, so repeat visits skip the build.
 - **Picking** is a ray-sphere hit plus a point-in-polygon test. Taps near a tiny country snap to it, even when its dot is hidden.
 - **Frames are drawn only when something changes or animates.**
 - **States:** `target` (orange, bobbing), `selected` (periwinkle), `correct` (green), `wrong` (red), `muted` (grey, outside a blitz region). Small targets also get pulsing rings.
