@@ -2,14 +2,18 @@
 import type { QuizId, RunScore } from './blitz';
 
 export interface Me {
-  username: string;
+  /** Null right after the first Google sign-in, until a username is picked. */
+  username: string | null;
+  /** Google profile picture URL, if any. */
+  avatar: string | null;
   /** Personal best run per quiz (no rank: ranking needs the whole leaderboard). */
-  bests: Partial<Record<QuizId, Omit<BoardEntry, 'rank' | 'username'>>>;
+  bests: Partial<Record<QuizId, Omit<BoardEntry, 'rank' | 'username' | 'avatar'>>>;
 }
 
 export interface BoardEntry {
   rank: number;
   username: string;
+  avatar: string | null;
   score: number;
   found: number;
   total: number;

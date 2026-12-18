@@ -2,10 +2,9 @@
  * globechan's Worker. Static pages and assets are served by Cloudflare straight from dist/
  * (see wrangler.jsonc); only /api/* runs this code.
  *
- *   GET  /api/me                   signed-in player + personal bests, or null
- *   POST /api/signup               { username, password }
- *   POST /api/login                { username, password }
- *   POST /api/logout
+ *   GET  /api/me                   player + personal bests; username is null until picked; null if signed out
+ *   POST /api/username             { username }  the one-time username pick after the first Google sign-in
+ *   /api/auth/*                    Better Auth: sign-in/social, callback/google, sign-out (AUTH_ROUTES)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
  *   POST /api/runs/:id/finish      { answers, durationMs } → score, rank
  *   POST /api/runs/:id/claim       a guest run, saved to the account just signed into
@@ -13,33 +12,20 @@
  */
 import type { Board, BoardEntry, FinishedRun, Me, Period } from '../src/lib/api-types';
 import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
-import {
-  PASSWORD_MAX,
-  PASSWORD_MIN,
-  SESSION_COOKIE,
-  SESSION_DAYS,
-  USERNAME_RE,
-  hashPassword,
-  randomToken,
-  readCookie,
-  sessionCookie,
-  sha256,
-  verifyPassword,
-} from './auth';
+import { USERNAME_RE, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
 
 interface RateLimiter {
   limit(o: { key: string }): Promise<{ success: boolean }>;
 }
 
-export interface Env {
-  DB: D1Database;
+export interface Env extends AuthEnv {
   ASSETS: Fetcher;
   AUTH_LIMITER?: RateLimiter;
   RUN_LIMITER?: RateLimiter;
 }
 
 interface User {
-  id: number;
+  id: string;
   username: string;
 }
 
@@ -59,11 +45,11 @@ const FINISH_GRACE_MS = 10 * 60_000;
 const CLAIM_WINDOW_MS = DAY;
 const BOARD_SIZE = 50;
 
-function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
-  });
+function json(data: unknown, status = 200, extra?: Headers): Response {
+  const headers = new Headers(extra);
+  headers.set('Content-Type', 'application/json; charset=utf-8');
+  headers.set('Cache-Control', 'no-store');
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 async function body<T>(req: Request): Promise<T> {
@@ -81,42 +67,43 @@ async function limit(limiter: RateLimiter | undefined, req: Request, what: strin
   if (!success) throw new HttpError(429, 'Slow down a little and try again in a minute');
 }
 
+/** The signed-in player. Someone who hasn't picked a username yet doesn't count. */
 async function currentUser(env: Env, req: Request): Promise<User | null> {
-  const token = readCookie(req, SESSION_COOKIE);
-  if (!token) return null;
-  return env.DB.prepare(
-    `SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id
-     WHERE s.token_hash = ? AND s.expires_at > ?`
-  )
-    .bind(await sha256(token), Date.now())
-    .first<User>();
+  const u = await sessionUser(env, req);
+  return u?.username ? { id: u.id, username: u.username } : null;
 }
 
-async function startSession(env: Env, userId: number): Promise<string> {
-  const token = randomToken();
-  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
-    .bind(await sha256(token), userId, Date.now() + SESSION_DAYS * DAY)
-    .run();
-  return sessionCookie(token);
+function randomToken(bytes = 32): string {
+  const u = crypto.getRandomValues(new Uint8Array(bytes));
+  return btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+
+/** Better Auth routes the site uses. Everything else under /api/auth (update-user, delete-user, …) is refused. */
+const AUTH_ROUTES: Record<string, string> = {
+  '/api/auth/sign-in/social': 'POST',
+  '/api/auth/callback/google': 'GET',
+  '/api/auth/sign-out': 'POST',
+};
 
 // --- leaderboard ---------------------------------------------------------------
 
 interface BoardRow {
   rank: number;
   username: string;
+  image: string | null;
   score: number;
   found: number;
   total: number;
   duration_ms: number;
   finished_at: number;
-  user_id: number;
+  user_id: string;
   players: number;
 }
 
 const toEntry = (r: BoardRow): BoardEntry => ({
   rank: r.rank,
   username: r.username,
+  avatar: safeAvatar(r.image),
   score: r.score,
   found: r.found,
   total: r.total,
@@ -125,7 +112,7 @@ const toEntry = (r: BoardRow): BoardEntry => ({
 });
 
 /** Each player's best run (highest score, then fastest), ranked. Ties share a rank. */
-async function board(env: Env, quiz: Quiz, period: Period, userId: number | null): Promise<Board> {
+async function board(env: Env, quiz: Quiz, period: Period, userId: string | null): Promise<Board> {
   const since = period === 'week' ? Date.now() - 7 * DAY : 0;
   const { results } = await env.DB.prepare(
     `WITH best AS (
@@ -134,15 +121,15 @@ async function board(env: Env, quiz: Quiz, period: Period, userId: number | null
        FROM runs
        WHERE quiz = ?1 AND user_id IS NOT NULL AND finished_at IS NOT NULL AND finished_at >= ?2
      ), ranked AS (
-       SELECT b.*, u.username,
+       SELECT b.*, u.username, u.image,
          RANK() OVER (ORDER BY b.score DESC, b.duration_ms ASC) AS rank,
          COUNT(*) OVER () AS players
        FROM best b JOIN users u ON u.id = b.user_id
-       WHERE b.n = 1
+       WHERE b.n = 1 AND u.username IS NOT NULL
      )
      SELECT * FROM ranked WHERE rank <= ?3 OR user_id = ?4 ORDER BY rank, finished_at`
   )
-    .bind(quiz.id, since, BOARD_SIZE, userId ?? -1)
+    .bind(quiz.id, since, BOARD_SIZE, userId ?? '')
     .all<BoardRow>();
   const mine = results.find((r) => r.user_id === userId);
   return {
@@ -154,7 +141,7 @@ async function board(env: Env, quiz: Quiz, period: Period, userId: number | null
   };
 }
 
-async function bestScore(env: Env, userId: number, quiz: string, excludeRun: string): Promise<number | null> {
+async function bestScore(env: Env, userId: string, quiz: string, excludeRun: string): Promise<number | null> {
   const r = await env.DB.prepare(
     'SELECT MAX(score) AS best FROM runs WHERE user_id = ? AND quiz = ? AND finished_at IS NOT NULL AND id != ?'
   )
@@ -167,7 +154,7 @@ async function bestScore(env: Env, userId: number, quiz: string, excludeRun: str
 
 interface RunRow {
   id: string;
-  user_id: number | null;
+  user_id: string | null;
   quiz: string;
   started_at: number;
   finished_at: number | null;
@@ -185,7 +172,7 @@ async function getRun(env: Env, id: string): Promise<RunRow> {
 }
 
 /** Score, plus rank and "new best" when the run belongs to a player. */
-async function runResult(env: Env, run: RunRow, quiz: Quiz, userId: number | null): Promise<FinishedRun> {
+async function runResult(env: Env, run: RunRow, quiz: Quiz, userId: string | null): Promise<FinishedRun> {
   const answers = JSON.parse(run.answers ?? '[]');
   const check = checkRun(quiz, answers, run.duration_ms, Infinity);
   if (!check.ok) throw new HttpError(500, 'Stored run is invalid');
@@ -212,9 +199,21 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (!req.headers.get('Content-Type')?.includes('application/json')) throw new HttpError(415, 'Send JSON');
   }
 
+  if (path.startsWith('/api/auth/')) {
+    if (AUTH_ROUTES[path] !== method) throw new HttpError(404, 'Not found');
+    if (path !== '/api/auth/sign-out') await limit(env.AUTH_LIMITER, req, 'auth');
+    const res = await getAuth(env).handler(req);
+    const out = new Response(res.body, res);
+    out.headers.set('Cache-Control', 'no-store');
+    return out;
+  }
+
   if (path === '/api/me' && method === 'GET') {
-    const user = await currentUser(env, req);
-    if (!user) return json(null);
+    // A session refresh can set a cookie; pass it on.
+    const cookies = new Headers();
+    const user = await sessionUser(env, req, cookies);
+    if (!user) return json(null, 200, cookies);
+    if (!user.username) return json({ username: null, avatar: safeAvatar(user.image), bests: {} } satisfies Me, 200, cookies);
     // Only this player's own runs (runs_user index): no leaderboard ranking on every page load.
     const { results } = await env.DB.prepare(
       `SELECT quiz, score, found, total, duration_ms, finished_at FROM (
@@ -229,41 +228,33 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       const quiz = getQuiz(r.quiz);
       if (quiz) bests[quiz.id] = { score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms, at: r.finished_at };
     }
-    return json({ username: user.username, bests } satisfies Me);
+    return json({ username: user.username, avatar: safeAvatar(user.image), bests } satisfies Me, 200, cookies);
   }
 
-  if ((path === '/api/signup' || path === '/api/login') && method === 'POST') {
+  if (path === '/api/username' && method === 'POST') {
     await limit(env.AUTH_LIMITER, req, 'auth');
-    const { username, password } = await body<{ username?: unknown; password?: unknown }>(req);
-    if (typeof username !== 'string' || typeof password !== 'string') throw new HttpError(400, 'Username and password, please');
-    const name = username.trim();
-
-    if (path === '/api/signup') {
-      if (!USERNAME_RE.test(name)) throw new HttpError(400, 'Usernames are 3–20 letters, numbers or _');
-      if (password.length < PASSWORD_MIN) throw new HttpError(400, `Passwords need at least ${PASSWORD_MIN} characters`);
-      if (password.length > PASSWORD_MAX) throw new HttpError(400, 'That password is too long');
-      const taken = await env.DB.prepare('SELECT 1 FROM users WHERE username = ?').bind(name).first();
-      if (taken) throw new HttpError(409, 'That username is taken');
-      const user = await env.DB.prepare('INSERT INTO users (username, password, created_at) VALUES (?, ?, ?) RETURNING id, username')
-        .bind(name, await hashPassword(password), Date.now())
-        .first<User>();
-      if (!user) throw new HttpError(500, 'Could not create the account');
-      return json({ username: user.username, bests: {} } satisfies Me, 201, { 'Set-Cookie': await startSession(env, user.id) });
+    const user = await sessionUser(env, req);
+    if (!user) throw new HttpError(401, 'Sign in first');
+    if (user.username) throw new HttpError(409, 'You already have a username');
+    const { username } = await body<{ username?: unknown }>(req);
+    const name = typeof username === 'string' ? username.trim() : '';
+    if (!USERNAME_RE.test(name)) throw new HttpError(400, 'Usernames are 3–20 letters, numbers or _');
+    // The UNIQUE NOCASE index is the real guard; this just gives a friendlier answer.
+    const taken = await env.DB.prepare('SELECT 1 FROM users WHERE username = ?').bind(name).first();
+    if (taken) throw new HttpError(409, 'That username is taken');
+    let changes: number;
+    try {
+      const res = await env.DB.prepare('UPDATE users SET username = ?, updated_at = ? WHERE id = ? AND username IS NULL')
+        .bind(name, new Date().toISOString(), user.id)
+        .run();
+      changes = res.meta.changes;
+    } catch (e) {
+      if (String(e).includes('UNIQUE')) throw new HttpError(409, 'That username is taken');
+      throw e;
     }
-
-    const row = await env.DB.prepare('SELECT id, username, password FROM users WHERE username = ?')
-      .bind(name)
-      .first<User & { password: string }>();
-    // Same answer (and similar time) whether the username exists or not.
-    const ok = await verifyPassword(password, row?.password ?? 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAA');
-    if (!row || !ok) throw new HttpError(401, 'Wrong username or password');
-    return json({ username: row.username, bests: {} } satisfies Me, 200, { 'Set-Cookie': await startSession(env, row.id) });
-  }
-
-  if (path === '/api/logout' && method === 'POST') {
-    const token = readCookie(req, SESSION_COOKIE);
-    if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
-    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+    // No row changed: another request (second tab, double submit) set the name first.
+    if (changes === 0) throw new HttpError(409, 'You already have a username');
+    return json({ username: name, avatar: safeAvatar(user.image), bests: {} } satisfies Me, 201);
   }
 
   if (path === '/api/runs' && method === 'POST') {
@@ -306,7 +297,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
 
     // claim
     const user = await currentUser(env, req);
-    if (!user) throw new HttpError(401, 'Log in to save this run');
+    if (!user) throw new HttpError(401, 'Sign in to save this run');
     if (run.finished_at === null) throw new HttpError(409, 'This run is not finished');
     if (run.user_id !== null && run.user_id !== user.id) throw new HttpError(409, 'This run belongs to someone else');
     if (run.user_id === null) {
@@ -341,12 +332,19 @@ export default {
     }
   },
 
-  /** Daily tidy-up: expired sessions, abandoned runs, and guest runs nobody claimed. */
+  /**
+   * Daily tidy-up: expired sessions and OAuth state, sign-ins that never picked a username,
+   * abandoned runs, and guest runs nobody claimed.
+   */
   async scheduled(_event, env): Promise<void> {
     const now = Date.now();
+    const iso = (t: number) => new Date(t).toISOString();
     const longest = Math.max(...QUIZZES.map((q) => q.limitS)) * 1000 + FINISH_GRACE_MS;
     await env.DB.batch([
-      env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
+      env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(iso(now)),
+      env.DB.prepare('DELETE FROM verifications WHERE expires_at < ?').bind(iso(now)),
+      // They have no runs yet (runs need a username); their sessions and accounts cascade.
+      env.DB.prepare('DELETE FROM users WHERE username IS NULL AND created_at < ?').bind(iso(now - CLAIM_WINDOW_MS - DAY)),
       env.DB.prepare('DELETE FROM runs WHERE finished_at IS NULL AND started_at < ?').bind(now - longest - DAY),
       env.DB.prepare('DELETE FROM runs WHERE user_id IS NULL AND started_at < ?').bind(now - CLAIM_WINDOW_MS - DAY),
     ]);

@@ -4,8 +4,9 @@
  * the run can be ended at any time.
  *
  * Runs are started on the server (when it can be reached) so a finished run can be scored
- * and ranked there. Guests play exactly the same game; they can log in afterwards to save
- * the run they just played.
+ * and ranked there. Guests play exactly the same game; they can sign in afterwards to save
+ * the run they just played. Signing in goes through Google and back, so the run to save
+ * is remembered in sessionStorage (CLAIM_KEY) and picked up when the page loads again.
  */
 import type { CountryMeta } from '../lib/countries';
 import type { FinishedRun } from '../lib/api-types';
@@ -39,6 +40,8 @@ const COMBO_GAP_MS = 5000;
 /** After a name goes in, keep swallowing a longer form of it for this long. */
 const SWALLOW_MS = 1500;
 const LOCAL_KEY = 'globechan:blitz';
+/** A guest run waiting to be saved while the player signs in with Google. */
+const CLAIM_KEY = 'globechan:claim';
 
 type Phase = 'menu' | 'countdown' | 'play' | 'done';
 type EndReason = 'clear' | 'time' | 'quit';
@@ -124,13 +127,74 @@ export function start(): void {
   window.addEventListener('beforeunload', (e) => {
     if (phase === 'play' && answers.length) e.preventDefault();
   });
-  // Logging in from the header mid-game: refresh the hints, and save a finished guest run.
+  // Signing in (or picking a username) mid-game: refresh the hints, and save a finished guest run.
   window.addEventListener('globechan-account', () => {
     if (phase === 'menu') showMenu(false);
     if (phase === 'play') updateGuestNote();
     if (phase === 'done' && account.me && unsavedRun) void claim();
   });
+  // Leaving for Google, from the card or the header: remember a finished guest run.
+  window.addEventListener('globechan-before-auth', () => {
+    if (phase === 'done' && unsavedRun) stashClaim(unsavedRun);
+  });
   showMenu();
+  const stashed = takeClaim();
+  if (stashed) void resumeClaim(stashed);
+}
+
+// --- saving a guest run across the Google redirect -------------------------------------
+
+interface StashedClaim {
+  id: string;
+  quiz: QuizId;
+  at: number;
+}
+
+function stashClaim(id: string): void {
+  try {
+    sessionStorage.setItem(CLAIM_KEY, JSON.stringify({ id, quiz: quiz.id, at: Date.now() } satisfies StashedClaim));
+  } catch {
+    /* storage blocked: the run just won't be saved */
+  }
+}
+
+function takeClaim(): StashedClaim | null {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CLAIM_KEY) ?? 'null') as StashedClaim | null;
+    sessionStorage.removeItem(CLAIM_KEY);
+    // Sign-in takes seconds; anything older is a tab reopened much later.
+    return c && typeof c.id === 'string' && Date.now() - c.at < 3_600_000 ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Back from Google with a guest run to save: show it on a card and save it once signed in. */
+async function resumeClaim(c: StashedClaim): Promise<void> {
+  quiz = getQuiz(c.quiz) ?? quiz;
+  phase = 'done';
+  unsavedRun = c.id;
+  render(`
+    <span class="kicker primary">🏁 ${quiz.emoji} ${quiz.name} · Your run</span>
+    <div class="final-head"><h2>🧭 Your run</h2></div>
+    <div id="resume-stats"></div>
+    <div class="sr-save" id="sr-save" aria-live="polite"><p class="muted">One moment…</p></div>
+    <div class="row">
+      <button class="btn" id="again">Play again ↻</button>
+      <button class="btn secondary" id="menu">Quizzes</button>
+    </div>
+    <p class="sr-board-link"><a href="/leaderboard/?quiz=${quiz.id}">See the ${esc(quiz.name)} leaderboard →</a></p>`);
+  $('again').addEventListener('click', begin);
+  $('menu').addEventListener('click', () => showMenu());
+  void globeReady.then((g) => {
+    if (g && phase === 'done') previewQuiz(quiz);
+  });
+  await account.ready;
+  if (unsavedRun !== c.id) return;
+  if (account.me) return void claim();
+  // A new player picks a username first (account.ts opens the picker); saving follows
+  // from the globechan-account event. Signed out means sign-in failed or was cancelled.
+  saveStatus(account.pending ? '<p class="muted">Pick a username to save this run.</p>' + guestSave(true) : guestSave(true));
 }
 
 // --- menu ----------------------------------------------------------------------------
@@ -224,14 +288,12 @@ function showMenu(animate = true): void {
 function guestHint(what: string): string {
   if (account.me) return '';
   return `<p class="guest-hint" id="guest-hint"><span aria-hidden="true">🔒</span> Playing as a guest.
-    <button type="button" class="linklike" data-auth="login">Log in</button> to ${what}.</p>`;
+    <button type="button" class="linklike" data-auth>Sign in</button> to ${what}.</p>`;
 }
 
 function bindGuestHint(): void {
   panel.querySelectorAll<HTMLElement>('[data-auth]').forEach((b) =>
-    b.addEventListener('click', () =>
-      account.openAuth(b.dataset.auth as 'login' | 'signup', 'Your blitz scores will go on the leaderboard.')
-    )
+    b.addEventListener('click', () => account.openAuth({ reason: 'Your blitz scores will go on the leaderboard.' }))
   );
 }
 
@@ -383,7 +445,7 @@ function updateGuestNote(): void {
   if (!note) return;
   note.innerHTML = account.me
     ? `<span aria-hidden="true">🏆</span> ${esc(account.me.username)}`
-    : `<span aria-hidden="true">🔒</span> Guest run · <button type="button" class="linklike" data-auth="login">log in</button> to save`;
+    : `<span aria-hidden="true">🔒</span> Guest run · <button type="button" class="linklike" data-auth>sign in</button> to save`;
   bindGuestHint();
 }
 
@@ -687,7 +749,7 @@ async function submit(durationMs: number): Promise<void> {
 
 function guestSave(canClaim: boolean): string {
   if (!canClaim)
-    return '<p class="guest-hint"><span aria-hidden="true">🔒</span> Guest run. <button type="button" class="linklike" data-auth="login">Log in</button> before your next run to get on the leaderboard.</p>';
+    return '<p class="guest-hint"><span aria-hidden="true">🔒</span> Guest run. <button type="button" class="linklike" data-auth>Sign in</button> before your next run to get on the leaderboard.</p>';
   return `<div class="sr-claim">
       <p><span aria-hidden="true">🔒</span> Guest run, so it’s not on the leaderboard yet.</p>
       <button class="btn small" type="button" id="claim">Save my score</button>
@@ -697,6 +759,15 @@ function guestSave(canClaim: boolean): string {
 function showSaved(res: FinishedRun): void {
   unsavedRun = null;
   void account.refresh();
+  // Back from signing in, the card has no score yet: fill it in.
+  const stats = document.getElementById('resume-stats');
+  if (stats) {
+    panel.querySelector('.final-head')!.innerHTML = `<h2>🏆 Saved!</h2><div class="big-score"><span>${fmt(res.score)}</span></div>`;
+    stats.outerHTML = `<div class="stats">
+      <div><b>${res.found}<small>/${res.total}</small></b><span>Found</span></div>
+      <div><b>${formatClock(res.durationMs)}</b><span>Time</span></div>
+    </div>`;
+  }
   const rank = res.rank ? `#${res.rank} on the ${esc(quiz.name)} leaderboard` : 'Saved to the leaderboard';
   saveStatus(
     `<p class="sr-saved">🏆 <b>${rank}</b>${res.newBest ? ' · <span class="new-best">New best!</span>' : ''}</p>`
@@ -708,8 +779,9 @@ async function claim(): Promise<void> {
   const id = unsavedRun;
   if (!id) return;
   if (!account.me) {
-    // Signing in fires globechan-account, which calls claim() again.
-    await account.openAuth('signup', 'Make an account to put this run on the leaderboard.');
+    // Signing in leaves for Google and comes back (resumeClaim); picking a username fires
+    // globechan-account, which calls claim() again.
+    await account.openAuth({ reason: 'Sign in to put this run on the leaderboard.' });
     return;
   }
   saveStatus('<p class="muted">Saving to the leaderboard…</p>');
