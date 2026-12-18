@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "dev:api": "wrangler dev --port 8787",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
+    "preview": "astro build && wrangler dev --port 4321",
     "check": "astro check && tsc -p worker",
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",

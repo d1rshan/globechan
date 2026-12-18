@@ -13,7 +13,7 @@ Node 22+. (On the author's machine Node is only on the fish shell's PATH: `fish 
 ```sh
 npm run dev        # http://localhost:4321 (proxies /api to :8787)
 npm run dev:api    # the Worker + local D1 on :8787 (run db:migrate:local once first; needs .dev.vars)
-npm run preview    # build, then serve everything through the Worker on :8787
+npm run preview    # build, then serve everything through the Worker on :4321 (same origin as dev, so Google sign-in works in both; not at the same time as dev)
 npm test           # vitest (tests/*.test.ts)
 npm run check      # astro check + tsc for the Worker
 npm run build      # static site in dist/
@@ -174,7 +174,7 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 - **One-time setup:**
   1. `npx wrangler d1 create <name>`, then put its name and `database_id` into the `DB` entry in `wrangler.jsonc` (the live one is `globechan`). Scripts refer to it by the binding `DB`.
   2. `npm run db:migrate` to create the tables.
-  3. Secrets: `npx wrangler secret put BETTER_AUTH_SECRET` (e.g. `openssl rand -base64 32`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, from a Google Cloud OAuth client (Web application) whose authorized redirect URIs include `https://globechan.lol/api/auth/callback/google` (and `http://localhost:4321/api/auth/callback/google` for dev).
+  3. Secrets: `npx wrangler secret put BETTER_AUTH_SECRET` (e.g. `openssl rand -base64 32`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, from a Google Cloud OAuth client (Web application) whose authorized redirect URIs include `https://globechan.lol/api/auth/callback/google` (and `http://localhost:4321/api/auth/callback/google` for dev and preview).
   4. Connect the repo in the Worker's Settings → Builds (done for the live `globechan` Worker: branch `master`). Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, build variables `SITE_URL` and `NODE_VERSION=22`.
   5. Point any custom domain at the Worker, and set `BETTER_AUTH_URL` in wrangler.jsonc to it.
 - **Automatic deploys:** every push to `master` builds and deploys the `globechan` Worker.
