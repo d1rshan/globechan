@@ -165,17 +165,17 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 - **One-time setup:**
   1. `npx wrangler d1 create <name>`, then put its name and `database_id` into the `DB` entry in `wrangler.jsonc` (the live one is `globechan`). Scripts refer to it by the binding `DB`.
   2. `npm run db:migrate` to create the tables.
-  3. Connect the repo in the Worker's Settings → Builds (done for the live `globechan` Worker: branch `master`). Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, build variables `SITE_URL` and `NODE_VERSION=22`.
+  3. Create a Cloudflare API token from the "Edit Cloudflare Workers" template, plus **D1 → Edit** (for migrations). Add it and the account id as GitHub repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
   4. Point any custom domain at the Worker.
-- **Automatic deploys:** every push to `master` builds and deploys the `globechan` Worker.
+- **CI** (`.github/workflows/ci.yml`): every PR and push to `master` runs `check`, `test`, `build`, and applies the migrations to a throwaway local D1.
+- **Automatic deploys:** a push to `master` that passes CI runs the `deploy` job: build with `SITE_URL`, migrate the production D1, `wrangler deploy`. Cloudflare's own Workers Builds is not used (it can't wait for CI).
 - **Manual deploy:** `npm run deploy`.
-- **Build environment variables:**
-  - `SITE_URL` (the real origin) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.lol`.
-  - `NODE_VERSION=22`.
+- **`SITE_URL`** (the real origin, set in the deploy job) sets canonical URLs, OG tags, robots.txt and the sitemap. Without it they fall back to `https://globechan.lol`.
 - **Cache headers** for static files are in `public/_headers`; API responses are `no-store`.
 
 ## Conventions
 
 - **Commits:** short lowercase one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
 - **Pull requests:** squash-merged, so the PR title becomes the commit message on `master`: write it in the same style as a commit subject (short, lowercase, one line). The body is a short bullet summary.
+- **Dependabot** opens one grouped PR a week for npm (`[deps] bump …`) and one for GitHub Actions (`[ci] bump …`), from `.github/dependabot.yml`. Squash-merge them like any PR.
 - **Comments:** explain *why*, briefly.
