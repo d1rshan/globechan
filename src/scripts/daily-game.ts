@@ -22,6 +22,7 @@ import type { CountryHit, GameGlobe, HighlightState } from '../lib/globe';
 import { sfx } from '../lib/sound';
 import { icon } from '../lib/icons';
 import { bootGlobe } from './globe-boot';
+import { dailyIntroHtml } from './first-cards';
 import { $, confetti as burstConfetti, copyText, countUp, esc, fmt, isTouch, pick, render as renderCard, shake, verdict } from './ui';
 
 /** Camera flight before a round's clock starts. */
@@ -100,17 +101,8 @@ function updateHud(current: number | null): void {
 function showIntro(): void {
   updateHud(null);
   const resuming = results.length > 0;
-  render(`
-    <div class="head-row">
-      <h2>${resuming ? `Round ${results.length + 1} is waiting!` : 'Ready, explorer?'}</h2>
-      <a class="icon-btn" href="/how-to-play/" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
-    </div>
-    <ul class="steps">
-      <li><span class="step-ic name">${icon('eye', 18)}</span><span><b>Name</b> 3 countries</span></li>
-      <li><span class="step-ic find">${icon('pin', 18)}</span><span><b>Find</b> 2 more</span></li>
-      <li><span class="step-ic fast">${icon('bolt', 18)}</span><span><b>Be quick</b> for a bonus</span></li>
-    </ul>
-    <div class="row"><button class="btn" id="start" disabled>Loading…</button></div>`);
+  // The page already shows this card (DailyGame.astro): redraw it in place, no entrance.
+  renderCard(panel, dailyIntroHtml(resuming ? `Round ${results.length + 1} is waiting!` : 'Ready, explorer?'), false);
   const btn = $<HTMLButtonElement>('start');
   globeReady.then((g) => {
     g?.setIdle(true);

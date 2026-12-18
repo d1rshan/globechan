@@ -1,6 +1,7 @@
 /**
- * The globe tools (GameShell.astro): sound, the globe settings popover (borders, tiny-country
- * dots, idle spin, reset view) and, on wide screens, zoom and reset buttons.
+ * The globe tools (GameShell.astro): the settings popover (sound and reset view on smaller
+ * screens, then borders, tiny-country dots, idle spin) and, on wide screens, separate sound,
+ * zoom and reset buttons.
  *
  * The buttons are in the page from the first paint and work while the globe is still
  * loading: settings are saved straight away and applied once `attachGlobe` is called.
@@ -30,13 +31,21 @@ function init(): void {
   const panel = root.querySelector<HTMLElement>('.gt-panel')!;
   const gear = root.querySelector<HTMLButtonElement>('[data-act=settings]')!;
   const sound = root.querySelector<HTMLButtonElement>('[data-act=sound]')!;
+  const soundSwitch = root.querySelector<HTMLInputElement>('input[data-sound]')!;
 
+  // The button (wide screens) and the switch (in the popover on smaller ones) show the same thing.
   const showSound = () => {
     const on = !isMuted();
     sound.setAttribute('aria-pressed', String(on));
     sound.title = on ? 'Sound on' : 'Sound off';
+    soundSwitch.checked = on;
   };
   showSound();
+  window.addEventListener('globechan-sound', showSound);
+  soundSwitch.addEventListener('change', () => {
+    setMuted(!soundSwitch.checked);
+    sfx.tap();
+  });
 
   for (const b of root.querySelectorAll<HTMLInputElement>('input[data-key]')) {
     const key = b.dataset.key as keyof Settings;
@@ -59,7 +68,6 @@ function init(): void {
     if (!name) return;
     if (name === 'sound') {
       setMuted(!isMuted());
-      showSound();
       sfx.tap();
       return;
     }

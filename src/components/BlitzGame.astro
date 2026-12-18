@@ -5,6 +5,7 @@
  */
 import GameShell from './GameShell.astro';
 import { icon } from '../lib/icons';
+import { blitzMenuHtml } from '../scripts/first-cards';
 ---
 
 <GameShell label="Blitz: name every country you can">
@@ -18,6 +19,27 @@ import { icon } from '../lib/icons';
     <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
     <span class="count-num fun" id="count-num"></span>
   </div>
+  <div class="panel-inner" slot="card" set:html={blitzMenuHtml('world')} />
+  <!-- Before the first paint: pick the quiz from ?quiz= or the last one played, as
+       blitz-game.ts will, and bring it into view in the phone's swipeable row. -->
+  <script is:inline>
+    try {
+      const want =
+        new URLSearchParams(location.search).get('quiz') || JSON.parse(localStorage.getItem('globechan:blitz') || '{}').last;
+      const tiles = document.querySelectorAll('.quiz-tile');
+      const pick = [...tiles].find((t) => t.dataset.quiz === want);
+      if (pick) {
+        tiles.forEach((t) => {
+          t.classList.toggle('on', t === pick);
+          t.setAttribute('aria-pressed', String(t === pick));
+        });
+        const grid = pick.parentElement;
+        grid.scrollLeft = pick.offsetLeft - grid.clientWidth / 2 + pick.clientWidth / 2;
+      }
+    } catch {
+      /* storage blocked: World it is */
+    }
+  </script>
 </GameShell>
 
 <style is:global>
@@ -34,6 +56,7 @@ import { icon } from '../lib/icons';
     font: inherit;
     color: var(--ink);
     cursor: pointer;
+    position: relative;
     display: grid;
     justify-items: center;
     align-content: center;
@@ -83,6 +106,7 @@ import { icon } from '../lib/icons';
     font: 600 0.9rem var(--font-fun);
     line-height: 1.1;
     text-align: center;
+    white-space: nowrap;
   }
   .qt-meta {
     font-size: 0.72rem;
@@ -90,12 +114,22 @@ import { icon } from '../lib/icons';
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
   }
+  /* Your best, as a little sticker on the tile's corner: it never changes the tile's
+     size, so the card (and the loader centred above it) doesn't move when it shows up. */
   .qt-best {
+    position: absolute;
+    top: -7px;
+    right: -4px;
     display: inline-flex;
     align-items: center;
     gap: 2px;
+    padding: 1px 7px 1px 5px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 0 var(--card-depth);
     font-size: 0.72rem;
     font-weight: 800;
+    line-height: 1.4;
     color: var(--lilac-deep);
   }
   .qt-best:empty {
@@ -115,15 +149,18 @@ import { icon } from '../lib/icons';
     margin: 0;
   }
   .quiz-tile.wide .qt-best {
+    position: static;
     justify-self: end;
+    box-shadow: none;
+    background: none;
   }
   /* Phones: one swipeable row, so the globe keeps most of the screen. */
   @media (max-width: 899px) {
     .quiz-grid {
       display: flex;
       gap: 8px;
-      margin: 10px -16px 0;
-      padding: 2px 16px 8px;
+      margin: 4px -16px 0;
+      padding: 8px 16px 8px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-padding: 0 16px;
@@ -143,11 +180,13 @@ import { icon } from '../lib/icons';
       grid-template-columns: none;
       justify-items: center;
       column-gap: 0;
-      min-height: 112px;
+      min-height: 100px;
       padding: 10px 4px 8px;
     }
     .quiz-tile.wide .qt-best {
-      justify-self: center;
+      position: absolute;
+      background: #fff;
+      box-shadow: 0 2px 0 var(--card-depth);
     }
   }
 

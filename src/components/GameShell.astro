@@ -27,14 +27,21 @@ const { label } = Astro.props;
 
   <!-- Drawn with the page (not after the globe loads), so the buttons never pop in late. -->
   <div class="globe-tools" id="globe-tools" aria-label="Globe">
-    <button class="gt-btn" type="button" data-act="sound" aria-pressed="true" aria-label="Sound" title="Sound">
+    <!-- Sound has its own button on wide screens; smaller ones keep it in the settings. -->
+    <button class="gt-btn wide" type="button" data-act="sound" aria-pressed="true" aria-label="Sound" title="Sound">
       <span class="on" set:html={icon('sound', 21)} /><span class="off" set:html={icon('mute', 21)} />
     </button>
     <div class="gt-settings">
-      <button class="gt-btn" type="button" data-act="settings" aria-label="Globe settings" title="Globe settings"
-        aria-expanded="false" aria-controls="gt-panel" set:html={icon('globeSettings', 22)} />
-      <div class="popover gt-panel" id="gt-panel" role="dialog" aria-label="Globe settings" hidden>
-        <p class="gt-title"><Fragment set:html={icon('globe', 18)} /> Globe</p>
+      <button class="gt-btn" type="button" data-act="settings" aria-label="Settings" title="Settings"
+        aria-expanded="false" aria-controls="gt-panel" set:html={icon('settings', 22)} />
+      <div class="popover gt-panel" id="gt-panel" role="dialog" aria-label="Settings" hidden>
+        <p class="gt-title">Settings</p>
+        <label class="gt-row gt-sound">
+          <span class="gt-icon sound" set:html={icon('sound', 17)} />
+          <span>Sound</span>
+          <input type="checkbox" role="switch" data-sound />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
         <label class="gt-row">
           <span class="gt-icon borders" set:html={icon('borders', 17)} />
           <span>Borders</span>
@@ -68,10 +75,39 @@ const { label } = Astro.props;
   <div class="panel" id="panel">
     <button class="grabber" id="grabber" type="button" aria-label="Fold the card away" aria-expanded="true"><i></i></button>
     <slot name="hud" />
-    <div class="panel-body" id="panel-body" aria-live="polite"></div>
+    <div class="panel-body" id="panel-body" aria-live="polite"><slot name="card" /></div>
   </div>
   <div class="confetti" id="confetti" aria-hidden="true"></div>
   <slot />
+  <!-- The card is in the page from the start (each mode passes its first card), so the
+       globe's free space can be measured before the first paint (after the mode's own
+       first-paint script in the slot above, which fills in the card's text): the loader is
+       centred there straight away and never jumps. Same sums as measure() in globe-boot.ts, which
+       takes over once the scripts load. -->
+  <script is:inline>
+    (() => {
+      const game = document.getElementById('game');
+      const panel = document.getElementById('panel');
+      const band = () => {
+        const g = game.getBoundingClientRect();
+        const p = panel.getBoundingClientRect();
+        const header = document.querySelector('.site-header');
+        const headerH = header ? header.getBoundingClientRect().bottom - g.top : 0;
+        const shown = p.height > 0;
+        const b = matchMedia('(min-width: 900px)').matches
+          ? [headerH, 0, shown ? p.right - g.left + 16 : 0, 84]
+          : [headerH + 4, shown ? g.bottom - p.top + 8 : 0, 0, 0];
+        ['top', 'bottom', 'left', 'right'].forEach((k, i) => game.style.setProperty('--band-' + k, b[i] + 'px'));
+      };
+      band();
+      // Until globe-boot.ts takes over: follow the card as the fonts swap in. Resize
+      // observers run between layout and paint, so the loader never shows in a stale spot.
+      const ro = new ResizeObserver(band);
+      ro.observe(panel);
+      ro.observe(game);
+      window.__bandWatch = ro;
+    })();
+  </script>
 
   <noscript>
     <div class="panel"><div class="panel-inner">
@@ -275,7 +311,10 @@ const { label } = Astro.props;
     }
   }
 
-  /* --- loading: centred where the globe will appear --- */
+  /* --- loading: centred where the globe will appear (hidden until that's measured) --- */
+  .game:not([style]) .loading {
+    visibility: hidden;
+  }
   .loading {
     position: absolute;
     top: var(--band-top);
@@ -343,7 +382,7 @@ const { label } = Astro.props;
     }
   }
 
-  /* --- globe tools: sound, globe settings, and zoom on desktop --- */
+  /* --- globe tools: settings (with sound on smaller screens), and sound and zoom on desktop --- */
   .globe-tools {
     position: absolute;
     z-index: 4;
@@ -473,6 +512,10 @@ const { label } = Astro.props;
     color: #8a6d1f;
     background: #fbf0c8;
   }
+  .gt-icon.sound {
+    color: var(--primary-deep);
+    background: #dcf3ef;
+  }
   .gt-row .switch {
     margin-left: auto;
   }
@@ -520,7 +563,8 @@ const { label } = Astro.props;
     outline-offset: 2px;
   }
   @media (min-width: 900px) {
-    .gt-reset {
+    .gt-reset,
+    .gt-sound {
       display: none;
     }
   }
@@ -627,9 +671,14 @@ const { label } = Astro.props;
     .panel.folded .grabber i {
       background: var(--primary);
     }
-    /* Folded with no status bar to show (blitz menu): keep the handle and a peek. */
+    /* Folded, the status bar (or just the handle, on the blitz menu) sits in a neat
+       little sheet with even room above and below. */
+    .panel.folded .hud {
+      padding-bottom: 14px;
+    }
     .panel.folded:has(.hud[hidden]) .grabber {
-      height: 30px;
+      height: 34px;
+      margin-bottom: 0;
     }
   }
 

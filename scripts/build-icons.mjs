@@ -7,11 +7,13 @@
  * Output: src/data/region-icons.json, { [regionId]: "<svg path d>" } in a 48x48 box.
  * Each region is its countries merged into one outline, seen from straight above its
  * middle (azimuthal equal-area), simplified, with tiny islands dropped so it reads at 24px.
+ * "world" is all the land on the globe seen from space (orthographic), clipped to the disc;
+ * regionIcon() draws the sea behind it.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { geoAzimuthalEqualArea, geoCentroid } from 'd3-geo';
+import { geoAzimuthalEqualArea, geoCentroid, geoOrthographic, geoPath } from 'd3-geo';
 import { merge } from 'topojson-client';
 import simplify from 'simplify-js';
 
@@ -45,7 +47,41 @@ function ringArea(pts) {
   return Math.abs(a / 2);
 }
 
+/** Simplifies an SVG path of straight lines (M/L/Z) ring by ring, dropping specks. */
+function simplifyPath(path, minArea, tolerance = 0.28) {
+  let d = '';
+  for (const ring of path.split('Z')) {
+    const nums = ring.match(/-?[\d.]+(e-?\d+)?/g);
+    if (!nums || nums.length < 6) continue;
+    const pts = [];
+    for (let i = 0; i < nums.length; i += 2) pts.push({ x: +nums[i], y: +nums[i + 1] });
+    if (ringArea(pts) < minArea) continue;
+    const s = simplify(pts, tolerance, true);
+    if (s.length < 3) continue;
+    d += 'M' + s.map((p) => `${r1(p.x)} ${r1(p.y)}`).join('L') + 'Z';
+  }
+  return d;
+}
+
 const out = {};
+
+// The whole world: one face of the globe, centred on Africa and Europe with a slight tilt,
+// fitted to a disc of radius 21 in the middle of the box (the same as regionIcon's sea).
+{
+  const land = merge(
+    topo,
+    geoms.filter((g) => g.id !== 'ATA')
+  );
+  const R = 21;
+  const proj = geoOrthographic()
+    .rotate([-15, -18])
+    .scale(R)
+    .translate([SIZE / 2, SIZE / 2])
+    .clipAngle(90);
+  out.world = simplifyPath(geoPath(proj)(land), 1.5, 0.3);
+  console.log('world', out.world.length, 'chars');
+}
+
 for (const [id, def] of Object.entries(REGIONS)) {
   const parts = geoms.filter((g) => {
     const c = byId.get(g.id);

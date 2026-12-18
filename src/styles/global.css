@@ -98,12 +98,13 @@ h3,
   justify-self: start;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   color: var(--ink);
   text-decoration: none;
   font-family: var(--font-fun);
   font-weight: 600;
-  font-size: 1.35rem;
+  font-size: 1.55rem;
+  letter-spacing: -0.005em;
   min-height: 44px;
 }
 .brand img {
@@ -122,7 +123,7 @@ h3,
 .tabs {
   display: flex;
   gap: 2px;
-  padding: 4px;
+  padding: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.88);
   box-shadow:
@@ -134,12 +135,12 @@ h3,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 14px 0 11px;
+  min-height: 38px;
+  padding: 0 13px 0 10px;
   border-radius: 999px;
   color: var(--ink-soft);
   text-decoration: none;
-  font: 600 0.95rem var(--font-fun);
+  font: 600 0.9rem var(--font-fun);
   transition:
     background 0.2s,
     color 0.2s,
@@ -158,18 +159,16 @@ h3,
   box-shadow: inset 0 -3px 0 var(--primary-deep);
 }
 
-/* Phones: icons only, so the logo, tabs and account always fit on one line. */
+/* Phones: the logo alone on the left, icon-only tabs in the true centre, account on the
+   right. Pages without tabs (how to play) keep the full wordmark. */
 @media (max-width: 640px) {
   .site-header {
-    grid-template-columns: auto 1fr auto;
     padding: 0 10px;
     padding-top: env(safe-area-inset-top);
     gap: 8px;
   }
-  .tabs {
-    justify-self: center;
-  }
   .tab {
+    min-height: 40px;
     padding: 0;
     width: 46px;
     justify-content: center;
@@ -183,21 +182,20 @@ h3,
   }
   .brand {
     gap: 7px;
-    font-size: 1.18rem;
+    font-size: 1.4rem;
   }
   .brand img {
-    width: 30px;
-    height: 30px;
+    width: 38px;
+    height: 38px;
   }
-}
-@media (max-width: 370px) {
-  .brand span {
+  .site-header:not(.no-tabs) .brand span {
     display: none;
   }
 }
 
 /* --- account button and menu (src/scripts/account.ts) --- */
 .account {
+  grid-column: 3;
   justify-self: end;
   position: relative;
   display: flex;
@@ -211,12 +209,12 @@ h3,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 42px;
-  min-width: 42px;
+  height: 40px;
+  min-width: 40px;
   padding: 0;
   border-radius: 999px;
   color: var(--ink);
-  font: 600 0.95rem var(--font-fun);
+  font: 600 0.9rem var(--font-fun);
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 4px 0 var(--card-depth);
   transition: transform 0.15s var(--spring);
@@ -237,7 +235,7 @@ h3,
 }
 @media (min-width: 641px) {
   .acct-toggle.guest {
-    padding: 0 16px 0 12px;
+    padding: 0 15px 0 11px;
   }
   .acct-toggle.guest .label {
     display: inline;
@@ -249,8 +247,8 @@ h3,
   background: #fff;
 }
 .acct-toggle .av {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   box-shadow: none;
 }
 /* Signed in with Google, username still to pick. */
@@ -382,9 +380,23 @@ dialog.auth[open] .auth-card {
 .auth-card > * {
   width: 100%;
 }
-.auth-card .auth-art,
 .auth-card .av.big {
   width: auto;
+}
+/* The brand lockup, like the header's: logo, then "globe" in ink and "chan" in teal. */
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 6px;
+  font: 600 2rem var(--font-fun);
+  letter-spacing: -0.005em;
+  line-height: 1;
+}
+.auth-brand b {
+  color: var(--primary);
+  font-weight: 600;
 }
 .auth-art {
   filter: drop-shadow(0 4px 0 rgba(90, 110, 140, 0.18));

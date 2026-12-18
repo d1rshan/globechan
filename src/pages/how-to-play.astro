@@ -6,7 +6,7 @@ import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
-<Base title="How to play" description="Rules and scoring for globechan, the daily geography puzzle: name highlighted countries, find countries on a 3D globe, earn speed bonuses and keep your streak.">
+<Base title="How to play" tabs={false} description="Rules and scoring for globechan, the daily geography puzzle: name highlighted countries, find countries on a 3D globe, earn speed bonuses and keep your streak.">
   <main class="prose">
     <h1>How to play</h1>
     <p>
@@ -19,7 +19,7 @@ const max = MAX_ROUND_POINTS * 5;
       <li>Drag to spin it, scroll or pinch to zoom.</li>
       <li>
         Tiny countries can be marked with a little white dot: turn on <strong>Tiny-country dots</strong> in the
-        globe settings (the <span class="inline-ic" set:html={icon('globeSettings', 18)} /> button by the globe). Either way, tapping near a tiny country picks it, no need to zoom all the way in.
+        settings (the <span class="inline-ic" set:html={icon('settings', 18)} /> button by the globe). Either way, tapping near a tiny country picks it, no need to zoom all the way in.
       </li>
     </ul>
 

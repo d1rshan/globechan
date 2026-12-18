@@ -74,7 +74,7 @@ function renderButton(): void {
   toggle.disabled = false;
   toggle.innerHTML = who
     ? avatar(me?.username ?? null, who.avatar)
-    : `${icon('user', 20)}<span class="label">Sign in</span>`;
+    : `${icon('user', 19)}<span class="label">Sign in</span>`;
   toggle.classList.toggle('guest', !who);
   toggle.classList.toggle('signed-in', !!who);
   toggle.classList.toggle('has-pic', !!who?.avatar);
@@ -118,17 +118,18 @@ export function openAuth(error = ''): Promise<Me | null> {
     const close = `<button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>`;
 
     const drawGoogle = () => {
+      d.setAttribute('aria-label', 'Sign in');
       d.innerHTML = `
         <div class="auth-card">
           ${close}
-          <img class="auth-art" src="/favicon.svg" alt="" width="64" height="64" />
-          <h2>Sign in to globechan</h2>
+          <p class="auth-brand"><img class="auth-art" src="/favicon.svg" alt="" width="52" height="52" /><span>globe<b>chan</b></span></p>
           <button class="btn secondary google" type="button" data-act="google" autofocus>${GOOGLE_G}<span>Continue with Google</span></button>
           <p class="auth-err" role="alert">${esc(error)}</p>
         </div>`;
     };
 
     const drawUsername = () => {
+      d.setAttribute('aria-label', 'Pick a username');
       d.innerHTML = `
         <form class="auth-card" novalidate>
           ${close}

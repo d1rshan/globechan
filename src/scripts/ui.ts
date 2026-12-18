@@ -9,10 +9,10 @@ export const isTouch = () => matchMedia('(pointer: coarse)').matches;
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 
-/** Swaps the card's content with a soft springy pop. */
-export function render(panel: HTMLElement, html: string): void {
+/** Swaps the card's content, with a soft springy pop unless `animate` is false. */
+export function render(panel: HTMLElement, html: string, animate = true): void {
   panel.innerHTML = `<div class="panel-inner">${html}</div>`;
-  if (reducedMotion()) return;
+  if (!animate || reducedMotion()) return;
   panel.firstElementChild!.animate(
     [
       { opacity: 0, transform: 'translateY(10px) scale(0.97)' },

@@ -5,14 +5,34 @@
  */
 import GameShell from './GameShell.astro';
 import { icon } from '../lib/icons';
+import { EPOCH, ROUNDS } from '../lib/daily';
+import { dailyIntroHtml } from '../scripts/first-cards';
 ---
 
 <GameShell label="Daily geography puzzle">
-  <div class="hud" id="hud" slot="hud" hidden>
+  <div class="hud" id="hud" slot="hud">
     <span class="hud-num fun" id="hud-num"></span>
-    <ol class="pips" id="pips" aria-label="Rounds"></ol>
+    <ol class="pips" id="pips" aria-label="Rounds">{ROUNDS.map((_, i) => <li>{i + 1}</li>)}</ol>
     <span class="hud-score fun" aria-label="Score"><Fragment set:html={icon('star', 15)} /><span id="hud-score">0</span></span>
   </div>
+  <div class="panel-inner" slot="card" set:html={dailyIntroHtml('Ready, explorer?')} />
+  <!-- Before the first paint: today's puzzle number, and the right greeting for someone
+       coming back mid-game or after finishing (daily-game.ts redraws it all the same way). -->
+  <script is:inline define:vars={{ epoch: EPOCH }}>
+    const d = new Date();
+    const n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(epoch.y, epoch.m - 1, epoch.d)) / 864e5) + 1;
+    document.getElementById('hud-num').textContent = '#' + n;
+    try {
+      const key = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+      const save = JSON.parse(localStorage.getItem('globechan:v1') || '{}');
+      const head = document.getElementById('intro-head');
+      if (save.days && save.days[key]) head.textContent = 'Welcome back!';
+      else if (save.inProgress && save.inProgress.date === key && save.inProgress.rounds.length)
+        head.textContent = 'Round ' + (save.inProgress.rounds.length + 1) + ' is waiting!';
+    } catch {
+      /* storage blocked: the default greeting is right */
+    }
+  </script>
 </GameShell>
 
 <style is:global>

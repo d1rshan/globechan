@@ -26,6 +26,10 @@ export function bootGlobe(devHook: Record<string, unknown> = {}): Promise<GameGl
       // A long press on a phone would otherwise open the context menu / callout over the globe.
       $('globe').addEventListener('contextmenu', (e) => e.preventDefault());
       const loading = $('loading');
+      // Pin it where it is while it fades, so a new card (results) can't nudge it.
+      const r = loading.getBoundingClientRect();
+      const host = $('game').getBoundingClientRect();
+      Object.assign(loading.style, { top: `${r.top - host.top}px`, bottom: 'auto', height: `${r.height}px` });
       loading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = () =>
         loading.remove();
       // Dev-only hook for browser tests; stripped from production builds.
@@ -42,32 +46,32 @@ export function bootGlobe(devHook: Record<string, unknown> = {}): Promise<GameGl
 
 // --- the globe's free space ----------------------------------------------------------
 
-let raf = 0;
+// Measured straight away (not in a frame callback): called from a ResizeObserver, that
+// lands between layout and paint, so the loader and countdown never show a frame late.
 function measure(): void {
-  cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(() => {
-    const game = $('game');
-    const g = game.getBoundingClientRect();
-    const panel = $('panel');
-    const p = panel.getBoundingClientRect();
-    const header = document.querySelector<HTMLElement>('.site-header');
-    const kb = document.body.classList.contains('kb');
-    const headerH = header && !kb ? header.getBoundingClientRect().bottom - g.top : 0;
-    const cardShown = p.height > 0;
-    const insets: Insets = WIDE.matches
-      ? // Desktop: card on the left, globe tools on the right.
-        { top: headerH, bottom: 0, left: cardShown ? p.right - g.left + 16 : 0, right: 84 }
-      : // Phones: card along the bottom.
-        { top: headerH + 4, bottom: cardShown ? g.bottom - p.top + 8 : 0, left: 0, right: 0 };
-    game.style.setProperty('--band-top', `${insets.top}px`);
-    game.style.setProperty('--band-bottom', `${insets.bottom}px`);
-    game.style.setProperty('--band-left', `${insets.left}px`);
-    game.style.setProperty('--band-right', `${insets.right}px`);
-    globe?.setInsets(insets);
-  });
+  const game = $('game');
+  const g = game.getBoundingClientRect();
+  const panel = $('panel');
+  const p = panel.getBoundingClientRect();
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const kb = document.body.classList.contains('kb');
+  const headerH = header && !kb ? header.getBoundingClientRect().bottom - g.top : 0;
+  const cardShown = p.height > 0;
+  const insets: Insets = WIDE.matches
+    ? // Desktop: card on the left, globe tools on the right.
+      { top: headerH, bottom: 0, left: cardShown ? p.right - g.left + 16 : 0, right: 84 }
+    : // Phones: card along the bottom.
+      { top: headerH + 4, bottom: cardShown ? g.bottom - p.top + 8 : 0, left: 0, right: 0 };
+  game.style.setProperty('--band-top', `${insets.top}px`);
+  game.style.setProperty('--band-bottom', `${insets.bottom}px`);
+  game.style.setProperty('--band-left', `${insets.left}px`);
+  game.style.setProperty('--band-right', `${insets.right}px`);
+  globe?.setInsets(insets);
 }
 
 function trackBand(): void {
+  // The page's own first-paint watcher (GameShell.astro) hands over to this one.
+  (window as { __bandWatch?: ResizeObserver }).__bandWatch?.disconnect();
   const ro = new ResizeObserver(measure);
   ro.observe($('panel'));
   ro.observe($('game'));

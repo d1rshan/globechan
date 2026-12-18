@@ -48,7 +48,7 @@ Run `test`, `check` and `build` before calling work done.
 - **End anytime.** Two taps on "End run". Time-up and clearing the quiz end it too.
 - **Scoring** (shared by browser and Worker): 100 per country + pace bonus `50 × e^(−gap/8 s)` per answer (gap = time since the previous answer) + clear bonus `n × 50 × (0.5 + 0.5 × time left)` for naming all. The score never goes down during a run, so stopping early costs nothing and short runs still score fairly.
 - **Countdown:** three race lights with beeps on one note, then a higher, longer "Go!" (`sfx.count` / `sfx.go`).
-- **Region icons:** each quiz is drawn as its region's silhouette (`regionIcon` in `src/lib/icons.ts`), made from the real map by `scripts/build-icons.mjs`; World is a little globe.
+- **Region icons:** each quiz is drawn as its region's silhouette (`regionIcon` in `src/lib/icons.ts`), made from the real map by `scripts/build-icons.mjs`; World is the land on one face of the globe (orthographic, clipped to a disc, with the sea drawn behind by `regionIcon`).
 - **Globe:** countries outside the region are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple, a floating `+points` (`floatText`), and a gentle ease-out glide toward it if it's off-centre. Sound climbs a scale as the combo grows. At the end, missed countries turn red, and tapping one flies to it.
 - **Guests** play the same game. Their run is started on the server too, so they can sign in from the results card and claim it (`/claim`, within 24 h). Sign-in leaves the page for Google, so the run id waits in sessionStorage `globechan:claim` (written on the `globechan-before-auth` event) and `resumeClaim` saves it when the blitz page loads again, after the username step for a new player.
 - Local bests per quiz are kept in localStorage `globechan:blitz`.
@@ -93,16 +93,17 @@ src/pages/blitz.astro       blitz mode (full-screen)
 src/pages/leaderboard.astro    leaderboard (src/scripts/leaderboard.ts)
 src/pages/how-to-play.astro    rules
 src/pages/about.astro          about, credits, author
-src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, Daily/Blitz/Leaderboard tabs, account button), footer (How to play, About, GitHub)
+src/layouts/Base.astro         <head>/SEO/OG tags, header (logo, Daily/Blitz/Leaderboard tabs, account button; `tabs={false}` on reading pages drops the tabs and keeps the full wordmark on phones), footer (How to play, About, GitHub)
 src/components/GameShell.astro full-screen game shell (globe, globe tools, card with status-bar slot, confetti) + the shared game CSS
-src/components/DailyGame.astro daily status bar on the shell
-src/components/BlitzGame.astro blitz status bar, race-light countdown + blitz CSS
+src/components/DailyGame.astro daily status bar + first card on the shell
+src/components/BlitzGame.astro blitz status bar + quiz menu, race-light countdown + blitz CSS
 src/scripts/daily-game.ts      daily controller: rounds, scoring, saving, renders the answer card
 src/scripts/blitz-game.ts   blitz controller
+src/scripts/first-cards.ts     HTML of each mode's first card (daily intro, blitz menu): rendered into the page at build time, redrawn by the controllers
 src/scripts/ui.ts              shared card helpers (render, shake, confetti, countUp…)
 src/scripts/globe-boot.ts      starts the globe; measures header + card so the globe fits the free space; phone keyboard handling; card fold
 src/scripts/account.ts         header account menu + sign-in dialog + username picker
-src/scripts/globe-controls.ts  globe tools: sound, globe settings popover, zoom/reset (desktop); work before the globe loads
+src/scripts/globe-controls.ts  globe tools: settings popover (sound on <900px), sound + zoom/reset buttons (desktop); work before the globe loads
 src/lib/globe.ts               the three.js globe (GameGlobe class)
 src/lib/globe-mesh.ts          builds land mesh + border lines (runs in globe-worker.ts)
 src/lib/globe-coords.ts        lat/lng <-> xyz, globe radius constants
@@ -138,8 +139,9 @@ Hand-written three.js, not globe.gl (that was replaced because it was laggy).
   - `flyTo`, `zoomBy` and `recenter`.
   - `fitAltitude`/`overviewAltitude` make the whole globe fit narrow phone screens.
   - `setInsets()` gets the space the header and card take (measured by globe-boot.ts); the globe centres itself in what is left and glides there when it changes (new card, keyboard). Overviews refit to the new space.
+- **First card:** each mode's first card (daily intro, blitz menu) is server-rendered from `first-cards.ts`, with tiny inline scripts that fill in today's number / greeting / last quiz before the first paint and measure the card, so the loader is centred in the globe's free space from the start and never jumps.
 - **Idle spin:** only between rounds, if the setting is on. Any touch pauses it for 3 s.
-- **Globe tools** (GameShell.astro, in the page from the first paint so they never pop in): a sound button and a globe-settings button (globe with a cog) whose popover holds borders, tiny-country dots (off by default), idle spin and, on phones, reset view. Desktop adds zoom in/out/reset. They sit by the globe (right side on desktop, top-right under the header on phones), not in the header.
+- **Globe tools** (GameShell.astro, in the page from the first paint so they never pop in): a settings button (plain gear) whose popover holds borders, tiny-country dots (off by default), idle spin and, below 900px, sound and reset view. Desktop (≥900px) has its own sound button plus zoom in/out/reset. They sit by the globe (right side on desktop, top-right under the header on phones), not in the header.
 
 ## Design
 
@@ -160,7 +162,8 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
   - Inputs ≥16px (stops iOS zooming).
   - No page zoom or long-press selection on the game.
   - Tap targets ≥40px.
-  - Phones have no zoom buttons: pinch to zoom; reset is in the globe settings.
+  - Phones have no zoom buttons: pinch to zoom; reset and sound are in the settings popover.
+  - Phone header: logo only, icon tabs truly centred, account on the right.
 - **Icons, not emoji,** in the UI (`src/lib/icons.ts`). Emoji only where they are the content (the share text's squares).
 - **Sounds** are synthesized with Web Audio (`sound.ts`); there are no audio files.
 

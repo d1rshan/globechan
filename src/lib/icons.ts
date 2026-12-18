@@ -27,9 +27,8 @@ const PATHS = {
   borders: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/>',
   spin: '<circle cx="12" cy="12" r="6"/><path d="M3 15c-2 3 4 3 10 .5S23 8 21 7"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z"/>',
-  /** A globe with a little cog: "globe settings". */
-  globeSettings:
-    '<path d="M12.2 20.9A9 9 0 1 1 20.9 11"/><path d="M3.3 9.5h17.4M3.4 14.5h7.6M12 3c-2.4 2.5-3.6 5.5-3.6 9s1.2 6.5 3.6 9M12 3c1.9 2 3.1 4.3 3.5 7"/><circle cx="18" cy="18" r="2"/><path d="M18 13.8v1.4M18 20.8v1.4M13.8 18h1.4M20.8 18h1.4M15 15l1 1M20 20l1 1M15 21l1-1M20 16l1-1"/>',
+  settings:
+    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
   share: '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',
@@ -69,13 +68,11 @@ export const REGION_COLORS: Record<QuizId, { bg: string; fg: string }> = {
   oceania: { bg: '#ffe6e3', fg: '#ec7a6e' },
 };
 
-/** A quiz's picture: the region's silhouette, or a little globe for World. */
+/** A quiz's picture: the region's silhouette; for World, the land on a little globe. */
 export function regionIcon(id: QuizId, size = 28): string {
   const { fg } = REGION_COLORS[id];
-  const body =
-    id === 'world'
-      ? `<circle cx="24" cy="24" r="20" fill="${fg}" opacity=".22"/><circle cx="24" cy="24" r="20" fill="none" stroke="${fg}" stroke-width="3"/>
-         <path d="M8 18c5 1 7 4 11 3s4-6 9-6 6 4 11 2M10 31c4-1 6 2 10 2s6-4 10-3 5 3 9 1" fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round"/>`
-      : `<path d="${(REGION_PATHS as Record<string, string>)[id]}" fill="${fg}"/>`;
+  const land = `<path d="${(REGION_PATHS as Record<string, string>)[id]}" fill="${fg}"/>`;
+  // World's land is clipped to a disc of radius 21 (scripts/build-icons.mjs): the sea goes behind.
+  const body = id === 'world' ? `<circle cx="24" cy="24" r="21" fill="${fg}" opacity=".3"/>${land}` : land;
   return `<svg class="region-ic" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
 }

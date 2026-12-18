@@ -29,9 +29,10 @@ import {
   type TypedMatch,
 } from '../lib/blitz';
 import { sfx } from '../lib/sound';
-import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
+import { icon, regionIcon } from '../lib/icons';
 import { account } from './account';
 import { bootGlobe } from './globe-boot';
+import { blitzMenuHtml } from './first-cards';
 import { $, confetti as burstConfetti, countUp, esc, fmt, isTouch, render as renderCard, replay, shake } from './ui';
 
 /** How long a name that starts a longer one ("niger"…) waits for more typing. */
@@ -136,7 +137,8 @@ export function start(): void {
   window.addEventListener('globechan-before-auth', () => {
     if (phase === 'done' && unsavedRun) stashClaim(unsavedRun);
   });
-  showMenu();
+  // The page already shows the menu (BlitzGame.astro): redraw it in place, no entrance.
+  showMenu(false);
   const stashed = takeClaim();
   if (stashed) void resumeClaim(stashed);
 }
@@ -221,29 +223,10 @@ function bestLine(q: Quiz): string {
   return best ? `${icon('star', 12)}${fmt(best)}` : '';
 }
 
-function tile(q: Quiz): string {
-  return `
-    <button class="quiz-tile${q.id === quiz.id ? ' on' : ''}${q.id === 'world' ? ' wide' : ''}" type="button"
-      data-quiz="${q.id}" aria-pressed="${q.id === quiz.id}" style="--tile-bg:${REGION_COLORS[q.id].bg}">
-      <span class="qt-art">${regionIcon(q.id, 32)}</span>
-      <span class="qt-name">${q.name}</span>
-      <span class="qt-meta">${q.countries.length} · ${formatClock(q.limitS * 1000)}</span>
-      <span class="qt-best">${bestLine(q)}</span>
-    </button>`;
-}
-
 function showMenu(animate = true): void {
   phase = 'menu';
   $('hud').hidden = true;
-  const html = `
-    <div class="head-row">
-      <h2>Name every country you can</h2>
-      <a class="icon-btn" href="/how-to-play/#blitz" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
-    </div>
-    <div class="quiz-grid" role="group" aria-label="Pick a quiz">${QUIZZES.map(tile).join('')}</div>
-    <div class="row"><button class="btn" id="go" disabled>Loading…</button></div>`;
-  if (animate) render(html);
-  else panel.innerHTML = `<div class="panel-inner">${html}</div>`;
+  renderCard(panel, blitzMenuHtml(quiz.id, bestLine), animate);
 
   const go = $<HTMLButtonElement>('go');
   const label = () => (go.innerHTML = `${icon('bolt')} Start ${quiz.name}`);
