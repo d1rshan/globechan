@@ -1,0 +1,24 @@
+# Weekly, one grouped PR per ecosystem. Dependabot adds the colon, and writes
+# "bump" in lowercase only because the prefix starts with a lowercase letter:
+# "chore: bump astro from 7.5.1 to 7.6.0".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
