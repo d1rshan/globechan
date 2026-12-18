@@ -53,17 +53,17 @@ function renderButton(): void {
   toggle.title = me ? me.username : 'Log in';
   menu.innerHTML = me
     ? `<p class="acct-who">Signed in as <b>${esc(me.username)}</b></p>
-       <a class="acct-row" href="/leaderboard/">🏆 Leaderboard</a>
-       <a class="acct-row" href="/how-to-play/">📖 How to play</a>
+       <a class="acct-row narrow-only" href="/leaderboard/">🏆 Leaderboard</a>
+       <a class="acct-row narrow-only" href="/how-to-play/">📖 How to play</a>
        <a class="acct-row" href="/about/">💌 About</a>
        <button class="acct-row" type="button" data-act="logout">👋 Log out</button>`
-    : `<p class="acct-who">Log in to put your speedrun scores on the leaderboard.</p>
+    : `<p class="acct-who">Log in to put your blitz scores on the leaderboard.</p>
        <div class="acct-btns">
          <button class="btn small" type="button" data-act="login">Log in</button>
          <button class="btn small secondary" type="button" data-act="signup">Sign up</button>
        </div>
-       <a class="acct-row" href="/leaderboard/">🏆 Leaderboard</a>
-       <a class="acct-row" href="/how-to-play/">📖 How to play</a>
+       <a class="acct-row narrow-only" href="/leaderboard/">🏆 Leaderboard</a>
+       <a class="acct-row narrow-only" href="/how-to-play/">📖 How to play</a>
        <a class="acct-row" href="/about/">💌 About</a>`;
 }
 
@@ -93,7 +93,7 @@ export function openAuth(mode: 'login' | 'signup' = 'login', reason = ''): Promi
         <form method="dialog" class="auth-card" novalidate>
           <button class="auth-x" type="button" data-act="close" aria-label="Close">✕</button>
           <h2>${signup ? 'Make an account ✨' : 'Welcome back 👋'}</h2>
-          <p class="muted">${esc(reason || (signup ? 'Just a username and a password. No email.' : 'Log in to save your speedrun scores.'))}</p>
+          <p class="muted">${esc(reason || (signup ? 'Just a username and a password. No email.' : 'Log in to save your blitz scores.'))}</p>
           <label>Username
             <input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
               minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" />

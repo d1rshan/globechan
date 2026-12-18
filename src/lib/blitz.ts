@@ -1,5 +1,5 @@
 /**
- * Speedrun mode: name every country in a region (or the world) against the clock.
+ * Blitz mode: name every country in a region (or the world) against the clock.
  *
  * Shared by the browser and the API worker: the worker recomputes the score from the
  * timestamped answers with these same functions, so the client can't just send a number.
@@ -206,7 +206,7 @@ export const KEYS_BY_ID = new Map<string, string[]>();
 for (const [k, c] of ALIAS_INDEX) KEYS_BY_ID.set(c.id, [...(KEYS_BY_ID.get(c.id) ?? []), k]);
 
 /**
- * What the text in the box means right now. There is no Enter key in speedrun: a name is
+ * What the text in the box means right now. There is no Enter key in blitz: a name is
  * accepted the moment it matches. The catch is names that start another country's name
  * ("niger" / "nigeria", "uk" / "ukraine", "guinea" / "guinea-bissau", "dominica" /
  * "dominican republic"): then `wait` is true, and the game gives the player a moment to
