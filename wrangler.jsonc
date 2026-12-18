@@ -14,6 +14,12 @@
 			"/api/*"
 		]
 	},
+	// Secrets (never in this file): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+	// via `wrangler secret put`, and in .dev.vars for local dev, which also overrides
+	// BETTER_AUTH_URL with the local origin.
+	"vars": {
+		"BETTER_AUTH_URL": "https://globechan.lol"
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -41,7 +47,7 @@
 			}
 		}
 	],
-	// Daily clean-up of abandoned runs.
+	// Daily clean-up: expired sessions, unfinished sign-ups, abandoned and unclaimed runs.
 	"triggers": {
 		"crons": [
 			"17 4 * * *"

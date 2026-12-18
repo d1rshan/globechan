@@ -3,7 +3,7 @@ import type { Board, BoardEntry, Period } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
 import { QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/speedrun';
 import { account } from './account';
-import { esc, fmt } from './ui';
+import { avatar, esc, fmt } from './ui';
 
 const MEDAL = ['', '🥇', '🥈', '🥉'];
 let quiz: QuizId = 'world';
@@ -36,7 +36,7 @@ export function start(): void {
 function row(e: BoardEntry, me: boolean): string {
   return `<tr class="${me ? 'me' : ''}">
     <td>${MEDAL[e.rank] ?? e.rank}</td>
-    <td class="name">${esc(e.username)}${me ? ' <span aria-label="(you)">⭐</span>' : ''}</td>
+    <td class="name"><span class="who">${avatar(e.username, e.avatar, 'row')}<span>${esc(e.username)}</span>${me ? ' <span aria-label="(you)">⭐</span>' : ''}</span></td>
     <td class="num score">${fmt(e.score)}</td>
     <td class="num hide-xs">${e.found}/${e.total}</td>
     <td class="num hide-sm">${formatClock(e.durationMs)}</td>
@@ -81,7 +81,7 @@ async function load(): Promise<void> {
   const cta = document.getElementById('board-cta')!;
   cta.innerHTML = `<a class="btn" href="/speedrun/?quiz=${quiz}">Play ${esc(q.name)} ${QUIZZES.find((x) => x.id === quiz)!.emoji}</a>`;
   if (!account.me) {
-    cta.insertAdjacentHTML('beforeend', '<br><button type="button" class="linklike" id="board-login" style="margin-top:12px">Log in to get on the board</button>');
-    document.getElementById('board-login')!.addEventListener('click', () => account.openAuth('login'));
+    cta.insertAdjacentHTML('beforeend', '<br><button type="button" class="linklike" id="board-login" style="margin-top:12px">Sign in to get on the board</button>');
+    document.getElementById('board-login')!.addEventListener('click', () => account.openAuth());
   }
 }

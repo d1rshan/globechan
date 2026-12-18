@@ -1,0 +1,8 @@
+# Copy to .dev.vars (git-ignored) for `npm run dev:api` / `npm run preview`.
+# The origin the browser uses: http://localhost:4321 with `npm run dev`,
+# http://localhost:8787 with `npm run preview`. Google must list <origin>/api/auth/callback/google.
+BETTER_AUTH_URL=http://localhost:4321
+# 32+ random characters: openssl rand -base64 32
+BETTER_AUTH_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

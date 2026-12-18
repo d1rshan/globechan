@@ -12,7 +12,7 @@ Node 22+. (On the author's machine Node is only on the fish shell's PATH: `fish 
 
 ```sh
 npm run dev        # http://localhost:4321 (proxies /api to :8787)
-npm run dev:api    # the Worker + local D1 on :8787 (run db:migrate:local once first)
+npm run dev:api    # the Worker + local D1 on :8787 (run db:migrate:local once first; needs .dev.vars)
 npm run preview    # build, then serve everything through the Worker on :8787
 npm test           # vitest (tests/*.test.ts)
 npm run check      # astro check + tsc for the Worker
@@ -47,17 +47,24 @@ Run `test`, `check` and `build` before calling work done.
 - **End anytime.** Two taps on "End run". Time-up and clearing the quiz end it too.
 - **Scoring** (shared by browser and Worker): 100 per country + pace bonus `50 × e^(−gap/8 s)` per answer (gap = time since the previous answer) + clear bonus `n × 50 × (0.5 + 0.5 × time left)` for naming all. The score never goes down during a run, so stopping early costs nothing and short runs still score fairly.
 - **Globe:** countries outside the region are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple, a floating `+points` (`floatText`), and a gentle ease-out glide toward it if it's off-centre. Sound climbs a scale as the combo grows. At the end, missed countries turn red, and tapping one flies to it.
-- **Guests** play the same game. Their run is started on the server too, so they can make an account on the results card and claim it (`/claim`, within 24 h).
+- **Guests** play the same game. Their run is started on the server too, so they can sign in from the results card and claim it (`/claim`, within 24 h). Sign-in leaves the page for Google, so the run id waits in sessionStorage `globechan:claim` (written on the `globechan-before-auth` event) and `resumeClaim` saves it when the speedrun page loads again, after the username step for a new player.
 - Local bests per quiz are kept in localStorage `globechan:speedrun`.
 
 ## Backend (`worker/`, `wrangler.jsonc`, `migrations/`)
 
-- `worker/index.ts`: routes `/api/*`, everything else is static assets (`run_worker_first: ["/api/*"]`). The API: `me`, `signup`, `login`, `logout`, `runs` (start), `runs/:id/finish`, `runs/:id/claim`, `leaderboard?quiz=&period=all|week`. Response shapes are in `src/lib/api-types.ts`; the browser client is `src/lib/api.ts`.
-- **Auth** (`worker/auth.ts`), no library: username (3–20 `[A-Za-z0-9_]`, unique ignoring case) + password (8+). PBKDF2-SHA256, 100k iterations (the Workers maximum). Session = random token in an HttpOnly Secure SameSite=Lax cookie `globechan_session`; D1 stores only its SHA-256. CSRF: POSTs must be JSON, and `Sec-Fetch-Site: cross-site` is refused. Login/signup are rate-limited per IP (`AUTH_LIMITER`).
+- `worker/index.ts`: routes `/api/*`, everything else is static assets (`run_worker_first: ["/api/*"]`). The API: `me`, `username`, `runs` (start), `runs/:id/finish`, `runs/:id/claim`, `leaderboard?quiz=&period=all|week`, plus Better Auth under `/api/auth/*`. Response shapes are in `src/lib/api-types.ts`; the browser client is `src/lib/api.ts`.
+- **Auth** (`worker/auth.ts`): **Google sign-in only, through Better Auth** on D1 (passed straight in as `database`). No passwords, no email sending.
+  - Only three Better Auth routes are reachable (`AUTH_ROUTES` in index.ts): `POST sign-in/social`, `GET callback/google`, `POST sign-out`. Everything else (update-user, delete-user…) is a 404, so names and avatars can't be changed through it.
+  - **Username is compulsory.** A first Google sign-in makes a user with `username` NULL; `/api/me` then returns `username: null` and the browser shows the picker (`POST /api/username`). Rules: 3–20 `[A-Za-z0-9_]`, unique ignoring case (`COLLATE NOCASE`), permanent. Until then `currentUser` is null: no saved runs, no leaderboard.
+  - **Public data:** only the username and the Google picture (`users.image`, shown as the avatar in the header and on leaderboard rows, with the initial as a fallback). Google name and email are stored but never sent to the browser. OAuth access/refresh/id tokens are dropped before they are stored.
+  - **Schema** (migrations/0002): Better Auth's core `users`, `sessions`, `accounts`, `verifications`, renamed to snake_case in `authOptions`. A user can have several `accounts` rows, so Apple/Discord/passkeys can be added later. `tests/auth.test.ts` checks the migrations against what Better Auth expects: run it after upgrading `better-auth`.
+  - **Session:** cookie `globechan_session` (`__Secure-globechan_session` on https), HttpOnly, SameSite=Lax, 60 days; its value is the token plus an HMAC under `BETTER_AUTH_SECRET`, so the `sessions` table alone can't log anyone in.
+  - **CSRF:** POSTs must be JSON, and `Sec-Fetch-Site: cross-site` is refused; Better Auth also checks Origin and callback URLs against `BETTER_AUTH_URL`. Sign-in and username picks are rate-limited per IP (`AUTH_LIMITER`); Better Auth's own in-memory limiter is off.
+  - **Secrets** (never in the repo): `BETTER_AUTH_SECRET` (32+ chars), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, via `wrangler secret put` in production and `.dev.vars` locally (copy `.dev.vars.example`). `BETTER_AUTH_URL` is a var in wrangler.jsonc (`https://globechan.lol`), overridden in `.dev.vars`; Google's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`.
 - **Anti-cheat, within reason:** runs are started on the server; on finish the Worker re-validates the timestamped answers with `checkRun` (known, unique, in order, ≥120 ms apart, within the limit, not longer than the run has really existed on the server) and computes the score itself.
 - **Leaderboard:** each player's best run per quiz (score, then faster time), all time or last 7 days, top 50 plus your own rank.
-- A daily cron deletes expired sessions, abandoned runs and unclaimed guest runs.
-- Header account button + login/signup dialog: `src/scripts/account.ts` (on every page; fires `globechan-account` on change).
+- A daily cron deletes expired sessions and OAuth state, sign-ups that never picked a username (after 2 days), abandoned runs and unclaimed guest runs.
+- Header account button + sign-in dialog ("Continue with Google", then the username picker): `src/scripts/account.ts` (on every page; fires `globechan-account` on change and `globechan-before-auth` just before leaving for Google). Back from Google, it strips `?error=` and reopens the dialog: the picker for a new player, or the Google button with a message if sign-in failed.
 
 ## Daily puzzle selection (`src/lib/daily.ts`)
 
@@ -91,7 +98,7 @@ src/scripts/daily-game.ts      daily controller: rounds, scoring, saving, render
 src/scripts/speedrun-game.ts   speedrun controller
 src/scripts/ui.ts              shared card helpers (render, shake, confetti, countUp…)
 src/scripts/globe-boot.ts      starts the globe on a game page
-src/scripts/account.ts         header account menu + login/signup dialog
+src/scripts/account.ts         header account menu + sign-in dialog + username picker
 src/scripts/globe-controls.ts  header settings menu, floating zoom/reset buttons (desktop)
 src/lib/globe.ts               the three.js globe (GameGlobe class)
 src/lib/globe-mesh.ts          builds land mesh + border lines (runs in globe-worker.ts)
@@ -109,7 +116,7 @@ src/lib/geo.ts                 distances, camera framing
 src/styles/global.css          design tokens, header, buttons, reading pages
 scripts/build-data.mjs         builds countries.json + countries.topo.json from Natural Earth
 scripts/build-og.mjs           renders the share image from scripts/og/og.svg
-worker/                        the Cloudflare Worker (API); own tsconfig
+worker/                        the Cloudflare Worker (API; auth.ts = Better Auth setup); own tsconfig
 migrations/                    D1 schema migrations
 ```
 
@@ -157,6 +164,8 @@ Soft pastel, clean, slightly 3D (chunky white cards and buttons with a thicker b
 - **Speedrun quiz ids, time limits, regions and scoring constants** in `speedrun.ts`. Leaderboard scores are only comparable while these stay the same.
 - **Applied D1 migrations.** Add a new numbered file instead of editing one.
 - **The session cookie name** `globechan_session`. Renaming it logs everyone out.
+- **`BETTER_AUTH_SECRET`.** Rotating it logs everyone out (session cookies are signed with it).
+- **The snake_case field names in `authOptions`** (worker/auth.ts). They must match the D1 columns.
 
 ## Deploy
 
@@ -165,8 +174,9 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 - **One-time setup:**
   1. `npx wrangler d1 create <name>`, then put its name and `database_id` into the `DB` entry in `wrangler.jsonc` (the live one is `globechan`). Scripts refer to it by the binding `DB`.
   2. `npm run db:migrate` to create the tables.
-  3. Connect the repo in the Worker's Settings → Builds (done for the live `globechan` Worker: branch `master`). Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, build variables `SITE_URL` and `NODE_VERSION=22`.
-  4. Point any custom domain at the Worker.
+  3. Secrets: `npx wrangler secret put BETTER_AUTH_SECRET` (e.g. `openssl rand -base64 32`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, from a Google Cloud OAuth client (Web application) whose authorized redirect URIs include `https://globechan.lol/api/auth/callback/google` (and `http://localhost:4321/api/auth/callback/google` for dev).
+  4. Connect the repo in the Worker's Settings → Builds (done for the live `globechan` Worker: branch `master`). Build command `npm run build`, deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, build variables `SITE_URL` and `NODE_VERSION=22`.
+  5. Point any custom domain at the Worker, and set `BETTER_AUTH_URL` in wrangler.jsonc to it.
 - **Automatic deploys:** every push to `master` builds and deploys the `globechan` Worker.
 - **Manual deploy:** `npm run deploy`.
 - **Build environment variables:**

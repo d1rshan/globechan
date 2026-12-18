@@ -95,3 +95,14 @@ export async function copyText(text: string, btn: HTMLElement, toast: HTMLElemen
     toast.querySelector('textarea')?.select();
   }
 }
+
+/**
+ * A player's picture (their Google avatar) or, without one, their initial in a circle.
+ * account.ts swaps a picture that fails to load for the initial.
+ */
+export function avatar(username: string | null, url: string | null, cls = ''): string {
+  const initial = esc((username?.[0] ?? '?').toUpperCase());
+  return url
+    ? `<img class="av ${cls}" src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-initial="${initial}" />`
+    : `<span class="av av-letter ${cls}" aria-hidden="true">${initial}</span>`;
+}

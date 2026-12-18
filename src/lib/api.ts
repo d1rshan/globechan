@@ -25,15 +25,24 @@ async function call<T>(path: string, body?: unknown, timeoutMs = 10000): Promise
     throw new ApiError(0, 'Can’t reach the server. Check your connection?');
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string } | null)?.error ?? 'Something went wrong');
+  // Our routes answer { error }, Better Auth's { message }.
+  const err = data as { error?: string; message?: string } | null;
+  if (!res.ok) throw new ApiError(res.status, err?.error ?? err?.message ?? 'Something went wrong');
   return data as T;
 }
 
 export const api = {
   me: () => call<Me | null>('me'),
-  signup: (username: string, password: string) => call<Me>('signup', { username, password }),
-  login: (username: string, password: string) => call<Me>('login', { username, password }),
-  logout: () => call<{ ok: true }>('logout', {}),
+  /** Where to send the browser to sign in with Google; it comes back to `returnTo`. */
+  googleSignIn: (returnTo: string) =>
+    call<{ url: string }>('auth/sign-in/social', {
+      provider: 'google',
+      callbackURL: returnTo,
+      errorCallbackURL: returnTo,
+      disableRedirect: true,
+    }),
+  pickUsername: (username: string) => call<Me>('username', { username }),
+  logout: () => call<{ success: boolean }>('auth/sign-out', {}),
   /** Short timeout: a run must not wait long for the server before it starts. */
   startRun: (quiz: QuizId) => call<StartedRun>('runs', { quiz }, 4000),
   finishRun: (runId: string, answers: RunAnswer[], durationMs: number) =>

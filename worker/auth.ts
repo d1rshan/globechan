@@ -1,79 +1,145 @@
 /**
- * Username + password accounts, with no auth library: the Workers runtime has WebCrypto,
- * which is all this needs.
+ * Accounts: Google sign-in through Better Auth, on D1. Google is the only way in for now;
+ * the users/accounts split (migrations/0002) leaves room for more providers.
  *
- * - Passwords: PBKDF2-SHA256, 100,000 iterations (the most Workers allows), 16-byte salt.
- * - Sessions: a random 32-byte token in an HttpOnly, Secure, SameSite=Lax cookie. The
- *   database keeps only its SHA-256, so a leaked table can't be used to log in.
+ * A Google sign-in creates a user with no username. They pick one with POST /api/username
+ * and only count as signed in after that (`currentUser` returns null until then).
+ *
+ * Only a few Better Auth routes are reachable (see AUTH_ROUTES in index.ts), so endpoints
+ * like update-user can't be used to change a name or avatar.
  */
+import { betterAuth, type BetterAuthOptions } from 'better-auth';
+
+export interface AuthEnv {
+  DB: D1Database;
+  BETTER_AUTH_URL: string;
+  BETTER_AUTH_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+}
+
 export const SESSION_COOKIE = 'globechan_session';
 export const SESSION_DAYS = 60;
-const ITERATIONS = 100_000;
-
-const enc = new TextEncoder();
-
-function b64(bytes: ArrayBuffer | Uint8Array): string {
-  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  let s = '';
-  for (const b of u) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function unb64(s: string): Uint8Array {
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
-export function randomToken(bytes = 32): string {
-  return b64(crypto.getRandomValues(new Uint8Array(bytes)));
-}
-
-async function pbkdf2(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
-  return new Uint8Array(bits);
-}
-
-/** Stored as `pbkdf2$<iterations>$<salt>$<hash>` so the cost can be raised later. */
-export async function hashPassword(password: string): Promise<string> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const hash = await pbkdf2(password, salt, ITERATIONS);
-  return `pbkdf2$${ITERATIONS}$${b64(salt)}$${b64(hash)}`;
-}
-
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [algo, iter, salt, hash] = stored.split('$');
-  if (algo !== 'pbkdf2' || !salt || !hash) return false;
-  const got = await pbkdf2(password, unb64(salt), Number(iter));
-  return equal(got, unb64(hash));
-}
-
-/** Constant-time comparison. */
-function equal(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length !== b.length) return false;
-  let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
-  return d === 0;
-}
-
-export async function sha256(s: string): Promise<string> {
-  return b64(await crypto.subtle.digest('SHA-256', enc.encode(s)));
-}
-
-export function sessionCookie(token: string, maxAgeS = SESSION_DAYS * 86400): string {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeS}`;
-}
-
-export function readCookie(req: Request, name: string): string | null {
-  const header = req.headers.get('Cookie');
-  if (!header) return null;
-  for (const part of header.split(';')) {
-    const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
-  }
-  return null;
-}
-
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
-export const PASSWORD_MIN = 8;
-export const PASSWORD_MAX = 200;
+
+/** Better Auth's options. `database` is D1 in the Worker; tests pass a node:sqlite database. */
+export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
+  const noTokens = <T extends Record<string, unknown>>(a: T) => ({
+    data: { ...a, accessToken: null, refreshToken: null, idToken: null },
+  });
+  return {
+    database: env.DB as D1Database,
+    baseURL: env.BETTER_AUTH_URL,
+    basePath: '/api/auth',
+    secret: env.BETTER_AUTH_SECRET,
+    telemetry: { enabled: false },
+    socialProviders: {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID ?? '',
+        clientSecret: env.GOOGLE_CLIENT_SECRET ?? '',
+        prompt: 'select_account',
+        // Keeps the avatar current when the Google picture changes.
+        overrideUserInfoOnSignIn: true,
+      },
+    },
+    user: {
+      modelName: 'users',
+      fields: { emailVerified: 'email_verified', createdAt: 'created_at', updatedAt: 'updated_at' },
+      additionalFields: {
+        // Set only by POST /api/username, never by sign-in or update-user.
+        username: { type: 'string', required: false, input: false, unique: true },
+      },
+    },
+    session: {
+      modelName: 'sessions',
+      expiresIn: SESSION_DAYS * 86400,
+      updateAge: 86400,
+      fields: {
+        expiresAt: 'expires_at',
+        ipAddress: 'ip_address',
+        userAgent: 'user_agent',
+        userId: 'user_id',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+      },
+    },
+    account: {
+      modelName: 'accounts',
+      fields: {
+        accountId: 'account_id',
+        providerId: 'provider_id',
+        userId: 'user_id',
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+        accessTokenExpiresAt: 'access_token_expires_at',
+        refreshTokenExpiresAt: 'refresh_token_expires_at',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+      },
+    },
+    verification: {
+      modelName: 'verifications',
+      fields: { expiresAt: 'expires_at', createdAt: 'created_at', updatedAt: 'updated_at' },
+    },
+    // We only need who someone is, not access to their Google account.
+    databaseHooks: {
+      account: {
+        create: { before: async (a) => noTokens(a) },
+        update: { before: async (a) => noTokens(a) },
+      },
+    },
+    // Better Auth's own limiter keeps counts in memory, per isolate; the Worker uses
+    // Cloudflare's AUTH_LIMITER instead.
+    rateLimit: { enabled: false },
+    // OAuth failures without a usable errorCallbackURL (e.g. a stale state) land on the home
+    // page with ?error=…, where account.ts explains, instead of Better Auth's error page.
+    onAPIError: { errorURL: '/' },
+    advanced: {
+      cookiePrefix: 'globechan',
+      // Secure + `__Secure-` prefix whenever BETTER_AUTH_URL is https (production).
+      cookies: { session_token: { name: SESSION_COOKIE } },
+      defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', path: '/' },
+      ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+    },
+  } satisfies BetterAuthOptions;
+}
+
+function createAuth(env: AuthEnv) {
+  // Without a secret Better Auth falls back to a public default, which would let anyone
+  // forge session cookies.
+  if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
+    throw new Error('BETTER_AUTH_SECRET is missing or shorter than 32 characters');
+  }
+  return betterAuth(authOptions(env));
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+// One instance per isolate: env is the same object for every request it handles.
+const instances = new WeakMap<AuthEnv, Auth>();
+export function getAuth(env: AuthEnv): Auth {
+  let auth = instances.get(env);
+  if (!auth) instances.set(env, (auth = createAuth(env)));
+  return auth;
+}
+
+export interface SessionUser {
+  id: string;
+  username: string | null;
+  image: string | null;
+}
+
+/** The session's user, signed in or still picking a username. Set-Cookie headers from a session refresh land in `out`. */
+export async function sessionUser(env: AuthEnv, req: Request, out?: Headers): Promise<SessionUser | null> {
+  const { headers, response } = await getAuth(env).api.getSession({ headers: req.headers, returnHeaders: true });
+  if (out) for (const c of headers.getSetCookie()) out.append('Set-Cookie', c);
+  if (!response) return null;
+  const u = response.user as typeof response.user & { username?: string | null };
+  return { id: u.id, username: u.username ?? null, image: u.image ?? null };
+}
+
+/** Only https avatars go out (they come from Google, but be strict about what reaches an <img>). */
+export function safeAvatar(url: string | null | undefined): string | null {
+  return url && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : null;
+}

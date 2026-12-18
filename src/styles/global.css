@@ -224,8 +224,51 @@ h3,
   height: 36px;
   min-width: 36px;
 }
-.acct-toggle .avatar {
+/* A player's picture, or their initial (avatar() in src/scripts/ui.ts). */
+.av {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}
+.av-letter {
+  color: #fff;
   font: 600 1rem var(--font-fun);
+  background: linear-gradient(180deg, #a9b6ff, var(--lilac));
+}
+.av.big {
+  width: 44px;
+  height: 44px;
+  font-size: 1.3rem;
+}
+.acct-toggle .av {
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  background: none;
+}
+.acct-toggle.has-pic {
+  padding: 2px;
+  background: #fff;
+}
+/* Signed in with Google, username still to pick. */
+.acct-toggle.needs-name::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #fff;
+}
+.acct-toggle {
+  position: relative;
 }
 .acct-toggle.signed-in {
   color: #fff;
@@ -329,6 +372,21 @@ dialog.auth[open] .auth-card {
 .auth-card h2 {
   margin: 0;
   font-size: 1.4rem;
+}
+.auth-hello {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn.google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.btn.google:disabled {
+  opacity: 0.6;
 }
 .auth-card .muted {
   margin: -4px 0 4px;
