@@ -177,4 +177,5 @@ A Cloudflare **Worker** with static assets (not Pages: the Worker serves `dist/`
 ## Conventions
 
 - **Commits:** short lowercase one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
+- **Pull requests:** squash-merged, so the PR title becomes the commit message on `master`: write it in the same style as a commit subject (short, lowercase, one line). The body is a short bullet summary.
 - **Comments:** explain *why*, briefly.
