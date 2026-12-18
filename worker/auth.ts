@@ -130,8 +130,20 @@ export interface SessionUser {
   image: string | null;
 }
 
+/** Whether the request carries a session cookie (`__Secure-` prefixed on https). */
+export function hasSessionCookie(req: Request): boolean {
+  const names = [SESSION_COOKIE, `__Secure-${SESSION_COOKIE}`];
+  return (req.headers.get('Cookie') ?? '').split(';').some((part) => {
+    const eq = part.indexOf('=');
+    return eq > 0 && names.includes(part.slice(0, eq).trim());
+  });
+}
+
 /** The session's user, signed in or still picking a username. Set-Cookie headers from a session refresh land in `out`. */
 export async function sessionUser(env: AuthEnv, req: Request, out?: Headers): Promise<SessionUser | null> {
+  // Guests skip Better Auth entirely, so a missing or bad secret can't break blitz or the
+  // leaderboard for them; signed-in requests still fail loudly.
+  if (!hasSessionCookie(req)) return null;
   const { headers, response } = await getAuth(env).api.getSession({ headers: req.headers, returnHeaders: true });
   if (out) for (const c of headers.getSetCookie()) out.append('Set-Cookie', c);
   if (!response) return null;

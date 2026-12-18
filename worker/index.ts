@@ -242,14 +242,18 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     // The UNIQUE NOCASE index is the real guard; this just gives a friendlier answer.
     const taken = await env.DB.prepare('SELECT 1 FROM users WHERE username = ?').bind(name).first();
     if (taken) throw new HttpError(409, 'That username is taken');
+    let changes: number;
     try {
-      await env.DB.prepare('UPDATE users SET username = ?, updated_at = ? WHERE id = ? AND username IS NULL')
+      const res = await env.DB.prepare('UPDATE users SET username = ?, updated_at = ? WHERE id = ? AND username IS NULL')
         .bind(name, new Date().toISOString(), user.id)
         .run();
+      changes = res.meta.changes;
     } catch (e) {
       if (String(e).includes('UNIQUE')) throw new HttpError(409, 'That username is taken');
       throw e;
     }
+    // No row changed: another request (second tab, double submit) set the name first.
+    if (changes === 0) throw new HttpError(409, 'You already have a username');
     return json({ username: name, avatar: safeAvatar(user.image), bests: {} } satisfies Me, 201);
   }
 

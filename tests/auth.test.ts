@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { getMigrations } from 'better-auth/db/migration';
 import { describe, expect, it } from 'vitest';
-import { USERNAME_RE, authOptions, safeAvatar } from '../worker/auth';
+import { USERNAME_RE, authOptions, hasSessionCookie, safeAvatar, sessionUser, type AuthEnv } from '../worker/auth';
 
 /** The D1 schema after every migration in migrations/, in an in-memory SQLite. */
 function migratedDb(): DatabaseSync {
@@ -46,5 +46,26 @@ describe('usernames and avatars', () => {
     expect(safeAvatar('javascript:alert(1)')).toBeNull();
     expect(safeAvatar('https://x.com/"onerror="x')).toBeNull();
     expect(safeAvatar(null)).toBeNull();
+  });
+});
+
+describe('session cookie', () => {
+  const req = (cookie?: string) => new Request('https://globechan.lol/api/me', cookie ? { headers: { Cookie: cookie } } : {});
+
+  it('finds the session cookie by its exact name', () => {
+    expect(hasSessionCookie(req())).toBe(false);
+    expect(hasSessionCookie(req('globechan_session=abc'))).toBe(true);
+    expect(hasSessionCookie(req('__Secure-globechan_session=abc'))).toBe(true);
+    expect(hasSessionCookie(req('a=1; globechan_session=abc'))).toBe(true);
+    expect(hasSessionCookie(req('xglobechan_session=abc'))).toBe(false);
+    expect(hasSessionCookie(req('globechan.state=abc'))).toBe(false);
+  });
+
+  it('treats guests as signed out without touching Better Auth (no secret needed)', async () => {
+    const env = { DB: {} as AuthEnv['DB'], BETTER_AUTH_URL: 'https://globechan.lol' } satisfies AuthEnv;
+    await expect(sessionUser(env, req())).resolves.toBeNull();
+    await expect(sessionUser(env, req('other=1'))).resolves.toBeNull();
+    // With a cookie a missing secret is still an error, not a silent sign-out.
+    await expect(sessionUser(env, req('globechan_session=abc'))).rejects.toThrow(/BETTER_AUTH_SECRET/);
   });
 });
