@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import DailyGame from '../components/DailyGame.astro';
+import HelpDialog from '../components/HelpDialog.astro';
 
 const description =
   'A free daily geography game on a 3D globe. Name three highlighted countries, then find two more. Same five rounds for everyone, every day.';
@@ -21,5 +22,6 @@ const jsonLd = {
   <main>
     <h1 class="visually-hidden">globechan: a daily geography game on a 3D globe</h1>
     <DailyGame />
+    <HelpDialog game="daily" />
   </main>
 </Base>

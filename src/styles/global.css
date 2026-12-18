@@ -459,6 +459,56 @@ dialog.auth[open] .auth-card {
   background: #f4f6f9;
 }
 
+/* --- "?" help dialog (src/components/HelpDialog.astro) --- */
+.help-btn {
+  margin-left: 4px;
+  font: 800 1.15rem var(--font-fun);
+}
+dialog.help {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+}
+.help-card {
+  max-height: calc(100dvh - 40px);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-right: 10px;
+}
+.help-card h2 {
+  padding-right: 44px;
+}
+.help-body {
+  overflow-y: auto;
+  padding-right: 12px;
+  overscroll-behavior: contain;
+  font-size: 0.97rem;
+}
+.help-body h2 {
+  margin: 1.1em 0 0.3em;
+  padding: 0;
+  font-size: 1.15rem;
+}
+.help-body h2:first-child {
+  margin-top: 0;
+}
+.help-body h2::before {
+  content: '● ';
+  font-size: 0.7em;
+  vertical-align: 0.15em;
+  color: var(--primary);
+}
+.help-body p {
+  margin: 0.4em 0;
+}
+.help-body li {
+  margin: 0.25em 0;
+}
+.help-body li::marker {
+  color: var(--primary);
+}
+.help-more {
+  font-weight: 700;
+}
+
 /* "Leaderboard" and "How to play" sit in the account menu on small screens. */
 @media (max-width: 760px) {
   .site-header nav .wide-only {

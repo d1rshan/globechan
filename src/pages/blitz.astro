@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import BlitzGame from '../components/BlitzGame.astro';
+import HelpDialog from '../components/HelpDialog.astro';
 
 const description =
   'Name every country in the world, or in one region, against the clock on a 3D globe. No Enter key: names go in as you type. Free, with a leaderboard.';
@@ -10,5 +11,6 @@ const description =
   <main>
     <h1 class="visually-hidden">globechan blitz: name every country you can</h1>
     <BlitzGame />
+    <HelpDialog game="blitz" />
   </main>
 </Base>

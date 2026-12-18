@@ -1,0 +1,28 @@
+---
+import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/blitz';
+---
+
+<h2>Blitz ⏱</h2>
+<p>
+  Name as many countries as you can before the clock runs out: the whole world, or one region at a time. There’s
+  no Enter key: a name goes in the moment you finish typing it. If it could still be the start of another country
+  (<em>Niger</em> → <em>Nigeria</em>, <em>UK</em> → <em>Ukraine</em>), the game gives you a blink to keep typing.
+  You can end a run whenever you like.
+</p>
+<ul>
+  {QUIZZES.map((q) => <li>{q.emoji} {q.name}: {q.countries.length} countries, {formatClock(q.limitS * 1000)}</li>)}
+</ul>
+<p>Scoring, so every run counts, however long it is:</p>
+<ul>
+  <li>{POINTS_PER_COUNTRY} points for every country you name.</li>
+  <li>
+    A pace bonus of up to +{PACE_MAX} on each one, for naming it soon after the last. Keep a quick streak going for a
+    🔥 combo.
+  </li>
+  <li>Name them all for a clear bonus: up to +{CLEAR_PER_COUNTRY} per country, more the more time you have left.</li>
+</ul>
+<p>
+  Your score only ever goes up during a run, so stopping early never costs you anything. Anyone can play;{' '}
+  <a href="/leaderboard/">the leaderboard</a> needs you to sign in with Google and pick a username. Played as a guest
+  and want to keep a great run? Sign in right after, and it’s saved.
+</p>

@@ -65,7 +65,8 @@ const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on 
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Daily</a>
         <a href="/blitz/" aria-current={path === '/blitz/' ? 'page' : undefined}>Blitz</a>
         <a class="wide-only" href="/leaderboard/" aria-current={path === '/leaderboard/' ? 'page' : undefined}>Leaderboard</a>
-        <a class="wide-only" href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>
+        {!app && <a class="wide-only" href="/how-to-play/" aria-current={path === '/how-to-play/' ? 'page' : undefined}>How to play</a>}
+        {app && <button class="settings-toggle help-btn" id="help-btn" type="button" aria-label="How to play" title="How to play" aria-haspopup="dialog">?</button>}
         <div class="account" id="account"></div>
         {app && <div class="settings" id="settings" />}
       </nav>
@@ -85,5 +86,6 @@ const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on 
     <script>
       import '../scripts/account';
     </script>
+    {app && <script>import '../scripts/help';</script>}
   </body>
 </html>
