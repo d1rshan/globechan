@@ -3,12 +3,21 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 // The importable flavour of the Workers types, so they don't leak into the browser code's globals.
 import type { D1Database } from '@cloudflare/workers-types/index.ts';
+import { UPSERT_BEST_SQL } from '../../worker/blitz';
 
-export function migratedDb(): DatabaseSync {
+const MIGRATIONS = readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort();
+
+/** Applies the migrations named before `until` (all by default), so a test can add rows and then run the rest. */
+export function migratedDb(until?: string): DatabaseSync {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON');
-  for (const f of readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  for (const f of MIGRATIONS.filter((f) => until === undefined || f < until)) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
   return db;
+}
+
+/** Applies the migrations from `from` on. */
+export function migrateFrom(db: DatabaseSync, from: string): void {
+  for (const f of MIGRATIONS.filter((f) => f >= from)) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
 }
 
 class Stmt {
@@ -69,9 +78,25 @@ export function addUser(db: DatabaseSync, username: string, createdAt = '2026-12
 }
 
 let runN = 0;
-/** Adds a finished blitz run. */
-export function addRun(db: DatabaseSync, userId: string | null, quiz: string, score: number, durationMs: number, at: number, found = 10, total = 45): void {
+/**
+ * Adds a finished blitz run and, for a player, keeps their `blitz_best` as the Worker does
+ * (pass `best = false` before migration 0005 exists). Returns the run id.
+ */
+export function addRun(
+  db: DatabaseSync,
+  userId: string | null,
+  quiz: string,
+  score: number,
+  durationMs: number,
+  at: number,
+  found = 10,
+  total = 45,
+  best = true
+): string {
+  const id = `run-${++runN}`;
   db.prepare(
     'INSERT INTO blitz (id, user_id, quiz, started_at, finished_at, total, found, duration_ms, score, answers) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).run(`run-${++runN}`, userId, quiz, at - durationMs, at, total, found, durationMs, score, '[]');
+  ).run(id, userId, quiz, at - durationMs, at, total, found, durationMs, score, '[]');
+  if (userId && best) db.prepare(UPSERT_BEST_SQL).run(id, userId);
+  return id;
 }

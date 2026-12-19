@@ -9,7 +9,7 @@
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
  *   POST /api/runs/:id/finish      { answers, durationMs } → score, rank
  *   POST /api/runs/:id/claim       a guest run, saved to the account just signed into
- *   GET  /api/leaderboard?quiz=europe&scope=global|friends
+ *   GET  /api/leaderboard?quiz=europe&scope=global|friends&cursor=   (cursor: the previous page's `next`)
  *   GET  /api/daily                the signed-in player's finished daily games
  *   POST /api/daily                { date, rounds }  one finished daily game; the first save of a date wins
  *   GET  /api/friends              friends, incoming and outgoing requests
@@ -22,7 +22,7 @@ import type { DailyDays, FinishedRun, FriendAction, Me, Scope } from '../src/lib
 import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
 import { checkDay } from '../src/lib/daily-check';
 import { USERNAME_RE, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
-import { board, rankOf } from './blitz';
+import { board, saveRun } from './blitz';
 import { listDays, saveDay } from './daily';
 import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers } from './friends';
 import { HttpError, body, json, limit, type RateLimiter } from './http';
@@ -65,15 +65,6 @@ const AUTH_ROUTES: Record<string, string> = {
 
 // --- runs ------------------------------------------------------------------------
 
-async function bestScore(env: Env, userId: string, quiz: string, excludeRun: string): Promise<number | null> {
-  const r = await env.DB.prepare(
-    'SELECT MAX(score) AS best FROM blitz WHERE user_id = ? AND quiz = ? AND finished_at IS NOT NULL AND id != ?'
-  )
-    .bind(userId, quiz, excludeRun)
-    .first<{ best: number | null }>();
-  return r?.best ?? null;
-}
-
 interface RunRow {
   id: string;
   user_id: string | null;
@@ -93,19 +84,18 @@ async function getRun(env: Env, id: string): Promise<RunRow> {
   return run;
 }
 
-/** Score, plus rank and "new best" when the run belongs to a player. */
-async function runResult(env: Env, run: RunRow, quiz: Quiz, userId: string | null): Promise<FinishedRun> {
+/** Score, plus rank and "new best" when the run was saved to a player (`saveRun`). */
+function runResult(run: RunRow, quiz: Quiz, saved: { rank: number | null; newBest: boolean } | null): FinishedRun {
   const answers = JSON.parse(run.answers ?? '[]');
   const check = checkRun(quiz, answers, run.duration_ms, Infinity);
   if (!check.ok) throw new HttpError(500, 'Stored run is invalid');
-  let rank: number | null = null;
-  let newBest = false;
-  if (userId !== null) {
-    const prev = await bestScore(env, userId, quiz.id, run.id);
-    newBest = prev === null || (run.score ?? 0) > prev;
-    rank = (await rankOf(env.DB, quiz.id, userId))?.rank ?? null;
-  }
-  return { ...check.score, durationMs: run.duration_ms ?? 0, saved: userId !== null, rank, newBest };
+  return {
+    ...check.score,
+    durationMs: run.duration_ms ?? 0,
+    saved: saved !== null,
+    rank: saved?.rank ?? null,
+    newBest: saved?.newBest ?? false,
+  };
 }
 
 // --- routes ------------------------------------------------------------------------
@@ -136,13 +126,8 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const user = await sessionUser(env, req, cookies);
     if (!user) return json(null, 200, cookies);
     if (!user.username) return json({ username: null, avatar: safeAvatar(user.image), bests: {}, requests: 0 } satisfies Me, 200, cookies);
-    // Only this player's own runs (blitz_user index): no leaderboard ranking on every page load.
-    const bestsQuery = env.DB.prepare(
-      `SELECT quiz, score, found, total, duration_ms, finished_at FROM (
-         SELECT *, ROW_NUMBER() OVER (PARTITION BY quiz ORDER BY score DESC, duration_ms ASC, finished_at ASC) AS n
-         FROM blitz WHERE user_id = ? AND finished_at IS NOT NULL
-       ) WHERE n = 1`
-    )
+    // One stored best per quiz (blitz_best): no leaderboard ranking on every page load.
+    const bestsQuery = env.DB.prepare('SELECT quiz, score, found, total, duration_ms, finished_at FROM blitz_best WHERE user_id = ?')
       .bind(user.id)
       .all<{ quiz: string; score: number; found: number; total: number; duration_ms: number; finished_at: number }>();
     const [{ results }, requests] = await Promise.all([bestsQuery, incomingCount(env.DB, user.id)]);
@@ -208,14 +193,15 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       if (!check.ok) throw new HttpError(422, `Run rejected: ${check.reason}`);
       const s = check.score;
       // The WHERE makes a double submit harmless.
-      const done = await env.DB.prepare(
+      const write = env.DB.prepare(
         `UPDATE blitz SET finished_at = ?, found = ?, duration_ms = ?, score = ?, answers = ?
          WHERE id = ? AND finished_at IS NULL RETURNING *`
-      )
-        .bind(now, s.found, check.durationMs, s.score, JSON.stringify(check.answers), run.id)
-        .first<RunRow>();
+      ).bind(now, s.found, check.durationMs, s.score, JSON.stringify(check.answers), run.id);
+      // A player's run (user_id is set at start) also updates their best, in the same batch.
+      const saved = run.user_id === null ? null : await saveRun<RunRow>(env.DB, quiz.id, run.user_id, run.id, s.score, write);
+      const done = saved ? saved.written[0] : await write.first<RunRow>();
       if (!done) throw new HttpError(409, 'This run is already finished');
-      return json(await runResult(env, done, quiz, done.user_id));
+      return json(runResult(done, quiz, saved));
     }
 
     // claim
@@ -223,11 +209,9 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (!user) throw new HttpError(401, 'Sign in to save this run');
     if (run.finished_at === null) throw new HttpError(409, 'This run is not finished');
     if (run.user_id !== null && run.user_id !== user.id) throw new HttpError(409, 'This run belongs to someone else');
-    if (run.user_id === null) {
-      if (Date.now() - run.finished_at > CLAIM_WINDOW_MS) throw new HttpError(410, 'This run is too old to save');
-      await env.DB.prepare('UPDATE blitz SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(user.id, run.id).run();
-    }
-    return json(await runResult(env, run, quiz, user.id));
+    if (run.user_id === null && Date.now() - run.finished_at > CLAIM_WINDOW_MS) throw new HttpError(410, 'This run is too old to save');
+    const write = run.user_id === null ? env.DB.prepare('UPDATE blitz SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(user.id, run.id) : null;
+    return json(runResult(run, quiz, await saveRun(env.DB, quiz.id, user.id, run.id, run.score ?? 0, write)));
   }
 
   if (path === '/api/leaderboard' && method === 'GET') {
@@ -237,7 +221,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const scope: Scope = url.searchParams.get('scope') === 'friends' ? 'friends' : 'global';
     const user = await currentUser(env, req);
     if (scope === 'friends' && !user) throw new HttpError(401, 'Sign in to see your friends');
-    return json(await board(env.DB, quiz, scope, user?.id ?? null));
+    return json(await board(env.DB, quiz, scope, user?.id ?? null, url.searchParams.get('cursor')));
   }
 
   if (path === '/api/daily') {

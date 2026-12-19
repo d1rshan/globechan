@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { QUIZ_BY_ID } from '../src/lib/blitz';
-import { RANK_SQL, board } from '../worker/blitz';
+import { board, rankStatement } from '../worker/blitz';
 import {
   FRIEND_CAP,
   REASK_MS,
@@ -173,6 +173,7 @@ describe('friends leaderboard', () => {
     expect(global.me).toMatchObject({ rank: 2, username: 'ana' });
     expect(global.me).not.toHaveProperty('globalRank');
 
-    expect(raw.prepare(RANK_SQL).get('europe', bo)).toMatchObject({ rank: 3, players: 4 });
+    expect(friends.next).toBeNull();
+    expect(await rankStatement(db, 'europe', bo).first()).toMatchObject({ rank: 3, players: 4 });
   });
 });

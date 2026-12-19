@@ -31,7 +31,10 @@ export type Scope = 'global' | 'friends';
 export interface Board {
   quiz: QuizId;
   scope: Scope;
-  /** Ranked within the scope: among friends, rank 1 is the best of you and your friends. */
+  /**
+   * Ranked within the scope: among friends, rank 1 is the best of you and your friends.
+   * Global: one page (50), in order; friends: the whole circle.
+   */
   entries: BoardEntry[];
   /**
    * The signed-in player's own best, even when it is below the top entries. `rank` is within
@@ -40,6 +43,8 @@ export interface Board {
   me: (BoardEntry & { globalRank?: number }) | null;
   /** Players with a run in this scope. */
   players: number;
+  /** Global only: pass as `cursor` for the next page; null on the last page (and always among friends). */
+  next: string | null;
 }
 
 export interface StartedRun {
