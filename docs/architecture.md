@@ -53,9 +53,9 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, quiz chips, tiles, people rows, empty states) |
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
-| `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts` | Better Auth setup; daily, ranking, friends and profile queries |
+| `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts` | Better Auth setup; daily, blitz bests and ranking, friends and profile queries |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `blitz`, `auth`, `daily-sync`, `friends`, `profile`; `helpers/d1.ts` runs Worker queries on node:sqlite |
+| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`; `helpers/d1.ts` runs Worker queries on node:sqlite |
 
 ## Build scripts
 
@@ -85,6 +85,7 @@ All outputs are committed, so `npm run build` never needs the network.
 | --------------------------------------------- | --------------------------------------- | ---------------------------------- |
 | `users`, `sessions`, `accounts`, `verifications` | Accounts and sign-in                 | [auth.md](auth.md)                 |
 | `blitz`                                       | Blitz runs                              | [leaderboard.md](leaderboard.md)   |
+| `blitz_best`                                  | Each player's best run per quiz         | [leaderboard.md](leaderboard.md)   |
 | `daily`                                       | Signed-in players' finished daily games | [daily.md](daily.md)               |
 | `friends`                                     | Friend requests and friendships         | [friends.md](friends.md)           |
 
