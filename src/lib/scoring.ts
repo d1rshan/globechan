@@ -25,6 +25,17 @@ export interface RoundResult {
   guessId?: string | null;
 }
 
+/** A finished day: kept in localStorage for guests, in the `daily` table for signed-in players. */
+export interface DayRecord {
+  /** The player's local date, YYYY-MM-DD. */
+  date: string;
+  number: number;
+  total: number;
+  rounds: RoundResult[];
+  /** ms since epoch (server time for signed-in players). */
+  finishedAt: number;
+}
+
 export function speedFactor(seconds: number): number {
   return Math.max(0, Math.min(1, 1 - seconds / SPEED_WINDOW_S));
 }

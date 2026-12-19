@@ -9,10 +9,14 @@
  *   POST /api/runs/:id/finish      { answers, durationMs } → score, rank
  *   POST /api/runs/:id/claim       a guest run, saved to the account just signed into
  *   GET  /api/leaderboard?quiz=europe&period=all|week
+ *   GET  /api/daily                the signed-in player's finished daily games
+ *   POST /api/daily                { date, rounds }  one finished daily game; the first save of a date wins
  */
-import type { Board, BoardEntry, FinishedRun, Me, Period } from '../src/lib/api-types';
+import type { Board, BoardEntry, DailyDays, FinishedRun, Me, Period } from '../src/lib/api-types';
 import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
+import { checkDay } from '../src/lib/daily-check';
 import { USERNAME_RE, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
+import { listDays, saveDay } from './daily';
 
 interface RateLimiter {
   limit(o: { key: string }): Promise<{ success: boolean }>;
@@ -118,7 +122,7 @@ async function board(env: Env, quiz: Quiz, period: Period, userId: string | null
     `WITH best AS (
        SELECT user_id, score, found, total, duration_ms, finished_at,
          ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY score DESC, duration_ms ASC, finished_at ASC) AS n
-       FROM runs
+       FROM blitz
        WHERE quiz = ?1 AND user_id IS NOT NULL AND finished_at IS NOT NULL AND finished_at >= ?2
      ), ranked AS (
        SELECT b.*, u.username, u.image,
@@ -143,7 +147,7 @@ async function board(env: Env, quiz: Quiz, period: Period, userId: string | null
 
 async function bestScore(env: Env, userId: string, quiz: string, excludeRun: string): Promise<number | null> {
   const r = await env.DB.prepare(
-    'SELECT MAX(score) AS best FROM runs WHERE user_id = ? AND quiz = ? AND finished_at IS NOT NULL AND id != ?'
+    'SELECT MAX(score) AS best FROM blitz WHERE user_id = ? AND quiz = ? AND finished_at IS NOT NULL AND id != ?'
   )
     .bind(userId, quiz, excludeRun)
     .first<{ best: number | null }>();
@@ -166,7 +170,7 @@ interface RunRow {
 }
 
 async function getRun(env: Env, id: string): Promise<RunRow> {
-  const run = await env.DB.prepare('SELECT * FROM runs WHERE id = ?').bind(id).first<RunRow>();
+  const run = await env.DB.prepare('SELECT * FROM blitz WHERE id = ?').bind(id).first<RunRow>();
   if (!run) throw new HttpError(404, 'Run not found');
   return run;
 }
@@ -214,11 +218,11 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const user = await sessionUser(env, req, cookies);
     if (!user) return json(null, 200, cookies);
     if (!user.username) return json({ username: null, avatar: safeAvatar(user.image), bests: {} } satisfies Me, 200, cookies);
-    // Only this player's own runs (runs_user index): no leaderboard ranking on every page load.
+    // Only this player's own runs (blitz_user index): no leaderboard ranking on every page load.
     const { results } = await env.DB.prepare(
       `SELECT quiz, score, found, total, duration_ms, finished_at FROM (
          SELECT *, ROW_NUMBER() OVER (PARTITION BY quiz ORDER BY score DESC, duration_ms ASC, finished_at ASC) AS n
-         FROM runs WHERE user_id = ? AND finished_at IS NOT NULL
+         FROM blitz WHERE user_id = ? AND finished_at IS NOT NULL
        ) WHERE n = 1`
     )
       .bind(user.id)
@@ -264,7 +268,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (!quiz) throw new HttpError(400, 'Unknown quiz');
     const user = await currentUser(env, req);
     const runId = randomToken(18);
-    await env.DB.prepare('INSERT INTO runs (id, user_id, quiz, started_at, total) VALUES (?, ?, ?, ?, ?)')
+    await env.DB.prepare('INSERT INTO blitz (id, user_id, quiz, started_at, total) VALUES (?, ?, ?, ?, ?)')
       .bind(runId, user?.id ?? null, quiz.id, Date.now(), quiz.countries.length)
       .run();
     return json({ runId }, 201);
@@ -286,7 +290,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       const s = check.score;
       // The WHERE makes a double submit harmless.
       const done = await env.DB.prepare(
-        `UPDATE runs SET finished_at = ?, found = ?, duration_ms = ?, score = ?, answers = ?
+        `UPDATE blitz SET finished_at = ?, found = ?, duration_ms = ?, score = ?, answers = ?
          WHERE id = ? AND finished_at IS NULL RETURNING *`
       )
         .bind(now, s.found, check.durationMs, s.score, JSON.stringify(check.answers), run.id)
@@ -302,7 +306,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (run.user_id !== null && run.user_id !== user.id) throw new HttpError(409, 'This run belongs to someone else');
     if (run.user_id === null) {
       if (Date.now() - run.finished_at > CLAIM_WINDOW_MS) throw new HttpError(410, 'This run is too old to save');
-      await env.DB.prepare('UPDATE runs SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(user.id, run.id).run();
+      await env.DB.prepare('UPDATE blitz SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(user.id, run.id).run();
     }
     return json(await runResult(env, run, quiz, user.id));
   }
@@ -314,6 +318,22 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const period: Period = url.searchParams.get('period') === 'week' ? 'week' : 'all';
     const user = await currentUser(env, req);
     return json(await board(env, quiz, period, user?.id ?? null));
+  }
+
+  if (path === '/api/daily') {
+    const user = await currentUser(env, req);
+    if (method === 'GET') {
+      if (!user) throw new HttpError(401, 'Sign in first');
+      return json({ days: await listDays(env.DB, user.id) } satisfies DailyDays);
+    }
+    if (method === 'POST') {
+      await limit(env.RUN_LIMITER, req, 'daily');
+      if (!user) throw new HttpError(401, 'Sign in to save your game');
+      // Light checks only: the daily game has no anti-cheat (docs/daily.md).
+      const check = checkDay(await body<unknown>(req));
+      if (!check.ok) throw new HttpError(422, `Game rejected: ${check.reason}`);
+      return json(await saveDay(env.DB, user.id, check.day, Date.now()));
+    }
   }
 
   throw new HttpError(404, 'Not found');
@@ -345,8 +365,8 @@ export default {
       env.DB.prepare('DELETE FROM verifications WHERE expires_at < ?').bind(iso(now)),
       // They have no runs yet (runs need a username); their sessions and accounts cascade.
       env.DB.prepare('DELETE FROM users WHERE username IS NULL AND created_at < ?').bind(iso(now - CLAIM_WINDOW_MS - DAY)),
-      env.DB.prepare('DELETE FROM runs WHERE finished_at IS NULL AND started_at < ?').bind(now - longest - DAY),
-      env.DB.prepare('DELETE FROM runs WHERE user_id IS NULL AND started_at < ?').bind(now - CLAIM_WINDOW_MS - DAY),
+      env.DB.prepare('DELETE FROM blitz WHERE finished_at IS NULL AND started_at < ?').bind(now - longest - DAY),
+      env.DB.prepare('DELETE FROM blitz WHERE user_id IS NULL AND started_at < ?').bind(now - CLAIM_WINDOW_MS - DAY),
     ]);
   },
 } satisfies ExportedHandler<Env>;

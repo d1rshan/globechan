@@ -1,8 +1,8 @@
 # Daily game
 
-Five rounds a day, the same for everyone. No account and no server: the puzzle is computed in the browser and the result is saved in localStorage.
+Five rounds a day, the same for everyone. The puzzle is computed in the browser. Guests' results are saved in localStorage; signed-in players' finished days are saved on the server, so any device shows today as done.
 
-**Files:** `src/lib/daily.ts` (which countries), `src/lib/scoring.ts` (points), `src/lib/storage.ts` (saves, stats), `src/lib/share.ts` (share text), `src/scripts/daily-game.ts` (controller), `src/components/DailyGame.astro`
+**Files:** `src/lib/daily.ts` (which countries), `src/lib/scoring.ts` (points, `DayRecord`), `src/lib/storage.ts` (saves, stats), `src/lib/daily-check.ts` (`checkDay`, server-side checks), `src/lib/share.ts` (share text), `src/scripts/daily-game.ts` (controller), `src/components/DailyGame.astro`, `worker/daily.ts` (`daily` table)
 
 ## Rounds
 
@@ -21,7 +21,7 @@ Five rounds a day, the same for everyone. No account and no server: the puzzle i
 - **Find it:** the camera pulls back to a whole-globe overview. Tap to place a pin (the country turns `selected`), then "Lock it in". The card never names the tapped country, so players can't hunt by tapping around. Tapping the sea says "That's open sea".
   - Distance is from the tap to the target's nearest border (`distanceToFeatureKm`, great-circle), 0 if inside. The result shows the target, the pick in red, and an arc between them.
 - **Clock:** starts after the camera finishes flying (`FLY_MS` = 1100 ms).
-- **Progress** is saved after each round (`inProgress`), so a reload resumes the day where it left off.
+- **Progress** is saved in localStorage after each round (`inProgress`), for everyone, so a reload resumes the day where it left off. It records the signed-in player it belongs to (`player`, absent for a guest), and only that player resumes or clears it, so on a shared browser nobody picks up someone else's game. If every round is played but the day isn't saved (a reload on the last result), the page finishes it on load.
 
 ## Scoring (`scoring.ts`)
 
@@ -44,7 +44,7 @@ Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. 
 ## Results
 
 - Title by share of max (≥85% "Geography genius!", ≥65%, ≥40%, else "Every explorer starts somewhere!"), the score counting up, a per-round breakdown, and the globe coloured by each round's square.
-- **Stats** (`computeStats`): played, current streak, best streak, best score. A streak is consecutive calendar days with a finished puzzle, ending today **or yesterday**, so it isn't shown as broken before today's game.
+- **Stats** (`computeStats`, from the localStorage or the server days): played, current streak, best streak, best score. A streak is consecutive calendar days with a finished puzzle, ending today **or yesterday**, so it isn't shown as broken before today's game.
 - **Share** (`shareText`): copied to the clipboard, spoiler-free:
   ```
   globechan #5 🌍 5,230/7,500
@@ -58,7 +58,23 @@ Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. 
 
 ## Storage (`globechan:v1`)
 
-`{ version: 1, days: { [YYYY-MM-DD]: DayRecord }, inProgress?: { date, rounds } }`. A `DayRecord` is `{ date, number, total, rounds: RoundResult[], finishedAt }`. Unreadable data starts fresh; blocked storage still lets the game run, it just doesn't remember.
+`{ version: 1, days: { [YYYY-MM-DD]: DayRecord }, inProgress?: { date, rounds, player? } }`. A `DayRecord` is `{ date, number, total, rounds: RoundResult[], finishedAt }`. Unreadable data starts fresh; blocked storage still lets the game run, it just doesn't remember. Signed-in players use only `inProgress` from it.
+
+## Signed in (`daily` table)
+
+- **Load:** the first card stays on "Loading…" until `account.ready`, then (signed in) `GET /api/daily`. Today there means the results card; otherwise the intro. If the fetch fails, a quiet line says so and they can still play.
+- **Finish:** the results show at once and the day is sent with `POST /api/daily`; it is never written to localStorage `days`. The rounds stay in `inProgress` until the server has the day, so a reload retries; a failed save also offers "Try again".
+- **First save wins:** if today was already saved from another device, the server returns that game and the card shows it ("that score counts").
+- **Signing in or out without a reload** (picking a username, the header menu) reloads that player's days, unless a round is being played.
+
+| Route             | Body                | Returns       | Notes                                          |
+| ----------------- | ------------------- | ------------- | ---------------------------------------------- |
+| `GET /api/daily`  | –                   | `{ days }`    | Every finished day, oldest first. 401 signed out |
+| `POST /api/daily` | `{ date, rounds }`  | `DayRecord`   | 401 signed out, 422 rejected. `RUN_LIMITER` 30/min per IP. Returns the stored day |
+
+`checkDay` (422 otherwise): `date` is a real YYYY-MM-DD from puzzle #1 to tomorrow in UTC (the furthest-ahead time zone); `rounds` has one entry per round with that date's mode and country; `points`, `base`, `speedBonus` are integers in range and add up; `seconds`, `distanceKm` ≥ 0; `attempt` 0–3. Only known fields are kept. The server computes `number` and `total`, and `finishedAt` is server time.
+
+`daily` (migrations/0003): `user_id`, `date`, `number`, `total`, `rounds` (JSON), `finished_at`. Primary key `(user_id, date)`; `INSERT … ON CONFLICT DO NOTHING`. Cascades on user delete.
 
 ## Decisions
 
@@ -66,6 +82,9 @@ Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. 
 - **Exact names only, unknown names are free:** see [countries.md](countries.md).
 - **No country name on a find tap:** it would turn the round into tap-and-read.
 - **Speed bonus scaled by accuracy:** a fast wrong answer earns no bonus.
+- **Only finished days go to the server,** not each round: one row a day is enough, and most people finish on the device they started on.
+- **Guest history is never uploaded on sign-in:** localStorage can be edited, so it isn't trusted. A signed-in player's stats start from their first game played signed in.
+- **No anti-cheat:** the server only checks the record is well formed. Answers are checked in the browser, so a determined player could always cheat; there's no daily leaderboard to protect.
 
 ## Never change
 

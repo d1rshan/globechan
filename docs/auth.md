@@ -1,6 +1,6 @@
 # Accounts and sign-in
 
-Google sign-in only, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist only so blitz runs can go on the leaderboard.
+Google sign-in only, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard and daily games follow the player across devices.
 
 **Files:** `worker/auth.ts` (Better Auth setup, sessions), `worker/index.ts` (`/api/me`, `/api/username`, `AUTH_ROUTES`, CSRF, rate limits), `src/scripts/account.ts` (header button, dialog, picker), `migrations/0002_google_auth.sql`, `tests/auth.test.ts`
 
@@ -9,7 +9,7 @@ Google sign-in only, through Better Auth on D1, plus a compulsory, permanent use
 1. The header account button (signed out, or no username yet) opens the sign-in dialog: "Continue with Google".
 2. `POST /api/auth/sign-in/social` (`disableRedirect`) returns Google's URL. `globechan-before-auth` fires, then the page leaves for Google (`prompt: select_account`), which comes back to the same page.
 3. A first sign-in creates a `users` row with `username` NULL. `/api/me` returns `username: null`, and the dialog reopens on the username picker.
-4. `POST /api/username` sets it. Until then `currentUser` is null: no saved runs, no leaderboard.
+4. `POST /api/username` sets it. Until then `currentUser` is null: no saved runs or daily games, no leaderboard.
 5. Back from Google with `?error=`: account.ts strips it and reopens the dialog with "Couldn't sign in with Google. Try again?" (quietly, with no message, for `access_denied`).
 
 Signed in, the button opens a small menu with just the player and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.

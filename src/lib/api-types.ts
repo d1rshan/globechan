@@ -1,5 +1,6 @@
 /** Shapes of the API's JSON responses, shared by the Worker and the browser. */
 import type { QuizId, RunScore } from './blitz';
+import type { DayRecord } from './scoring';
 
 export interface Me {
   /** Null right after the first Google sign-in, until a username is picked. */
@@ -44,6 +45,11 @@ export interface FinishedRun extends RunScore {
   rank: number | null;
   /** True when this run beat the player's previous best for this quiz. */
   newBest: boolean;
+}
+
+/** GET /api/daily: the signed-in player's finished daily games, oldest first. */
+export interface DailyDays {
+  days: DayRecord[];
 }
 
 export interface ApiError {

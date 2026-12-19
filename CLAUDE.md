@@ -8,7 +8,7 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
 ## Features
 
-- **Daily game:** five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. No backend, saved in the browser. → [docs/daily.md](docs/daily.md)
+- **Daily game:** five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
 - **Blitz:** name every country of the world or a region against the clock. Names go in by themselves as you type. Guests can play and claim the run later. → [docs/blitz.md](docs/blitz.md)
 - **Leaderboard:** each player's best blitz run per quiz, all time or this week. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
 - **Accounts:** Google sign-in through Better Auth, with a compulsory, permanent username. → [docs/auth.md](docs/auth.md)

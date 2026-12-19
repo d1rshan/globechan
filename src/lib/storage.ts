@@ -1,15 +1,7 @@
 import { addDays } from './daily';
-import type { RoundResult } from './scoring';
+import type { DayRecord, RoundResult } from './scoring';
 
 const KEY = 'globechan:v1';
-
-export interface DayRecord {
-  date: string;
-  number: number;
-  total: number;
-  rounds: RoundResult[];
-  finishedAt: number;
-}
 
 export interface Stats {
   played: number;
@@ -22,8 +14,12 @@ export interface Stats {
 export interface SaveData {
   version: 1;
   days: Record<string, DayRecord>;
-  /** A game in progress for today, so a reload resumes it instead of restarting. */
-  inProgress?: { date: string; rounds: RoundResult[] };
+  /**
+   * A game in progress for today, so a reload resumes it instead of restarting. `player` is
+   * the signed-in username it belongs to (absent = a guest's), so on a shared browser nobody
+   * resumes, or gets credited with, someone else's game.
+   */
+  inProgress?: { date: string; rounds: RoundResult[]; player?: string };
 }
 
 export interface KeyValueStore {
@@ -63,9 +59,10 @@ export function save(data: SaveData, s: KeyValueStore | null = store()): void {
 /**
  * Streak = consecutive calendar days with a finished puzzle, ending today or
  * yesterday (so it is not shown as broken before today's puzzle is played).
+ * `days` is a guest's localStorage history or a signed-in player's from the server.
  */
-export function computeStats(data: SaveData, today: string): Stats {
-  const dates = Object.keys(data.days).sort();
+export function computeStats(days: Record<string, DayRecord>, today: string): Stats {
+  const dates = Object.keys(days).sort();
   const set = new Set(dates);
   let maxStreak = 0;
   let run = 0;
@@ -81,8 +78,21 @@ export function computeStats(data: SaveData, today: string): Stats {
     currentStreak++;
     cursor = addDays(cursor, -1);
   }
-  const best = dates.reduce((m, d) => Math.max(m, data.days[d].total), 0);
+  const best = dates.reduce((m, d) => Math.max(m, days[d].total), 0);
   return { played: dates.length, currentStreak, maxStreak, best, lastPlayed: dates.at(-1) ?? null };
+}
+
+/** Days keyed by date, the shape computeStats and the game use. */
+export function byDate(list: DayRecord[]): Record<string, DayRecord> {
+  return Object.fromEntries(list.map((d) => [d.date, d]));
+}
+
+/** Drops today's in-progress game once it's finished somewhere else (the server, for signed-in players). */
+export function clearProgress(date: string, player: string, s: KeyValueStore | null = store()): void {
+  const data = load(s);
+  if (data.inProgress?.date !== date || data.inProgress.player !== player) return;
+  delete data.inProgress;
+  save(data, s);
 }
 
 export function recordDay(data: SaveData, rec: DayRecord): SaveData {

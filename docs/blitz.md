@@ -17,7 +17,7 @@ Name every country you can, in the world or one region, against the clock. Anyon
 | `oceania`       | Oceania       | 14        | 2:00  |
 
 - Countries are the daily pool (see [countries.md](countries.md)), split by `regionOf`. Each quiz has a fixed camera `view`; World uses a whole-globe overview.
-- The menu shows each quiz as its region silhouette (`regionIcon`), with the best score: the account's best when signed in, else the local best. The quiz comes from `?quiz=`, else the last one played, else World.
+- The menu shows each quiz as its region silhouette (`regionIcon`), with the best score: the account's best when signed in, else (once `/api/me` says guest) the local best. The quiz comes from `?quiz=`, else the last one played, else World.
 
 ## A run
 
@@ -62,7 +62,7 @@ The score only goes up during a run, so stopping early never costs points.
 
 ## Local bests (`globechan:blitz`)
 
-`{ bests: { [quizId]: { score, found } }, last: quizId }`. Guests see these on the menu and get "New personal best!".
+`{ bests: { [quizId]: { score, found } }, last: quizId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone.
 
 ## Decisions
 
