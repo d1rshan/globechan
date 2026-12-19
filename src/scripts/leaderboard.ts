@@ -79,6 +79,8 @@ function row(e: BoardEntry, me: boolean, cls = ''): string {
 async function load(): Promise<void> {
   const id = ++seq;
   loadingMore = false;
+  // The old board stays up while the new one loads; its "Show more" must not page the new selection.
+  document.getElementById('lb-more')?.replaceChildren();
   const q = getQuiz(quiz)!;
   history.replaceState(null, '', `?quiz=${quiz}${scope === 'friends' ? '&scope=friends' : ''}`);
   document
@@ -200,20 +202,22 @@ function renderMore(failed: boolean): void {
 /** Appends the next 50 to the list. Your own row after the gap goes once the list reaches you. */
 async function loadMore(): Promise<void> {
   const board = last;
-  if (!board?.next) return;
+  // Only page the board on screen, and only while it's still the selected one.
+  if (!board?.next || board.quiz !== quiz || board.scope !== scope) return;
   const id = seq;
+  const stale = () => id !== seq || last !== board;
   loadingMore = true;
   renderMore(false);
   let page: Board;
   try {
-    page = await api.leaderboard(quiz, scope, board.next);
+    page = await api.leaderboard(board.quiz, board.scope, board.next);
   } catch {
-    if (id !== seq) return;
+    if (stale()) return;
     loadingMore = false;
     renderMore(true);
     return;
   }
-  if (id !== seq) return;
+  if (stale()) return;
   loadingMore = false;
   last = { ...board, next: page.next, players: page.players, entries: [...board.entries, ...page.entries] };
   const list = document.querySelector<HTMLElement>('#board .lb-list');
