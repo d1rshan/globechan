@@ -56,7 +56,7 @@ The score only goes up during a run, so stopping early never costs points.
 ## Submitting and guests
 
 - **Finish:** if anything was found, the browser waits up to 4 s for the run id, then `POST /api/runs/:id/finish`. The server re-scores it (see [leaderboard.md](leaderboard.md)). No run id (offline at start) means it can't be saved.
-- **Signed in:** saved straight away; the card shows the rank and "New best!" (confetti for a new best in the top 3).
+- **Signed in:** saved straight away and kept forever (each run shows on the player's [profile](profiles.md)); the card shows the rank and "New best!" (confetti for a new best in the top 3).
 - **Guest:** the card offers "Save score" (claim). Signing in leaves for Google, so on `globechan-before-auth` the run is stashed in sessionStorage `globechan:claim` as `{ id, quiz, at }`. When the blitz page loads again, `resumeClaim` takes it (if under 1 h old), waits for `account.ready`, and calls `POST /api/runs/:id/claim`. A new player picks a username first; the claim follows on the `globechan-account` event.
 - Signing in from the header during or after a run also claims it.
 

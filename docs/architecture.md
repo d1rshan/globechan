@@ -4,8 +4,9 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 ## Request flow
 
-- **Static:** everything outside `/api/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*"]`). The Worker code never runs for it.
-- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [daily.md](daily.md) (daily) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
+- **Static:** everything outside `/api/*` and `/u/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*", "/u/*"]`). The Worker code never runs for it.
+- **Profiles:** `/u/<username>` runs the Worker, which serves the one static page `dist/u/index.html` ([profiles.md](profiles.md)). `npm run dev` does the same with a Vite middleware in `astro.config.mjs`.
+- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
 - **Shared code:** `src/lib/blitz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
 ## Pages
@@ -15,11 +16,13 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `index.astro`            | Home = the full-screen daily game                            |
 | `blitz.astro`            | Blitz, full-screen                                           |
 | `leaderboard.astro`      | Leaderboard (`src/scripts/leaderboard.ts`)                   |
+| `u.astro`                | Profile, served for every `/u/<username>` (`src/scripts/profile.ts`) |
+| `friends.astro`          | Friends (`src/scripts/friends.ts`)                           |
 | `how-to-play.astro`      | Rules                                                        |
 | `about.astro`            | About, credits, author                                       |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages), the tabs are dropped and phones keep the full wordmark.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by both game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS.
 - `components/DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. BlitzGame also has the race-light countdown and the blitz CSS.
 
@@ -33,21 +36,26 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/ui.ts`              | Card helpers: render, shake, confetti, countUp, copyText…                |
 | `src/scripts/globe-boot.ts`      | Starts the globe, measures insets, phone keyboard, card fold             |
 | `src/scripts/globe-controls.ts`  | Globe tools: settings popover, sound, zoom/reset                         |
-| `src/scripts/account.ts`         | Header account button, sign-in dialog, username picker (every page)      |
+| `src/scripts/account.ts`         | Header account button and menu, sign-in dialog, username picker (every page) |
 | `src/scripts/leaderboard.ts`     | Leaderboard page                                                         |
+| `src/scripts/profile.ts`, `charts.ts` | Profile page and its SVG charts ([profiles.md](profiles.md))        |
+| `src/scripts/friends.ts`, `friend-ui.ts` | Friends page; the friend button shared with profiles ([friends.md](friends.md)) |
 | `src/lib/globe*.ts`              | The globe ([globe.md](globe.md))                                         |
 | `src/lib/countries.ts`           | Country data, answer checking ([countries.md](countries.md))             |
-| `src/lib/daily.ts`, `scoring.ts`, `storage.ts`, `share.ts`, `daily-check.ts` | Daily game ([daily.md](daily.md)) |
+| `src/lib/daily.ts`, `scoring.ts`, `storage.ts`, `stats.ts`, `share.ts`, `daily-check.ts` | Daily game ([daily.md](daily.md)) |
+| `src/lib/profile.ts`             | Profile stats, chart data, spoiler window (browser and Worker)           |
 | `src/lib/blitz.ts`               | Blitz quizzes, scoring, validation, auto-enter (browser and Worker)      |
 | `src/lib/api.ts`, `api-types.ts` | API client and response types                                            |
 | `src/lib/settings.ts`            | Globe settings (`globechan:settings`)                                    |
 | `src/lib/sound.ts`               | Synthesized sound effects, mute                                          |
 | `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
-| `src/styles/global.css`          | Design tokens, header, buttons, reading pages                            |
-| `worker/index.ts`, `worker/auth.ts`, `worker/daily.ts` | The Worker API, Better Auth setup, daily queries (own `tsconfig`) |
+| `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, quiz chips, tiles, people rows, empty states) |
+| `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
+| `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
+| `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts` | Better Auth setup; daily, ranking, friends and profile queries |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `blitz`, `auth`, `daily-sync`                            |
+| `tests/`                         | Vitest: `game`, `blitz`, `auth`, `daily-sync`, `friends`, `profile`; `helpers/d1.ts` runs Worker queries on node:sqlite |
 
 ## Build scripts
 
@@ -78,6 +86,7 @@ All outputs are committed, so `npm run build` never needs the network.
 | `users`, `sessions`, `accounts`, `verifications` | Accounts and sign-in                 | [auth.md](auth.md)                 |
 | `blitz`                                       | Blitz runs                              | [leaderboard.md](leaderboard.md)   |
 | `daily`                                       | Signed-in players' finished daily games | [daily.md](daily.md)               |
+| `friends`                                     | Friend requests and friendships         | [friends.md](friends.md)           |
 
 ## Decisions
 

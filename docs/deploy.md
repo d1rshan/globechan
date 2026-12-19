@@ -12,6 +12,8 @@ Node 22+ (`.nvmrc`).
 2. `npm run db:migrate:local` once.
 3. `npm run dev:api` (Worker + local D1 on :8787) and `npm run dev` (Astro on :4321, proxies `/api` to :8787).
 
+`npm run dev` serves `/u/<name>` with the profile page through a small Vite middleware (`astro.config.mjs`), as the Worker does.
+
 Or `npm run preview`: builds, then serves everything through the Worker on :4321. Same origin as dev, so Google sign-in works in both. Don't run both at once.
 
 Before calling work done: `npm test`, `npm run check`, `npm run build`.
@@ -20,7 +22,7 @@ Before calling work done: `npm test`, `npm run check`, `npm run build`.
 
 | Binding / var      | What                                                                 |
 | ------------------ | -------------------------------------------------------------------- |
-| `ASSETS`           | `dist/`, with `run_worker_first: ["/api/*"]`                          |
+| `ASSETS`           | `dist/`, with `run_worker_first: ["/api/*", "/u/*"]`                  |
 | `DB`               | D1 database `globechan`. Scripts use the binding name                 |
 | `AUTH_LIMITER`     | 10 requests / 60 s per IP                                             |
 | `RUN_LIMITER`      | 30 requests / 60 s per IP                                             |

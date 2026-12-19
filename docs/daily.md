@@ -2,7 +2,7 @@
 
 Five rounds a day, the same for everyone. The puzzle is computed in the browser. Guests' results are saved in localStorage; signed-in players' finished days are saved on the server, so any device shows today as done.
 
-**Files:** `src/lib/daily.ts` (which countries), `src/lib/scoring.ts` (points, `DayRecord`), `src/lib/storage.ts` (saves, stats), `src/lib/daily-check.ts` (`checkDay`, server-side checks), `src/lib/share.ts` (share text), `src/scripts/daily-game.ts` (controller), `src/components/DailyGame.astro`, `worker/daily.ts` (`daily` table)
+**Files:** `src/lib/daily.ts` (which countries), `src/lib/scoring.ts` (points, `DayRecord`, `roundGrade`), `src/lib/storage.ts` (saves), `src/lib/stats.ts` (`computeStats`), `src/lib/daily-check.ts` (`checkDay`, server-side checks), `src/lib/share.ts` (share text), `src/scripts/daily-game.ts` (controller), `src/components/DailyGame.astro`, `worker/daily.ts` (`daily` table)
 
 ## Rounds
 
@@ -33,7 +33,7 @@ Up to 1,500 a round, 7,500 a day.
 | Find base   | 1,000 inside, else `round(1000 × e^(−km/1500))`                                |
 | Speed bonus | `round(500 × max(0, 1 − s/30) × base/1000)`: falls to 0 over 30 s, scaled by accuracy |
 
-Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. Find 🟩 base ≥ 900, 🟨 ≥ 400, 🟥 below.
+Share squares (`roundGrade`, `roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. Find 🟩 base ≥ 900, 🟨 ≥ 400, 🟥 below. The same grades colour the result pips and profile rounds.
 
 ## Puzzle selection (`daily.ts`)
 
@@ -66,6 +66,7 @@ Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. 
 - **Finish:** the results show at once and the day is sent with `POST /api/daily`; it is never written to localStorage `days`. The rounds stay in `inProgress` until the server has the day, so a reload retries; a failed save also offers "Try again".
 - **First save wins:** if today was already saved from another device, the server returns that game and the card shows it ("that score counts").
 - **Signing in or out without a reload** (picking a username, the header menu) reloads that player's days, unless a round is being played.
+- **Profiles** show these days publicly (tiles, score chart, each day's rounds), with live puzzles' countries held back: see [profiles.md](profiles.md).
 
 | Route             | Body                | Returns       | Notes                                          |
 | ----------------- | ------------------- | ------------- | ---------------------------------------------- |
@@ -84,7 +85,7 @@ Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. 
 - **Speed bonus scaled by accuracy:** a fast wrong answer earns no bonus.
 - **Only finished days go to the server,** not each round: one row a day is enough, and most people finish on the device they started on.
 - **Guest history is never uploaded on sign-in:** localStorage can be edited, so it isn't trusted. A signed-in player's stats start from their first game played signed in.
-- **No anti-cheat:** the server only checks the record is well formed. Answers are checked in the browser, so a determined player could always cheat; there's no daily leaderboard to protect.
+- **No anti-cheat, no daily leaderboard:** daily results are personal stats (shown on profiles), never ranked against other players. The server only checks the record is well formed; answers are checked in the browser, so a determined player could always cheat, and there's no board to protect.
 
 ## Never change
 

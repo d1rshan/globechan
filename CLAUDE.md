@@ -10,7 +10,9 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
 - **Daily game:** five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
 - **Blitz:** name every country of the world or a region against the clock. Names go in by themselves as you type. Guests can play and claim the run later. → [docs/blitz.md](docs/blitz.md)
-- **Leaderboard:** each player's best blitz run per quiz, all time or this week. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
+- **Leaderboard:** each player's best blitz run per quiz, of all time, globally or among friends. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
+- **Profiles:** a public page per player, `/u/<username>`: daily stats with a score chart, blitz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
+- **Friends:** mutual friends with requests, found by username; a friends leaderboard. → [docs/friends.md](docs/friends.md)
 - **Accounts:** Google sign-in through Better Auth, with a compulsory, permanent username. → [docs/auth.md](docs/auth.md)
 - **Answer checking:** exact match against curated names, no fuzzy matching. → [docs/countries.md](docs/countries.md)
 - **Globe:** hand-written three.js, one land mesh built in a worker and cached. → [docs/globe.md](docs/globe.md)

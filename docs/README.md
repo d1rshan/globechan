@@ -7,7 +7,9 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [architecture.md](architecture.md)   | How the pieces fit: pages, Worker, code map, build scripts             |
 | [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, streaks, sync      |
 | [blitz.md](blitz.md)                 | Blitz: quizzes, auto-enter, scoring, guest runs and claiming           |
-| [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` table, rankings, cleanup   |
+| [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` table, rankings (global, friends), cleanup |
+| [profiles.md](profiles.md)           | Public profiles `/u/<name>`: daily and blitz stats, charts, spoilers   |
+| [friends.md](friends.md)             | Friend requests, the `friends` table, friends page and button          |
 | [auth.md](auth.md)                   | Google sign-in, usernames, sessions, CSRF, auth tables, account UI     |
 | [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
 | [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |

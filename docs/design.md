@@ -28,7 +28,9 @@ Globe state colours are in [globe.md](globe.md). Each blitz region has its own c
 - **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (round pips / blitz clock, score).
 - **The whole globe always fits** above the card when zoomed out. Phones can fold the card to its status bar with the handle.
 - **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once.
-- **Header:** logo, Daily / Blitz / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right.
+- **Header:** logo, Daily / Blitz / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right. Profile and Friends live in the account menu, not the tabs.
+- **Card pages** (leaderboard, profile, friends) share the pieces in global.css: `.page`, `.page-head`, `.box` cards, `.seg` toggles, quiz chips, `.tiles`, `.people` rows, `.empty` states, `.btn.small`.
+- **Charts** are hand-written SVG (`src/scripts/charts.ts`): bars and dots in the share-square and region colours, details in a card under the chart, taps snap to the nearest mark.
 - **Phones have no zoom buttons:** pinch to zoom; reset and sound are in the settings popover.
 - **Inputs ≥ 16 px** (stops iOS zooming). **Tap targets ≥ 40 px.**
 - **No page zoom or long-press selection** on the game.

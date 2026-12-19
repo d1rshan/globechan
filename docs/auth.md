@@ -1,6 +1,6 @@
 # Accounts and sign-in
 
-Google sign-in only, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard and daily games follow the player across devices.
+Google sign-in only, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
 
 **Files:** `worker/auth.ts` (Better Auth setup, sessions), `worker/index.ts` (`/api/me`, `/api/username`, `AUTH_ROUTES`, CSRF, rate limits), `src/scripts/account.ts` (header button, dialog, picker), `migrations/0002_google_auth.sql`, `tests/auth.test.ts`
 
@@ -12,13 +12,13 @@ Google sign-in only, through Better Auth on D1, plus a compulsory, permanent use
 4. `POST /api/username` sets it. Until then `currentUser` is null: no saved runs or daily games, no leaderboard.
 5. Back from Google with `?error=`: account.ts strips it and reopens the dialog with "Couldn't sign in with Google. Try again?" (quietly, with no message, for `access_denied`).
 
-Signed in, the button opens a small menu with just the player and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.
+Signed in, the button opens a small menu: the player, "Your profile" (`/u/<username>`), "Friends" (with a count of waiting requests, and a small dot on the button; see [friends.md](friends.md)) and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.
 
 ## API
 
 | Route                          | Notes                                                                              |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
-| `GET /api/me`                  | `null` signed out; `{ username, avatar, bests }` (username null until picked). Passes on session-refresh cookies |
+| `GET /api/me`                  | `null` signed out; `{ username, avatar, bests, requests }` (username null until picked; `requests` = waiting friend requests). Passes on session-refresh cookies |
 | `POST /api/username`           | `{ username }`. 401 not signed in, 400 bad name, 409 taken or already set          |
 | `POST /api/auth/sign-in/social`| Better Auth                                                                        |
 | `GET /api/auth/callback/google`| Better Auth. Google's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`  |
@@ -58,7 +58,7 @@ All child rows cascade on user delete. `tests/auth.test.ts` checks the migration
 
 ## Public data
 
-Only the username and the Google picture (`users.image`, shown as the avatar, with the initial as fallback). Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Google name and email are stored but never sent to the browser.
+The username, the Google picture (`users.image`, shown as the avatar, with the initial as fallback), and the public profile built from them: when the account was made, finished daily games and blitz runs ([profiles.md](profiles.md)). Friends are never public. Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Google name and email are stored but never sent to the browser.
 
 ## Account UI copy
 
