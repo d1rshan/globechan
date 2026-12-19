@@ -1,0 +1,66 @@
+# Design
+
+Soft pastel, clean, slightly 3D: chunky white cards and buttons with a thicker bottom edge. Friendly but **not girly**: no pink, no hearts.
+
+**Files:** `src/styles/global.css` (tokens, header, buttons, reading pages), `src/components/GameShell.astro` (shared game CSS), `src/lib/icons.ts`, `src/lib/sound.ts`
+
+## Colours
+
+| Token                | Value                                       |
+| -------------------- | ------------------------------------------- |
+| Background           | off-white `#f7f5ef`                         |
+| Ink                  | `#34405a`                                   |
+| Primary              | teal `#3fbfae`                              |
+| Secondary            | periwinkle `#7f93ff`                        |
+| Highlighted country  | tangerine `#ff9a3d`                         |
+| Land                 | soft mint / sage / lavender / sand pastels  |
+
+Globe state colours are in [globe.md](globe.md). Each blitz region has its own colour pair (`REGION_COLORS` in icons.ts).
+
+## Type and copy
+
+- **Fonts:** Fredoka (headings), Nunito (body), self-hosted via `@fontsource-variable`.
+- **Copy:** short and friendly. No filler hints, no explanations in dialogs.
+
+## Layout (mobile first: most players are on phones)
+
+- **Same elements on every screen size;** desktop is just roomier. The breakpoint is 900 px.
+- **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (round pips / blitz clock, score).
+- **The whole globe always fits** above the card when zoomed out. Phones can fold the card to its status bar with the handle.
+- **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once.
+- **Header:** logo, Daily / Blitz / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right.
+- **Phones have no zoom buttons:** pinch to zoom; reset and sound are in the settings popover.
+- **Inputs ≥ 16 px** (stops iOS zooming). **Tap targets ≥ 40 px.**
+- **No page zoom or long-press selection** on the game.
+
+## Icons
+
+Line icons and region silhouettes are SVG strings from `src/lib/icons.ts`. **Use these, not emoji.** Emoji only where they are the content (the share text's squares).
+
+Region silhouettes (`regionIcon`) are drawn from the real map by `scripts/build-icons.mjs` into `src/data/region-icons.json`. World is the land on one face of the globe (orthographic, clipped to a disc), with the sea drawn behind it by `regionIcon`.
+
+## Sound (`sound.ts`)
+
+All synthesized with Web Audio; there are no audio files. Mute is saved in `globechan:muted` and toggled from the globe tools.
+
+| Effect           | When                                                 |
+| ---------------- | ---------------------------------------------------- |
+| `tap`            | Any button press in the card                         |
+| `swoosh`         | A round or menu flies in                             |
+| `pin`            | Tap on the globe in a find round                     |
+| `hm`             | Unknown name / repeat guess                          |
+| `wrong`          | Wrong guess                                          |
+| `correct`, `close`, `miss` | Round results                              |
+| `ding(combo)`    | Blitz answer; climbs a scale with the combo          |
+| `nope`           | Blitz: already named or not in the quiz              |
+| `count`, `go`    | Blitz countdown: three beeps on one note, then a higher, longer Go |
+| `tick`           | Blitz last 10 s                                      |
+| `fanfare`        | Results                                              |
+
+## Social image
+
+`public/og.png` and `public/apple-touch-icon.png` come from `scripts/og/og.svg` (`npm run build:og`).
+
+## Never change
+
+- The mute key `globechan:muted`.

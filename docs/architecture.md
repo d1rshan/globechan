@@ -1,0 +1,81 @@
+# Architecture
+
+An Astro + TypeScript static site with a hand-written three.js globe, served by one Cloudflare Worker that also runs a small JSON API on D1 (SQLite). The daily game needs no backend. Only blitz runs, accounts and the leaderboard use the API.
+
+## Request flow
+
+- **Static:** everything outside `/api/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*"]`). The Worker code never runs for it.
+- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
+- **Shared code:** `src/lib/blitz.ts`, `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
+
+## Pages
+
+| Page                     | What it is                                                   |
+| ------------------------ | ------------------------------------------------------------ |
+| `index.astro`            | Home = the full-screen daily game                            |
+| `blitz.astro`            | Blitz, full-screen                                           |
+| `leaderboard.astro`      | Leaderboard (`src/scripts/leaderboard.ts`)                   |
+| `how-to-play.astro`      | Rules                                                        |
+| `about.astro`            | About, credits, author                                       |
+| `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
+
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages), the tabs are dropped and phones keep the full wordmark.
+- `components/GameShell.astro`: the shell shared by both game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS.
+- `components/DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. BlitzGame also has the race-light countdown and the blitz CSS.
+
+## Code map
+
+| Path                             | Role                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `src/scripts/daily-game.ts`      | Daily controller: rounds, scoring, saving, cards                         |
+| `src/scripts/blitz-game.ts`      | Blitz controller                                                         |
+| `src/scripts/first-cards.ts`     | HTML of each mode's first card, rendered at build time, redrawn by controllers |
+| `src/scripts/ui.ts`              | Card helpers: render, shake, confetti, countUp, copyText…                |
+| `src/scripts/globe-boot.ts`      | Starts the globe, measures insets, phone keyboard, card fold             |
+| `src/scripts/globe-controls.ts`  | Globe tools: settings popover, sound, zoom/reset                         |
+| `src/scripts/account.ts`         | Header account button, sign-in dialog, username picker (every page)      |
+| `src/scripts/leaderboard.ts`     | Leaderboard page                                                         |
+| `src/lib/globe*.ts`              | The globe ([globe.md](globe.md))                                         |
+| `src/lib/countries.ts`           | Country data, answer checking ([countries.md](countries.md))             |
+| `src/lib/daily.ts`, `scoring.ts`, `storage.ts`, `share.ts` | Daily game ([daily.md](daily.md))              |
+| `src/lib/blitz.ts`               | Blitz quizzes, scoring, validation, auto-enter (browser and Worker)      |
+| `src/lib/api.ts`, `api-types.ts` | API client and response types                                            |
+| `src/lib/settings.ts`            | Globe settings (`globechan:settings`)                                    |
+| `src/lib/sound.ts`               | Synthesized sound effects, mute                                          |
+| `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
+| `src/lib/geo.ts`                 | Distances, camera framing                                                |
+| `src/styles/global.css`          | Design tokens, header, buttons, reading pages                            |
+| `worker/index.ts`, `worker/auth.ts` | The Worker API and Better Auth setup (own `tsconfig`)                 |
+| `migrations/`                    | D1 schema migrations                                                     |
+| `tests/`                         | Vitest: `game`, `blitz`, `auth`                                          |
+
+## Build scripts
+
+| Command               | Script                    | Output                                                              |
+| --------------------- | ------------------------- | ------------------------------------------------------------------- |
+| `npm run build:data`  | `scripts/build-data.mjs`  | `src/data/countries.json`, `public/data/countries.topo.json` (see [countries.md](countries.md)) |
+| `npm run build:icons` | `scripts/build-icons.mjs` | `src/data/region-icons.json`: blitz region silhouettes              |
+| `npm run build:og`    | `scripts/build-og.mjs`    | `public/og.png`, `public/apple-touch-icon.png` from `scripts/og/og.svg` |
+
+All outputs are committed, so `npm run build` never needs the network.
+
+## Browser storage
+
+| Key                    | Where           | Holds                                               | Owner                  |
+| ---------------------- | --------------- | --------------------------------------------------- | ---------------------- |
+| `globechan:v1`         | localStorage    | Daily games, in-progress game                        | [daily.md](daily.md)   |
+| `globechan:blitz`      | localStorage    | Local blitz bests, last quiz                         | [blitz.md](blitz.md)   |
+| `globechan:settings`   | localStorage    | Globe settings                                       | [globe.md](globe.md)   |
+| `globechan:muted`      | localStorage    | Sound mute                                           | [design.md](design.md) |
+| `globechan:claim`      | sessionStorage  | A guest run waiting to be claimed after sign-in      | [blitz.md](blitz.md)   |
+| `globechan:auth-return`| sessionStorage  | Set before the Google redirect                       | [auth.md](auth.md)     |
+| `globechan-globe`      | Cache Storage   | Built land mesh                                      | [globe.md](globe.md)   |
+
+## Decisions
+
+- **Worker with static assets, not Pages:** one deploy serves the site and the API from the same origin.
+- **Static first:** the daily game works with no server at all, and is saved in the browser.
+
+## Never change
+
+- **The localStorage key names** above. Renaming them wipes players' streaks, bests and settings.

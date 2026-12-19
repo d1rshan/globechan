@@ -1,0 +1,42 @@
+# globechan docs
+
+The spec for every part of globechan. Each doc says what the feature does, how it is built, and which decisions are locked in. If the code and a doc disagree, one of them is a bug.
+
+| Doc                                  | Covers                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| [architecture.md](architecture.md)   | How the pieces fit: pages, Worker, code map, build scripts             |
+| [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, results, streaks    |
+| [blitz.md](blitz.md)                 | Blitz: quizzes, auto-enter, scoring, guest runs and claiming           |
+| [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `runs` table, rankings, cleanup    |
+| [auth.md](auth.md)                   | Google sign-in, usernames, sessions, CSRF, auth tables, account UI     |
+| [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
+| [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |
+| [design.md](design.md)               | Look and feel: colours, fonts, copy, mobile layout, icons, sound       |
+| [deploy.md](deploy.md)               | Local dev, secrets, Cloudflare and Google setup, CI, deploys           |
+
+## Writing these docs
+
+- **Concise.** Tables and bullets, not prose. Aim for under ~150 lines a doc.
+- **Current behaviour only.** No history, no plans.
+- **Name files and functions**, so readers can jump to the code. Don't paste code.
+- **Each fact lives in one place.** Link to the doc that owns it.
+- **Update the doc in the same change** that changes the behaviour, refactors included.
+- **"Never change"** means "would break live data": changing one needs a migration plan the author agrees to (see CLAUDE.md).
+
+Template (every section optional):
+
+```md
+# Feature
+One or two lines: what it is.
+
+**Files:** …
+
+## How it works
+Rules, numbers, flows.
+
+## Decisions
+- X, because Y.
+
+## Never change
+- X: what it would break.
+```
