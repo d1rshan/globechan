@@ -1,9 +1,9 @@
 /**
  * Profile charts, as hand-written SVG strings (no chart library). Drawn at the container's
  * real pixel width so text stays crisp, and redrawn on resize. The data shaping is in
- * src/lib/profile.ts; tapping is handled by the caller with `nearestIndex`.
+ * src/lib/profile.ts; tapping is handled by the caller with `nearestDay` / `nearestRun`.
  */
-import { DAY_MAX, scoreBucket, shortDate, type ChartSlot, type RunPoint } from '../lib/profile';
+import { DAY_MAX, niceRange, scoreBucket, shortDate, type ChartSlot, type RunPoint } from '../lib/profile';
 import { fmt } from './ui';
 
 export const CHART_H = 190;
@@ -15,16 +15,19 @@ const k = (n: number) => (n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : String(n));
 const plotW = (w: number) => Math.max(10, w - PAD.left - PAD.right);
 const plotH = CHART_H - PAD.top - PAD.bottom;
 
-function frame(w: number, max: number, ticks: number[], inner: string, label: string): string {
-  const y = (v: number) => PAD.top + plotH - (v / max) * plotH;
+/** Gridlines with labelled values, on a y scale from `min` to `max`. */
+function frame(w: number, min: number, max: number, ticks: number[], inner: string, label: string): string {
+  const y = yScale(min, max);
   const grid = ticks
     .map(
-      (t) => `<line x1="${PAD.left}" x2="${w - PAD.right}" y1="${y(t)}" y2="${y(t)}" class="grid${t === 0 ? ' base' : ''}"/>
+      (t) => `<line x1="${PAD.left}" x2="${w - PAD.right}" y1="${y(t)}" y2="${y(t)}" class="grid${t === min ? ' base' : ''}"/>
         <text x="${PAD.left - 8}" y="${y(t) + 4}" text-anchor="end" class="tick">${k(t)}</text>`
     )
     .join('');
   return `<svg class="chart" viewBox="0 0 ${w} ${CHART_H}" width="${w}" height="${CHART_H}" role="img" aria-label="${label}">${grid}${inner}</svg>`;
 }
+
+const yScale = (min: number, max: number) => (v: number) => PAD.top + plotH - ((v - min) / (max - min)) * plotH;
 
 function xLabels(w: number, first: string, last: string): string {
   const yPos = CHART_H - 6;
@@ -40,7 +43,7 @@ export function dailyChart(slots: ChartSlot[], w: number, selected: number | nul
   const n = slots.length;
   const step = plotW(w) / n;
   const bw = Math.max(1.5, Math.min(16, step * 0.72));
-  const y = (v: number) => PAD.top + plotH - (v / DAY_MAX) * plotH;
+  const y = yScale(0, DAY_MAX);
   let bars = '';
   slots.forEach((s, i) => {
     if (s.total === null) return;
@@ -63,6 +66,7 @@ export function dailyChart(slots: ChartSlot[], w: number, selected: number | nul
   const avg = path ? `<path d="${path}" class="avg" stroke="${AVG_STROKE}"/>` : '';
   return frame(
     w,
+    0,
     DAY_MAX,
     [0, 2500, 5000, 7500],
     bars + avg + xLabels(w, shortDate(slots[0].date, thisYear), shortDate(slots[n - 1].date, thisYear)),
@@ -81,56 +85,59 @@ export function nearestDay(slots: ChartSlot[], w: number, px: number): number | 
   return null;
 }
 
-function niceMax(v: number): number {
-  if (v <= 0) return 100;
-  const mag = 10 ** Math.floor(Math.log10(v));
-  return [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= v)!;
-}
+const INSET = 12;
 
+/** Runs are spread by order (run 1…N), not time, so a burst of runs in one evening doesn't bunch up. */
 function runGeometry(points: RunPoint[], w: number) {
-  const max = niceMax(Math.max(...points.map((p) => p.score)) * 1.08);
-  const t0 = points[0].at;
-  const t1 = points[points.length - 1].at;
-  const inset = 10;
-  const x = (t: number) => (t1 === t0 ? PAD.left + plotW(w) / 2 : PAD.left + inset + ((t - t0) / (t1 - t0)) * (plotW(w) - inset * 2));
-  const y = (v: number) => PAD.top + plotH - (v / max) * plotH;
-  return { max, x, y };
+  const n = points.length;
+  const range = niceRange(points.flatMap((p) => [p.score, p.pb]));
+  const x = (i: number) => (n === 1 ? PAD.left + plotW(w) / 2 : PAD.left + INSET + (i / (n - 1)) * (plotW(w) - INSET * 2));
+  return { ...range, x, y: yScale(range.min, range.max) };
 }
 
-const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
-
-/** A dot per run over time, and the personal best as a step line. */
-export function runChart(points: RunPoint[], w: number, selected: number | null, color: string, thisYear: number): string {
-  const { max, x, y } = runGeometry(points, w);
-  let step = '';
-  points.forEach((p, i) => {
-    step += i === 0 ? `M${x(p.at).toFixed(1)},${y(p.pb).toFixed(1)}` : `H${x(p.at).toFixed(1)}V${y(p.pb).toFixed(1)}`;
-  });
-  step += `H${w - PAD.right}`;
+/**
+ * Each run's score as a line with a soft fill under it, the best so far as a dashed line
+ * behind, and dots: filled for a new personal best, small rings for the rest (left out
+ * when runs are packed too tight to tap one apart; taps snap to the nearest run anyway).
+ * `first` is the number of the first run shown (older runs may be cut off).
+ */
+export function runChart(points: RunPoint[], w: number, selected: number | null, color: string, first = 1): string {
+  const { min, max, ticks, x, y } = runGeometry(points, w);
+  const n = points.length;
+  const xy = (p: RunPoint, i: number) => `${x(i).toFixed(1)},${y(p.score).toFixed(1)}`;
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${xy(p, i)}`).join('');
+  const base = y(min).toFixed(1);
+  const area = n > 1 ? `<path d="${line}L${x(n - 1).toFixed(1)},${base}L${x(0).toFixed(1)},${base}Z" fill="${color}" class="area"/>` : '';
+  const pb = n > 1 ? points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pb).toFixed(1)}`).join('') : '';
+  const roomy = n < 2 || plotW(w) / (n - 1) >= 9;
+  const guide =
+    selected === null ? '' : `<line x1="${x(selected)}" x2="${x(selected)}" y1="${PAD.top}" y2="${base}" class="guide" stroke="${color}"/>`;
   const dots = points
     .map((p, i) => {
       const on = i === selected;
-      return `<circle cx="${x(p.at).toFixed(1)}" cy="${y(p.score).toFixed(1)}" r="${on ? 7 : p.isPb ? 5.5 : 4.5}"
+      if (!on && !p.isPb && !roomy) return '';
+      const r = on ? 7 : p.isPb ? 5 : 3.5;
+      return `<circle cx="${x(i).toFixed(1)}" cy="${y(p.score).toFixed(1)}" r="${r}"
         class="dot${p.isPb ? ' pb' : ''}${on ? ' on' : ''}" fill="${p.isPb || on ? color : '#fff'}" stroke="${color}"/>`;
     })
     .join('');
-  const first = shortDate(dayOf(points[0].at), thisYear);
-  const last = shortDate(dayOf(points[points.length - 1].at), thisYear);
+  const last = first + n - 1;
   return frame(
     w,
+    min,
     max,
-    [0, max / 2, max],
-    `<path d="${step}" class="pb-line" stroke="${color}"/>${dots}${xLabels(w, first, last)}`,
-    `${points.length} runs from ${first} to ${last}; best ${fmt(points[points.length - 1].pb)}`
+    ticks,
+    `${area}${pb ? `<path d="${pb}" class="pb-line" stroke="${color}"/>` : ''}<path d="${line}" class="score-line" stroke="${color}"/>${guide}${dots}${xLabels(w, `Run ${first}`, `Run ${last}`)}`,
+    `${n} runs, scores from ${fmt(Math.min(...points.map((p) => p.score)))} to ${fmt(Math.max(...points.map((p) => p.score)))}`
   );
 }
 
-/** The run nearest a tap at `px` (by time, which is what the x axis shows). */
+/** The run nearest a tap at `px`. */
 export function nearestRun(points: RunPoint[], w: number, px: number): number {
   const { x } = runGeometry(points, w);
   let best = 0;
-  points.forEach((p, i) => {
-    if (Math.abs(x(p.at) - px) < Math.abs(x(points[best].at) - px)) best = i;
+  points.forEach((_, i) => {
+    if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
   });
   return best;
 }

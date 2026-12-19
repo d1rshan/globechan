@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Player" noindex description="A globechan player's daily stats and blitz bests.">
+<Base title="Player" noindex tabs={false} description="A globechan player's daily stats and blitz bests.">
   <main class="page profile">
     <div id="profile">
       <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i><i></i></div></section>
@@ -136,6 +136,11 @@ import Base from '../layouts/Base.astro';
     border-radius: 2px;
     background: var(--c);
   }
+  .lg-line.dashed {
+    margin-left: 8px;
+    background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 8px);
+    opacity: 0.6;
+  }
   .chart-link {
     display: inline-flex;
     align-items: center;
@@ -182,14 +187,28 @@ import Base from '../layouts/Base.astro';
     fill: #eef1f8;
   }
   .chart .avg,
-  .chart .pb-line {
+  .chart .pb-line,
+  .chart .score-line {
     fill: none;
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .chart .score-line {
+    stroke-width: 2.75;
+  }
   .chart .pb-line {
-    opacity: 0.55;
+    stroke-width: 1.75;
+    stroke-dasharray: 4 5;
+    opacity: 0.45;
+  }
+  .chart .area {
+    opacity: 0.12;
+  }
+  .chart .guide {
+    stroke-width: 1.5;
+    stroke-dasharray: 2 4;
+    opacity: 0.5;
   }
   .chart .dot {
     stroke-width: 2.5;

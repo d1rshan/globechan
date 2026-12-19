@@ -40,7 +40,7 @@ Signed-in players with a username only (401 otherwise). Writes follow the usual 
 ## UI
 
 - **Account menu** (signed in): Your profile, Friends, Sign out. A small dot on the account button and a count on Friends while requests are waiting.
-- **`/friends/`**: search box (results with Add / Requested / Accept / Friends), Requests (Accept / Decline), Friends (each links to their profile; Remove behind a "⋯" menu), Sent (Cancel). Signed out: a sign-in prompt.
+- **`/friends/`** (no header tabs, `tabs={false}`): search box (results with Add / Requested / Accept / Friends), Requests (Accept / Decline), Friends (each links to their profile; Remove behind a "⋯" menu), Sent (Cancel). Signed out: a sign-in prompt.
 - **Friend button** (`friendButtons`): Add friend → Requested (tap to cancel); Accept + Decline; Friends (menu with Remove). Used on profiles and the friends page.
 
 ## Decisions

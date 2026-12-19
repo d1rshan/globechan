@@ -303,7 +303,7 @@ function drawBlitz(): void {
       <div><b>${fmt(b.runCount)}</b><span>Run${b.runCount === 1 ? '' : 's'}</span></div>
     </div>
     <div class="chart-head">
-      <span class="legend"><i class="lg-line" style="--c:${color}"></i>Personal best</span>
+      <span class="legend"><i class="lg-line" style="--c:${color}"></i>Score<i class="lg-line dashed" style="--c:${color}"></i>Best so far</span>
       <a class="chart-link" href="/leaderboard/?quiz=${b.quiz}">${icon('trophy', 16)} Leaderboard</a>
     </div>
     <div class="chart-wrap" id="run-chart" tabindex="0" aria-describedby="run-detail"></div>
@@ -313,10 +313,13 @@ function drawBlitz(): void {
   showRun(runSel);
 }
 
+/** The number of the first run on the chart: only the latest PROFILE_RUNS are sent. */
+const firstRun = () => (prof.blitz.find((b) => b.quiz === quiz)?.runCount ?? points.length) - points.length + 1;
+
 function drawRuns(): void {
   const wrap = document.getElementById('run-chart');
   if (!wrap || !quiz) return;
-  wrap.innerHTML = runChart(points, wrap.clientWidth, runSel, REGION_COLORS[quiz].fg, thisYear);
+  wrap.innerHTML = runChart(points, wrap.clientWidth, runSel, REGION_COLORS[quiz].fg, firstRun());
 }
 
 function showRun(i: number | null): void {
@@ -330,7 +333,7 @@ function showRun(i: number | null): void {
   const r = points[i];
   const when = shortDate(new Date(r.at).toISOString().slice(0, 10), thisYear);
   el.innerHTML = `<div class="sheet">
-    ${stepper('run', i > 0, i < points.length - 1, `${fmt(r.score)}${r.isPb ? ' <span class="pb-badge">New best</span>' : ''}`, when)}
+    ${stepper('run', i > 0, i < points.length - 1, `${fmt(r.score)}${r.isPb ? ' <span class="pb-badge">New best</span>' : ''}`, `Run ${firstRun() + i} · ${when}`)}
     <div class="run-facts">
       <span>${icon('flag', 18)}<b>${r.found}/${r.total}</b> found</span>
       <span>${icon('clock', 18)}<b>${formatClock(r.durationMs)}</b></span>

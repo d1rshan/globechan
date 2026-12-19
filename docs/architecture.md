@@ -22,7 +22,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `about.astro`            | About, credits, author                                       |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends), no canonical URL and a robots `noindex`.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by both game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS.
 - `components/DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. BlitzGame also has the race-light countdown and the blitz CSS.
 

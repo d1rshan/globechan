@@ -129,6 +129,25 @@ export function runSeries(runs: ProfileRun[], startPb: number | null = null): Ru
     });
 }
 
+/**
+ * A y-axis that fits the data with some room above and below, on round numbers, so
+ * improvement shows instead of a line squashed at the top of a 0-based axis.
+ * Never below 0. `ticks` are 3 or 4 evenly spaced labelled values, min and max included.
+ */
+export function niceRange(values: number[]): { min: number; max: number; ticks: number[] } {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const pad = Math.max((hi - lo) * 0.15, hi * 0.05, 10);
+  const span = hi - lo + pad * 2;
+  const mag = 10 ** Math.floor(Math.log10(span / 3));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => span / m <= 3)!;
+  const min = Math.max(0, Math.floor((lo - pad) / step) * step);
+  const max = Math.ceil((hi + pad) / step) * step;
+  const ticks: number[] = [];
+  for (let t = min; t <= max + step / 2; t += step) ticks.push(Math.round(t * 100) / 100);
+  return { min, max, ticks };
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "Dec 2026". */

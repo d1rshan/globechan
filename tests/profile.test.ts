@@ -6,6 +6,7 @@ import {
   dailySkill,
   dailyTiles,
   monthYear,
+  niceRange,
   puzzleMayBeLive,
   runSeries,
   scoreBucket,
@@ -107,6 +108,21 @@ describe('chart data', () => {
       [500, 600, false],
       [700, 700, true],
     ]);
+  });
+
+  it('fits the y-axis to the scores, on round numbers', () => {
+    const r = niceRange([4200, 5100, 4800]);
+    expect(r.min).toBeLessThanOrEqual(4200 - 100);
+    expect(r.max).toBeGreaterThanOrEqual(5100 + 100);
+    expect(r.min).toBeGreaterThan(0);
+    expect(r.ticks[0]).toBe(r.min);
+    expect(r.ticks.at(-1)).toBe(r.max);
+    expect(r.ticks.length).toBeGreaterThanOrEqual(2);
+    expect(r.ticks.length).toBeLessThanOrEqual(5);
+    expect(niceRange([300, 20000]).min).toBe(0);
+    const one = niceRange([1000]);
+    expect(one.min).toBeLessThan(1000);
+    expect(one.max).toBeGreaterThan(1000);
   });
 
   it('formats dates', () => {

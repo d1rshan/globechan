@@ -21,13 +21,15 @@ Every player has a public page, `/u/<username>`, the same for everyone: daily st
 
 ## Sections
 
+The header has no Daily / Blitz / Leaderboard tabs here (`tabs={false}`), just the logo and account button.
+
 1. **Header:** avatar (initial fallback), username, "Playing since Mon YYYY", the friend button for signed-in visitors ([friends.md](friends.md)), Share (`navigator.share`, else copy the link).
 2. **Daily** (the `daily` table: signed-in games only):
    - Tiles: played, streak, best streak, best, average (`dailyTiles`).
    - Chart: a bar per day coloured like the share squares (`scoreBucket`: ≥ 65% green, ≥ 40% yellow), gaps for missed days, the 7-day average line (`chartSlots`). 30 days / 90 days / All (from the first game, at least 30 days).
    - Tapping a bar (snaps to the nearest game) opens that day below: score, squares, each round with country, tries or km off, seconds and points. Arrows (and ← →) step through games.
    - Skill line (`dailySkill`, server side): first-try rate on name rounds, median km off on find rounds, mean seconds per round.
-3. **Blitz** (finished runs): quiz chips, played first; unplayed ones are faded links to that quiz. Tiles: best score, found, time, global rank, runs. Chart: a dot per run over time and the personal best as a step line (`runSeries`, starting from `pbBefore`); tapping shows the run's score, found and time.
+3. **Blitz** (finished runs): quiz chips, played first; unplayed ones are faded links to that quiz. Tiles: best score, found, time, global rank, runs. Chart: each run's score as a line (x = run 1…N, not time, so bursts of runs don't bunch up) with a soft fill in the region colour, the best so far as a dashed line (`runSeries`, starting from `pbBefore`), filled dots on new bests. The y-axis fits the scores with some room (`niceRange`) rather than starting at 0, so improvement shows. Tapping (snaps to the nearest run) shows the run's number, date, score, found and time.
 4. **Empty states:** your own profile invites you to play; visitors see "Hasn't played yet". Unknown name: a friendly not-found card.
 
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
