@@ -5,9 +5,9 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | Doc                                  | Covers                                                                  |
 | ------------------------------------ | ----------------------------------------------------------------------- |
 | [architecture.md](architecture.md)   | How the pieces fit: pages, Worker, code map, build scripts             |
-| [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, results, streaks    |
+| [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, streaks, sync      |
 | [blitz.md](blitz.md)                 | Blitz: quizzes, auto-enter, scoring, guest runs and claiming           |
-| [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `runs` table, rankings, cleanup    |
+| [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` table, rankings, cleanup   |
 | [auth.md](auth.md)                   | Google sign-in, usernames, sessions, CSRF, auth tables, account UI     |
 | [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
 | [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |

@@ -1,12 +1,12 @@
 # Architecture
 
-An Astro + TypeScript static site with a hand-written three.js globe, served by one Cloudflare Worker that also runs a small JSON API on D1 (SQLite). The daily game needs no backend. Only blitz runs, accounts and the leaderboard use the API.
+An Astro + TypeScript static site with a hand-written three.js globe, served by one Cloudflare Worker that also runs a small JSON API on D1 (SQLite). The daily game works without a backend; the API holds blitz runs, accounts, the leaderboard and signed-in players' daily games.
 
 ## Request flow
 
 - **Static:** everything outside `/api/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*"]`). The Worker code never runs for it.
-- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
-- **Shared code:** `src/lib/blitz.ts`, `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
+- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [daily.md](daily.md) (daily) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
+- **Shared code:** `src/lib/blitz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
 ## Pages
 
@@ -37,7 +37,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/leaderboard.ts`     | Leaderboard page                                                         |
 | `src/lib/globe*.ts`              | The globe ([globe.md](globe.md))                                         |
 | `src/lib/countries.ts`           | Country data, answer checking ([countries.md](countries.md))             |
-| `src/lib/daily.ts`, `scoring.ts`, `storage.ts`, `share.ts` | Daily game ([daily.md](daily.md))              |
+| `src/lib/daily.ts`, `scoring.ts`, `storage.ts`, `share.ts`, `daily-check.ts` | Daily game ([daily.md](daily.md)) |
 | `src/lib/blitz.ts`               | Blitz quizzes, scoring, validation, auto-enter (browser and Worker)      |
 | `src/lib/api.ts`, `api-types.ts` | API client and response types                                            |
 | `src/lib/settings.ts`            | Globe settings (`globechan:settings`)                                    |
@@ -45,9 +45,9 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
 | `src/styles/global.css`          | Design tokens, header, buttons, reading pages                            |
-| `worker/index.ts`, `worker/auth.ts` | The Worker API and Better Auth setup (own `tsconfig`)                 |
+| `worker/index.ts`, `worker/auth.ts`, `worker/daily.ts` | The Worker API, Better Auth setup, daily queries (own `tsconfig`) |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `blitz`, `auth`                                          |
+| `tests/`                         | Vitest: `game`, `blitz`, `auth`, `daily-sync`                            |
 
 ## Build scripts
 
@@ -63,18 +63,26 @@ All outputs are committed, so `npm run build` never needs the network.
 
 | Key                    | Where           | Holds                                               | Owner                  |
 | ---------------------- | --------------- | --------------------------------------------------- | ---------------------- |
-| `globechan:v1`         | localStorage    | Daily games, in-progress game                        | [daily.md](daily.md)   |
-| `globechan:blitz`      | localStorage    | Local blitz bests, last quiz                         | [blitz.md](blitz.md)   |
+| `globechan:v1`         | localStorage    | Guests' daily games; in-progress game (everyone)     | [daily.md](daily.md)   |
+| `globechan:blitz`      | localStorage    | Guests' blitz bests; last quiz (everyone)            | [blitz.md](blitz.md)   |
 | `globechan:settings`   | localStorage    | Globe settings                                       | [globe.md](globe.md)   |
 | `globechan:muted`      | localStorage    | Sound mute                                           | [design.md](design.md) |
 | `globechan:claim`      | sessionStorage  | A guest run waiting to be claimed after sign-in      | [blitz.md](blitz.md)   |
 | `globechan:auth-return`| sessionStorage  | Set before the Google redirect                       | [auth.md](auth.md)     |
 | `globechan-globe`      | Cache Storage   | Built land mesh                                      | [globe.md](globe.md)   |
 
+## D1 tables
+
+| Table                                         | Holds                                   | Owner                              |
+| --------------------------------------------- | --------------------------------------- | ---------------------------------- |
+| `users`, `sessions`, `accounts`, `verifications` | Accounts and sign-in                 | [auth.md](auth.md)                 |
+| `blitz`                                       | Blitz runs                              | [leaderboard.md](leaderboard.md)   |
+| `daily`                                       | Signed-in players' finished daily games | [daily.md](daily.md)               |
+
 ## Decisions
 
 - **Worker with static assets, not Pages:** one deploy serves the site and the API from the same origin.
-- **Static first:** the daily game works with no server at all, and is saved in the browser.
+- **Static first:** the daily game works with no server at all; guests' games are saved in the browser.
 
 ## Never change
 

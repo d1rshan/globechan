@@ -39,7 +39,7 @@ get on the leaderboard.
 - A soft pastel globe you can spin, zoom and tap. It's smooth on phones too.
 - Tiny countries are easy to tap, even without zooming in.
 - Soft sound effects, made in the browser.
-- No trackers. Your daily streak lives in your browser; an account is only for the blitz leaderboard.
+- No trackers. Play without an account and your daily streak lives in your browser; sign in to keep it across devices and put blitz runs on the leaderboard.
 
 ## 🛠️ Run it locally
 

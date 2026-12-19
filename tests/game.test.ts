@@ -193,9 +193,9 @@ describe('streaks', () => {
   it('counts consecutive days ending today or yesterday', () => {
     let data: SaveData = { version: 1, days: {} };
     for (const d of ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-05', '2027-01-06']) data = recordDay(data, day(d));
-    expect(computeStats(data, '2027-01-06')).toMatchObject({ played: 5, currentStreak: 2, maxStreak: 3 });
-    expect(computeStats(data, '2027-01-07').currentStreak).toBe(2); // not broken until today ends
-    expect(computeStats(data, '2027-01-08').currentStreak).toBe(0);
+    expect(computeStats(data.days, '2027-01-06')).toMatchObject({ played: 5, currentStreak: 2, maxStreak: 3 });
+    expect(computeStats(data.days, '2027-01-07').currentStreak).toBe(2); // not broken until today ends
+    expect(computeStats(data.days, '2027-01-08').currentStreak).toBe(0);
   });
   it('clears in-progress state when the day is recorded', () => {
     const data: SaveData = { version: 1, days: {}, inProgress: { date: '2027-01-01', rounds: [] } };

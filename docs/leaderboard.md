@@ -15,7 +15,7 @@ The server side of blitz: runs are started and finished on the Worker, which re-
 
 `FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, period, entries (top 50), me (your best, even below 50), players }`. Run ids are 18 random bytes, base64url; they're secret and never shown.
 
-## `runs` table (migrations/0002)
+## `blitz` table (migrations/0002, renamed from `runs` in 0003)
 
 | Column        | Meaning                                                    |
 | ------------- | ---------------------------------------------------------- |
@@ -28,7 +28,7 @@ The server side of blitz: runs are started and finished on the Worker, which re-
 | `found`, `duration_ms`, `score` | Set on finish, computed by the server    |
 | `answers`     | JSON of the validated `[{ id, t }]`                        |
 
-Indexes: `runs_board (quiz, finished_at)` for finished player runs, `runs_user (user_id, quiz)`, `runs_started (started_at)`.
+Indexes: `blitz_board (quiz, finished_at)` for finished player runs, `blitz_user (user_id, quiz)`, `blitz_started (started_at)`.
 
 ## Finishing a run (anti-cheat, within reason)
 
@@ -52,7 +52,7 @@ One query (`board()`), with window functions:
 - `ranked`: joins `users` (must have a username), `RANK()` by score desc then duration asc, so ties share a rank, plus `COUNT(*) OVER ()` as `players`.
 - Returns rows with rank ≤ 50 **or** the current player's row, so their own rank comes in the same query.
 
-`/api/me` gets personal bests from the player's own runs only (`runs_user`), with no ranking, to keep page loads cheap.
+`/api/me` gets personal bests from the player's own runs only (`blitz_user`), with no ranking, to keep page loads cheap.
 
 ## Leaderboard page
 
@@ -71,7 +71,7 @@ Daily at 04:17 UTC (`wrangler.jsonc`), `scheduled()` deletes in one batch:
 
 - **Runs start on the server:** the server knows how long a run really took, so a client can't stretch time.
 - **The server computes the score** from timestamped answers using the same code as the browser.
-- **Best run per player**, not every run: one row each on the board.
+- **Every finished run is kept**, so the weekly board can find each player's best of the week; the board shows only each player's best.
 - **Anti-cheat is "within reason":** it stops scripts and impossible runs, not a determined human.
 
 ## Never change

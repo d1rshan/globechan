@@ -1,7 +1,7 @@
 ---
 /**
- * The daily game: the shared game shell plus the five-round status bar. All game state
- * lives in the browser (src/scripts/daily-game.ts).
+ * The daily game: the shared game shell plus the five-round status bar. The controller is
+ * src/scripts/daily-game.ts.
  */
 import GameShell from './GameShell.astro';
 import { icon } from '../lib/icons';
@@ -36,6 +36,22 @@ import { dailyIntroHtml } from '../scripts/first-cards';
 </GameShell>
 
 <style is:global>
+  /* Signed-in sync trouble: a quiet line, never in the way of the game. */
+  .sync-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 0.84rem;
+    text-align: center;
+  }
+  .sync-note:empty {
+    display: none;
+  }
+  .sync-note svg {
+    flex: none;
+  }
   /* Intro: the three things to know, side by side. */
   .steps {
     list-style: none;

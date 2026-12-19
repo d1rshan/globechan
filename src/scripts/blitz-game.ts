@@ -68,12 +68,14 @@ let runId: string | null = null;
 let pending: { timer: number; text: string } | null = null;
 let swallow: { typed: string; id: string; tail: string; until: number } | null = null;
 let lastTick = -1;
+/** Until /api/me answers we don't know whose bests to show, so the menu shows none. */
+let accountKnown = false;
 
 const render = (html: string) => renderCard(panel, html);
 const confetti = (n?: number) => burstConfetti($('panel'), n);
 const now = () => performance.now() - t0;
 
-// --- local bests (guests see theirs too) ---------------------------------------------
+// --- local bests (guests only: on a shared browser they could be someone else's) ------
 
 interface LocalBest {
   score: number;
@@ -139,6 +141,12 @@ export function start(): void {
   });
   // The page already shows the menu (BlitzGame.astro): redraw it in place, no entrance.
   showMenu(false);
+  // A guest's local bests appear once we know they're a guest (a player's come with the
+  // globechan-account event above).
+  void account.ready.then(() => {
+    accountKnown = true;
+    if (phase === 'menu' && !account.me) showMenu(false);
+  });
   const stashed = takeClaim();
   if (stashed) void resumeClaim(stashed);
 }
@@ -219,7 +227,7 @@ function flyToQuiz(q: Quiz, ms: number): void {
 }
 
 function bestLine(q: Quiz): string {
-  const best = account.me?.bests[q.id]?.score ?? localBests()[q.id]?.score;
+  const best = account.me ? account.me.bests[q.id]?.score : accountKnown ? localBests()[q.id]?.score : undefined;
   return best ? `${icon('star', 12)}${fmt(best)}` : '';
 }
 
@@ -612,7 +620,7 @@ function finish(reason: EndReason): void {
     g.setIdle(true);
   }, 300);
 
-  const isLocalBest = saveLocalBest(quiz.id, { score: s.score, found: s.found });
+  const isLocalBest = !account.me && saveLocalBest(quiz.id, { score: s.score, found: s.found });
   const f = s.found / s.total;
   const title =
     reason === 'clear'
@@ -645,7 +653,7 @@ function finish(reason: EndReason): void {
       ${s.clear ? `<span>Clear <b>+${fmt(s.clear)}</b></span>` : ''}
     </div>
     <div class="sr-save" id="sr-save" aria-live="polite">${
-      isLocalBest && !account.me && s.found ? `<p class="sr-saved">${icon('star', 18)} <b>New personal best!</b></p>` : ''
+      isLocalBest && s.found ? `<p class="sr-saved">${icon('star', 18)} <b>New personal best!</b></p>` : ''
     }</div>
     ${
       missed.length

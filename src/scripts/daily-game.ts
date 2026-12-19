@@ -1,6 +1,11 @@
 /**
- * Daily game controller: runs the five rounds, scores them, saves progress and the
- * streak in localStorage, and renders the HUD and answer card.
+ * Daily game controller: runs the five rounds, scores them, saves progress, and renders
+ * the HUD and answer card.
+ *
+ * Finished days come from localStorage for guests and from the server for signed-in
+ * players (so another device shows today as done). The game in progress stays in
+ * localStorage for everyone; for a signed-in player it is kept until the server has the
+ * finished day, so a reload retries the save.
  */
 import { getPuzzle, localDateKey, type Puzzle, type Round } from '../lib/daily';
 import { checkAnswer, getCountry, type CountryMeta } from '../lib/countries';
@@ -13,9 +18,12 @@ import {
   scoreFind,
   scoreName,
   speedFactor,
+  type DayRecord,
   type RoundResult,
 } from '../lib/scoring';
-import { computeStats, load, recordDay, save, type DayRecord, type SaveData } from '../lib/storage';
+import { byDate, clearProgress, computeStats, load, recordDay, save, type SaveData } from '../lib/storage';
+import { api, ApiError } from '../lib/api';
+import { account } from './account';
 import { formatKm, shareText } from '../lib/share';
 import { cameraAltitudeFor, distanceToFeatureKm } from '../lib/geo';
 import type { CountryHit, GameGlobe, HighlightState } from '../lib/globe';
@@ -42,6 +50,15 @@ let timer: number | undefined;
 let meterAnim: Animation | null = null;
 let panel: HTMLElement;
 let shownScore = 0;
+/** Finished days: the guest's localStorage history, or the signed-in player's from the server. */
+let days: Record<string, DayRecord> = {};
+/** Whose days were loaded (null = guest), so a sign-in or sign-out can reload them. */
+let loadedFor: string | null | undefined;
+/** Set when a signed-in player's past games couldn't be loaded. */
+let loadError = false;
+let phase: 'loading' | 'intro' | 'play' | 'final' = 'loading';
+/** Drops a load that a newer one replaced. */
+let loadId = 0;
 
 export function start(): void {
   panel = $('panel-body');
@@ -57,13 +74,55 @@ export function start(): void {
 
   globeReady = bootGlobe({ puzzle }).then((g) => (globe = g));
 
-  const done = data.days[today];
+  // Signing in (picking a username) or out without a reload: show that player's days.
+  // Mid-round it waits; finishGame saves to whoever is signed in by then.
+  window.addEventListener('globechan-account', () => {
+    if (loadedFor !== undefined && phase !== 'play' && (account.me?.username ?? null) !== loadedFor) void loadDays();
+  });
+  // The first card stays on "Loading…" until we know whose days to show.
+  void loadDays();
+}
+
+async function loadDays(): Promise<void> {
+  const id = ++loadId;
+  phase = 'loading';
+  await account.ready;
+  const player = account.me?.username ?? null;
+  let list: Record<string, DayRecord>;
+  let failed = false;
+  if (player) {
+    try {
+      list = byDate((await api.dailyDays()).days);
+    } catch {
+      list = {};
+      failed = true;
+    }
+  } else list = load().days;
+  if (id !== loadId) return;
+  loadedFor = player;
+  loadError = failed;
+  days = list;
+  data = load();
+
+  results = [];
+  const done = days[today];
   if (done) {
+    // Finished on another device: a half-played game here no longer matters.
+    if (player) clearProgress(today);
     results = done.rounds;
-    globeReady.then(() => showFinal(done));
+    phase = 'final';
+    await globeReady;
+    if (id === loadId) showFinal(done);
     return;
   }
   if (data.inProgress?.date === today) results = data.inProgress.rounds.slice(0, puzzle.rounds.length);
+  // Every round played but not saved (a reload on the last result, or a failed save): finish it now.
+  if (results.length === puzzle.rounds.length) {
+    phase = 'final';
+    await globeReady;
+    if (id === loadId) finishGame(false);
+    return;
+  }
   showIntro();
 }
 
@@ -99,12 +158,15 @@ function updateHud(current: number | null): void {
 // --- intro -------------------------------------------------------------------
 
 function showIntro(): void {
+  phase = 'intro';
   updateHud(null);
   const resuming = results.length > 0;
   // The page already shows this card (DailyGame.astro): redraw it in place, no entrance.
   renderCard(panel, dailyIntroHtml(resuming ? `Round ${results.length + 1} is waiting!` : 'Ready, explorer?'), false);
+  if (loadError) panel.insertAdjacentHTML('beforeend', `<p class="muted sync-note">${icon('info', 16)} Couldn’t load your past games. You can still play.</p>`);
   const btn = $<HTMLButtonElement>('start');
   globeReady.then((g) => {
+    if (phase !== 'intro') return;
     g?.setIdle(true);
     if (!g) {
       btn.textContent = 'The globe couldn’t load';
@@ -165,6 +227,7 @@ const meterHtml = () => `
 
 function beginRound(i: number): void {
   if (!globe) return;
+  phase = 'play';
   const round = puzzle.rounds[i];
   resetGlobe();
   globe.setIdle(false);
@@ -398,12 +461,52 @@ function showRoundResult(round: Round, res: RoundResult, headline: string): void
   next.addEventListener('click', () => (last ? finishGame() : beginRound(round.index + 1)));
 }
 
-function finishGame(): void {
+function finishGame(celebrate = true): void {
   const total = results.reduce((s, r) => s + r.points, 0);
   const rec: DayRecord = { date: today, number: puzzle.number, total, rounds: results.slice(), finishedAt: Date.now() };
+  if (account.me) {
+    // Shown at once; the in-progress rounds stay in localStorage until the server has them.
+    days = { ...days, [today]: rec };
+    showFinal(rec, celebrate);
+    void upload(rec);
+    return;
+  }
   data = recordDay(load(), rec);
   save(data);
-  showFinal(rec, true);
+  days = data.days;
+  loadedFor = null;
+  showFinal(rec, celebrate);
+}
+
+/** Saves a signed-in player's finished day. The first save of a date wins on the server. */
+async function upload(rec: DayRecord): Promise<void> {
+  try {
+    const stored = await api.saveDaily(rec.date, rec.rounds);
+    clearProgress(rec.date);
+    syncNote(loadError ? 'Couldn’t load your past games, so the stats may be short.' : '');
+    // Signed in mid-game: the days shown are a guest's, so load the account's.
+    if (loadedFor !== account.me?.username) return void loadDays();
+    days = { ...days, [stored.date]: stored };
+    // Already finished on another device: that game is the one that counts.
+    if (stored.total !== rec.total || stored.rounds.some((r, i) => r.points !== rec.rounds[i]?.points)) {
+      results = stored.rounds;
+      showFinal(stored);
+      syncNote('You’d already finished today’s puzzle on another device, so that score counts.');
+    }
+  } catch (e) {
+    const msg = e instanceof ApiError ? e.message : 'Something went wrong';
+    syncNote(`Couldn’t save to your account: ${esc(msg)} <button type="button" class="linklike" id="sync-retry">Try again</button>`);
+    document.getElementById('sync-retry')?.addEventListener('click', () => {
+      syncNote('Saving…');
+      void upload(rec);
+    });
+  }
+}
+
+/** A small, non-blocking line on the results card. */
+function syncNote(html: string): void {
+  const el = document.getElementById('sync-note');
+  if (el) el.innerHTML = html ? `${icon('info', 16)} <span>${html}</span>` : '';
 }
 
 function cheer(total: number, max: number): string {
@@ -415,7 +518,8 @@ function cheer(total: number, max: number): string {
 }
 
 function showFinal(rec: DayRecord, celebrate = false): void {
-  const stats = computeStats(data, today);
+  phase = 'final';
+  const stats = computeStats(days, today);
   updateHud(null);
   if (globe) {
     resetGlobe();
@@ -459,6 +563,9 @@ function showFinal(rec: DayRecord, celebrate = false): void {
       </div>
       <button class="btn" id="share" aria-live="polite">${icon('share')} Share</button>
     </div>
+    <p class="muted sync-note" id="sync-note" role="status">${
+      loadError ? `${icon('info', 16)} <span>Couldn’t load your past games, so the stats may be short.</span>` : ''
+    }</p>
     <div class="toast" id="toast" role="status"></div>`);
   countUp($('final-score'), 0, rec.total, 1100);
   if (celebrate) {

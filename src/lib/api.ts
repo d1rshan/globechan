@@ -1,6 +1,7 @@
 /** Browser client for the Worker API (worker/index.ts). */
-import type { Board, FinishedRun, Me, Period, StartedRun } from './api-types';
+import type { Board, DailyDays, FinishedRun, Me, Period, StartedRun } from './api-types';
 import type { QuizId, RunAnswer } from './blitz';
+import type { DayRecord, RoundResult } from './scoring';
 
 export class ApiError extends Error {
   constructor(
@@ -48,5 +49,8 @@ export const api = {
   finishRun: (runId: string, answers: RunAnswer[], durationMs: number) =>
     call<FinishedRun>(`runs/${runId}/finish`, { answers, durationMs }),
   claimRun: (runId: string) => call<FinishedRun>(`runs/${runId}/claim`, {}),
+  dailyDays: () => call<DailyDays>('daily'),
+  /** Returns the stored day, which is an earlier one if this date was already saved (first save wins). */
+  saveDaily: (date: string, rounds: RoundResult[]) => call<DayRecord>('daily', { date, rounds }),
   leaderboard: (quiz: QuizId, period: Period) => call<Board>(`leaderboard?quiz=${quiz}&period=${period}`),
 };
