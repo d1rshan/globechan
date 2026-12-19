@@ -14,8 +14,12 @@ export interface Stats {
 export interface SaveData {
   version: 1;
   days: Record<string, DayRecord>;
-  /** A game in progress for today, so a reload resumes it instead of restarting. */
-  inProgress?: { date: string; rounds: RoundResult[] };
+  /**
+   * A game in progress for today, so a reload resumes it instead of restarting. `player` is
+   * the signed-in username it belongs to (absent = a guest's), so on a shared browser nobody
+   * resumes, or gets credited with, someone else's game.
+   */
+  inProgress?: { date: string; rounds: RoundResult[]; player?: string };
 }
 
 export interface KeyValueStore {
@@ -84,9 +88,9 @@ export function byDate(list: DayRecord[]): Record<string, DayRecord> {
 }
 
 /** Drops today's in-progress game once it's finished somewhere else (the server, for signed-in players). */
-export function clearProgress(date: string, s: KeyValueStore | null = store()): void {
+export function clearProgress(date: string, player: string, s: KeyValueStore | null = store()): void {
   const data = load(s);
-  if (data.inProgress?.date !== date) return;
+  if (data.inProgress?.date !== date || data.inProgress.player !== player) return;
   delete data.inProgress;
   save(data, s);
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getPuzzle } from '../src/lib/daily';
 import { checkDate, checkDay } from '../src/lib/daily-check';
 import { MAX_ROUND_POINTS, type DayRecord, type RoundResult } from '../src/lib/scoring';
-import { byDate, computeStats } from '../src/lib/storage';
+import { byDate, clearProgress, computeStats, load, save, type KeyValueStore } from '../src/lib/storage';
 import { GET_DAY_SQL, SAVE_DAY_SQL, toDay, type DayRow } from '../worker/daily';
 
 const NOW = Date.UTC(2027, 0, 10, 12); // 2027-01-10 noon UTC
@@ -103,5 +103,25 @@ describe('stats from server days', () => {
     const days = byDate([day('2027-01-08', 4000), day('2027-01-09', 6500), day('2027-01-10', 5000), day('2027-01-05', 7000)]);
     expect(computeStats(days, '2027-01-10')).toMatchObject({ played: 4, currentStreak: 3, maxStreak: 3, best: 7000, lastPlayed: '2027-01-10' });
     expect(computeStats({}, '2027-01-10')).toMatchObject({ played: 0, currentStreak: 0, best: 0 });
+  });
+});
+
+describe('clearProgress', () => {
+  const mem = (): KeyValueStore => {
+    const m = new Map<string, string>();
+    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) };
+  };
+
+  it("clears only that player's game, never a guest's or another player's", () => {
+    const s = mem();
+    save({ version: 1, days: {}, inProgress: { date: '2027-01-10', rounds: [] } }, s);
+    clearProgress('2027-01-10', 'ana', s);
+    expect(load(s).inProgress).toBeDefined();
+
+    save({ version: 1, days: {}, inProgress: { date: '2027-01-10', rounds: [], player: 'bo' } }, s);
+    clearProgress('2027-01-10', 'ana', s);
+    expect(load(s).inProgress).toBeDefined();
+    clearProgress('2027-01-10', 'bo', s);
+    expect(load(s).inProgress).toBeUndefined();
   });
 });

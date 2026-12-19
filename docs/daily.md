@@ -21,7 +21,7 @@ Five rounds a day, the same for everyone. The puzzle is computed in the browser.
 - **Find it:** the camera pulls back to a whole-globe overview. Tap to place a pin (the country turns `selected`), then "Lock it in". The card never names the tapped country, so players can't hunt by tapping around. Tapping the sea says "That's open sea".
   - Distance is from the tap to the target's nearest border (`distanceToFeatureKm`, great-circle), 0 if inside. The result shows the target, the pick in red, and an arc between them.
 - **Clock:** starts after the camera finishes flying (`FLY_MS` = 1100 ms).
-- **Progress** is saved in localStorage after each round (`inProgress`), for everyone, so a reload resumes the day where it left off. If every round is played but the day isn't saved (a reload on the last result), the page finishes it on load.
+- **Progress** is saved in localStorage after each round (`inProgress`), for everyone, so a reload resumes the day where it left off. It records the signed-in player it belongs to (`player`, absent for a guest), and only that player resumes or clears it, so on a shared browser nobody picks up someone else's game. If every round is played but the day isn't saved (a reload on the last result), the page finishes it on load.
 
 ## Scoring (`scoring.ts`)
 
@@ -58,7 +58,7 @@ Share squares (`roundEmoji`): name 🟩 first try, 🟨 later try, 🟥 missed. 
 
 ## Storage (`globechan:v1`)
 
-`{ version: 1, days: { [YYYY-MM-DD]: DayRecord }, inProgress?: { date, rounds } }`. A `DayRecord` is `{ date, number, total, rounds: RoundResult[], finishedAt }`. Unreadable data starts fresh; blocked storage still lets the game run, it just doesn't remember. Signed-in players use only `inProgress` from it.
+`{ version: 1, days: { [YYYY-MM-DD]: DayRecord }, inProgress?: { date, rounds, player? } }`. A `DayRecord` is `{ date, number, total, rounds: RoundResult[], finishedAt }`. Unreadable data starts fresh; blocked storage still lets the game run, it just doesn't remember. Signed-in players use only `inProgress` from it.
 
 ## Signed in (`daily` table)
 

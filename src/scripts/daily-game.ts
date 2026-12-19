@@ -108,14 +108,15 @@ async function loadDays(): Promise<void> {
   const done = days[today];
   if (done) {
     // Finished on another device: a half-played game here no longer matters.
-    if (player) clearProgress(today);
+    if (player) clearProgress(today, player);
     results = done.rounds;
     phase = 'final';
     await globeReady;
     if (id === loadId) showFinal(done);
     return;
   }
-  if (data.inProgress?.date === today) results = data.inProgress.rounds.slice(0, puzzle.rounds.length);
+  const mine = (data.inProgress?.player ?? null) === player;
+  if (data.inProgress?.date === today && mine) results = data.inProgress.rounds.slice(0, puzzle.rounds.length);
   // Every round played but not saved (a reload on the last result, or a failed save): finish it now.
   if (results.length === puzzle.rounds.length) {
     phase = 'final';
@@ -444,7 +445,8 @@ function safeName(id: string): string {
 function showRoundResult(round: Round, res: RoundResult, headline: string): void {
   results[round.index] = res;
   data = load();
-  data.inProgress = { date: today, rounds: results.slice() };
+  const player = account.me?.username;
+  data.inProgress = { date: today, rounds: results.slice(), ...(player && { player }) };
   save(data);
   updateHud(round.index);
 
@@ -468,7 +470,7 @@ function finishGame(celebrate = true): void {
     // Shown at once; the in-progress rounds stay in localStorage until the server has them.
     days = { ...days, [today]: rec };
     showFinal(rec, celebrate);
-    void upload(rec);
+    void upload(rec, account.me.username);
     return;
   }
   data = recordDay(load(), rec);
@@ -479,10 +481,10 @@ function finishGame(celebrate = true): void {
 }
 
 /** Saves a signed-in player's finished day. The first save of a date wins on the server. */
-async function upload(rec: DayRecord): Promise<void> {
+async function upload(rec: DayRecord, player: string): Promise<void> {
   try {
     const stored = await api.saveDaily(rec.date, rec.rounds);
-    clearProgress(rec.date);
+    clearProgress(rec.date, player);
     syncNote(loadError ? 'Couldn’t load your past games, so the stats may be short.' : '');
     // Signed in mid-game: the days shown are a guest's, so load the account's.
     if (loadedFor !== account.me?.username) return void loadDays();
@@ -498,7 +500,7 @@ async function upload(rec: DayRecord): Promise<void> {
     syncNote(`Couldn’t save to your account: ${esc(msg)} <button type="button" class="linklike" id="sync-retry">Try again</button>`);
     document.getElementById('sync-retry')?.addEventListener('click', () => {
       syncNote('Saving…');
-      void upload(rec);
+      void upload(rec, player);
     });
   }
 }
