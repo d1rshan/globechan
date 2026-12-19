@@ -85,8 +85,10 @@ async function load(): Promise<void> {
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.scope === scope)));
   const el = document.getElementById('board')!;
 
-  // Friends need an account: wait to know, then ask signed-out players in.
-  if (scope === 'friends' && !(await account.ready) && id === seq) {
+  // Friends need an account: wait for the first check, then read the current player
+  // (`ready` settles once, but signing in or out later changes `account.me`).
+  if (scope === 'friends') await account.ready;
+  if (scope === 'friends' && !account.me && id === seq) {
     last = null;
     el.innerHTML = `<div class="empty">
       <span class="art">${icon('users', 40)}</span>
@@ -145,13 +147,19 @@ async function load(): Promise<void> {
       }
       <p class="lb-foot">${
         friends
-          ? board.players === 1
-            ? `Just you so far · ${findFriends}`
-            : `You and ${fmt(board.players - 1)} friend${board.players === 2 ? '' : 's'} · ${findFriends}`
+          ? friendsFoot(board.players, !!board.me, findFriends)
           : `${fmt(board.players)} player${board.players === 1 ? '' : 's'}`
       }</p>`;
   }
   renderMe(me);
+}
+
+/** The friends footer: `players` counts you only when you have a run on this quiz. */
+function friendsFoot(players: number, onBoard: boolean, findFriends: string): string {
+  const others = onBoard ? players - 1 : players;
+  const n = `${fmt(others)} friend${others === 1 ? '' : 's'}`;
+  if (!onBoard) return `${n} · ${findFriends}`;
+  return `${others ? `You and ${n}` : 'Just you so far'} · ${findFriends}`;
 }
 
 /** The bar at the bottom: your rank and a play button, or a way to sign in. */
