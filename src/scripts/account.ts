@@ -11,7 +11,7 @@
 import type { Me } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
 import { icon } from '../lib/icons';
-import { avatar, esc } from './ui';
+import { avatar, esc, profileUrl } from './ui';
 
 /** Set just before the Google redirect, so the page we come back to knows to finish up. */
 const RETURN_KEY = 'globechan:auth-return';
@@ -79,14 +79,25 @@ function renderButton(): void {
   toggle.classList.toggle('signed-in', !!who);
   toggle.classList.toggle('has-pic', !!who?.avatar);
   toggle.classList.toggle('needs-name', !!pending);
-  const label = me ? `Account: ${me.username}` : pending ? 'Pick a username' : 'Sign in';
+  const requests = me?.requests ?? 0;
+  // A small dot while friend requests are waiting.
+  toggle.classList.toggle('has-dot', requests > 0);
+  const label = me
+    ? `Account: ${me.username}${requests ? ` (${requests} friend request${requests === 1 ? '' : 's'})` : ''}`
+    : pending
+      ? 'Pick a username'
+      : 'Sign in';
   toggle.setAttribute('aria-label', label);
   toggle.title = me ? me.username : label;
   // Only a signed-in player has a menu; otherwise the button opens the dialog.
   toggle.setAttribute('aria-haspopup', me ? 'menu' : 'dialog');
   menu.innerHTML = me
     ? `<div class="acct-who">${avatar(me.username, me.avatar)}<span>${esc(me.username)}</span></div>
-       <button class="menu-row" type="button" data-act="logout">${icon('logout', 20)} Sign out</button>`
+       <a class="menu-row" role="menuitem" href="${profileUrl(me.username)}">${icon('user', 20)} Your profile</a>
+       <a class="menu-row" role="menuitem" href="/friends/">${icon('users', 20)} Friends${
+         requests ? `<span class="menu-count" aria-label="${requests} waiting">${requests > 99 ? '99+' : requests}</span>` : ''
+       }</a>
+       <button class="menu-row" role="menuitem" type="button" data-act="logout">${icon('logout', 20)} Sign out</button>`
     : '';
 }
 

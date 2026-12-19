@@ -251,8 +251,9 @@ h3,
   height: 34px;
   box-shadow: none;
 }
-/* Signed in with Google, username still to pick. */
-.acct-toggle.needs-name::after {
+/* Signed in with Google with a username still to pick, or friend requests waiting. */
+.acct-toggle.needs-name::after,
+.acct-toggle.has-dot::after {
   content: '';
   position: absolute;
   top: 0;
@@ -346,6 +347,17 @@ h3,
 }
 .menu-row .ic {
   color: var(--ink-soft);
+}
+/* Friend requests waiting, on the menu's Friends row. */
+.menu-count {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--accent);
+  font: 600 0.8rem/1.75 var(--font-fun);
+  text-align: center;
 }
 
 /* --- sign-in dialog --- */
@@ -547,6 +559,360 @@ dialog.auth[open] .auth-card {
   color: var(--primary);
 }
 
+/* --- card pages: leaderboard, profile, friends ------------------------------ */
+
+.page {
+  max-width: 720px;
+  margin: 8px auto 0;
+  padding: 0 14px;
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 2px 14px;
+}
+.page-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+}
+/* The rounded icon tile next to a page title. Trophy gold unless the page sets its own. */
+.page-badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  color: var(--badge-fg, #b98a00);
+  background: var(--badge-bg, #fdf3cf);
+  box-shadow: inset 0 -4px 0 var(--badge-depth, #f6e3a8);
+}
+
+/* A chunky white card. */
+.box {
+  padding: 18px 14px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow:
+    0 7px 0 var(--card-depth),
+    0 22px 46px rgba(70, 90, 120, 0.12);
+}
+.box + .box {
+  margin-top: 22px;
+}
+.box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 2px 12px;
+}
+.box-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.3rem;
+}
+.box-head h2 .ic {
+  color: var(--primary);
+}
+
+/* Two- or three-way toggle: a pill with the chosen side raised. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 4px 0 var(--card-depth),
+    0 10px 24px rgba(70, 90, 120, 0.08);
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: none;
+  font: 600 0.92rem var(--font-fun);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.seg button[aria-checked='true'] {
+  color: #fff;
+  background: linear-gradient(180deg, #a5b2ff, var(--lilac));
+  box-shadow: inset 0 -3px 0 var(--lilac-deep);
+}
+/* Inside a card: a flat grey track instead of a raised pill. */
+.seg.flat {
+  background: #f3f5f8;
+  box-shadow: none;
+}
+.seg.flat button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+/* Quiz picker: chips with the region's silhouette. Wraps on desktop, swipes on phones. */
+.quiz-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.quiz-chip {
+  appearance: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 16px 4px 5px;
+  border-radius: 999px;
+  background: #fff;
+  font: 600 0.95rem var(--font-fun);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--card-depth);
+  transition:
+    transform 0.15s var(--spring),
+    box-shadow 0.15s,
+    opacity 0.2s;
+}
+.quiz-chip:hover {
+  transform: translateY(-2px);
+}
+.quiz-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--card-depth);
+}
+.quiz-chip-art {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tile-bg);
+}
+.quiz-chip[aria-checked='true'] {
+  box-shadow:
+    0 4px 0 var(--primary-deep),
+    inset 0 0 0 2.5px var(--primary);
+}
+/* Inside a card the chips sit on white, so they get an outline instead of a shadow. */
+.box .quiz-chip {
+  box-shadow:
+    0 3px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+}
+.box .quiz-chip[aria-checked='true'] {
+  box-shadow:
+    0 3px 0 var(--primary-deep),
+    inset 0 0 0 2.5px var(--primary);
+}
+/* Not played yet: faded, and a link to play it. */
+.quiz-chip.unplayed {
+  opacity: 0.5;
+}
+.quiz-chip.unplayed:hover {
+  opacity: 0.85;
+}
+@media (max-width: 640px) {
+  .quiz-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -14px 14px;
+    padding: 2px 14px 8px;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 14px;
+  }
+  .quiz-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .quiz-chip {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+/* Stat tiles: a big number over a small label. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+.tiles > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 10px 4px 8px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  text-align: center;
+  box-shadow:
+    0 3px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+}
+.tiles b {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 600 1.3rem/1.2 var(--font-fun);
+  font-variant-numeric: tabular-nums;
+}
+.tiles b .ic {
+  color: var(--accent);
+}
+.tiles span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* People: avatar, name, then actions on the right. */
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border-radius: 16px;
+  animation: fade-up 0.35s var(--spring) both;
+}
+.person:nth-child(odd) {
+  background: #f8f9fb;
+}
+.person .av {
+  width: 38px;
+  height: 38px;
+}
+.person-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+}
+.person-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.person-name:hover span {
+  color: var(--primary-deep);
+}
+.person-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+/* The friend button and its menu (src/scripts/friend-ui.ts). */
+.friend-acts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.friend-menu {
+  position: relative;
+  display: inline-flex;
+}
+.friend-pop {
+  min-width: 200px;
+  top: calc(100% + 8px);
+}
+.menu-row.danger,
+.menu-row.danger .ic {
+  color: #d94c58;
+}
+.menu-row:disabled {
+  opacity: 0.5;
+}
+
+/* --- empty, loading, error --- */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 36px 10px;
+  text-align: center;
+}
+.empty .art {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 28px;
+  color: var(--primary-deep);
+  background: var(--tile-bg, #e7f7f4);
+  margin-bottom: 6px;
+  animation: bob 3s ease-in-out infinite;
+}
+.empty h2,
+.empty h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.empty p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.empty .btn {
+  margin-top: 10px;
+}
+.empty.small {
+  padding: 18px 10px;
+}
+.skel {
+  display: grid;
+  gap: 8px;
+}
+.skel i {
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f3f5f8 30%, #fafbfc 50%, #f3f5f8 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.skel i:first-child {
+  height: 150px;
+}
+@keyframes shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 /* --- buttons: chunky, squishy, a little 3D -------------------------------- */
 
 .btn {
@@ -637,6 +1003,40 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+/* Small chunky buttons for rows and headers. */
+.btn.small {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 0.92rem;
+  border-radius: 14px;
+  box-shadow:
+    0 4px 0 var(--d),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.btn.small.secondary {
+  box-shadow:
+    0 4px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+}
+.btn.small:hover:not(:disabled) {
+  box-shadow:
+    0 6px 0 var(--d),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.btn.small.secondary:hover:not(:disabled) {
+  box-shadow:
+    0 6px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+}
+.btn.small:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--d);
+}
+.btn.small.secondary:active:not(:disabled) {
+  box-shadow:
+    0 1px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+}
 /* A button that looks like a text link. */
 .linklike {
   appearance: none;

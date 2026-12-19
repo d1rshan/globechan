@@ -1,25 +1,27 @@
 /**
- * The leaderboard page: quiz picker, all time / this week, a top-3 podium, the rest as a
- * list, and a bar pinned to the bottom with the player's own rank (or a way in).
+ * The leaderboard page: quiz picker, global / friends, a top-3 podium, the rest as a list,
+ * and a bar pinned to the bottom with the player's own global rank (or a way in). Every
+ * player links to their profile.
  */
-import type { Board, BoardEntry, Period } from '../lib/api-types';
+import type { Board, BoardEntry, Scope } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
 import { formatClock, getQuiz, type QuizId } from '../lib/blitz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import { account } from './account';
-import { avatar, esc, fmt } from './ui';
+import { avatar, esc, fmt, profileUrl } from './ui';
 
 let quiz: QuizId = 'world';
-let period: Period = 'all';
+let scope: Scope = 'global';
 let seq = 0;
 let last: Board | null = null;
 
 export function start(): void {
   const params = new URLSearchParams(location.search);
   quiz = getQuiz(params.get('quiz') ?? '')?.id ?? 'world';
-  period = params.get('period') === 'week' ? 'week' : 'all';
+  // An old ?period= link is ignored: there is only all time now.
+  scope = params.get('scope') === 'friends' ? 'friends' : 'global';
 
-  const strip = document.querySelector<HTMLElement>('.lb-quizzes')!;
+  const strip = document.querySelector<HTMLElement>('.quiz-strip')!;
   strip.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-quiz]');
     const id = b?.dataset.quiz as QuizId | undefined;
@@ -29,9 +31,9 @@ export function start(): void {
     void load();
   });
   document.querySelector('.seg')!.addEventListener('click', (e) => {
-    const p = (e.target as HTMLElement).closest<HTMLElement>('[data-period]')?.dataset.period as Period | undefined;
-    if (p && p !== period) {
-      period = p;
+    const sc = (e.target as HTMLElement).closest<HTMLElement>('[data-scope]')?.dataset.scope as Scope | undefined;
+    if (sc && sc !== scope) {
+      scope = sc;
       void load();
     }
   });
@@ -50,38 +52,52 @@ function podium(entries: BoardEntry[], me: string | undefined): string {
     .map((e, i) => {
       const place = [2, 1, 3][i];
       if (!e) return '<div></div>';
-      return `<div class="pod p${place}${e.username === me ? ' me' : ''}">
+      return `<a class="pod p${place}${e.username === me ? ' me' : ''}" href="${profileUrl(e.username)}">
         <div class="pod-av">${avatar(e.username, e.avatar)}<span class="pod-rank">${e.rank}</span></div>
         <span class="pod-name" title="${esc(e.username)}">${esc(e.username)}</span>
         <span class="pod-score">${fmt(e.score)}</span>
         <span class="pod-meta">${meta(e)}</span>
         <div class="pod-block"></div>
-      </div>`;
+      </a>`;
     })
     .join('')}</div>`;
 }
 
 function row(e: BoardEntry, me: boolean): string {
-  return `<li class="lb-row${me ? ' me' : ''}">
+  return `<li><a class="lb-row${me ? ' me' : ''}" href="${profileUrl(e.username)}">
     <span class="lb-rank">${e.rank}</span>
     ${avatar(e.username, e.avatar)}
     <span class="lb-who"><span class="lb-name">${esc(e.username)}${me ? '<span class="you">you</span>' : ''}</span>
       <span class="lb-meta">${meta(e)}</span></span>
     <span class="lb-score">${fmt(e.score)}</span>
-  </li>`;
+  </a></li>`;
 }
 
 async function load(): Promise<void> {
   const id = ++seq;
   const q = getQuiz(quiz)!;
-  history.replaceState(null, '', `?quiz=${quiz}${period === 'week' ? '&period=week' : ''}`);
+  history.replaceState(null, '', `?quiz=${quiz}${scope === 'friends' ? '&scope=friends' : ''}`);
   document
     .querySelectorAll<HTMLElement>('[data-quiz]')
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.quiz === quiz)));
   document
-    .querySelectorAll<HTMLElement>('[data-period]')
-    .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.period === period)));
+    .querySelectorAll<HTMLElement>('[data-scope]')
+    .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.scope === scope)));
   const el = document.getElementById('board')!;
+
+  // Friends need an account: wait to know, then ask signed-out players in.
+  if (scope === 'friends' && !(await account.ready) && id === seq) {
+    last = null;
+    el.innerHTML = `<div class="empty">
+      <span class="art">${icon('users', 40)}</span>
+      <h2>You vs your friends</h2>
+      <p>Sign in to add friends and see how you stack up.</p>
+      <button class="btn" type="button" id="lb-friends-in">${icon('user')} Sign in</button></div>`;
+    document.getElementById('lb-friends-in')!.addEventListener('click', () => void account.openAuth());
+    renderMe(null);
+    return;
+  }
+  if (id !== seq) return;
   // Keep the old board on screen for a quick switch; show the skeleton only on a slow one.
   const skel = setTimeout(() => {
     if (id === seq) el.innerHTML = '<div class="skel" aria-label="Loading"><i></i><i></i><i></i><i></i></div>';
@@ -89,11 +105,11 @@ async function load(): Promise<void> {
 
   let board: Board;
   try {
-    board = await api.leaderboard(quiz, period);
+    board = await api.leaderboard(quiz, scope);
   } catch (e) {
     clearTimeout(skel);
     if (id !== seq) return;
-    el.innerHTML = `<div class="lb-empty"><h2>Couldn’t load the leaderboard</h2>
+    el.innerHTML = `<div class="empty"><h2>Couldn’t load the leaderboard</h2>
       <p>${esc(e instanceof ApiError ? e.message : 'Check your connection and try again.')}</p>
       <button class="btn secondary" type="button" id="lb-retry">${icon('replay')} Try again</button></div>`;
     document.getElementById('lb-retry')!.addEventListener('click', () => void load());
@@ -106,11 +122,13 @@ async function load(): Promise<void> {
 
   const mine = account.me?.username;
   const me = account.me ? board.me : null;
+  const friends = board.scope === 'friends';
+  const findFriends = `<a href="/friends/">Find friends</a>`;
   if (!board.entries.length) {
-    el.innerHTML = `<div class="lb-empty" style="--tile-bg:${REGION_COLORS[quiz].bg}">
+    el.innerHTML = `<div class="empty" style="--tile-bg:${REGION_COLORS[quiz].bg}">
       <span class="art">${regionIcon(quiz, 52)}</span>
-      <h2>No ${esc(q.name)} runs ${period === 'week' ? 'this week' : 'yet'}</h2>
-      <p>The top spot is yours for the taking.</p>
+      <h2>No ${esc(q.name)} runs ${friends ? 'from your friends' : 'yet'}</h2>
+      <p>${friends ? `Play one, or ${findFriends.replace('Find', 'find')}.` : 'The top spot is yours for the taking.'}</p>
     </div>`;
   } else {
     const rest = board.entries.slice(3);
@@ -125,7 +143,13 @@ async function load(): Promise<void> {
             </ol>`
           : ''
       }
-      <p class="lb-foot">${fmt(board.players)} player${board.players === 1 ? '' : 's'}</p>`;
+      <p class="lb-foot">${
+        friends
+          ? board.players === 1
+            ? `Just you so far · ${findFriends}`
+            : `You and ${fmt(board.players - 1)} friend${board.players === 2 ? '' : 's'} · ${findFriends}`
+          : `${fmt(board.players)} player${board.players === 1 ? '' : 's'}`
+      }</p>`;
   }
   renderMe(me);
 }
@@ -136,11 +160,14 @@ function renderMe(me: BoardEntry | null): void {
   const q = getQuiz(quiz)!;
   const play = `<a class="btn" href="/blitz/?quiz=${quiz}">${icon('bolt')}<span class="lbl">Play</span></a>`;
   if (account.me) {
+    // Always the global rank, in the friends view too.
     bar.innerHTML = `<div class="me-bar">
-      ${me ? `<span class="me-rank">#${me.rank}</span>` : ''}
-      ${avatar(account.me.username, account.me.avatar)}
-      <span class="me-text"><b>${esc(account.me.username)}</b>
-        <span>${me ? `${fmt(me.score)} · ${meta(me)}` : `No ${esc(q.name)} run ${period === 'week' ? 'this week' : 'yet'}`}</span></span>
+      <a class="me-link" href="${profileUrl(account.me.username)}">
+        ${me ? `<span class="me-rank">#${me.rank}${scope === 'friends' ? '<small>global</small>' : ''}</span>` : ''}
+        ${avatar(account.me.username, account.me.avatar)}
+        <span class="me-text"><b>${esc(account.me.username)}</b>
+          <span>${me ? `${fmt(me.score)} · ${meta(me)}` : `No ${esc(q.name)} run yet`}</span></span>
+      </a>
       ${play}
     </div>`;
     return;

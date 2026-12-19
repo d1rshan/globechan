@@ -14,14 +14,15 @@ import {
   NAME_ATTEMPTS,
   SPEED_BONUS_MAX,
   SPEED_WINDOW_S,
-  roundEmoji,
+  roundGrade,
   scoreFind,
   scoreName,
   speedFactor,
   type DayRecord,
   type RoundResult,
 } from '../lib/scoring';
-import { byDate, clearProgress, computeStats, load, recordDay, save, type SaveData } from '../lib/storage';
+import { clearProgress, load, recordDay, save, type SaveData } from '../lib/storage';
+import { byDate, computeStats } from '../lib/stats';
 import { api, ApiError } from '../lib/api';
 import { account } from './account';
 import { formatKm, shareText } from '../lib/share';
@@ -37,7 +38,6 @@ import { $, confetti as burstConfetti, copyText, countUp, esc, fmt, isTouch, pic
 const FLY_MS = 1100;
 
 const DIFFICULTY = ['', 'Easy', 'Medium', 'Hard'];
-const PIP_CLASS: Record<string, string> = { '🟩': 'g', '🟨': 'y', '🟥': 'r' };
 
 let globe: GameGlobe | null = null;
 let globeReady: Promise<GameGlobe | null>;
@@ -139,7 +139,7 @@ function updateHud(current: number | null): void {
   $('pips').innerHTML = puzzle.rounds
     .map((r, i) => {
       const res = results[i];
-      const cls = res ? PIP_CLASS[roundEmoji(res)] : i === current ? 'current' : '';
+      const cls = res ? roundGrade(res) : i === current ? 'current' : '';
       const label = `Round ${i + 1}: ${r.mode === 'name' ? 'name it' : 'find it'}${res ? `, ${res.points} points` : ''}`;
       return `<li class="${cls}" title="${label}" aria-label="${label}">${i + 1}</li>`;
     })
@@ -527,8 +527,8 @@ function showFinal(rec: DayRecord, celebrate = false): void {
     resetGlobe();
     const states: Record<string, HighlightState> = {};
     rec.rounds.forEach((r) => {
-      const e = roundEmoji(r);
-      states[r.countryId] = e === '🟩' ? 'correct' : e === '🟨' ? 'target' : 'wrong';
+      const g = roundGrade(r);
+      states[r.countryId] = g === 'g' ? 'correct' : g === 'y' ? 'target' : 'wrong';
     });
     globe.setStates(states);
     globe.flyToOverview(20, 10, 1500);
@@ -542,7 +542,7 @@ function showFinal(rec: DayRecord, celebrate = false): void {
       const c = safeName(r.countryId);
       const detail =
         r.mode === 'find' ? (r.distanceKm === 0 ? 'bullseye' : formatKm(r.distanceKm ?? 0)) : r.attempt ? `try ${r.attempt}` : 'missed';
-      return `<tr><td><span class="dot ${PIP_CLASS[roundEmoji(r)]}"></span>${esc(c)} <span class="muted">· ${detail}</span></td><td>${fmt(r.points)}</td></tr>`;
+      return `<tr><td><span class="dot ${roundGrade(r)}"></span>${esc(c)} <span class="muted">· ${detail}</span></td><td>${fmt(r.points)}</td></tr>`;
     })
     .join('');
 
