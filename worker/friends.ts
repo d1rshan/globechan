@@ -52,8 +52,9 @@ export function planRequest(row: FriendRow | null, me: string, now: number): { p
 
 export const PAIR_SQL =
   'SELECT * FROM friends WHERE (from_user = ?1 AND to_user = ?2) OR (from_user = ?2 AND to_user = ?1)';
-export const DELETE_PAIR_SQL = 'DELETE FROM friends WHERE (from_user = ?1 AND to_user = ?2) OR (from_user = ?2 AND to_user = ?1)';
-export const ASK_SQL = "INSERT INTO friends (from_user, to_user, status, created_at) VALUES (?, ?, 'pending', ?)";
+export const DELETE_DECLINED_SQL = "DELETE FROM friends WHERE from_user = ? AND to_user = ? AND status = 'declined'";
+/** OR IGNORE: if the other player asked at the same moment, the pair index keeps theirs. */
+export const ASK_SQL = "INSERT OR IGNORE INTO friends (from_user, to_user, status, created_at) VALUES (?, ?, 'pending', ?)";
 export const COUNT_FRIENDS_SQL =
   "SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (from_user = ?1 OR to_user = ?1)";
 export const COUNT_OUTGOING_SQL = "SELECT COUNT(*) AS n FROM friends WHERE from_user = ? AND status = 'pending'";
@@ -152,8 +153,14 @@ export async function friendAction(db: D1Database, me: string, username: string,
       if (plan === 'ask') {
         if ((await count(db, COUNT_FRIENDS_SQL, me)) >= FRIEND_CAP) throw new HttpError(409, `You can have up to ${FRIEND_CAP} friends`);
         if ((await count(db, COUNT_OUTGOING_SQL, me)) >= MAX_OUTGOING) throw new HttpError(409, 'You have lots of requests waiting already');
-        // Delete and insert together: the pair index allows one row, whichever way it points.
-        await db.batch([db.prepare(DELETE_PAIR_SQL).bind(me, them.id), db.prepare(ASK_SQL).bind(me, them.id, now)]);
+        // Replace only the declined row we planned from (the pair index allows one row,
+        // whichever way it points), so a request that raced in is never thrown away.
+        const ask = db.prepare(ASK_SQL).bind(me, them.id, now);
+        await db.batch(row ? [db.prepare(DELETE_DECLINED_SQL).bind(row.from_user, row.to_user), ask] : [ask]);
+        const after = await getPair(db, me, them.id);
+        // They asked me at the same moment: asking back accepts, as it would have anyway.
+        if (after?.status === 'pending' && after.from_user === them.id) return accept();
+        return stateFor(after, me);
       }
       return state;
     }

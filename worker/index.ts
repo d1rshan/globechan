@@ -261,6 +261,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (!user) throw new HttpError(401, 'Sign in first');
     if (path === '/api/friends' && method === 'GET') return json(await listFriends(env.DB, user.id));
     if (path === '/api/friends/search' && method === 'GET') {
+      await limit(env.RUN_LIMITER, req, 'search');
       return json(await searchUsers(env.DB, user.id, new URL(req.url).searchParams.get('q') ?? ''));
     }
     const action = path.slice('/api/friends/'.length) as FriendAction;
@@ -277,6 +278,9 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     // Public: signing in only adds the friend button's state and lets you see a live day you've played.
     const viewer = await currentUser(env, req);
     if (p[2]) return json(await profileDay(env.DB, p[1], p[2], viewer?.id ?? null, Date.now()));
+    // A summary ranks every quiz the player has played, and anyone can ask: throttle it.
+    // (Day taps are one cheap row each, and stepping through days shouldn't hit a limit.)
+    await limit(env.RUN_LIMITER, req, 'profile');
     return json(await profile(env.DB, p[1], viewer?.id ?? null));
   }
 

@@ -6,7 +6,7 @@ Mutual friends, made with requests. Friends get their own leaderboard view; noth
 
 ## API
 
-Signed-in players with a username only (401 otherwise). Writes follow the usual CSRF rules ([auth.md](auth.md)) and share `RUN_LIMITER` (30/min per IP).
+Signed-in players with a username only (401 otherwise). Writes follow the usual CSRF rules ([auth.md](auth.md)). Writes and search use `RUN_LIMITER` (30/min per IP, each its own key).
 
 | Route                        | Body           | Returns                              | Notes                                         |
 | ---------------------------- | -------------- | ------------------------------------ | --------------------------------------------- |
@@ -22,6 +22,7 @@ Signed-in players with a username only (401 otherwise). Writes follow the usual 
 
 - One row per pair, whichever way it points: primary key `(from_user, to_user)` plus the unique expression index `friends_pair` on `(min, max)`. `friends_to (to_user, status)` covers lookups from the other side.
 - Cancelling and removing delete the row. Declining keeps it, with `responded_at`.
+- A request is `INSERT OR IGNORE`, replacing only the declined row it was planned from. If the other player asked at the same moment, the index keeps their row and the request accepts it.
 
 ## Rules (`planRequest`, `friendAction`)
 
