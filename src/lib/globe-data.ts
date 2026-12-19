@@ -32,24 +32,30 @@ let landPromise: Promise<LandData> | null = null;
 
 export function loadLand(): Promise<LandData> {
   landPromise ??= (async () => {
-    // The worker loads its code while the map data downloads; it's dropped on a cache hit.
-    const mesher = startMesher();
-    try {
-      const r = await fetch(TOPO_URL);
-      if (!r.ok) throw new Error(`Could not load map data (${r.status})`);
-      const text = await r.text();
-      const topo = JSON.parse(text) as Topology;
-      const obj = Object.values(topo.objects)[0] as GeometryCollection;
-      const fc = topoFeature(topo, obj) as unknown as FeatureCollection<Geometry, { id: string }>;
-      const features = fc.features.map((f) => ({ ...f, properties: { id: String(f.properties?.id ?? f.id) } }));
-      const key = new Request(`/__globe-mesh/${hash(text + workerUrl)}`);
-      const hit = await readCache(key);
-      const land = hit ?? (await mesher.build(features.map((f) => f.geometry)));
-      if (!hit) void writeCache(key, land);
-      return { features, neighbors: neighbors(obj.geometries), land };
-    } finally {
-      mesher.stop();
+    // Warm the HTTP cache with the worker's code while the map downloads, so a cache miss
+    // can start it at once. The worker itself only starts on a miss: a repeat visit
+    // shouldn't spin up a thread and compile ~200 KB of code just to throw it away.
+    void fetch(workerUrl).catch(() => {});
+    const r = await fetch(TOPO_URL);
+    if (!r.ok) throw new Error(`Could not load map data (${r.status})`);
+    const text = await r.text();
+    const key = new Request(`/__globe-mesh/${hash(text + workerUrl)}`);
+    const cached = readCache(key);
+    const topo = JSON.parse(text) as Topology;
+    const obj = Object.values(topo.objects)[0] as GeometryCollection;
+    const fc = topoFeature(topo, obj) as unknown as FeatureCollection<Geometry, { id: string }>;
+    const features = fc.features.map((f) => ({ ...f, properties: { id: String(f.properties?.id ?? f.id) } }));
+    let land = await cached;
+    if (!land) {
+      const mesher = startMesher();
+      try {
+        land = await mesher.build(features.map((f) => f.geometry));
+      } finally {
+        mesher.stop();
+      }
+      void writeCache(key, land);
     }
+    return { features, neighbors: neighbors(obj.geometries), land };
   })();
   // Let a failed load be retried on the next call.
   landPromise.catch(() => (landPromise = null));

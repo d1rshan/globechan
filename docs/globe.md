@@ -18,7 +18,7 @@ Building the mesh is the slow step (~0.7 s on a laptop, more on phones).
 
 1. Game pages preload `/data/countries.topo.json` (Base.astro with `app`; `TOPO_URL` must match the preload).
 2. `globe-boot.ts` calls `loadLand()` **before** importing the globe chunk, so the map download and mesh build overlap three.js loading. The mesh is built in a Web Worker, or on the main thread if workers fail.
-3. The built mesh is kept in Cache Storage `globechan-globe` (~5 MB), keyed by a hash of the map file + the worker's content-hashed URL. Repeat visits skip the build; new map data or new mesh code rebuild it.
+3. The built mesh is kept in Cache Storage `globechan-globe` (~5 MB), keyed by a hash of the map file + the worker's content-hashed URL. Repeat visits skip the build; new map data or new mesh code rebuild it. The worker only starts on a cache miss (its code is fetched early to warm the HTTP cache).
 4. Each mode's first card is server-rendered (`first-cards.ts`), with tiny inline scripts (in `DailyGame.astro`, `BlitzGame.astro`, `GameShell.astro`) that fill in today's number / greeting / last quiz and measure the card before first paint, so the loader is centred in the globe's free space from the start and never jumps.
 
 ## States
