@@ -1,15 +1,6 @@
-import { addDays } from './daily';
 import type { DayRecord, RoundResult } from './scoring';
 
 const KEY = 'globechan:v1';
-
-export interface Stats {
-  played: number;
-  currentStreak: number;
-  maxStreak: number;
-  best: number;
-  lastPlayed: string | null;
-}
 
 export interface SaveData {
   version: 1;
@@ -54,37 +45,6 @@ export function save(data: SaveData, s: KeyValueStore | null = store()): void {
   } catch {
     /* quota or blocked: the game still works, it just won't remember */
   }
-}
-
-/**
- * Streak = consecutive calendar days with a finished puzzle, ending today or
- * yesterday (so it is not shown as broken before today's puzzle is played).
- * `days` is a guest's localStorage history or a signed-in player's from the server.
- */
-export function computeStats(days: Record<string, DayRecord>, today: string): Stats {
-  const dates = Object.keys(days).sort();
-  const set = new Set(dates);
-  let maxStreak = 0;
-  let run = 0;
-  let prev: string | null = null;
-  for (const d of dates) {
-    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
-    maxStreak = Math.max(maxStreak, run);
-    prev = d;
-  }
-  let currentStreak = 0;
-  let cursor = set.has(today) ? today : addDays(today, -1);
-  while (set.has(cursor)) {
-    currentStreak++;
-    cursor = addDays(cursor, -1);
-  }
-  const best = dates.reduce((m, d) => Math.max(m, days[d].total), 0);
-  return { played: dates.length, currentStreak, maxStreak, best, lastPlayed: dates.at(-1) ?? null };
-}
-
-/** Days keyed by date, the shape computeStats and the game use. */
-export function byDate(list: DayRecord[]): Record<string, DayRecord> {
-  return Object.fromEntries(list.map((d) => [d.date, d]));
 }
 
 /** Drops today's in-progress game once it's finished somewhere else (the server, for signed-in players). */

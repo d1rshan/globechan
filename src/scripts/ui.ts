@@ -110,3 +110,6 @@ export function avatar(username: string | null, url: string | null, cls = ''): s
     ? `<img class="av ${cls}" src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-initial="${initial}" />`
     : `<span class="av av-letter ${cls}" aria-hidden="true">${initial}</span>`;
 }
+
+/** A player's profile page. */
+export const profileUrl = (username: string) => `/u/${encodeURIComponent(username)}`;

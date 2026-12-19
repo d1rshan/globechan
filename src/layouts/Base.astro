@@ -15,9 +15,11 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Show the Daily / Blitz / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
+  /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
+  noindex?: boolean;
 }
 
-const { title, description, app = false, jsonLd, tabs = true } = Astro.props;
+const { title, description, app = false, jsonLd, tabs = true, noindex = false } = Astro.props;
 const site = Astro.site ?? new URL('https://globechan.lol');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL('/og.png', site).href;
@@ -42,7 +44,7 @@ const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on 
     />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <!-- The fonts early, so text (and the game card's size) doesn't change as they swap in. -->
     <link rel="preload" href={fredokaUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={nunitoUrl} as="font" type="font/woff2" crossorigin />
@@ -60,7 +62,7 @@ const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on 
     <meta property="og:site_name" content="globechan" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

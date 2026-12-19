@@ -1,6 +1,6 @@
 /** Shapes of the API's JSON responses, shared by the Worker and the browser. */
 import type { QuizId, RunScore } from './blitz';
-import type { DayRecord } from './scoring';
+import type { DayRecord, RoundResult } from './scoring';
 
 export interface Me {
   /** Null right after the first Google sign-in, until a username is picked. */
@@ -9,6 +9,8 @@ export interface Me {
   avatar: string | null;
   /** Personal best run per quiz (no rank: ranking needs the whole leaderboard). */
   bests: Partial<Record<QuizId, Omit<BoardEntry, 'rank' | 'username' | 'avatar'>>>;
+  /** Friend requests waiting for this player (the account button's dot). */
+  requests: number;
 }
 
 export interface BoardEntry {
@@ -23,14 +25,20 @@ export interface BoardEntry {
   at: number;
 }
 
-export type Period = 'all' | 'week';
+/** Everyone, or just you and your friends. */
+export type Scope = 'global' | 'friends';
 
 export interface Board {
   quiz: QuizId;
-  period: Period;
+  scope: Scope;
+  /** Ranked within the scope: among friends, rank 1 is the best of you and your friends. */
   entries: BoardEntry[];
-  /** The signed-in player's own best, even when it is below the top entries. */
-  me: BoardEntry | null;
+  /**
+   * The signed-in player's own best, even when it is below the top entries. `rank` is within
+   * the scope; `globalRank` (friends scope only) is their rank among everyone.
+   */
+  me: (BoardEntry & { globalRank?: number }) | null;
+  /** Players with a run in this scope. */
   players: number;
 }
 
@@ -50,6 +58,90 @@ export interface FinishedRun extends RunScore {
 /** GET /api/daily: the signed-in player's finished daily games, oldest first. */
 export interface DailyDays {
   days: DayRecord[];
+}
+
+// --- friends ---------------------------------------------------------------------
+
+/** How a pair of players looks to the viewer. A declined request looks like 'none' to both. */
+export type FriendState = 'none' | 'outgoing' | 'incoming' | 'friends';
+export type FriendAction = 'request' | 'cancel' | 'accept' | 'decline' | 'remove';
+
+export interface Person {
+  username: string;
+  avatar: string | null;
+}
+
+/** GET /api/friends */
+export interface FriendsList {
+  friends: Person[];
+  incoming: Person[];
+  outgoing: Person[];
+}
+
+/** GET /api/friends/search?q= */
+export interface UserSearch {
+  users: (Person & { state: FriendState })[];
+}
+
+// --- profiles ----------------------------------------------------------------------
+
+export interface ProfileDay {
+  date: string;
+  number: number;
+  total: number;
+}
+
+export interface DailySkill {
+  /** Share of name rounds got on the first try, 0–1. */
+  firstTryRate: number | null;
+  /** Median km off on find rounds (0 = inside). */
+  medianKm: number | null;
+  /** Mean seconds per round. */
+  avgSeconds: number | null;
+}
+
+export interface ProfileRun {
+  /** Finish time, ms since epoch. */
+  at: number;
+  score: number;
+  found: number;
+  total: number;
+  durationMs: number;
+}
+
+export interface ProfileQuiz {
+  quiz: QuizId;
+  best: ProfileRun;
+  /** Global rank of the best run, among `players`. */
+  rank: number;
+  players: number;
+  /** Every finished run (the most recent PROFILE_RUNS), oldest first. */
+  runs: ProfileRun[];
+  /** Best score among the older runs left out of `runs`, so the PB line starts right; null when none were. */
+  pbBefore: number | null;
+  runCount: number;
+}
+
+/** GET /api/profile/:username */
+export interface Profile {
+  username: string;
+  avatar: string | null;
+  /** When the account was made, ms since epoch. */
+  since: number;
+  /** The viewer's relationship to this player: 'self' on your own profile, null signed out. */
+  relation: FriendState | 'self' | null;
+  daily: { days: ProfileDay[]; skill: DailySkill };
+  blitz: ProfileQuiz[];
+}
+
+/** A round on a profile. `countryId`/`guessId` are null while the puzzle may still be live and the viewer hasn't played it. */
+export type ProfileRound = Omit<RoundResult, 'countryId'> & { countryId: string | null };
+
+/** GET /api/profile/:username/day/:date */
+export interface ProfileDayDetail extends Omit<DayRecord, 'rounds'> {
+  rounds: ProfileRound[];
+  /** Country names held back (spoilers). */
+  hidden: boolean;
 }
 
 export interface ApiError {

@@ -1,0 +1,48 @@
+# Profiles
+
+Every player has a public page, `/u/<username>`, the same for everyone: daily stats with a score chart, and blitz bests with a run chart.
+
+**Files:** `src/pages/u.astro`, `src/scripts/profile.ts`, `src/scripts/charts.ts` (SVG charts), `src/lib/profile.ts` (stats, chart data, spoiler window; browser and Worker), `src/lib/stats.ts` (`computeStats`), `worker/profile.ts`, `tests/profile.test.ts`
+
+## Serving
+
+- One static page, `dist/u/index.html`. `/u/*` is in `run_worker_first` (`wrangler.jsonc`) and the Worker answers it with that page (`profilePage`); the script reads the name from the address and fixes its capitals.
+- `npm run dev`: a Vite middleware in `astro.config.mjs` (`profilePages`) does the same rewrite.
+- Profiles and `/friends/` are `noindex` (no canonical URL) and left out of the sitemap.
+
+## API
+
+| Route                                   | Returns            | Notes                                               |
+| --------------------------------------- | ------------------ | --------------------------------------------------- |
+| `GET /api/profile/:username`            | `Profile`          | Public. 404 for no such player. `RUN_LIMITER` 30/min per IP |
+| `GET /api/profile/:username/day/:date`  | `ProfileDayDetail` | One daily game's rounds. Spoilers held back (below) |
+
+`Profile` = `username`, `avatar`, `since` (`users.created_at`), `relation` (`self`, a `FriendState`, or null signed out), `daily` (`days`: date, number, total; `skill`), `blitz` (per played quiz: `best`, global `rank` of `players`, `runs` — the latest `PROFILE_RUNS` = 500 — `pbBefore`, the best score among older runs left out (null when none were), and `runCount`). Ranks come from the leaderboard's own query (`RANK_SQL` in `worker/blitz.ts`).
+
+## Sections
+
+The header has no Daily / Blitz / Leaderboard tabs here (`tabs={false}`), just the logo and account button.
+
+1. **Header:** avatar (initial fallback), username, "Playing since Mon YYYY", the friend button for signed-in visitors ([friends.md](friends.md)), Share (`navigator.share`, else copy the link).
+2. **Daily** (the `daily` table: signed-in games only):
+   - Tiles: played, streak, best streak, best, average (`dailyTiles`).
+   - Chart: a bar per day coloured like the share squares (`scoreBucket`: ≥ 65% green, ≥ 40% yellow), gaps for missed days, the 7-day average line (`chartSlots`). 30 days / 90 days / All (from the first game, at least 30 days).
+   - Tapping a bar (snaps to the nearest game) opens that day below: score, squares, each round with country, tries or km off, seconds and points. Arrows (and ← →) step through games.
+   - Skill line (`dailySkill`, server side): first-try rate on name rounds, median km off on find rounds, mean seconds per round.
+3. **Blitz** (finished runs): quiz chips, played first; unplayed ones are faded links to that quiz. Tiles: best score, found, time, global rank, runs. Chart: each run's score as a line (x = run 1…N, not time, so bursts of runs don't bunch up) with a soft fill in the region colour, the best so far as a dashed line (`runSeries`, starting from `pbBefore`), filled dots on new bests. The y-axis fits the scores with some room (`niceRange`) rather than starting at 0, so improvement shows. Tapping (snaps to the nearest run) shows the run's number, date, score, found and time.
+4. **Empty states:** your own profile invites you to play; visitors see "Hasn't played yet". Unknown name: a friendly not-found card.
+
+## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
+
+A date may still be someone's today until it ends at UTC−12: noon UTC the next day. Until then `profileDay` sends `countryId` and `guessId` as null (`hidden: true`) unless the viewer is signed in and has a `daily` row for that date (the owner always has). Rounds show as "Round 1 · Name it" instead.
+
+## Streak on a profile (`streakToday`)
+
+Dates are the owner's local dates and the server doesn't know their time zone. The streak is alive while its last day could still be the owner's today or yesterday somewhere: on or after the day before the UTC date 12 hours ago. It's counted back from that last day.
+
+## Decisions
+
+- **Public, one page for all:** nothing private is on it, so no per-viewer variants beyond the friend button and spoilers.
+- **Hand-written SVG charts:** no chart library; drawn at the real pixel width, details in a card under the chart rather than tooltips, taps snap to the nearest bar or dot (≥ 40 px targets in effect).
+- **A day's rounds load on tap:** the summary stays small (dates and totals only).
+- **Not on profiles:** friends, heatmaps, maps of known countries, achievements, comparisons, per-profile OG images.

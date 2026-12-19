@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import { icon } from '../lib/icons';
+---
+
+<Base title="Friends" noindex tabs={false} description="Your globechan friends: find players, answer requests, compare blitz scores.">
+  <main class="page friends-page">
+    <div class="page-head">
+      <h1><span class="page-badge" set:html={icon('users', 24)} /> Friends</h1>
+    </div>
+    <div id="friends-app">
+      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i></div></section>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .friends-page {
+    --badge-fg: var(--lilac-deep);
+    --badge-bg: #e6e9ff;
+    --badge-depth: #d3d9fb;
+  }
+  .friends-page .skel i:first-child {
+    height: 52px;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border-radius: 16px;
+    border: 2.5px solid var(--line);
+    background: #f7f8fa;
+    color: var(--ink-soft);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      background 0.2s;
+  }
+  .search:focus-within {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 5px #dcf3ef;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: 17px; /* >= 16px: no iOS zoom */
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .search input::placeholder {
+    color: #b2b9c6;
+  }
+  .search-box #search-results:not(:empty) {
+    margin-top: 10px;
+  }
+  .search-note {
+    margin: 10px 4px 0;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .search-note.err {
+    color: #d94c58;
+  }
+  .search-note:empty {
+    display: none;
+  }
+  #friends-lists .box,
+  .search-box + #friends-lists .box:first-child {
+    margin-top: 22px;
+  }
+  .box-head .count {
+    min-width: 26px;
+    padding: 0 8px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    background: #f1f3f7;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    text-align: center;
+  }
+  #requests .box-head .count {
+    color: #fff;
+    background: var(--accent);
+  }
+  @media (max-width: 400px) {
+    .person .btn.small {
+      padding: 6px 10px;
+    }
+  }
+</style>
+
+<script>
+  import { start } from '../scripts/friends';
+  void start();
+</script>

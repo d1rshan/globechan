@@ -58,10 +58,17 @@ export function scoreFind(distanceKm: number, seconds: number): Pick<RoundResult
   return { points: base + speedBonus, base, speedBonus };
 }
 
+/** A round's grade: green, yellow or red. Name: first try / later try / missed. Find: base ≥ 900 / ≥ 400 / below. */
+export function roundGrade(r: Pick<RoundResult, 'mode' | 'attempt' | 'base'>): 'g' | 'y' | 'r' {
+  if (r.mode === 'name') return r.attempt === 1 ? 'g' : r.attempt ? 'y' : 'r';
+  if (r.base >= 900) return 'g';
+  if (r.base >= 400) return 'y';
+  return 'r';
+}
+
+const EMOJI = { g: '🟩', y: '🟨', r: '🟥' };
+
 /** Emoji tile for the share grid. */
 export function roundEmoji(r: RoundResult): string {
-  if (r.mode === 'name') return r.attempt === 1 ? '🟩' : r.attempt ? '🟨' : '🟥';
-  if (r.base >= 900) return '🟩';
-  if (r.base >= 400) return '🟨';
-  return '🟥';
+  return EMOJI[roundGrade(r)];
 }
