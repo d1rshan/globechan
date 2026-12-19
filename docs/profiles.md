@@ -17,7 +17,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: daily st
 | `GET /api/profile/:username`            | `Profile`          | Public. 404 for no such player. `RUN_LIMITER` 30/min per IP |
 | `GET /api/profile/:username/day/:date`  | `ProfileDayDetail` | One daily game's rounds. Spoilers held back (below) |
 
-`Profile` = `username`, `avatar`, `since` (`users.created_at`), `relation` (`self`, a `FriendState`, or null signed out), `daily` (`days`: date, number, total; `skill`), `blitz` (per played quiz: `best`, global `rank` of `players`, `runs` — the latest `PROFILE_RUNS` = 500 — and `runCount`). Ranks come from the leaderboard's own query (`RANK_SQL` in `worker/blitz.ts`).
+`Profile` = `username`, `avatar`, `since` (`users.created_at`), `relation` (`self`, a `FriendState`, or null signed out), `daily` (`days`: date, number, total; `skill`), `blitz` (per played quiz: `best`, global `rank` of `players`, `runs` — the latest `PROFILE_RUNS` = 500 — `pbBefore`, the best score among older runs left out (null when none were), and `runCount`). Ranks come from the leaderboard's own query (`RANK_SQL` in `worker/blitz.ts`).
 
 ## Sections
 
@@ -27,7 +27,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: daily st
    - Chart: a bar per day coloured like the share squares (`scoreBucket`: ≥ 65% green, ≥ 40% yellow), gaps for missed days, the 7-day average line (`chartSlots`). 30 days / 90 days / All (from the first game, at least 30 days).
    - Tapping a bar (snaps to the nearest game) opens that day below: score, squares, each round with country, tries or km off, seconds and points. Arrows (and ← →) step through games.
    - Skill line (`dailySkill`, server side): first-try rate on name rounds, median km off on find rounds, mean seconds per round.
-3. **Blitz** (finished runs): quiz chips, played first; unplayed ones are faded links to that quiz. Tiles: best score, found, time, global rank, runs. Chart: a dot per run over time and the personal best as a step line (`runSeries`); tapping shows the run's score, found and time.
+3. **Blitz** (finished runs): quiz chips, played first; unplayed ones are faded links to that quiz. Tiles: best score, found, time, global rank, runs. Chart: a dot per run over time and the personal best as a step line (`runSeries`, starting from `pbBefore`); tapping shows the run's score, found and time.
 4. **Empty states:** your own profile invites you to play; visitors see "Hasn't played yet". Unknown name: a friendly not-found card.
 
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)

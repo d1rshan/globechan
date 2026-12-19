@@ -117,8 +117,9 @@ export interface RunPoint extends ProfileRun {
   isPb: boolean;
 }
 
-export function runSeries(runs: ProfileRun[]): RunPoint[] {
-  let pb = -1;
+/** `startPb`: the best of any earlier runs not in `runs`, so the first of these isn't a PB by default. */
+export function runSeries(runs: ProfileRun[], startPb: number | null = null): RunPoint[] {
+  let pb = startPb ?? -1;
   return [...runs]
     .sort((a, b) => a.at - b.at)
     .map((r) => {

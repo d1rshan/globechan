@@ -13,7 +13,7 @@ The server side of blitz: runs are started and finished on the Worker, which re-
 | `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player          |
 | `GET /api/leaderboard?quiz=&scope=global\|friends` | –     | `Board`          | Defaults: `world`, `global`. `friends`: 401 signed out   |
 
-`FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, scope, entries (top 50, ranked within the scope), me (your best with your global rank, even below 50), players (in the scope) }`. Run ids are 18 random bytes, base64url; they're secret and never shown.
+`FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, scope, entries (top 50, ranked within the scope), me (your best even below 50, `rank` within the scope; in the friends scope also `globalRank`), players (in the scope) }`. Run ids are 18 random bytes, base64url; they're secret and never shown.
 
 ## `blitz` table (migrations/0002, renamed from `runs` in 0003)
 
@@ -61,7 +61,7 @@ Every ranking query (`worker/blitz.ts`) starts from the same `RANKED` CTE, so th
 
 ## Leaderboard page
 
-Quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too), or a sign-in prompt. Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
+Quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Below the top 50 your own row is appended after a "···" gap, with the scope's rank. Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
 
 ## Cleanup cron
 

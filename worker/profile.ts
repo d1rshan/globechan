@@ -8,7 +8,7 @@ import { rankStatement } from './blitz';
 import { getPair, stateFor } from './friends';
 import { HttpError } from './http';
 
-/** Runs sent per quiz (the most recent); the best run and the count always cover all of them. */
+/** Runs sent per quiz (the most recent); the best run, the count and `pbBefore` cover the rest. */
 export const PROFILE_RUNS = 500;
 
 interface ProfileUser {
@@ -70,12 +70,14 @@ export async function profile(db: D1Database, username: string, viewerId: string
   const blitz: ProfileQuiz[] = quizzes.map((q, i) => {
     const list = byQuiz.get(q)!;
     const rank = ranks[i].results[0];
+    const cut = list.slice(0, -PROFILE_RUNS);
     return {
       quiz: getQuiz(q)!.id,
       best: toRun([...list].sort(better)[0]),
       rank: rank?.rank ?? 0,
       players: rank?.players ?? 0,
       runs: list.slice(-PROFILE_RUNS).map(toRun),
+      pbBefore: cut.length ? cut.reduce((m, r) => Math.max(m, r.score), 0) : null,
       runCount: list.length,
     };
   });

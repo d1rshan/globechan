@@ -13,7 +13,7 @@ import {
   streakToday,
 } from '../src/lib/profile';
 import type { RoundResult } from '../src/lib/scoring';
-import { profile, profileDay } from '../worker/profile';
+import { PROFILE_RUNS, profile, profileDay } from '../worker/profile';
 import { addRun, addUser, d1, migratedDb } from './helpers/d1';
 
 const at = (date: string, hourUtc: number) => Date.parse(`${date}T00:00:00Z`) + hourUtc * 3_600_000;
@@ -102,6 +102,11 @@ describe('chart data', () => {
       [500, 500, true],
       [900, 900, true],
     ]);
+    // An older, omitted run scored 600: the line starts there and 500 is no PB.
+    expect(runSeries([run(1, 500), run(2, 700)], 600).map((p) => [p.score, p.pb, p.isPb])).toEqual([
+      [500, 600, false],
+      [700, 700, true],
+    ]);
   });
 
   it('formats dates', () => {
@@ -149,11 +154,22 @@ describe('profile api', () => {
     const europe = p.blitz.find((b) => b.quiz === 'europe')!;
     expect(europe).toMatchObject({ rank: 2, players: 2, runCount: 2, best: { score: 3000, at: 20 } });
     expect(europe.runs.map((r) => r.score)).toEqual([1000, 3000]);
+    expect(europe.pbBefore).toBeNull();
     expect(p.blitz.find((b) => b.quiz === 'asia')).toMatchObject({ rank: 1, players: 1 });
 
     expect((await profile(db, 'ana', ana)).relation).toBe('self');
     expect((await profile(db, 'ana', bo)).relation).toBe('none');
     await expect(profile(db, 'nobody', null)).rejects.toThrow(/No player/);
+  });
+
+  it('sends the best of the runs it leaves out', async () => {
+    const { raw, db, ana } = setup();
+    addRun(raw, ana, 'europe', 4000, 90_000, 1);
+    addRun(raw, ana, 'europe', 4500, 90_000, 2);
+    for (let i = 0; i < PROFILE_RUNS; i++) addRun(raw, ana, 'europe', 1000, 90_000, 10 + i);
+    const europe = (await profile(db, 'ana', null)).blitz[0];
+    expect(europe).toMatchObject({ runCount: PROFILE_RUNS + 2, pbBefore: 4500, best: { score: 4500 } });
+    expect(europe.runs).toHaveLength(PROFILE_RUNS);
   });
 
   it('hides a live day’s countries unless you played it too', async () => {

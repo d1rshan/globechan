@@ -169,7 +169,9 @@ describe('friends leaderboard', () => {
       [2, 'bo', 2500],
     ]);
     expect(friends.players).toBe(2);
-    expect(friends.me).toMatchObject({ rank: 2, username: 'ana' });
+    expect(friends.me).toMatchObject({ rank: 1, globalRank: 2, username: 'ana' });
+    expect(global.me).toMatchObject({ rank: 2, username: 'ana' });
+    expect(global.me).not.toHaveProperty('globalRank');
 
     expect(raw.prepare(RANK_SQL).get('europe', bo)).toMatchObject({ rank: 3, players: 4 });
   });

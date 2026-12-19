@@ -55,8 +55,8 @@ export interface BoardRow {
   players: number;
 }
 
-const toEntry = (r: BoardRow, rank = r.rank): BoardEntry => ({
-  rank,
+const toEntry = (r: BoardRow): BoardEntry => ({
+  rank: r.rank,
   username: r.username,
   avatar: safeAvatar(r.image),
   score: r.score,
@@ -75,7 +75,7 @@ export async function board(db: D1Database, quiz: Quiz, scope: Scope, userId: st
       quiz: quiz.id,
       scope,
       entries: results.filter((r) => r.rank <= BOARD_SIZE).slice(0, BOARD_SIZE).map((r) => toEntry(r)),
-      me: mine ? toEntry(mine, mine.global_rank) : null,
+      me: mine ? { ...toEntry(mine), globalRank: mine.global_rank } : null,
       players: results[0]?.players ?? 0,
     };
   }

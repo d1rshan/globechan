@@ -308,7 +308,7 @@ function drawBlitz(): void {
     </div>
     <div class="chart-wrap" id="run-chart" tabindex="0" aria-describedby="run-detail"></div>
     <div id="run-detail" aria-live="polite"></div>`;
-  points = runSeries(b.runs);
+  points = runSeries(b.runs, b.pbBefore);
   drawRuns();
   showRun(runSel);
 }

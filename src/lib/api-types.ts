@@ -33,8 +33,11 @@ export interface Board {
   scope: Scope;
   /** Ranked within the scope: among friends, rank 1 is the best of you and your friends. */
   entries: BoardEntry[];
-  /** The signed-in player's own best with their global rank, even when it is below the top entries. */
-  me: BoardEntry | null;
+  /**
+   * The signed-in player's own best, even when it is below the top entries. `rank` is within
+   * the scope; `globalRank` (friends scope only) is their rank among everyone.
+   */
+  me: (BoardEntry & { globalRank?: number }) | null;
   /** Players with a run in this scope. */
   players: number;
 }
@@ -114,6 +117,8 @@ export interface ProfileQuiz {
   players: number;
   /** Every finished run (the most recent PROFILE_RUNS), oldest first. */
   runs: ProfileRun[];
+  /** Best score among the older runs left out of `runs`, so the PB line starts right; null when none were. */
+  pbBefore: number | null;
   runCount: number;
 }
 

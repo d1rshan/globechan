@@ -155,7 +155,7 @@ async function load(): Promise<void> {
 }
 
 /** The bar at the bottom: your rank and a play button, or a way to sign in. */
-function renderMe(me: BoardEntry | null): void {
+function renderMe(me: Board['me']): void {
   const bar = document.getElementById('lb-me')!;
   const q = getQuiz(quiz)!;
   const play = `<a class="btn" href="/blitz/?quiz=${quiz}">${icon('bolt')}<span class="lbl">Play</span></a>`;
@@ -163,7 +163,7 @@ function renderMe(me: BoardEntry | null): void {
     // Always the global rank, in the friends view too.
     bar.innerHTML = `<div class="me-bar">
       <a class="me-link" href="${profileUrl(account.me.username)}">
-        ${me ? `<span class="me-rank">#${me.rank}${scope === 'friends' ? '<small>global</small>' : ''}</span>` : ''}
+        ${me ? `<span class="me-rank">#${me.globalRank ?? me.rank}${scope === 'friends' ? '<small>global</small>' : ''}</span>` : ''}
         ${avatar(account.me.username, account.me.avatar)}
         <span class="me-text"><b>${esc(account.me.username)}</b>
           <span>${me ? `${fmt(me.score)} · ${meta(me)}` : `No ${esc(q.name)} run yet`}</span></span>
