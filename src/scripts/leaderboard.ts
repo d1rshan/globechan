@@ -1,19 +1,22 @@
 /**
- * The leaderboard page: quiz picker, global / friends, a top-3 podium, the rest as a list,
- * and a bar pinned to the bottom with the player's own global rank (or a way in). Every
- * player links to their profile.
+ * The leaderboard page: quiz picker, global / friends, a top-3 podium, the rest as a list
+ * (global: 50 at a time, "Show more" for the next page), and a bar pinned to the bottom with
+ * the player's own global rank (or a way in). Every player links to their profile.
  */
 import type { Board, BoardEntry, Scope } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
 import { formatClock, getQuiz, type QuizId } from '../lib/blitz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
+import { sfx } from '../lib/sound';
 import { account } from './account';
 import { avatar, esc, fmt, profileUrl } from './ui';
 
 let quiz: QuizId = 'world';
 let scope: Scope = 'global';
 let seq = 0;
+/** The board on screen, with every page loaded so far in `entries`. */
 let last: Board | null = null;
+let loadingMore = false;
 
 export function start(): void {
   const params = new URLSearchParams(location.search);
@@ -63,8 +66,8 @@ function podium(entries: BoardEntry[], me: string | undefined): string {
     .join('')}</div>`;
 }
 
-function row(e: BoardEntry, me: boolean): string {
-  return `<li><a class="lb-row${me ? ' me' : ''}" href="${profileUrl(e.username)}">
+function row(e: BoardEntry, me: boolean, cls = ''): string {
+  return `<li${cls ? ` class="${cls}"` : ''}><a class="lb-row${me ? ' me' : ''}" href="${profileUrl(e.username)}">
     <span class="lb-rank">${e.rank}</span>
     ${avatar(e.username, e.avatar)}
     <span class="lb-who"><span class="lb-name">${esc(e.username)}${me ? '<span class="you">you</span>' : ''}</span>
@@ -75,6 +78,9 @@ function row(e: BoardEntry, me: boolean): string {
 
 async function load(): Promise<void> {
   const id = ++seq;
+  loadingMore = false;
+  // The old board stays up while the new one loads; its "Show more" must not page the new selection.
+  document.getElementById('lb-more')?.replaceChildren();
   const q = getQuiz(quiz)!;
   history.replaceState(null, '', `?quiz=${quiz}${scope === 'friends' ? '&scope=friends' : ''}`);
   document
@@ -141,16 +147,18 @@ async function load(): Promise<void> {
         rest.length || (me && !shown)
           ? `<ol class="lb-list">
               ${rest.map((e) => row(e, e.username === mine)).join('')}
-              ${me && !shown ? `<li class="lb-gap" aria-hidden="true">···</li>${row(me, true)}` : ''}
+              ${me && !shown ? `<li class="lb-gap" aria-hidden="true">···</li>${row(me, true, 'lb-mine')}` : ''}
             </ol>`
           : ''
       }
+      <div class="lb-more" id="lb-more"></div>
       <p class="lb-foot">${
         friends
           ? friendsFoot(board.players, !!board.me, findFriends)
           : `${fmt(board.players)} player${board.players === 1 ? '' : 's'}`
       }</p>`;
   }
+  renderMore(false);
   renderMe(me);
 }
 
@@ -160,6 +168,69 @@ function friendsFoot(players: number, onBoard: boolean, findFriends: string): st
   const n = `${fmt(others)} friend${others === 1 ? '' : 's'}`;
   if (!onBoard) return `${n} · ${findFriends}`;
   return `${others ? `You and ${n}` : 'Just you so far'} · ${findFriends}`;
+}
+
+/** "Show more" under the list while the global board has another page; after a failed fetch, a retry. */
+function renderMore(failed: boolean): void {
+  const slot = document.getElementById('lb-more');
+  if (!slot) return;
+  if (!last?.next) {
+    slot.innerHTML = '';
+    return;
+  }
+  let btn = slot.querySelector<HTMLButtonElement>('button');
+  // The button is kept across states, so keyboard focus stays on it.
+  if (!btn) {
+    slot.innerHTML = '<p class="lb-more-err" role="status"></p><button class="btn secondary small" type="button"></button>';
+    btn = slot.querySelector('button')!;
+    btn.addEventListener('click', () => {
+      if (loadingMore) return;
+      sfx.tap();
+      void loadMore();
+    });
+  }
+  slot.querySelector('.lb-more-err')!.textContent = failed ? 'Couldn’t load more players.' : '';
+  btn.setAttribute('aria-busy', String(loadingMore));
+  btn.setAttribute('aria-disabled', String(loadingMore));
+  btn.innerHTML = loadingMore
+    ? 'Loading…'
+    : failed
+      ? `${icon('replay', 18)} Try again`
+      : `${icon('chevron-down', 18)} Show more`;
+}
+
+/** Appends the next 50 to the list. Your own row after the gap goes once the list reaches you. */
+async function loadMore(): Promise<void> {
+  const board = last;
+  // Only page the board on screen, and only while it's still the selected one.
+  if (!board?.next || board.quiz !== quiz || board.scope !== scope) return;
+  const id = seq;
+  const stale = () => id !== seq || last !== board;
+  loadingMore = true;
+  renderMore(false);
+  let page: Board;
+  try {
+    page = await api.leaderboard(board.quiz, board.scope, board.next);
+  } catch {
+    if (stale()) return;
+    loadingMore = false;
+    renderMore(true);
+    return;
+  }
+  if (stale()) return;
+  loadingMore = false;
+  last = { ...board, next: page.next, players: page.players, entries: [...board.entries, ...page.entries] };
+  const list = document.querySelector<HTMLElement>('#board .lb-list');
+  const mine = account.me?.username;
+  const rows = page.entries.map((e) => row(e, e.username === mine)).join('');
+  const gap = list?.querySelector('.lb-gap');
+  if (gap) gap.insertAdjacentHTML('beforebegin', rows);
+  else list?.insertAdjacentHTML('beforeend', rows);
+  if (page.entries.some((e) => e.username === mine)) {
+    gap?.remove();
+    list?.querySelector('.lb-mine')?.remove();
+  }
+  renderMore(false);
 }
 
 /** The bar at the bottom: your rank and a play button, or a way to sign in. */

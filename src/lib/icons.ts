@@ -20,6 +20,7 @@ const PATHS = {
   more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
   'chevron-left': '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
   'chevron-right': '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  'chevron-down': '<path d="M5.5 9.5 12 16l6.5-6.5"/>',
   logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',

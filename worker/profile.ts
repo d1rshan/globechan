@@ -4,11 +4,11 @@ import { getQuiz } from '../src/lib/blitz';
 import { dailySkill, puzzleMayBeLive } from '../src/lib/profile';
 import type { RoundResult } from '../src/lib/scoring';
 import { safeAvatar } from './auth';
-import { rankStatement } from './blitz';
+import { rankStatement, type RankRow } from './blitz';
 import { getPair, stateFor } from './friends';
 import { HttpError } from './http';
 
-/** Runs sent per quiz (the most recent); the best run, the count and `pbBefore` cover the rest. */
+/** Runs sent per quiz (the most recent); the best run (`blitz_best`), the count and `pbBefore` cover the rest. */
 export const PROFILE_RUNS = 500;
 
 interface ProfileUser {
@@ -36,9 +36,7 @@ interface RunRow {
   finished_at: number;
 }
 
-const toRun = (r: RunRow): ProfileRun => ({ at: r.finished_at, score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms });
-/** Same order as the leaderboard: highest score, then fastest, then first. */
-const better = (a: RunRow, b: RunRow) => b.score - a.score || a.duration_ms - b.duration_ms || a.finished_at - b.finished_at;
+const toRun = (r: Omit<RunRow, 'quiz'>): ProfileRun => ({ at: r.finished_at, score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms });
 
 export async function profile(db: D1Database, username: string, viewerId: string | null): Promise<Profile> {
   const user = await profileUser(db, username);
@@ -66,16 +64,18 @@ export async function profile(db: D1Database, username: string, viewerId: string
     else byQuiz.set(r.quiz, [r]);
   }
   const quizzes = [...byQuiz.keys()];
-  const ranks = quizzes.length ? await db.batch<{ rank: number; players: number }>(quizzes.map((q) => rankStatement(db, q, user.id))) : [];
+  // Each quiz's best and global rank from blitz_best, all in one batch.
+  const ranks = quizzes.length ? await db.batch<RankRow>(quizzes.map((q) => rankStatement(db, q, user.id))) : [];
   const blitz: ProfileQuiz[] = quizzes.map((q, i) => {
     const list = byQuiz.get(q)!;
-    const rank = ranks[i].results[0];
+    const best = ranks[i].results[0];
     const cut = list.slice(0, -PROFILE_RUNS);
     return {
       quiz: getQuiz(q)!.id,
-      best: toRun([...list].sort(better)[0]),
-      rank: rank?.rank ?? 0,
-      players: rank?.players ?? 0,
+      // blitz_best always has a row once a run is saved; the latest run only guards against a gap.
+      best: toRun(best ?? list[list.length - 1]),
+      rank: best?.rank ?? 0,
+      players: best?.players ?? 0,
       runs: list.slice(-PROFILE_RUNS).map(toRun),
       pbBefore: cut.length ? cut.reduce((m, r) => Math.max(m, r.score), 0) : null,
       runCount: list.length,

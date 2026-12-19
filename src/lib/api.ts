@@ -65,7 +65,9 @@ export const api = {
   dailyDays: () => call<DailyDays>('daily'),
   /** Returns the stored day, which is an earlier one if this date was already saved (first save wins). */
   saveDaily: (date: string, rounds: RoundResult[]) => call<DayRecord>('daily', { date, rounds }),
-  leaderboard: (quiz: QuizId, scope: Scope) => call<Board>(`leaderboard?quiz=${quiz}&scope=${scope}`),
+  /** `cursor`: the previous page's `next` (global only). */
+  leaderboard: (quiz: QuizId, scope: Scope, cursor?: string) =>
+    call<Board>(`leaderboard?quiz=${quiz}&scope=${scope}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`),
   friends: () => call<FriendsList>('friends'),
   searchUsers: (q: string) => call<UserSearch>(`friends/search?q=${encodeURIComponent(q)}`),
   friend: (action: FriendAction, username: string) => call<{ state: FriendState }>(`friends/${action}`, { username }),

@@ -17,7 +17,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: daily st
 | `GET /api/profile/:username`            | `Profile`          | Public. 404 for no such player. `RUN_LIMITER` 30/min per IP |
 | `GET /api/profile/:username/day/:date`  | `ProfileDayDetail` | One daily game's rounds. Spoilers held back (below) |
 
-`Profile` = `username`, `avatar`, `since` (`users.created_at`), `relation` (`self`, a `FriendState`, or null signed out), `daily` (`days`: date, number, total; `skill`), `blitz` (per played quiz: `best`, global `rank` of `players`, `runs` — the latest `PROFILE_RUNS` = 500 — `pbBefore`, the best score among older runs left out (null when none were), and `runCount`). Ranks come from the leaderboard's own query (`RANK_SQL` in `worker/blitz.ts`).
+`Profile` = `username`, `avatar`, `since` (`users.created_at`), `relation` (`self`, a `FriendState`, or null signed out), `daily` (`days`: date, number, total; `skill`), `blitz` (per played quiz: `best`, global `rank` of `players`, `runs` — the latest `PROFILE_RUNS` = 500 — `pbBefore`, the best score among older runs left out (null when none were), and `runCount`). `best` and its rank come from `blitz_best` through the leaderboard's own query (`rankStatement` in `worker/blitz.ts`), one batch for every quiz; `runs` and `runCount` from `blitz`.
 
 ## Sections
 

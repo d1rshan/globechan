@@ -2,7 +2,7 @@
 
 The server side of blitz: runs are started and finished on the Worker, which re-checks and scores them, then ranks each player's best run of all time per quiz, globally or among friends. There is no daily leaderboard.
 
-**Files:** `worker/index.ts` (routes, cron), `worker/blitz.ts` (ranking queries), `src/lib/blitz.ts` (`checkRun`, `scoreRun`), `src/lib/api-types.ts`, `src/lib/api.ts`, `src/scripts/leaderboard.ts`, `src/pages/leaderboard.astro`
+**Files:** `worker/index.ts` (routes, cron), `worker/blitz.ts` (`blitz_best`, ranking queries, paging), `src/lib/blitz.ts` (`checkRun`, `scoreRun`), `src/lib/api-types.ts`, `src/lib/api.ts`, `src/scripts/leaderboard.ts`, `src/pages/leaderboard.astro`
 
 ## API
 
@@ -11,9 +11,16 @@ The server side of blitz: runs are started and finished on the Worker, which re-
 | `POST /api/runs`               | `{ quiz }`                | `{ runId }` 201  | Guests too. `RUN_LIMITER`: 30/min per IP                 |
 | `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | `answers` = `[{ id, t }]`, `t` = ms since Go             |
 | `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player          |
-| `GET /api/leaderboard?quiz=&scope=global\|friends` | –     | `Board`          | Defaults: `world`, `global`. `friends`: 401 signed out   |
+| `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400 |
 
-`FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, scope, entries (top 50, ranked within the scope), me (your best even below 50, `rank` within the scope; in the friends scope also `globalRank`), players (in the scope) }`. Run ids are 18 random bytes, base64url; they're secret and never shown.
+`FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, scope, entries, me, players, next }`:
+
+- `entries`: global, one page of `BOARD_SIZE` = 50 in leaderboard order; friends, the whole circle. Ranked within the scope.
+- `me`: your best wherever it is, `rank` within the scope; in the friends scope also `globalRank`. Sent with every page.
+- `players`: players with a run in the scope.
+- `next`: global only, the cursor for the next page, or null on the last page (always null among friends).
+
+Run ids are 18 random bytes, base64url; they're secret and never shown.
 
 ## `blitz` table (migrations/0002, renamed from `runs` in 0003)
 
@@ -28,7 +35,21 @@ The server side of blitz: runs are started and finished on the Worker, which re-
 | `found`, `duration_ms`, `score` | Set on finish, computed by the server    |
 | `answers`     | JSON of the validated `[{ id, t }]`                        |
 
-Indexes: `blitz_board (quiz, finished_at)` for finished player runs, `blitz_user (user_id, quiz)`, `blitz_started (started_at)`.
+Indexes: `blitz_user (user_id, quiz)`, `blitz_started (started_at)`. (`blitz_board` went in 0005: only the old window-function rankings used it.)
+
+## `blitz_best` table (migrations/0005)
+
+Each player's best finished run per quiz, one row per `(user_id, quiz)` (PK). `blitz` stays the source of truth; this is a stored copy so rankings read one row per player instead of every run. 0005 backfilled it from the existing runs.
+
+| Column | Meaning |
+| ------ | ------- |
+| `user_id`, `quiz` | Player (cascades on user delete) and quiz |
+| `run_id` | The `blitz` run it copies |
+| `score`, `found`, `total`, `duration_ms`, `finished_at` | Copied from that run |
+
+"Best" is the board's order: highest score, then fastest, then earliest finish. Index `blitz_best_board (quiz, score DESC, duration_ms, finished_at, user_id)` is that order, with `user_id` last so a cursor names one row.
+
+**Kept current:** `saveRun` runs in one D1 batch when a run is finished by a signed-in player, or claimed: read the player's stored best, the finish or claim `UPDATE`, `UPSERT_BEST_SQL` (`INSERT … SELECT FROM blitz … ON CONFLICT DO UPDATE … WHERE` strictly better, ties going to the earlier finish), then the player's rank.
 
 ## Finishing a run (anti-cheat, within reason)
 
@@ -40,28 +61,29 @@ Indexes: `blitz_board (quiz, finished_at)` for finished player runs, `blitz_user
    - `t` ≤ limit + `CLOCK_SLACK_MS` (2.5 s).
    - `durationMs` is clamped to [last answer, limit] and must be ≤ the server's real elapsed time + 2.5 s.
 3. The server scores it with `scoreRun` (the client never sends a score), then `UPDATE … WHERE finished_at IS NULL RETURNING *`, so a double submit is harmless.
-4. If the run has a player: `newBest` (beats their previous max score for the quiz) and the global `rank` (`rankOf`).
+4. If the run has a player, `saveRun` (above) in the same batch: `newBest` (a higher score than their stored best, or no best yet) and the global `rank`.
 
-**Claim:** must be signed in, the run finished, and either unowned and finished within `CLAIM_WINDOW_MS` (24 h) or already yours. `UPDATE … WHERE user_id IS NULL`.
+**Claim:** must be signed in, the run finished, and either unowned and finished within `CLAIM_WINDOW_MS` (24 h) or already yours. `UPDATE … WHERE user_id IS NULL`, through `saveRun` (claiming your current best again still says `newBest`).
 
 ## Ranking
 
-Every ranking query (`worker/blitz.ts`) starts from the same `RANKED` CTE, so the board, a run's result and a profile agree:
+Everything reads `blitz_best` (`worker/blitz.ts`), so the board, a run's result, a profile and `/api/me` agree. Ties (same score **and** time) share a rank, as `RANK()` would; players need a username to be shown.
 
-- `best`: per player, `ROW_NUMBER()` over their finished runs for the quiz, ordered by score desc, duration asc, finished_at asc. Keeps n = 1.
-- `ranked`: joins `users` (must have a username), `RANK()` by score desc then duration asc, so ties share a rank, plus `COUNT(*) OVER ()` as `players`.
+| Query | Returns |
+| ----- | ------- |
+| `PAGE_SQL` | One global page straight off the index, after the cursor (keyset, never `OFFSET`, so page N costs what page 1 does), joined to `users`. Fetches 51 to know if there's a next page |
+| `RANK_OF_SQL` (`rankStatement`) | One player's best, global rank = 1 + bests with a higher score + bests with the same score and less time, and the quiz's player count (`me`, run results, profiles) |
+| `FRIENDS_SQL` | You and your accepted friends' bests ([friends.md](friends.md)), at most 1 + `FRIEND_CAP` = 201, ranked among yourselves in code; `globalRank` from `RANK_OF_SQL` |
 
-| Query               | Returns                                                                                   |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `BOARD_SQL`         | Rows with rank ≤ 50 **or** the current player's row, so their own rank comes in the same query |
-| `FRIENDS_BOARD_SQL` | You and your accepted friends ([friends.md](friends.md)) with a run, re-ranked among yourselves; `global_rank` keeps your overall rank for the bar |
-| `RANK_SQL`          | One player's global rank and the player count (run results, profiles)                     |
+`players` (global) is `COUNT(*)` of the quiz's bests. Ranks on a page are counted in code (`rankRows`) from the sorted rows, carrying on from the cursor.
 
-`/api/me` gets personal bests from the player's own runs only (`blitz_user`), with no ranking, to keep page loads cheap.
+**Cursor:** opaque to the client: base64url JSON of the previous page's last row, `{ s: score, d: duration_ms, f: finished_at, u: user_id, r: its rank, p: its position }`, so a tie that spans pages keeps its rank. `parseCursor` checks it (integers ≥ 0, `1 ≤ r ≤ p`, a short `u`); anything else is a 400.
+
+`/api/me` reads the player's `blitz_best` rows (by primary key), with no ranking, to keep page loads cheap.
 
 ## Leaderboard page
 
-Quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Below the top 50 your own row is appended after a "···" gap, with the scope's rank. Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
+Quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Global shows 50 at a time; "Show more" (`loadMore`) appends the next page (a retry if it fails) and goes away on the last page. Switching quiz or scope starts over; the page isn't in the URL. While you're below everything loaded, your own row is appended after a "···" gap, with the scope's rank; once the list reaches you, your row in it is highlighted instead. The friends view has the whole circle and no "Show more". Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
 
 ## Cleanup cron
 
@@ -80,6 +102,8 @@ Players' finished runs are never deleted.
 - **The server computes the score** from timestamped answers using the same code as the browser.
 - **Players' finished runs are kept forever:** profiles chart every run; the board shows only each player's best.
 - **All time only:** no weekly board. Friends give a smaller board to climb instead.
+- **A stored best per player (`blitz_best`):** rankings read one row per player in index order instead of ranking every run on each request; that makes paging cheap.
+- **Keyset paging, not `OFFSET`:** every page costs the same. No jump to your own page yet.
 - **Anti-cheat is "within reason":** it stops scripts and impossible runs, not a determined human.
 
 ## Never change
