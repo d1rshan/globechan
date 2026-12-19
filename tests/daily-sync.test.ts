@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { getPuzzle } from '../src/lib/daily';
 import { checkDate, checkDay } from '../src/lib/daily-check';
 import { MAX_ROUND_POINTS, type DayRecord, type RoundResult } from '../src/lib/scoring';
-import { byDate, clearProgress, computeStats, load, save, type KeyValueStore } from '../src/lib/storage';
+import { clearProgress, load, save, type KeyValueStore } from '../src/lib/storage';
+import { byDate, computeStats } from '../src/lib/stats';
 import { GET_DAY_SQL, SAVE_DAY_SQL, toDay, type DayRow } from '../worker/daily';
 
 const NOW = Date.UTC(2027, 0, 10, 12); // 2027-01-10 noon UTC

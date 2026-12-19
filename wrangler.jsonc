@@ -9,9 +9,11 @@
 		"directory": "./dist",
 		"binding": "ASSETS",
 		"not_found_handling": "404-page",
-		// Only API requests run the Worker; every page and asset is served straight from the CDN.
+		// Only API requests and profile pages (/u/<username>, all one static page) run the
+		// Worker; every other page and asset is served straight from the CDN.
 		"run_worker_first": [
-			"/api/*"
+			"/api/*",
+			"/u/*"
 		]
 	},
 	// Secrets (never in this file): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,

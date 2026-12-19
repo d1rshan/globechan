@@ -6,7 +6,8 @@ import { addDays, getPuzzle, puzzleNumber } from '../src/lib/daily';
 import { ALIAS_INDEX, POOL, buildIndex, checkAnswer, normalizeName, resolveAnswer } from '../src/lib/countries';
 import { findBase, scoreFind, scoreName, MAX_ROUND_POINTS } from '../src/lib/scoring';
 import { distanceToFeatureKm, haversineKm } from '../src/lib/geo';
-import { computeStats, recordDay, type SaveData } from '../src/lib/storage';
+import { recordDay, type SaveData } from '../src/lib/storage';
+import { computeStats } from '../src/lib/stats';
 import { shareText } from '../src/lib/share';
 
 const topo = JSON.parse(fs.readFileSync('public/data/countries.topo.json', 'utf8'));

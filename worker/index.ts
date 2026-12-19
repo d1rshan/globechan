@@ -1,26 +1,32 @@
 /**
  * globechan's Worker. Static pages and assets are served by Cloudflare straight from dist/
- * (see wrangler.jsonc); only /api/* runs this code.
+ * (see wrangler.jsonc); only /api/* and /u/* run this code. /u/<username> is the one static
+ * profile page, dist/u/index.html, which reads the name from the address.
  *
- *   GET  /api/me                   player + personal bests; username is null until picked; null if signed out
+ *   GET  /api/me                   player + personal bests + waiting friend requests; username is null until picked; null if signed out
  *   POST /api/username             { username }  the one-time username pick after the first Google sign-in
  *   /api/auth/*                    Better Auth: sign-in/social, callback/google, sign-out (AUTH_ROUTES)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
  *   POST /api/runs/:id/finish      { answers, durationMs } → score, rank
  *   POST /api/runs/:id/claim       a guest run, saved to the account just signed into
- *   GET  /api/leaderboard?quiz=europe&period=all|week
+ *   GET  /api/leaderboard?quiz=europe&scope=global|friends
  *   GET  /api/daily                the signed-in player's finished daily games
  *   POST /api/daily                { date, rounds }  one finished daily game; the first save of a date wins
+ *   GET  /api/friends              friends, incoming and outgoing requests
+ *   GET  /api/friends/search?q=    players by username prefix, with how each relates to you
+ *   POST /api/friends/:action      { username }  request | cancel | accept | decline | remove
+ *   GET  /api/profile/:username    a public profile: daily days and skill, blitz bests, runs and ranks
+ *   GET  /api/profile/:username/day/:date   one daily game's rounds (spoilers held back while it's live)
  */
-import type { Board, BoardEntry, DailyDays, FinishedRun, Me, Period } from '../src/lib/api-types';
+import type { DailyDays, FinishedRun, FriendAction, Me, Scope } from '../src/lib/api-types';
 import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
 import { checkDay } from '../src/lib/daily-check';
 import { USERNAME_RE, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
+import { board, rankOf } from './blitz';
 import { listDays, saveDay } from './daily';
-
-interface RateLimiter {
-  limit(o: { key: string }): Promise<{ success: boolean }>;
-}
+import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers } from './friends';
+import { HttpError, body, json, limit, type RateLimiter } from './http';
+import { profile, profileDay } from './profile';
 
 export interface Env extends AuthEnv {
   ASSETS: Fetcher;
@@ -33,43 +39,11 @@ interface User {
   username: string;
 }
 
-class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
 const DAY = 86_400_000;
 /** A run can be finished up to this long after its time limit (slow networks, a sleeping phone). */
 const FINISH_GRACE_MS = 10 * 60_000;
 /** How long a guest has to log in and claim a finished run. */
 const CLAIM_WINDOW_MS = DAY;
-const BOARD_SIZE = 50;
-
-function json(data: unknown, status = 200, extra?: Headers): Response {
-  const headers = new Headers(extra);
-  headers.set('Content-Type', 'application/json; charset=utf-8');
-  headers.set('Cache-Control', 'no-store');
-  return new Response(JSON.stringify(data), { status, headers });
-}
-
-async function body<T>(req: Request): Promise<T> {
-  try {
-    return (await req.json()) as T;
-  } catch {
-    throw new HttpError(400, 'Bad request');
-  }
-}
-
-async function limit(limiter: RateLimiter | undefined, req: Request, what: string): Promise<void> {
-  if (!limiter) return;
-  const ip = req.headers.get('CF-Connecting-IP') ?? 'local';
-  const { success } = await limiter.limit({ key: `${what}:${ip}` });
-  if (!success) throw new HttpError(429, 'Slow down a little and try again in a minute');
-}
 
 /** The signed-in player. Someone who hasn't picked a username yet doesn't count. */
 async function currentUser(env: Env, req: Request): Promise<User | null> {
@@ -89,61 +63,7 @@ const AUTH_ROUTES: Record<string, string> = {
   '/api/auth/sign-out': 'POST',
 };
 
-// --- leaderboard ---------------------------------------------------------------
-
-interface BoardRow {
-  rank: number;
-  username: string;
-  image: string | null;
-  score: number;
-  found: number;
-  total: number;
-  duration_ms: number;
-  finished_at: number;
-  user_id: string;
-  players: number;
-}
-
-const toEntry = (r: BoardRow): BoardEntry => ({
-  rank: r.rank,
-  username: r.username,
-  avatar: safeAvatar(r.image),
-  score: r.score,
-  found: r.found,
-  total: r.total,
-  durationMs: r.duration_ms,
-  at: r.finished_at,
-});
-
-/** Each player's best run (highest score, then fastest), ranked. Ties share a rank. */
-async function board(env: Env, quiz: Quiz, period: Period, userId: string | null): Promise<Board> {
-  const since = period === 'week' ? Date.now() - 7 * DAY : 0;
-  const { results } = await env.DB.prepare(
-    `WITH best AS (
-       SELECT user_id, score, found, total, duration_ms, finished_at,
-         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY score DESC, duration_ms ASC, finished_at ASC) AS n
-       FROM blitz
-       WHERE quiz = ?1 AND user_id IS NOT NULL AND finished_at IS NOT NULL AND finished_at >= ?2
-     ), ranked AS (
-       SELECT b.*, u.username, u.image,
-         RANK() OVER (ORDER BY b.score DESC, b.duration_ms ASC) AS rank,
-         COUNT(*) OVER () AS players
-       FROM best b JOIN users u ON u.id = b.user_id
-       WHERE b.n = 1 AND u.username IS NOT NULL
-     )
-     SELECT * FROM ranked WHERE rank <= ?3 OR user_id = ?4 ORDER BY rank, finished_at`
-  )
-    .bind(quiz.id, since, BOARD_SIZE, userId ?? '')
-    .all<BoardRow>();
-  const mine = results.find((r) => r.user_id === userId);
-  return {
-    quiz: quiz.id,
-    period,
-    entries: results.filter((r) => r.rank <= BOARD_SIZE).slice(0, BOARD_SIZE).map(toEntry),
-    me: mine ? toEntry(mine) : null,
-    players: results[0]?.players ?? 0,
-  };
-}
+// --- runs ------------------------------------------------------------------------
 
 async function bestScore(env: Env, userId: string, quiz: string, excludeRun: string): Promise<number | null> {
   const r = await env.DB.prepare(
@@ -153,8 +73,6 @@ async function bestScore(env: Env, userId: string, quiz: string, excludeRun: str
     .first<{ best: number | null }>();
   return r?.best ?? null;
 }
-
-// --- runs ------------------------------------------------------------------------
 
 interface RunRow {
   id: string;
@@ -185,7 +103,7 @@ async function runResult(env: Env, run: RunRow, quiz: Quiz, userId: string | nul
   if (userId !== null) {
     const prev = await bestScore(env, userId, quiz.id, run.id);
     newBest = prev === null || (run.score ?? 0) > prev;
-    rank = (await board(env, quiz, 'all', userId)).me?.rank ?? null;
+    rank = (await rankOf(env.DB, quiz.id, userId))?.rank ?? null;
   }
   return { ...check.score, durationMs: run.duration_ms ?? 0, saved: userId !== null, rank, newBest };
 }
@@ -217,9 +135,9 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const cookies = new Headers();
     const user = await sessionUser(env, req, cookies);
     if (!user) return json(null, 200, cookies);
-    if (!user.username) return json({ username: null, avatar: safeAvatar(user.image), bests: {} } satisfies Me, 200, cookies);
+    if (!user.username) return json({ username: null, avatar: safeAvatar(user.image), bests: {}, requests: 0 } satisfies Me, 200, cookies);
     // Only this player's own runs (blitz_user index): no leaderboard ranking on every page load.
-    const { results } = await env.DB.prepare(
+    const bestsQuery = env.DB.prepare(
       `SELECT quiz, score, found, total, duration_ms, finished_at FROM (
          SELECT *, ROW_NUMBER() OVER (PARTITION BY quiz ORDER BY score DESC, duration_ms ASC, finished_at ASC) AS n
          FROM blitz WHERE user_id = ? AND finished_at IS NOT NULL
@@ -227,12 +145,13 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     )
       .bind(user.id)
       .all<{ quiz: string; score: number; found: number; total: number; duration_ms: number; finished_at: number }>();
+    const [{ results }, requests] = await Promise.all([bestsQuery, incomingCount(env.DB, user.id)]);
     const bests: Me['bests'] = {};
     for (const r of results) {
       const quiz = getQuiz(r.quiz);
       if (quiz) bests[quiz.id] = { score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms, at: r.finished_at };
     }
-    return json({ username: user.username, avatar: safeAvatar(user.image), bests } satisfies Me, 200, cookies);
+    return json({ username: user.username, avatar: safeAvatar(user.image), bests, requests } satisfies Me, 200, cookies);
   }
 
   if (path === '/api/username' && method === 'POST') {
@@ -258,7 +177,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     }
     // No row changed: another request (second tab, double submit) set the name first.
     if (changes === 0) throw new HttpError(409, 'You already have a username');
-    return json({ username: name, avatar: safeAvatar(user.image), bests: {} } satisfies Me, 201);
+    return json({ username: name, avatar: safeAvatar(user.image), bests: {}, requests: 0 } satisfies Me, 201);
   }
 
   if (path === '/api/runs' && method === 'POST') {
@@ -315,9 +234,10 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const url = new URL(req.url);
     const quiz = getQuiz(url.searchParams.get('quiz') ?? 'world');
     if (!quiz) throw new HttpError(400, 'Unknown quiz');
-    const period: Period = url.searchParams.get('period') === 'week' ? 'week' : 'all';
+    const scope: Scope = url.searchParams.get('scope') === 'friends' ? 'friends' : 'global';
     const user = await currentUser(env, req);
-    return json(await board(env, quiz, period, user?.id ?? null));
+    if (scope === 'friends' && !user) throw new HttpError(401, 'Sign in to see your friends');
+    return json(await board(env.DB, quiz, scope, user?.id ?? null));
   }
 
   if (path === '/api/daily') {
@@ -336,12 +256,42 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     }
   }
 
+  if (path.startsWith('/api/friends')) {
+    const user = await currentUser(env, req);
+    if (!user) throw new HttpError(401, 'Sign in first');
+    if (path === '/api/friends' && method === 'GET') return json(await listFriends(env.DB, user.id));
+    if (path === '/api/friends/search' && method === 'GET') {
+      return json(await searchUsers(env.DB, user.id, new URL(req.url).searchParams.get('q') ?? ''));
+    }
+    const action = path.slice('/api/friends/'.length) as FriendAction;
+    if (method === 'POST' && FRIEND_ACTIONS.includes(action)) {
+      await limit(env.RUN_LIMITER, req, 'friends');
+      const { username } = await body<{ username?: unknown }>(req);
+      if (typeof username !== 'string' || !USERNAME_RE.test(username)) throw new HttpError(400, 'Bad username');
+      return json({ state: await friendAction(env.DB, user.id, username, action, Date.now()) });
+    }
+  }
+
+  const p = path.match(/^\/api\/profile\/([A-Za-z0-9_]{3,20})(?:\/day\/([\d-]{10}))?$/);
+  if (p && method === 'GET') {
+    // Public: signing in only adds the friend button's state and lets you see a live day you've played.
+    const viewer = await currentUser(env, req);
+    if (p[2]) return json(await profileDay(env.DB, p[1], p[2], viewer?.id ?? null, Date.now()));
+    return json(await profile(env.DB, p[1], viewer?.id ?? null));
+  }
+
   throw new HttpError(404, 'Not found');
+}
+
+/** Every /u/<username> is the same static page; the script reads the name from the address. */
+function profilePage(req: Request, env: Env): Promise<Response> {
+  return env.ASSETS.fetch(new Request(new URL('/u/', req.url), req));
 }
 
 export default {
   async fetch(req, env): Promise<Response> {
     const path = new URL(req.url).pathname;
+    if (path.startsWith('/u/')) return profilePage(req, env);
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
       return await api(req, env, path);
@@ -354,7 +304,8 @@ export default {
 
   /**
    * Daily tidy-up: expired sessions and OAuth state, sign-ins that never picked a username,
-   * abandoned runs, and guest runs nobody claimed.
+   * abandoned runs, and guest runs nobody claimed. Players' finished runs are kept forever
+   * (profiles chart every run).
    */
   async scheduled(_event, env): Promise<void> {
     const now = Date.now();

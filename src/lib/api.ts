@@ -1,5 +1,18 @@
 /** Browser client for the Worker API (worker/index.ts). */
-import type { Board, DailyDays, FinishedRun, Me, Period, StartedRun } from './api-types';
+import type {
+  Board,
+  DailyDays,
+  FinishedRun,
+  FriendAction,
+  FriendState,
+  FriendsList,
+  Me,
+  Profile,
+  ProfileDayDetail,
+  Scope,
+  StartedRun,
+  UserSearch,
+} from './api-types';
 import type { QuizId, RunAnswer } from './blitz';
 import type { DayRecord, RoundResult } from './scoring';
 
@@ -52,5 +65,10 @@ export const api = {
   dailyDays: () => call<DailyDays>('daily'),
   /** Returns the stored day, which is an earlier one if this date was already saved (first save wins). */
   saveDaily: (date: string, rounds: RoundResult[]) => call<DayRecord>('daily', { date, rounds }),
-  leaderboard: (quiz: QuizId, period: Period) => call<Board>(`leaderboard?quiz=${quiz}&period=${period}`),
+  leaderboard: (quiz: QuizId, scope: Scope) => call<Board>(`leaderboard?quiz=${quiz}&scope=${scope}`),
+  friends: () => call<FriendsList>('friends'),
+  searchUsers: (q: string) => call<UserSearch>(`friends/search?q=${encodeURIComponent(q)}`),
+  friend: (action: FriendAction, username: string) => call<{ state: FriendState }>(`friends/${action}`, { username }),
+  profile: (username: string) => call<Profile>(`profile/${encodeURIComponent(username)}`),
+  profileDay: (username: string, date: string) => call<ProfileDayDetail>(`profile/${encodeURIComponent(username)}/day/${date}`),
 };

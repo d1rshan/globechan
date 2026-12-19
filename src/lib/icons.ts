@@ -12,6 +12,14 @@ const PATHS = {
   trophy:
     '<path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>',
   user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>',
+  users:
+    '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+  'user-plus': '<circle cx="10" cy="8.5" r="3.8"/><path d="M3 20.5c.9-4 3.8-6 7-6 1.6 0 3.1.5 4.3 1.4M18.5 13v6M15.5 16h6"/>',
+  'user-check': '<circle cx="10" cy="8.5" r="3.8"/><path d="M3 20.5c.9-4 3.8-6 7-6 1.6 0 3.1.5 4.3 1.4M15 17l2.2 2.2 4.3-4.7"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+  'chevron-left': '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  'chevron-right': '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
   logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
