@@ -35,7 +35,7 @@
     "@types/topojson-client": "^3.1.5",
     "mapshaper": "^0.8.23",
     "topojson-server": "^3.0.1",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.174.0"
   },
