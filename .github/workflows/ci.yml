@@ -11,7 +11,6 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Superseded PR runs can stop, but never cut a master deploy off halfway.
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
@@ -27,28 +26,5 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      # Production migrations run unattended on deploy, so try them on a throwaway local D1 first.
+      # Production migrations run unattended on release, so try them on a throwaway local D1 first.
       - run: npx wrangler d1 migrations apply DB --local
-
-  deploy:
-    needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: deploy
-      cancel-in-progress: false
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-        env:
-          SITE_URL: https://globechan.lol
-      - run: npx wrangler d1 migrations apply DB --remote
-      - run: npx wrangler deploy

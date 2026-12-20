@@ -10,6 +10,7 @@
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "release": "node scripts/release.mjs",
     "deploy": "astro build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "build:data": "node scripts/build-data.mjs",
     "build:og": "node scripts/build-og.mjs",

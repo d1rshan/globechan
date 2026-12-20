@@ -39,10 +39,12 @@ Before calling work done: `npm test`, `npm run check`, `npm run build`.
 4. Worker secrets via `npx wrangler secret put …`, from the Google Cloud OAuth client "globechan web" (Web application). Authorized redirect URIs: `https://globechan.lol/api/auth/callback/google` and `http://localhost:4321/api/auth/callback/google`. Worker secrets live on Cloudflare and survive deploys.
 5. Point the custom domain at the Worker and set `BETTER_AUTH_URL` to it.
 
-## CI and deploys (`ci.yml`)
+## CI and deploys (`ci.yml`, `deploy.yml`)
 
-- **Every PR and push to `master`:** `check`, `test`, `build`, then apply the migrations to a throwaway local D1 (production migrations run unattended, so they're tried first).
-- **Push to `master` that passes:** the `deploy` job builds with `SITE_URL=https://globechan.lol`, migrates the production D1, and runs `wrangler deploy`. Deploys never cancel each other halfway.
+- **Every PR and push to `master`** (`ci.yml`): `check`, `test`, `build`, then apply the migrations to a throwaway local D1 (production migrations run unattended, so they're tried first). Nothing deploys.
+- **Publishing a GitHub release** (`deploy.yml`): checks out the tag, re-runs `check` and `test`, builds with `SITE_URL=https://globechan.lol`, migrates the production D1, runs `wrangler deploy`. Deploys never cancel each other halfway.
+- **Cut a release:** `npm run release -- patch|minor|major` (`scripts/release.mjs`). Needs a clean `master` in sync with origin and `gh` logged in. Bumps the latest `vX.Y.Z` tag (first one is `v0.0.1`), creates the release with generated notes. `--dry` only prints the version. The tag is the version; `package.json` isn't bumped.
+- **Rollback / redeploy:** run `deploy` from the Actions tab with an old tag. Migrations are not undone, so keep them backward-compatible.
 - Cloudflare's own Workers Builds is not used: it can't wait for CI.
 - **Manual:** `npm run deploy` (build, migrate production, deploy).
 - **Dependabot:** one grouped PR a week for npm and one for GitHub Actions, titled `chore: bump …`.
