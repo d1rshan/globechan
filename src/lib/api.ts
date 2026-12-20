@@ -46,17 +46,26 @@ async function call<T>(path: string, body?: unknown, timeoutMs = 10000): Promise
   return data as T;
 }
 
+export const providerNames = { google: 'Google', discord: 'Discord', github: 'GitHub' } as const;
+export type Provider = keyof typeof providerNames;
+export type AvatarOptions = {
+  providers: { id: Provider; avatar: string | null }[];
+  selected: Provider | null;
+};
+
 export const api = {
   me: () => call<Me | null>('me'),
-  /** Where to send the browser to sign in with Google; it comes back to `returnTo`. */
-  googleSignIn: (returnTo: string) =>
+  /** Where to send the browser to sign in; it comes back to `returnTo`. */
+  socialSignIn: (provider: Provider, returnTo: string) =>
     call<{ url: string }>('auth/sign-in/social', {
-      provider: 'google',
+      provider,
       callbackURL: returnTo,
       errorCallbackURL: returnTo,
       disableRedirect: true,
     }),
-  pickUsername: (username: string) => call<Me>('username', { username }),
+  pickUsername: (username: string, avatarProvider: Provider | null) => call<Me>('username', { username, avatarProvider }),
+  avatarOptions: () => call<AvatarOptions>('avatar-options'),
+  setAvatar: (avatarProvider: Provider | null) => call<{ avatar: string | null }>('avatar', { avatarProvider }),
   logout: () => call<{ success: boolean }>('auth/sign-out', {}),
   /** Short timeout: a run must not wait long for the server before it starts. */
   startRun: (quiz: QuizId) => call<StartedRun>('runs', { quiz }, 4000),

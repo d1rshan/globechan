@@ -4,8 +4,8 @@
  * profile page, dist/u/index.html, which reads the name from the address.
  *
  *   GET  /api/me                   player + personal bests + waiting friend requests; username is null until picked; null if signed out
- *   POST /api/username             { username }  the one-time username pick after the first Google sign-in
- *   /api/auth/*                    Better Auth: sign-in/social, callback/google, sign-out, admin ban/unban/impersonate (AUTH_ROUTES)
+ *   POST /api/username             { username }  the one-time username pick after the first sign-in
+ *   /api/auth/*                    Better Auth: sign-in/social, social callbacks, sign-out, admin ban/unban/impersonate (AUTH_ROUTES)
  *   GET  /api/admin/users?q=&offset=   owners and admins: every account, 50 a page (docs/admin.md)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
  *   POST /api/runs/:id/finish      { answers, durationMs } → score, rank
@@ -68,6 +68,8 @@ function randomToken(bytes = 32): string {
 const AUTH_ROUTES: Record<string, string> = {
   '/api/auth/sign-in/social': 'POST',
   '/api/auth/callback/google': 'GET',
+  '/api/auth/callback/github': 'GET',
+  '/api/auth/callback/discord': 'GET',
   '/api/auth/sign-out': 'POST',
   // The admin dashboard's owner actions. The admin plugin checks the caller's role itself.
   '/api/auth/admin/ban-user': 'POST',
@@ -113,6 +115,26 @@ function runResult(run: RunRow, quiz: Quiz, saved: { rank: number | null; newBes
   };
 }
 
+// Only offer pictures supplied by this player's linked providers. Never accept a URL from the client.
+async function avatarOptions(db: D1Database, userId: string) {
+  const { results } = await db.prepare(
+    `SELECT a.provider_id AS id, a.avatar, u.avatar_provider AS selected
+     FROM accounts a JOIN users u ON u.id = a.user_id
+     WHERE a.user_id = ? AND a.provider_id IN ('google', 'discord', 'github')
+     ORDER BY a.updated_at DESC, a.id`
+  ).bind(userId).all<{ id: string; avatar: string | null; selected: string | null }>();
+  const providers = results.filter((row, i) => results.findIndex((r) => r.id === row.id) === i)
+    .map(({ id, avatar }) => ({ id, avatar: safeAvatar(avatar) }));
+  return { providers, selected: results[0]?.selected ?? null };
+}
+
+async function avatarChoice(db: D1Database, userId: string, provider: unknown) {
+  if (provider === null) return { id: null, avatar: null };
+  const option = (await avatarOptions(db, userId)).providers.find((p) => p.id === provider);
+  if (!option?.avatar) throw new HttpError(400, 'Choose an available picture');
+  return option;
+}
+
 // --- routes ------------------------------------------------------------------------
 
 async function api(req: Request, env: Env, path: string): Promise<Response> {
@@ -156,22 +178,41 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     return json({ username: user.username, bests, requests, ...who } satisfies Me, 200, cookies);
   }
 
+  if (path === '/api/avatar-options' && method === 'GET') {
+    const user = await sessionUser(env, req);
+    if (!user) throw new HttpError(401, 'Sign in first');
+    if (user.impersonating) throw new HttpError(403, 'Private account settings');
+    return json(await avatarOptions(env.DB, user.id));
+  }
+
+  if (path === '/api/avatar' && method === 'POST') {
+    await limit(env.AUTH_LIMITER, req, 'auth');
+    const user = await currentUser(env, req);
+    if (!user) throw new HttpError(401, 'Sign in first');
+    const choice = await body<{ avatarProvider?: unknown }>(req);
+    const { id, avatar } = await avatarChoice(env.DB, user.id, choice?.avatarProvider);
+    await env.DB.prepare('UPDATE users SET image = ?, avatar_provider = ?, updated_at = ? WHERE id = ?')
+      .bind(avatar, id, new Date().toISOString(), user.id).run();
+    return json({ avatar });
+  }
+
   if (path === '/api/username' && method === 'POST') {
     await limit(env.AUTH_LIMITER, req, 'auth');
     const user = await sessionUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in first');
     readOnlyWhileImpersonating(user, req);
     if (user.username) throw new HttpError(409, 'You already have a username');
-    const { username } = await body<{ username?: unknown }>(req);
+    const { username, avatarProvider = null } = (await body<{ username?: unknown; avatarProvider?: unknown }>(req)) ?? {};
     const name = typeof username === 'string' ? username.trim() : '';
     if (!USERNAME_RE.test(name)) throw new HttpError(400, 'Usernames are 3–20 letters, numbers or _');
     // The UNIQUE NOCASE index is the real guard; this just gives a friendlier answer.
     const taken = await env.DB.prepare('SELECT 1 FROM users WHERE username = ?').bind(name).first();
     if (taken) throw new HttpError(409, 'That username is taken');
+    const { id, avatar } = await avatarChoice(env.DB, user.id, avatarProvider);
     let changes: number;
     try {
-      const res = await env.DB.prepare('UPDATE users SET username = ?, updated_at = ? WHERE id = ? AND username IS NULL')
-        .bind(name, new Date().toISOString(), user.id)
+      const res = await env.DB.prepare('UPDATE users SET username = ?, image = ?, avatar_provider = ?, updated_at = ? WHERE id = ? AND username IS NULL')
+        .bind(name, avatar, id, new Date().toISOString(), user.id)
         .run();
       changes = res.meta.changes;
     } catch (e) {
@@ -181,7 +222,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     // No row changed: another request (second tab, double submit) set the name first.
     if (changes === 0) throw new HttpError(409, 'You already have a username');
     return json(
-      { username: name, avatar: safeAvatar(user.image), bests: {}, requests: 0, role: user.role, impersonating: user.impersonating } satisfies Me,
+      { username: name, avatar, bests: {}, requests: 0, role: user.role, impersonating: user.impersonating } satisfies Me,
       201
     );
   }

@@ -1,6 +1,6 @@
 # Accounts and sign-in
 
-Google sign-in only, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
+Google, Discord and GitHub sign-in, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
 
 **Files:** `worker/auth.ts` (Better Auth setup, sessions, admin plugin), `worker/index.ts` (`/api/me`, `/api/username`, `AUTH_ROUTES`, CSRF, rate limits), `src/scripts/account.ts` (header button, dialog, picker), `migrations/0002_google_auth.sql`, `0006_admin.sql`, `tests/auth.test.ts`
 
@@ -8,11 +8,11 @@ Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
 ## Flow
 
-1. The header account button (signed out, or no username yet) opens the sign-in dialog: "Continue with Google".
-2. `POST /api/auth/sign-in/social` (`disableRedirect`) returns Google's URL. `globechan-before-auth` fires, then the page leaves for Google (`prompt: select_account`), which comes back to the same page.
-3. A first sign-in creates a `users` row with `username` NULL. `/api/me` returns `username: null`, and the dialog reopens on the username picker.
-4. `POST /api/username` sets it. Until then `currentUser` is null: no saved runs or daily games, no leaderboard.
-5. Back from Google with `?error=`: account.ts strips it and reopens the dialog with "Couldn't sign in with Google. Try again?" (quietly, with no message, for `access_denied`; "This account is banned." for `BANNED_USER`).
+1. Choose Google, Discord or GitHub. The client fires `globechan-before-auth` before leaving for the provider and returns to the same page.
+2. Better Auth validates verified email on registration, linking and returning sign-in. New provider identities link by matching verified email only. A different email starts a separate profile. Existing identities stay bound to their original player ID. No manual linking or unlinking endpoints are exposed.
+3. A new player has a null username and public image. Until they pick a permanent username, `currentUser` returns null. The optional picture checkbox starts unchecked.
+4. /settings shows read-only connections and lets players publish an available provider picture or return to their initial. Signing in refreshes the private candidate only. An external URL can still serve different image bytes.
+5. On OAuth failure the client removes the error parameters and reopens sign-in.
 
 Signed in, the button opens a small menu: the player, "Your profile" (`/u/<username>`), "Friends" (with a count of waiting requests, and a small dot on the button; see [friends.md](friends.md)), "Admin" for owners and admins ([admin.md](admin.md)) and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.
 
@@ -21,9 +21,11 @@ Signed in, the button opens a small menu: the player, "Your profile" (`/u/<usern
 | Route                          | Notes                                                                              |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `GET /api/me`                  | `null` signed out; `{ username, avatar, bests, requests, role, impersonating }` (username null until picked; `requests` = waiting friend requests; `role` = your own `owner`/`admin` or null). Passes on session-refresh cookies |
-| `POST /api/username`           | `{ username }`. 401 not signed in, 400 bad name, 409 taken or already set          |
+| `GET /api/avatar-options` | Private linked provider IDs, their available pictures and the selected provider |
+| `POST /api/avatar` | Publish a linked picture by `avatarProvider` or reset with null |
+| `POST /api/username`           | `{ username, avatarProvider? }`. 401 not signed in, 400 bad name, 409 taken or already set          |
 | `POST /api/auth/sign-in/social`| Better Auth                                                                        |
-| `GET /api/auth/callback/google`| Better Auth. Google's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`  |
+| `GET /api/auth/callback/google`| Better Auth. Also `/discord` and `/github` under the same callback prefix  |
 | `POST /api/auth/sign-out`      | Better Auth                                                                        |
 | `POST /api/auth/admin/*`       | ban-user, unban-user, impersonate-user, stop-impersonating: Better Auth's admin plugin, owners only ([admin.md](admin.md)) |
 
@@ -36,7 +38,7 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 - Set once: `UPDATE … WHERE id = ? AND username IS NULL`. No rows changed (a second tab won) is a 409. There is no way to change it.
 - It's Better Auth `additionalFields.username` with `input: false`, so sign-in can't set it.
 
-## Tables (migrations/0002)
+## Tables (migrations 0002, 0006 and 0007)
 
 Better Auth's core schema plus the admin plugin's fields, renamed to snake_case in `authOptions` (the plugin's in its `schema` option). Dates are ISO 8601 text, booleans 0/1.
 
@@ -57,21 +59,11 @@ All child rows cascade on user delete. `tests/auth.test.ts` checks the migration
 - **CSRF:** every POST must be `application/json` (415 otherwise), and `Sec-Fetch-Site: cross-site` is refused (403). Better Auth also checks Origin and callback URLs against `BETTER_AUTH_URL`.
 - **Rate limits:** `AUTH_LIMITER`, 10/min per IP (`CF-Connecting-IP`), on sign-in, the callback and username picks (the owner actions count under their own key). Better Auth's own in-memory limiter is off (it's per isolate).
 - **Tokens dropped:** a database hook nulls the OAuth access, refresh and id tokens before they're stored. We only need who someone is.
-- `overrideUserInfoOnSignIn`: the avatar follows the player's Google picture.
+- Migration 0007 seeds private `accounts.avatar` and preserves completed profiles’ `users.image` and Google selection in `users.avatar_provider`.
 
 ## Public data
 
-The username, the Google picture (`users.image`, shown as the avatar, with the initial as fallback), and the public profile built from them: when the account was made, finished daily games and blitz runs ([profiles.md](profiles.md)). Friends are never public. Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Google name and email are stored but never sent to the browser, except to owners and admins on the admin dashboard, who also see the country of each player's last sign-in ([admin.md](admin.md)).
-
-## Account UI copy
-
-Keep the dialog minimal: "Continue with Google", then the picker. No explanations.
-
-## Decisions
-
-- **Google only, through Better Auth:** no passwords to store or reset. The `accounts` table leaves room for Apple, Discord or passkeys later.
-- **Username compulsory and permanent:** leaderboard names stay stable and can't be used to impersonate.
-- **Only a handful of Better Auth routes are open** (sign-in, callback, sign-out, the owner actions), so profiles and roles can't be edited through it.
+The username, the chosen picture (`users.image`, shown as the avatar, with the initial as fallback), and the public profile built from them: when the account was made, finished daily games and blitz runs ([profiles.md](profiles.md)). Friends are never public. Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Provider name and email are stored but never sent to the browser, except to owners and admins on the admin dashboard, who also see the country of each player's last sign-in ([admin.md](admin.md)).
 
 ## Never change
 

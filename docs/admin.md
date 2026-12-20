@@ -39,7 +39,7 @@ Every other `/api/auth/admin/*` route is a 404 (`AUTH_ROUTES`). The four admin a
 
 ## Bans
 
-- The plugin's session-create hook refuses new sessions for banned users, so Google sign-in fails: back on the page with `?error=BANNED_USER`, and account.ts says "This account is banned."
+- The plugin's session-create hook refuses new sessions for banned users, so social sign-in fails: back on the page with `?error=BANNED_USER`, and account.ts says "This account is banned."
 - Banning deletes their sessions, so they're signed out at once (no cookie cache: every request checks the `sessions` table). A banned user can't be impersonated (no session can be made).
 - The dashboard never sets an expiry (`ban_expires` stays NULL); a ban lasts until unbanned. Default reason: "No reason".
 
@@ -62,7 +62,7 @@ Every other `/api/auth/admin/*` route is a 404 (`AUTH_ROUTES`). The four admin a
 ## Page
 
 - Not linked from public nav; owners and admins get an "Admin" row in the account menu. Not in the sitemap, `noindex`.
-- Card page pieces from global.css: `.box`, `.search`, `.people` rows, `.empty`, `.btn.small`. Rows: avatar, username (profile link) with role/banned chips, Google name and email, sign-up date, country, ban reason. Owner buttons (Ban/Unban, View as) only on plain players' rows; admins see none.
+- Card page pieces from global.css: `.box`, `.search`, `.people` rows, `.empty`, `.btn.small`. Rows: avatar, username (profile link) with role/banned chips, provider name and email, sign-up date, country, ban reason. Owner buttons (Ban/Unban, View as) only on plain players' rows; admins see none.
 - "Show more" pages by offset and skips rows already shown (offsets shift when someone signs up meanwhile).
 - Ban and View as confirm in a dialog styled like sign-in's; ban takes an optional reason.
 - Anyone else (guests, players, an owner while impersonating) sees "Not allowed"; the data stays behind the server checks either way.

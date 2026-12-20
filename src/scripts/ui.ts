@@ -101,7 +101,7 @@ export async function copyText(text: string, btn: HTMLElement, toast: HTMLElemen
 }
 
 /**
- * A player's picture (their Google avatar) or, without one, their initial in a circle.
+ * A player's picture or, without one, their initial in a circle.
  * account.ts swaps a picture that fails to load for the initial.
  */
 export function avatar(username: string | null, url: string | null, cls = ''): string {

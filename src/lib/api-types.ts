@@ -3,9 +3,9 @@ import type { QuizId, RunScore } from './blitz';
 import type { DayRecord, RoundResult } from './scoring';
 
 export interface Me {
-  /** Null right after the first Google sign-in, until a username is picked. */
+  /** Null right after the first sign-in, until a username is picked. */
   username: string | null;
-  /** Google profile picture URL, if any. */
+  /** Public profile picture URL, if any. */
   avatar: string | null;
   /** Personal best run per quiz (no rank: ranking needs the whole leaderboard). */
   bests: Partial<Record<QuizId, Omit<BoardEntry, 'rank' | 'username' | 'avatar'>>>;
@@ -163,7 +163,7 @@ export interface AdminUser {
   id: string;
   /** Null while the player is still picking one. */
   username: string | null;
-  /** Google name and email. */
+  /** Provider name and email. */
   name: string;
   email: string;
   avatar: string | null;
