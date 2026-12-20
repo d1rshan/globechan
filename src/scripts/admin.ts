@@ -96,6 +96,9 @@ function renderMore(failed: boolean): void {
 /** The first page for the current search. Older answers to earlier searches are dropped. */
 async function load(): Promise<void> {
   const id = ++seq;
+  // A pending "Show more" belongs to the old search and will be dropped; don't let it hold
+  // the new search's button disabled.
+  loadingMore = false;
   try {
     const res = await api.adminUsers(query.trim());
     if (id !== seq) return;
@@ -116,15 +119,16 @@ async function loadMore(): Promise<void> {
   renderMore(false);
   try {
     const res = await api.adminUsers(query.trim(), page.next);
+    if (id !== seq) return; // load() already reset loadingMore for the new search
     loadingMore = false;
-    if (id !== seq) return;
     // Offsets shift when someone signs up between pages: skip rows already shown.
     const shown = new Set(page.users.map((u) => u.id));
     page = { ...res, users: [...page.users, ...res.users.filter((u) => !shown.has(u.id))] };
     renderList();
   } catch {
+    if (id !== seq) return;
     loadingMore = false;
-    if (id === seq) renderMore(true);
+    renderMore(true);
   }
 }
 
