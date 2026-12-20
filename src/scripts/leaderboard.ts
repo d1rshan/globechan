@@ -252,7 +252,7 @@ function renderMe(me: Board['me']): void {
     return;
   }
   bar.innerHTML = `<div class="me-bar">
-    <span class="me-text"><b>Get on the board</b><span>Sign in with Google</span></span>
+    <span class="me-text"><b>Get on the board</b><span>Sign in</span></span>
     <button class="btn secondary" type="button" id="lb-signin">${icon('user')}<span class="lbl">Sign in</span></button>
     ${play}
   </div>`;

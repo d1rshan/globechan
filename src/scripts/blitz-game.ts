@@ -5,7 +5,7 @@
  *
  * Runs are started on the server (when it can be reached) so a finished run can be scored
  * and ranked there. Guests play exactly the same game; they can sign in afterwards to save
- * the run they just played. Signing in goes through Google and back, so the run to save
+ * the run they just played. Signing in goes through a provider and back, so the run to save
  * is remembered in sessionStorage (CLAIM_KEY) and picked up when the page loads again.
  */
 import type { CountryMeta } from '../lib/countries';
@@ -42,7 +42,7 @@ const COMBO_GAP_MS = 5000;
 /** After a name goes in, keep swallowing a longer form of it for this long. */
 const SWALLOW_MS = 1500;
 const LOCAL_KEY = 'globechan:blitz';
-/** A guest run waiting to be saved while the player signs in with Google. */
+/** A guest run waiting to be saved while the player signs in. */
 const CLAIM_KEY = 'globechan:claim';
 
 type Phase = 'menu' | 'countdown' | 'play' | 'done';
@@ -135,7 +135,7 @@ export function start(): void {
     if (phase === 'menu') showMenu(false);
     if (phase === 'done' && account.me && unsavedRun) void claim();
   });
-  // Leaving for Google, from the card or the header: remember a finished guest run.
+  // Leaving for sign-in, from the card or the header: remember a finished guest run.
   window.addEventListener('globechan-before-auth', () => {
     if (phase === 'done' && unsavedRun) stashClaim(unsavedRun);
   });
@@ -151,7 +151,7 @@ export function start(): void {
   if (stashed) void resumeClaim(stashed);
 }
 
-// --- saving a guest run across the Google redirect -------------------------------------
+// --- saving a guest run across the provider redirect -------------------------------------
 
 interface StashedClaim {
   id: string;
@@ -178,7 +178,7 @@ function takeClaim(): StashedClaim | null {
   }
 }
 
-/** Back from Google with a guest run to save: show it on a card and save it once signed in. */
+/** Back from sign-in with a guest run to save: show it on a card and save it once signed in. */
 async function resumeClaim(c: StashedClaim): Promise<void> {
   quiz = getQuiz(c.quiz) ?? quiz;
   phase = 'done';
@@ -767,7 +767,7 @@ async function claim(): Promise<void> {
   const id = unsavedRun;
   if (!id) return;
   if (!account.me) {
-    // Signing in leaves for Google and comes back (resumeClaim); picking a username fires
+    // Signing in leaves for sign-in and comes back (resumeClaim); picking a username fires
     // globechan-account, which calls claim() again.
     await account.openAuth();
     return;

@@ -8,13 +8,13 @@ A Cloudflare **Worker** with static assets (not Pages): it serves `dist/` and th
 
 Node 22+ (`.nvmrc`).
 
-1. `cp .dev.vars.example .dev.vars` and fill in `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `BETTER_AUTH_URL=http://localhost:4321`.
+1. `cp .dev.vars.example .dev.vars` and fill in `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), the client IDs and secrets listed in `.dev.vars.example`. `BETTER_AUTH_URL=http://localhost:4321`.
 2. `npm run db:migrate:local` once.
 3. `npm run dev:api` (Worker + local D1 on :8787) and `npm run dev` (Astro on :4321, proxies `/api` to :8787).
 
 `npm run dev` serves `/u/<name>` with the profile page through a small Vite middleware (`astro.config.mjs`), as the Worker does.
 
-Or `npm run preview`: builds, then serves everything through the Worker on :4321. Same origin as dev, so Google sign-in works in both. Don't run both at once.
+Or `npm run preview`: builds, then serves everything through the Worker on :4321. Same origin as dev, so social sign-in works in both. Don't run both at once.
 
 Before calling work done: `npm test`, `npm run check`, `npm run build`.
 
@@ -29,7 +29,18 @@ Before calling work done: `npm test`, `npm run check`, `npm run build`.
 | `BETTER_AUTH_URL`  | `https://globechan.lol` (overridden in `.dev.vars`)                   |
 | Cron               | `17 4 * * *` daily cleanup (see [leaderboard.md](leaderboard.md))     |
 
-**Secrets** (never in the repo): `BETTER_AUTH_SECRET` (32+ chars), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `wrangler secret put` in production, `.dev.vars` locally.
+**Secrets** (never in the repo): `BETTER_AUTH_SECRET` (32+ chars), the client IDs and secrets listed in `.dev.vars.example`. `wrangler secret put` in production, `.dev.vars` locally.
+
+## Social provider setup
+
+Set `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` alongside the existing Google credentials before deploying. Use Discord OAuth2 and a GitHub OAuth App. Configure each callback under its corresponding app.
+
+| Provider | Production | Development |
+| --- | --- | --- |
+| Discord | `https://globechan.lol/api/auth/callback/discord` | `http://localhost:4321/api/auth/callback/discord` |
+| GitHub | `https://globechan.lol/api/auth/callback/github` | `http://localhost:4321/api/auth/callback/github` |
+
+Use separate GitHub OAuth Apps for local and production callbacks. Apply migration 0007 before switching the Worker. Smoke-test a new account with its picture unchecked, another provider with the same verified email, and changing the picture on /settings.
 
 ## One-time setup
 

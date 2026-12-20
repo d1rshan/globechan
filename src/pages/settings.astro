@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { icon } from '../lib/icons';
+---
+
+<Base title="Account settings" noindex tabs={false} description="Choose your public picture and see how you sign in to globechan.">
+  <main class="page settings-page">
+    <div class="page-head">
+      <h1><span class="page-badge" set:html={icon('settings', 24)} /> Account settings</h1>
+    </div>
+    <div id="settings-app">
+      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i></div></section>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .settings-page {
+    --badge-bg: #dcf3ef;
+    --badge-fg: var(--primary-deep);
+    --badge-depth: #bde7e1;
+    max-width: 580px;
+  }
+  .settings-page .box {
+    padding: 22px;
+  }
+  .settings-page p {
+    margin: 8px 0;
+    line-height: 1.5;
+  }
+  .settings-page .picture-row,
+  .settings-page .provider-row,
+  .settings-page .picture-row label {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .settings-page .picture-row {
+    gap: 20px;
+    margin: 16px 0;
+  }
+  .settings-page .picture-row label {
+    cursor: pointer;
+    padding: 7px 0;
+    font-weight: 700;
+  }
+  .settings-page input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-deep);
+  }
+  .settings-page .provider-row {
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 2px solid var(--line);
+  }
+  .settings-page .linked {
+    color: #197368;
+    background: #dcf3ef;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 800;
+  }
+  .settings-page .btn[hidden] {
+    display: none;
+  }
+  .settings-page .btn:disabled {
+    opacity: 0.6;
+  }
+</style>
+
+<script>
+  import { start } from '../scripts/settings';
+  void start();
+</script>

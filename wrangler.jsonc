@@ -16,7 +16,7 @@
 			"/u/*"
 		]
 	},
-	// Secrets (never in this file): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+	// Secrets (never in this file): BETTER_AUTH_SECRET, {GOOGLE,DISCORD,GITHUB}_CLIENT_ID and *_CLIENT_SECRET,
 	// via `wrangler secret put`, and in .dev.vars for local dev, which also overrides
 	// BETTER_AUTH_URL with the local origin.
 	"vars": {

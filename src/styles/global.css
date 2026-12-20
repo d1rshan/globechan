@@ -251,7 +251,7 @@ h3,
   height: 34px;
   box-shadow: none;
 }
-/* Signed in with Google with a username still to pick, or friend requests waiting. */
+/* Signed in with a username still to pick, or friend requests waiting. */
 .acct-toggle.needs-name::after,
 .acct-toggle.has-dot::after {
   content: '';
@@ -426,8 +426,12 @@ dialog.auth[open] .auth-card {
 .auth-card > * {
   width: 100%;
 }
-.auth-card .av.big {
-  width: auto;
+@media (max-height: 550px) {
+  dialog.auth {
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+    border-radius: var(--radius);
+  }
 }
 /* The brand lockup, like the header's: logo, then "globe" in ink and "chan" in teal. */
 .auth-brand {
@@ -458,14 +462,14 @@ dialog.auth[open] .auth-card {
   font-size: 1.45rem;
   line-height: 1.2;
 }
-.btn.google {
+.btn.social {
   min-height: 52px;
   gap: 12px;
 }
-.btn.google:disabled {
+.btn.social:disabled {
   opacity: 0.6;
 }
-.auth-card input {
+.auth-card #auth-username {
   font: inherit;
   font-size: 18px; /* >= 16px: no iOS zoom */
   font-weight: 700;
@@ -476,14 +480,27 @@ dialog.auth[open] .auth-card {
   background: #f7f8fa;
   color: var(--ink);
 }
-.auth-card input::placeholder {
+.auth-card #auth-username::placeholder {
   color: #b2b9c6;
 }
-.auth-card input:focus {
+.auth-card #auth-username:focus {
   outline: none;
   border-color: var(--primary);
   background: #fff;
   box-shadow: 0 0 0 5px #dcf3ef;
+}
+.auth-picture {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-picture input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-deep);
 }
 .auth-note {
   margin: -6px 0 0;

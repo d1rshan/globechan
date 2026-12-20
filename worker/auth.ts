@@ -1,8 +1,8 @@
 /**
- * Accounts: Google sign-in through Better Auth, on D1. Google is the only way in for now;
- * the users/accounts split (migrations/0002) leaves room for more providers.
+ * Accounts: social sign-in through Better Auth on D1.
+ * Each linked account holds a private avatar option, separate from the public image.
  *
- * A Google sign-in creates a user with no username. They pick one with POST /api/username
+ * A first sign-in creates a user with no username. They pick one with POST /api/username
  * and only count as signed in after that (`currentUser` returns null until then).
  *
  * Only a few Better Auth routes are reachable (see AUTH_ROUTES in index.ts), so endpoints
@@ -24,6 +24,10 @@ export interface AuthEnv {
   BETTER_AUTH_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  DISCORD_CLIENT_ID?: string;
+  DISCORD_CLIENT_SECRET?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
 }
 
 export const SESSION_COOKIE = 'globechan_session';
@@ -120,6 +124,9 @@ export async function rememberCountry(
 
 /** Better Auth's options. `database` is D1 in the Worker; tests pass a node:sqlite database. */
 export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
+  const getAccountFields = (_tokens: unknown, user: { image?: string | null }) => ({
+    avatar: safeAvatar(user.image),
+  });
   const noTokens = <T extends Record<string, unknown>>(a: T) => ({
     data: { ...a, accessToken: null, refreshToken: null, idToken: null },
   });
@@ -134,12 +141,24 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
         clientId: env.GOOGLE_CLIENT_ID ?? '',
         clientSecret: env.GOOGLE_CLIENT_SECRET ?? '',
         prompt: 'select_account',
-        // Keeps the avatar current when the Google picture changes.
-        overrideUserInfoOnSignIn: true,
+        getAccountFields,
+      },
+      discord: {
+        clientId: env.DISCORD_CLIENT_ID ?? '',
+        clientSecret: env.DISCORD_CLIENT_SECRET ?? '',
+        getAccountFields,
+      },
+      github: {
+        clientId: env.GITHUB_CLIENT_ID ?? '',
+        clientSecret: env.GITHUB_CLIENT_SECRET ?? '',
+        getAccountFields,
       },
     },
     user: {
       modelName: 'users',
+      validateUserInfo({ user, source }) {
+        if (source.method === 'oauth' && user.emailVerified !== true) return { error: 'email_not_verified' };
+      },
       fields: { emailVerified: 'email_verified', createdAt: 'created_at', updatedAt: 'updated_at' },
       additionalFields: {
         // Set only by POST /api/username, never by sign-in or update-user.
@@ -163,6 +182,14 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
     },
     account: {
       modelName: 'accounts',
+      accountLinking: {
+        enabled: true,
+        requireLocalEmailVerified: true,
+        trustedProviders: [],
+        allowDifferentEmails: false,
+        updateUserInfoOnLink: false,
+      },
+      additionalFields: { avatar: { type: 'string', required: false, returned: false } },
       fields: {
         accountId: 'account_id',
         providerId: 'provider_id',
@@ -180,8 +207,12 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
       modelName: 'verifications',
       fields: { expiresAt: 'expires_at', createdAt: 'created_at', updatedAt: 'updated_at' },
     },
-    // We only need who someone is, not access to their Google account.
+    // We only need who someone is, not access to their provider account.
     databaseHooks: {
+      user: {
+        // Public image is opt-in at username selection, never copied on sign-in.
+        create: { before: async (user) => ({ data: { ...user, image: null } }) },
+      },
       account: {
         create: { before: async (a) => noTokens(a) },
         update: { before: async (a) => noTokens(a) },
@@ -272,7 +303,7 @@ export async function sessionUser(env: AuthEnv, req: Request, out?: Headers): Pr
   return { id: u.id, username: u.username ?? null, image: u.image ?? null, role: staffRole(u.role), impersonating: Boolean(s.impersonatedBy) };
 }
 
-/** Only https avatars go out (they come from Google, but be strict about what reaches an <img>). */
+/** Only https avatars go out (they come from social providers, but be strict about what reaches an <img>). */
 export function safeAvatar(url: string | null | undefined): string | null {
   return url && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : null;
 }
