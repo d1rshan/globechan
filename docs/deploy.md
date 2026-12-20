@@ -43,7 +43,8 @@ Before calling work done: `npm test`, `npm run check`, `npm run build`.
 
 - **Every PR and push to `master`** (`ci.yml`): `check`, `test`, `build`, then apply the migrations to a throwaway local D1 (production migrations run unattended, so they're tried first). Nothing deploys.
 - **Publishing a GitHub release** (`deploy.yml`): checks out the tag, re-runs `check` and `test`, builds with `SITE_URL=https://globechan.lol`, migrates the production D1, runs `wrangler deploy`. Deploys never cancel each other halfway.
-- **Cut a release:** `npm run release -- patch|minor|major` (`scripts/release.mjs`). Needs a clean `master` in sync with origin and `gh` logged in. Bumps the latest `vX.Y.Z` tag (first one is `v0.0.1`), creates the release with generated notes. `--dry` only prints the version. The tag is the version; `package.json` isn't bumped.
+- **Cut a release:** `npm run release -- patch|minor|major` (`scripts/release.mjs`). Needs a clean `master` in sync with origin and `gh` logged in. Bumps the latest `vX.Y.Z` tag (the first was `v0.1.0`; with no tags yet, `patch` gives `v0.0.1`), creates the release with generated notes. `--dry` only prints the version. The tag is the version; `package.json` isn't bumped.
+- **Release notes** are grouped by PR label: `feat`, `fix`, `impr`, `chore`; unlabelled go to "Other changes". Label the PR before merging (also in CLAUDE.md, so agents do it). Config in `.github/release.yml`; Dependabot and `skip-changelog` PRs are left out.
 - **Rollback / redeploy:** run `deploy` from the Actions tab with an old tag. Migrations are not undone, so keep them backward-compatible.
 - Cloudflare's own Workers Builds is not used: it can't wait for CI.
 - **Manual:** `npm run deploy` (build, migrate production, deploy).

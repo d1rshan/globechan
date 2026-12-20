@@ -67,6 +67,8 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 All outputs are committed, so `npm run build` never needs the network.
 
+`scripts/release.mjs` (`npm run release`) isn't a build step: it cuts a GitHub release, which deploys ([deploy.md](deploy.md)).
+
 ## Browser storage
 
 | Key                    | Where           | Holds                                               | Owner                  |

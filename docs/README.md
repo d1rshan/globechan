@@ -14,7 +14,7 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
 | [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |
 | [design.md](design.md)               | Look and feel: colours, fonts, copy, mobile layout, icons, sound       |
-| [deploy.md](deploy.md)               | Local dev, secrets, Cloudflare and Google setup, CI, deploys           |
+| [deploy.md](deploy.md)               | Local dev, secrets, Cloudflare and Google setup, CI, releases and deploys               |
 
 ## Writing these docs
 

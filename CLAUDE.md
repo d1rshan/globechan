@@ -31,7 +31,8 @@ npm test           # vitest (tests/*.test.ts)
 npm run check      # astro check + tsc for the Worker
 npm run build      # static site in dist/
 npm run db:migrate:local / db:migrate   # apply migrations/ to the local / production D1
-npm run deploy     # build, migrate production D1, wrangler deploy
+npm run deploy     # build, migrate production D1, wrangler deploy (by hand; normally a release deploys)
+npm run release -- patch|minor|major   # cut a GitHub release; publishing it deploys to production
 npm run build:og / build:icons / build:data   # regenerate generated files (see docs/architecture.md)
 ```
 
@@ -60,6 +61,7 @@ The structure isn't fixed. When a feature is added or removed, or the code would
 
 - **Commits:** short lowercase informal/casual one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
 - **Pull requests:** squash-merged, so the PR title becomes the commit message on `master`: same style as a commit subject. The body is a short bullet summary.
+- **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging; release notes group by it ([docs/deploy.md](docs/deploy.md)). Dependabot and `skip-changelog` PRs are left out.
 - **Dependabot** PRs (`chore: bump …`) are squash-merged like any PR.
 - **Comments:** explain _why_, briefly.
 - **Docs:** concise specs, one fact in one place (see [docs/README.md](docs/README.md)).
