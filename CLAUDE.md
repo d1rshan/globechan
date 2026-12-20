@@ -17,6 +17,7 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 - **Admin:** `/admin/`, a list of every account for owners and admins (roles set by hand in D1); owners can ban and impersonate. Stores each player's country at last sign-in. → [docs/admin.md](docs/admin.md)
 - **Answer checking:** exact match against curated names, no fuzzy matching. → [docs/countries.md](docs/countries.md)
 - **Globe:** hand-written three.js, one land mesh built in a worker and cached. → [docs/globe.md](docs/globe.md)
+- **Changelog:** `/changelog`, built from the GitHub release notes at deploy time. → [docs/deploy.md](docs/deploy.md#changelog)
 - **Design:** soft pastel, mobile first, icons not emoji, synthesized sounds. → [docs/design.md](docs/design.md)
 - How it fits together: [docs/architecture.md](docs/architecture.md). Dev setup and deploys: [docs/deploy.md](docs/deploy.md).
 

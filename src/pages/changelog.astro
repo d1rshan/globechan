@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import { fetchReleases, type Release } from '../lib/changelog';
+import { icon, type IconName } from '../lib/icons';
+
+// Fetched once at build: publishing a release runs deploy.yml, so each deploy lists itself.
+// The workflows pass GITHUB_TOKEN, and there a failed fetch fails the build rather than
+// shipping an empty changelog. Without one (local builds, offline) it warns and shows none.
+const token = process.env.GITHUB_TOKEN;
+let releases: Release[] = [];
+try {
+  releases = await fetchReleases(token);
+} catch (err) {
+  if (token) throw err;
+  console.warn(`changelog: no releases (${(err as Error).message})`);
+}
+
+const SECTION_ICONS: Record<string, IconName> = {
+  Features: 'sparkle',
+  Improvements: 'star',
+  Fixes: 'check',
+  'Nerd stuff': 'settings',
+};
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Changelog" tabs={false} description="What's new in globechan: every release of the daily geography game, its features, improvements and fixes.">
+  <main class="page changelog">
+    <div class="page-head">
+      <h1><span class="page-badge" set:html={icon('flag', 24)} /> Changelog</h1>
+    </div>
+
+    {
+      releases.length === 0 ? (
+        <section class="box">
+          <div class="empty">
+            <p>No releases yet.</p>
+          </div>
+        </section>
+      ) : (
+        releases.map((r) => (
+          <article class="box release" id={r.tag}>
+            <div class="box-head">
+              <h2>
+                <a href={r.url}>{r.tag}</a>
+              </h2>
+              <time datetime={r.date}>{date(r.date)}</time>
+            </div>
+            {r.sections.map((s) => (
+              <section class="cl-section">
+                <h3>
+                  <Fragment set:html={icon(SECTION_ICONS[s.title] ?? 'dots', 17)} />
+                  {s.title}
+                </h3>
+                <ul>
+                  {s.items.map((it) => (
+                    <li>
+                      {it.title}
+                      {it.pr && (
+                        <a class="cl-pr" href={it.url}>
+                          #{it.pr}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </article>
+        ))
+      )
+    }
+  </main>
+</Base>
+
+<style is:global>
+  .changelog {
+    padding-bottom: 32px;
+  }
+  .release .box-head h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .release .box-head time {
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .cl-section + .cl-section {
+    margin-top: 14px;
+  }
+  .cl-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 2px 6px;
+    font-size: 1.05rem;
+  }
+  .cl-section h3 .ic {
+    color: var(--lilac);
+  }
+  .cl-section ul {
+    margin: 0;
+    padding-left: 1.6em;
+  }
+  .cl-section li {
+    margin: 0.3em 0;
+  }
+  .cl-section li::marker {
+    color: var(--primary);
+  }
+  .cl-pr {
+    margin-left: 0.45em;
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 0.9em;
+    text-decoration: none;
+  }
+  .cl-pr:hover {
+    text-decoration: underline;
+  }
+</style>

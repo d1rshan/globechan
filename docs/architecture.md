@@ -21,9 +21,10 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `admin.astro`            | Admin dashboard, owners and admins only (`src/scripts/admin.ts`, [admin.md](admin.md)) |
 | `how-to-play.astro`      | Rules                                                        |
 | `about.astro`            | About, credits, author                                       |
+| `changelog.astro`        | Changelog from GitHub releases, fetched at build ([deploy.md](deploy.md#changelog)) |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, Changelog, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by both game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS.
 - `components/DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. BlitzGame also has the race-light countdown and the blitz CSS.
 
@@ -52,12 +53,13 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/sound.ts`               | Synthesized sound effects, mute                                          |
 | `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
+| `src/lib/changelog.ts`           | Fetches GitHub releases and parses their notes (build time only)         |
 | `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, `.search`, quiz chips, tiles, people rows, empty states) |
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
 | `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts`, `admin.ts` | Better Auth setup (with the admin plugin and roles); daily, blitz bests and ranking, friends and profile queries; the admin user list |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `admin`; `helpers/d1.ts` runs Worker queries on node:sqlite |
+| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `admin`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
 
 ## Build scripts
 
