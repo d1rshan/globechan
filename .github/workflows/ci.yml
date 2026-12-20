@@ -26,5 +26,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+        env:
+          # The changelog page fetches the releases while building.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Production migrations run unattended on release, so try them on a throwaway local D1 first.
       - run: npx wrangler d1 migrations apply DB --local

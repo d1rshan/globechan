@@ -37,6 +37,8 @@ jobs:
       - run: npm run build
         env:
           SITE_URL: https://globechan.lol
+          # The changelog page fetches the releases while building.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Migrations are unattended and can't be rolled back: ci.yml already tried them on a local D1.
       - run: npx wrangler d1 migrations apply DB --remote
       - run: npx wrangler deploy
