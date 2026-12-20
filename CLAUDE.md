@@ -63,6 +63,7 @@ The structure isn't fixed. When a feature is added or removed, or the code would
 
 - **Commits:** short lowercase informal/casual one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
 - **Pull requests:** squash-merged, so the PR title becomes the commit message on `master`: same style as a commit subject. The body is a short bullet summary.
+- **UI proof:** a PR that changes anything players see shows it in the body: before and after screenshots, phone (390 px wide) and desktop, of every changed screen and state (empty, loading, error, dialogs). Anything that moves or takes steps (a dialog flow, an animation, a game round) also gets a short screen recording. Capture from a local build with local or mocked data, never production. The [PR template](.github/pull_request_template.md) has the slots.
 - **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging; release notes group by it ([docs/deploy.md](docs/deploy.md)). Dependabot and `skip-changelog` PRs are left out.
 - **Dependabot** PRs (`chore: bump …`) are squash-merged like any PR.
 - **Comments:** explain _why_, briefly.

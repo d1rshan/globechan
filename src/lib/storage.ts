@@ -60,3 +60,22 @@ export function recordDay(data: SaveData, rec: DayRecord): SaveData {
   if (next.inProgress?.date === rec.date) delete next.inProgress;
   return next;
 }
+
+/**
+ * After "Delete my game data" (/settings): forgets this browser's games too, so nothing comes
+ * back from here. Daily (`globechan:v1`) and blitz (`globechan:blitz`) history and a run waiting
+ * to be claimed go; globe settings and mute are preferences and stay.
+ */
+export function clearLocalGameData(): void {
+  for (const [area, key] of [
+    ['localStorage', KEY],
+    ['localStorage', 'globechan:blitz'],
+    ['sessionStorage', 'globechan:claim'],
+  ] as const) {
+    try {
+      window[area].removeItem(key);
+    } catch {
+      /* blocked storage: nothing was saved there */
+    }
+  }
+}
