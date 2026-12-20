@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import { icon } from '../lib/icons';
+---
+
+<Base title="Admin" noindex tabs={false} description="globechan admin.">
+  <main class="page admin-page">
+    <div class="page-head">
+      <h1><span class="page-badge" set:html={icon('shield', 24)} /> Admin</h1>
+    </div>
+    <div id="admin-app">
+      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i><i></i></div></section>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .admin-page {
+    --badge-fg: var(--primary-deep);
+    --badge-bg: #e7f7f4;
+    --badge-depth: #cdeee8;
+  }
+  .admin-page .skel i:first-child {
+    height: 52px;
+  }
+  .admin-page .search {
+    margin-bottom: 12px;
+  }
+  /* A user row: who on the left, details under the name, owner actions on the right. */
+  .admin-user {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 10px;
+  }
+  .admin-user .av {
+    margin-top: 2px;
+  }
+  .admin-who {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .admin-who .handle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  .admin-who .handle a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .admin-who .handle a:hover {
+    color: var(--primary-deep);
+  }
+  .admin-who .handle .none {
+    color: var(--ink-soft);
+    font-style: italic;
+    font-weight: 700;
+  }
+  .admin-who .sub,
+  .admin-who .meta {
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .admin-who .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .admin-who .meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .admin-who .ban-reason {
+    color: #d94c58;
+  }
+  .chip {
+    padding: 0 8px;
+    border-radius: 999px;
+    font: 600 0.75rem/1.7 var(--font-fun);
+    letter-spacing: 0.02em;
+  }
+  .chip.owner {
+    color: #9a7400;
+    background: #fdf3cf;
+  }
+  .chip.admin {
+    color: var(--lilac-deep);
+    background: #e6e9ff;
+  }
+  .chip.banned {
+    color: #fff;
+    background: #e5646e;
+  }
+  .admin-acts {
+    display: flex;
+    gap: 6px;
+    flex: none;
+    align-self: center;
+  }
+  @media (max-width: 560px) {
+    /* Phones: the buttons go on their own line under the details. */
+    .admin-acts {
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+  }
+  .admin-more {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .admin-more:empty {
+    display: none;
+  }
+  .btn.coral {
+    --b: var(--coral);
+    --d: #e5646e;
+  }
+  dialog.auth .auth-card .admin-dialog-acts {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+</style>
+
+<script>
+  import { start } from '../scripts/admin';
+  void start();
+</script>

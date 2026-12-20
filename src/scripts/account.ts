@@ -7,6 +7,9 @@
  * page. A first sign-in then has to pick a username; until then the player is `pending`
  * and doesn't count as signed in (`account.me` stays null). Just before leaving for Google
  * a `globechan-before-auth` event fires, so a page can remember what it needs afterwards.
+ *
+ * Owners and admins get an "Admin" row in the menu. While an owner is impersonating someone,
+ * a bar under the header says so on every page, with a button to stop (docs/admin.md).
  */
 import type { Me } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
@@ -53,6 +56,7 @@ function set(m: Me | null, announce = true): void {
   me = full;
   pending = m && !m.username ? m : null;
   renderButton();
+  renderImpersonating(m?.impersonating ? m : null);
   if (announce || changed) window.dispatchEvent(new CustomEvent('globechan-account', { detail: me }));
 }
 
@@ -97,8 +101,49 @@ function renderButton(): void {
        <a class="menu-row" role="menuitem" href="/friends/">${icon('users', 20)} Friends${
          requests ? `<span class="menu-count" aria-label="${requests} waiting">${requests > 99 ? '99+' : requests}</span>` : ''
        }</a>
-       <button class="menu-row" role="menuitem" type="button" data-act="logout">${icon('logout', 20)} Sign out</button>`
+       ${me.role ? `<a class="menu-row" role="menuitem" href="/admin/">${icon('shield', 20)} Admin</a>` : ''}
+       ${
+         me.impersonating
+           ? `<button class="menu-row" role="menuitem" type="button" data-act="stop-impersonating">${icon('eye', 20)} Stop viewing as ${esc(me.username)}</button>`
+           : `<button class="menu-row" role="menuitem" type="button" data-act="logout">${icon('logout', 20)} Sign out</button>`
+       }`
     : '';
+}
+
+// --- impersonation -----------------------------------------------------------------
+
+let impBar: HTMLElement | null = null;
+
+/** The "viewing as" bar while an owner is impersonating someone (or nothing). */
+function renderImpersonating(m: Me | null): void {
+  if (!m) {
+    impBar?.remove();
+    impBar = null;
+    return;
+  }
+  if (!impBar) {
+    impBar = document.createElement('div');
+    impBar.className = 'imp-bar';
+    impBar.setAttribute('role', 'status');
+    impBar.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-act="stop-impersonating"]')) void stopImpersonating();
+    });
+    document.body.appendChild(impBar);
+  }
+  impBar.innerHTML = `${icon('eye', 18)}<span>Viewing as <b>${esc(m.username ?? 'a new player')}</b></span>
+    <button class="btn small" type="button" data-act="stop-impersonating">Stop</button>`;
+}
+
+/** Back to the owner's own session, on the admin page. */
+async function stopImpersonating(): Promise<void> {
+  try {
+    await api.stopImpersonating();
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 0) return; // offline: stay put
+    // 401: the hour is up, nothing to go back to. (A 400 means another tab already stopped.)
+    if (e instanceof ApiError && e.status === 401) await api.logout().catch(() => {});
+  }
+  location.assign('/admin/');
 }
 
 function openMenu(on: boolean): void {
@@ -238,7 +283,9 @@ function afterRedirect(): void {
   }
   if (!returning) return;
   if (error !== null && !me && !pending) {
-    void openAuth(error === 'access_denied' ? '' : 'Couldn’t sign in with Google. Try again?');
+    void openAuth(
+      error === 'access_denied' ? '' : error === 'BANNED_USER' ? 'This account is banned.' : 'Couldn’t sign in with Google. Try again?'
+    );
   } else if (pending) void openAuth();
 }
 
@@ -275,6 +322,7 @@ function init(): void {
       if (!act) return;
       openMenu(false);
       if (act === 'logout') await logout();
+      if (act === 'stop-impersonating') await stopImpersonating();
     });
     document.addEventListener('pointerdown', (e) => {
       if (!menu.hidden && !root!.contains(e.target as Node)) openMenu(false);

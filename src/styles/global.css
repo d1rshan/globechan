@@ -360,6 +360,40 @@ h3,
   text-align: center;
 }
 
+/* While an owner is impersonating someone (account.ts): under the header, on every page. */
+.imp-bar {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--header-h) + env(safe-area-inset-top) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 20px);
+  padding: 5px 5px 5px 14px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #a5b2ff, var(--lilac));
+  box-shadow:
+    0 4px 0 var(--lilac-deep),
+    0 12px 26px rgba(70, 90, 120, 0.2);
+  font: 600 0.95rem var(--font-fun);
+  animation: menu-in 0.28s var(--spring);
+}
+.imp-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imp-bar .btn.small {
+  --b: #fff;
+  --d: var(--lilac-deep);
+  flex: none;
+  color: var(--lilac-deep);
+  background: #fff;
+}
+
 /* --- sign-in dialog --- */
 dialog.auth {
   border: 0;
@@ -623,6 +657,17 @@ dialog.auth[open] .auth-card {
 .box-head h2 .ic {
   color: var(--primary);
 }
+/* A small count pill after a card title. */
+.box-head .count {
+  min-width: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  background: #f1f3f7;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  text-align: center;
+}
 
 /* Two- or three-way toggle: a pill with the chosen side raised. */
 .seg {
@@ -852,6 +897,55 @@ dialog.auth[open] .auth-card {
 }
 .menu-row:disabled {
   opacity: 0.5;
+}
+
+/* Search field with an icon (friends, admin), and a note under it. */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--line);
+  background: #f7f8fa;
+  color: var(--ink-soft);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.search:focus-within {
+  border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 0 0 5px #dcf3ef;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 17px; /* >= 16px: no iOS zoom */
+  font-weight: 700;
+  color: var(--ink);
+}
+.search input::placeholder {
+  color: #b2b9c6;
+}
+.search-note {
+  margin: 10px 4px 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+.search-note.err {
+  color: #d94c58;
+}
+.search-note:empty {
+  display: none;
 }
 
 /* --- empty, loading, error --- */
