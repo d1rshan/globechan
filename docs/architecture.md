@@ -18,6 +18,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `leaderboard.astro`      | Leaderboard (`src/scripts/leaderboard.ts`)                   |
 | `u.astro`                | Profile, served for every `/u/<username>` (`src/scripts/profile.ts`) |
 | `friends.astro`          | Friends (`src/scripts/friends.ts`)                           |
+| `settings.astro`         | Settings: picture, sign-in methods, delete game data (`src/scripts/settings.ts`, [auth.md](auth.md#settings)) |
 | `admin.astro`            | Admin dashboard, owners and admins only (`src/scripts/admin.ts`, [admin.md](admin.md)) |
 | `how-to-play.astro`      | Rules                                                        |
 | `about.astro`            | About, credits, author                                       |
@@ -39,6 +40,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/globe-boot.ts`      | Starts the globe, measures insets, phone keyboard, card fold             |
 | `src/scripts/globe-controls.ts`  | Globe tools: settings popover, sound, zoom/reset                         |
 | `src/scripts/account.ts`         | Header account button and menu, sign-in dialog, username picker, "Viewing as" bar (every page) |
+| `src/scripts/settings.ts`        | Settings page and the delete-game-data dialog ([auth.md](auth.md#settings)) |
 | `src/scripts/admin.ts`           | Admin dashboard ([admin.md](admin.md))                                   |
 | `src/scripts/leaderboard.ts`     | Leaderboard page                                                         |
 | `src/scripts/profile.ts`, `charts.ts` | Profile page and its SVG charts ([profiles.md](profiles.md))        |
@@ -52,14 +54,15 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/settings.ts`            | Globe settings (`globechan:settings`)                                    |
 | `src/lib/sound.ts`               | Synthesized sound effects, mute                                          |
 | `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
+| `src/lib/provider-logos.ts`      | Google, Discord and GitHub marks for the sign-in dialog and settings     |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
 | `src/lib/changelog.ts`           | Fetches GitHub releases and parses their notes (build time only)         |
 | `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, `.search`, quiz chips, tiles, people rows, empty states) |
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
-| `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts`, `admin.ts` | Better Auth setup (with the admin plugin and roles); daily, blitz bests and ranking, friends and profile queries; the admin user list |
+| `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts`, `admin.ts`, `game-data.ts` | Better Auth setup (with the admin plugin and roles); daily, blitz bests and ranking, friends and profile queries; the admin user list; deleting a player's game data |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `admin`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
+| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `admin`, `social`, `delete-data`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
 
 ## Build scripts
 

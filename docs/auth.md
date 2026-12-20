@@ -2,7 +2,7 @@
 
 Google, Discord and GitHub sign-in, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
 
-**Files:** `worker/auth.ts` (Better Auth setup, sessions, admin plugin), `worker/index.ts` (`/api/me`, `/api/username`, `AUTH_ROUTES`, CSRF, rate limits), `src/scripts/account.ts` (header button, dialog, picker), `migrations/0002_google_auth.sql`, `0006_admin.sql`, `tests/auth.test.ts`
+**Files:** `worker/auth.ts` (Better Auth setup, sessions, admin plugin), `worker/index.ts` (`/api/me`, `/api/username`, `/api/delete-data`, `AUTH_ROUTES`, CSRF, rate limits), `worker/game-data.ts`, `src/scripts/account.ts` (header button, dialog, picker), `src/scripts/settings.ts`, `src/lib/provider-logos.ts`, `tests/delete-data.test.ts`, `migrations/0002_google_auth.sql`, `0006_admin.sql`, `tests/auth.test.ts`
 
 Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
@@ -11,10 +11,10 @@ Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 1. Choose Google, Discord or GitHub. The client fires `globechan-before-auth` before leaving for the provider and returns to the same page.
 2. Better Auth validates verified email on registration, linking and returning sign-in. New provider identities link by matching verified email only. A different email starts a separate profile. Existing identities stay bound to their original player ID. No manual linking or unlinking endpoints are exposed.
 3. A new player has a null username and public image. Until they pick a permanent username, `currentUser` returns null. The optional picture checkbox starts unchecked.
-4. /settings shows read-only connections and lets players publish an available provider picture or return to their initial. Signing in refreshes the private candidate only. An external URL can still serve different image bytes.
+4. [/settings](#settings) lets players publish an available provider picture or return to their initial. Signing in refreshes the private candidate only. An external URL can still serve different image bytes.
 5. On OAuth failure the client removes the error parameters and reopens sign-in.
 
-Signed in, the button opens a small menu: the player, "Your profile" (`/u/<username>`), "Friends" (with a count of waiting requests, and a small dot on the button; see [friends.md](friends.md)), "Admin" for owners and admins ([admin.md](admin.md)) and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.
+Signed in, the button opens a small menu: the player, "Your profile" (`/u/<username>`), "Friends" (with a count of waiting requests, and a small dot on the button; see [friends.md](friends.md)), "Settings" (not while impersonating), "Admin" for owners and admins ([admin.md](admin.md)) and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.
 
 ## API
 
@@ -23,13 +23,22 @@ Signed in, the button opens a small menu: the player, "Your profile" (`/u/<usern
 | `GET /api/me`                  | `null` signed out; `{ username, avatar, bests, requests, role, impersonating }` (username null until picked; `requests` = waiting friend requests; `role` = your own `owner`/`admin` or null). Passes on session-refresh cookies |
 | `GET /api/avatar-options` | Private linked provider IDs, their available pictures and the selected provider |
 | `POST /api/avatar` | Publish a linked picture by `avatarProvider` or reset with null |
+| `POST /api/delete-data` | `{ confirm }` = the player's exact username, else 400. Deletes their `daily`, `blitz` and `blitz_best` rows in one batch. 401 signed out, 403 while impersonating; `AUTH_LIMITER` |
 | `POST /api/username`           | `{ username, avatarProvider? }`. 401 not signed in, 400 bad name, 409 taken or already set          |
 | `POST /api/auth/sign-in/social`| Better Auth                                                                        |
 | `GET /api/auth/callback/google`| Better Auth. Also `/discord` and `/github` under the same callback prefix  |
 | `POST /api/auth/sign-out`      | Better Auth                                                                        |
 | `POST /api/auth/admin/*`       | ban-user, unban-user, impersonate-user, stop-impersonating: Better Auth's admin plugin, owners only ([admin.md](admin.md)) |
 
-Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-user, set-role and the rest can't be reached.
+Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-user, set-role and the rest can't be reached. Deleting game data is our own `/api/delete-data`, not Better Auth's delete-user.
+
+## Settings
+
+`/settings` (account menu → Settings), three cards:
+
+- **Profile:** username (permanent), and picture tiles (initial, then each linked provider's picture with its logo). Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
+- **Sign-in methods:** Google, Discord, GitHub with their logos, Linked or Not linked. Read-only: signing in with the same verified email links one.
+- **Delete game data:** permanently deletes the player's daily games, blitz runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
 ## Usernames
 

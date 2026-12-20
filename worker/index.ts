@@ -5,6 +5,7 @@
  *
  *   GET  /api/me                   player + personal bests + waiting friend requests; username is null until picked; null if signed out
  *   POST /api/username             { username }  the one-time username pick after the first sign-in
+ *   POST /api/delete-data          { confirm: username }  deletes the player's daily games, blitz runs and bests
  *   /api/auth/*                    Better Auth: sign-in/social, social callbacks, sign-out, admin ban/unban/impersonate (AUTH_ROUTES)
  *   GET  /api/admin/users?q=&offset=   owners and admins: every account, 50 a page (docs/admin.md)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
@@ -26,6 +27,7 @@ import { listUsers } from './admin';
 import { USERNAME_RE, authRequest, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
 import { board, saveRun } from './blitz';
 import { listDays, saveDay } from './daily';
+import { deleteGameData } from './game-data';
 import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers } from './friends';
 import { HttpError, body, json, limit, type RateLimiter } from './http';
 import { profile, profileDay } from './profile';
@@ -194,6 +196,18 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     await env.DB.prepare('UPDATE users SET image = ?, avatar_provider = ?, updated_at = ? WHERE id = ?')
       .bind(avatar, id, new Date().toISOString(), user.id).run();
     return json({ avatar });
+  }
+
+  if (path === '/api/delete-data' && method === 'POST') {
+    await limit(env.AUTH_LIMITER, req, 'auth');
+    // currentUser refuses a POST while impersonating, so an owner can't wipe someone else.
+    const user = await currentUser(env, req);
+    if (!user) throw new HttpError(401, 'Sign in first');
+    // The typed username is the confirmation: a stray or replayed call without it does nothing.
+    const { confirm } = (await body<{ confirm?: unknown }>(req)) ?? {};
+    if (confirm !== user.username) throw new HttpError(400, 'Type your username to confirm');
+    await deleteGameData(env.DB, user.id);
+    return json({ deleted: true });
   }
 
   if (path === '/api/username' && method === 'POST') {

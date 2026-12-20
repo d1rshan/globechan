@@ -66,6 +66,8 @@ export const api = {
   pickUsername: (username: string, avatarProvider: Provider | null) => call<Me>('username', { username, avatarProvider }),
   avatarOptions: () => call<AvatarOptions>('avatar-options'),
   setAvatar: (avatarProvider: Provider | null) => call<{ avatar: string | null }>('avatar', { avatarProvider }),
+  /** Permanently deletes the player's daily games, blitz runs and bests. `confirm` is their username. */
+  deleteData: (confirm: string) => call<{ deleted: true }>('delete-data', { confirm }),
   logout: () => call<{ success: boolean }>('auth/sign-out', {}),
   /** Short timeout: a run must not wait long for the server before it starts. */
   startRun: (quiz: QuizId) => call<StartedRun>('runs', { quiz }, 4000),
