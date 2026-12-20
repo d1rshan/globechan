@@ -14,6 +14,7 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 - **Profiles:** a public page per player, `/u/<username>`: daily stats with a score chart, blitz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
 - **Friends:** mutual friends with requests, found by username; a friends leaderboard. → [docs/friends.md](docs/friends.md)
 - **Accounts:** Google sign-in through Better Auth, with a compulsory, permanent username. → [docs/auth.md](docs/auth.md)
+- **Admin:** `/admin/`, a list of every account for owners and admins (roles set by hand in D1); owners can ban and impersonate. Stores each player's country at last sign-in. → [docs/admin.md](docs/admin.md)
 - **Answer checking:** exact match against curated names, no fuzzy matching. → [docs/countries.md](docs/countries.md)
 - **Globe:** hand-written three.js, one land mesh built in a worker and cached. → [docs/globe.md](docs/globe.md)
 - **Design:** soft pastel, mobile first, icons not emoji, synthesized sounds. → [docs/design.md](docs/design.md)

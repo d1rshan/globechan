@@ -1,5 +1,6 @@
 /** Browser client for the Worker API (worker/index.ts). */
 import type {
+  AdminUsers,
   Board,
   DailyDays,
   FinishedRun,
@@ -73,4 +74,10 @@ export const api = {
   friend: (action: FriendAction, username: string) => call<{ state: FriendState }>(`friends/${action}`, { username }),
   profile: (username: string) => call<Profile>(`profile/${encodeURIComponent(username)}`),
   profileDay: (username: string, date: string) => call<ProfileDayDetail>(`profile/${encodeURIComponent(username)}/day/${date}`),
+  // Admin dashboard (docs/admin.md). The actions are Better Auth's admin plugin, owners only.
+  adminUsers: (q: string, offset = 0) => call<AdminUsers>(`admin/users?q=${encodeURIComponent(q)}&offset=${offset}`),
+  ban: (userId: string, banReason?: string) => call<unknown>('auth/admin/ban-user', banReason ? { userId, banReason } : { userId }),
+  unban: (userId: string) => call<unknown>('auth/admin/unban-user', { userId }),
+  impersonate: (userId: string) => call<unknown>('auth/admin/impersonate-user', { userId }),
+  stopImpersonating: () => call<unknown>('auth/admin/stop-impersonating', {}),
 };

@@ -5,7 +5,8 @@
  *
  *   GET  /api/me                   player + personal bests + waiting friend requests; username is null until picked; null if signed out
  *   POST /api/username             { username }  the one-time username pick after the first Google sign-in
- *   /api/auth/*                    Better Auth: sign-in/social, callback/google, sign-out (AUTH_ROUTES)
+ *   /api/auth/*                    Better Auth: sign-in/social, callback/google, sign-out, admin ban/unban/impersonate (AUTH_ROUTES)
+ *   GET  /api/admin/users?q=&offset=   owners and admins: every account, 50 a page (docs/admin.md)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
  *   POST /api/runs/:id/finish      { answers, durationMs } → score, rank
  *   POST /api/runs/:id/claim       a guest run, saved to the account just signed into
@@ -21,7 +22,8 @@
 import type { DailyDays, FinishedRun, FriendAction, Me, Scope } from '../src/lib/api-types';
 import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
 import { checkDay } from '../src/lib/daily-check';
-import { USERNAME_RE, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
+import { listUsers } from './admin';
+import { USERNAME_RE, authRequest, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
 import { board, saveRun } from './blitz';
 import { listDays, saveDay } from './daily';
 import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers } from './friends';
@@ -48,7 +50,13 @@ const CLAIM_WINDOW_MS = DAY;
 /** The signed-in player. Someone who hasn't picked a username yet doesn't count. */
 async function currentUser(env: Env, req: Request): Promise<User | null> {
   const u = await sessionUser(env, req);
+  if (u) readOnlyWhileImpersonating(u, req);
   return u?.username ? { id: u.id, username: u.username } : null;
+}
+
+/** An owner viewing as someone can look but not act for them: no writes to their account. */
+function readOnlyWhileImpersonating(u: { impersonating: boolean }, req: Request): void {
+  if (u.impersonating && req.method === 'POST') throw new HttpError(403, 'Viewing as someone else: look, don’t touch');
 }
 
 function randomToken(bytes = 32): string {
@@ -61,7 +69,14 @@ const AUTH_ROUTES: Record<string, string> = {
   '/api/auth/sign-in/social': 'POST',
   '/api/auth/callback/google': 'GET',
   '/api/auth/sign-out': 'POST',
+  // The admin dashboard's owner actions. The admin plugin checks the caller's role itself.
+  '/api/auth/admin/ban-user': 'POST',
+  '/api/auth/admin/unban-user': 'POST',
+  '/api/auth/admin/impersonate-user': 'POST',
+  '/api/auth/admin/stop-impersonating': 'POST',
 };
+/** Never rate limited: nobody should get stuck signed in, or stuck as someone else. */
+const UNLIMITED_AUTH = ['/api/auth/sign-out', '/api/auth/admin/stop-impersonating'];
 
 // --- runs ------------------------------------------------------------------------
 
@@ -113,8 +128,9 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
 
   if (path.startsWith('/api/auth/')) {
     if (AUTH_ROUTES[path] !== method) throw new HttpError(404, 'Not found');
-    if (path !== '/api/auth/sign-out') await limit(env.AUTH_LIMITER, req, 'auth');
-    const res = await getAuth(env).handler(req);
+    // Owner actions count separately, so a few bans don't block the owner's own sign-in.
+    if (!UNLIMITED_AUTH.includes(path)) await limit(env.AUTH_LIMITER, req, path.startsWith('/api/auth/admin/') ? 'admin' : 'auth');
+    const res = await getAuth(env).handler(authRequest(req));
     const out = new Response(res.body, res);
     out.headers.set('Cache-Control', 'no-store');
     return out;
@@ -125,7 +141,8 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const cookies = new Headers();
     const user = await sessionUser(env, req, cookies);
     if (!user) return json(null, 200, cookies);
-    if (!user.username) return json({ username: null, avatar: safeAvatar(user.image), bests: {}, requests: 0 } satisfies Me, 200, cookies);
+    const who = { avatar: safeAvatar(user.image), role: user.role, impersonating: user.impersonating };
+    if (!user.username) return json({ username: null, bests: {}, requests: 0, ...who } satisfies Me, 200, cookies);
     // One stored best per quiz (blitz_best): no leaderboard ranking on every page load.
     const bestsQuery = env.DB.prepare('SELECT quiz, score, found, total, duration_ms, finished_at FROM blitz_best WHERE user_id = ?')
       .bind(user.id)
@@ -136,13 +153,14 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       const quiz = getQuiz(r.quiz);
       if (quiz) bests[quiz.id] = { score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms, at: r.finished_at };
     }
-    return json({ username: user.username, avatar: safeAvatar(user.image), bests, requests } satisfies Me, 200, cookies);
+    return json({ username: user.username, bests, requests, ...who } satisfies Me, 200, cookies);
   }
 
   if (path === '/api/username' && method === 'POST') {
     await limit(env.AUTH_LIMITER, req, 'auth');
     const user = await sessionUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in first');
+    readOnlyWhileImpersonating(user, req);
     if (user.username) throw new HttpError(409, 'You already have a username');
     const { username } = await body<{ username?: unknown }>(req);
     const name = typeof username === 'string' ? username.trim() : '';
@@ -162,7 +180,10 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     }
     // No row changed: another request (second tab, double submit) set the name first.
     if (changes === 0) throw new HttpError(409, 'You already have a username');
-    return json({ username: name, avatar: safeAvatar(user.image), bests: {}, requests: 0 } satisfies Me, 201);
+    return json(
+      { username: name, avatar: safeAvatar(user.image), bests: {}, requests: 0, role: user.role, impersonating: user.impersonating } satisfies Me,
+      201
+    );
   }
 
   if (path === '/api/runs' && method === 'POST') {
@@ -255,6 +276,12 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       if (typeof username !== 'string' || !USERNAME_RE.test(username)) throw new HttpError(400, 'Bad username');
       return json({ state: await friendAction(env.DB, user.id, username, action, Date.now()) });
     }
+  }
+
+  if (path === '/api/admin/users' && method === 'GET') {
+    const url = new URL(req.url);
+    const offset = Math.max(0, Math.floor(Number(url.searchParams.get('offset')) || 0));
+    return json(await listUsers(env, req, url.searchParams.get('q') ?? '', offset));
   }
 
   const p = path.match(/^\/api\/profile\/([A-Za-z0-9_]{3,20})(?:\/day\/([\d-]{10}))?$/);

@@ -7,8 +7,16 @@
  *
  * Only a few Better Auth routes are reachable (see AUTH_ROUTES in index.ts), so endpoints
  * like update-user can't be used to change a name or avatar.
+ *
+ * Roles (docs/admin.md) come from Better Auth's admin plugin with our own access control:
+ * owner > admin > user. They are set by hand in D1, never through the API.
  */
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { admin } from 'better-auth/plugins/admin';
+import { createAccessControl } from 'better-auth/plugins/access';
+import { defaultStatements } from 'better-auth/plugins/admin/access';
+import type { StaffRole } from '../src/lib/api-types';
 
 export interface AuthEnv {
   DB: D1Database;
@@ -21,6 +29,94 @@ export interface AuthEnv {
 export const SESSION_COOKIE = 'globechan_session';
 export const SESSION_DAYS = 60;
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+
+/**
+ * The Worker copies Cloudflare's `request.cf.country` into this header on every request it
+ * hands to Better Auth (and drops any copy the browser sent), for `rememberCountry`.
+ */
+export const COUNTRY_HEADER = 'x-globechan-country';
+
+/**
+ * Roles with powers, highest first. Everyone else is `user`. Only these can open the admin
+ * dashboard; the admin plugin also refuses to impersonate them, and `protectStaff` to ban them.
+ */
+export const STAFF_ROLES: readonly StaffRole[] = ['owner', 'admin'];
+
+/** The highest staff role in a Better Auth role string (it may hold several, comma-separated), or null. */
+export function staffRole(role: string | null | undefined): StaffRole | null {
+  const roles = (role ?? '').split(',').map((r) => r.trim());
+  return STAFF_ROLES.find((r) => roles.includes(r)) ?? null;
+}
+
+// What each role may do through the admin plugin's own endpoints, which check it on the server.
+// No role has set-role, update, delete or the session actions, so even an owner can't change
+// roles or accounts through the API; and no one has impersonate-admins.
+const ac = createAccessControl(defaultStatements);
+export const ROLES = {
+  owner: ac.newRole({ user: ['list', 'ban', 'impersonate'], session: [] }),
+  admin: ac.newRole({ user: ['list'], session: [] }),
+  user: ac.newRole({ user: [], session: [] }),
+};
+
+/** An impersonation session lasts an hour (the admin plugin's default, set here so it's explicit). */
+export const IMPERSONATION_SECONDS = 3600;
+
+/** Whether a Better Auth role string grants an action on users, as the admin plugin decides it. */
+function canDo(role: string | null | undefined, action: 'ban'): boolean {
+  return (role || 'user').split(',').some((r) => ROLES[r.trim() as keyof typeof ROLES]?.authorize({ user: [action] }).success);
+}
+
+/**
+ * The admin plugin doesn't stop anyone banning an owner or admin; this does, inside Better Auth.
+ * It only looks at the target for callers allowed to ban, so nobody else learns who's staff.
+ */
+const protectStaff = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== '/admin/ban-user') return;
+  const caller = await getSessionFromCtx(ctx);
+  if (!canDo((caller?.user as { role?: string | null } | undefined)?.role, 'ban')) return; // the plugin refuses them
+  const id = (ctx.body as { userId?: unknown } | undefined)?.userId;
+  const target = id == null ? null : await ctx.context.internalAdapter.findUserById(String(id));
+  if (staffRole((target as { role?: string | null } | null)?.role)) {
+    throw APIError.from('FORBIDDEN', { message: 'Owners and admins can’t be banned', code: 'CANNOT_BAN_STAFF' });
+  }
+});
+
+/** A two-letter country code, or null for anything else (Cloudflare's XX = unknown). */
+export function countryCode(value: string | null | undefined): string | null {
+  return value && /^[A-Z]{2}$/.test(value) && value !== 'XX' ? value : null;
+}
+
+/**
+ * The request to hand Better Auth: the same, plus the country Cloudflare places it in
+ * (`request.cf.country`), which rememberCountry saves at sign-in. A copy sent by the browser
+ * is dropped, so it can't be faked.
+ */
+export function authRequest(req: Request): Request {
+  const headers = new Headers(req.headers);
+  headers.delete(COUNTRY_HEADER);
+  const country = countryCode((req as { cf?: { country?: unknown } }).cf?.country as string | undefined);
+  if (country) headers.set(COUNTRY_HEADER, country);
+  return new Request(req, { headers });
+}
+
+/**
+ * After a sign-in creates a session, saves the country it came from (COUNTRY_HEADER) as the
+ * user's `country`. Impersonation sessions are skipped: that's the owner's country, not theirs.
+ */
+export async function rememberCountry(
+  session: { userId: string; impersonatedBy?: unknown },
+  ctx: { headers?: Headers; context: { internalAdapter: { updateUser(id: string, data: Record<string, unknown>): Promise<unknown> } } } | null
+): Promise<void> {
+  if (!ctx || session.impersonatedBy) return;
+  const country = countryCode(ctx.headers?.get(COUNTRY_HEADER));
+  if (!country) return;
+  try {
+    await ctx.context.internalAdapter.updateUser(session.userId, { country });
+  } catch (e) {
+    // Never fail a sign-in over this.
+    console.error('rememberCountry', e);
+  }
+}
 
 /** Better Auth's options. `database` is D1 in the Worker; tests pass a node:sqlite database. */
 export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
@@ -48,6 +144,8 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
       additionalFields: {
         // Set only by POST /api/username, never by sign-in or update-user.
         username: { type: 'string', required: false, input: false, unique: true },
+        // Country at the last sign-in (rememberCountry); only staff see it (docs/admin.md).
+        country: { type: 'string', required: false, input: false },
       },
     },
     session: {
@@ -88,7 +186,25 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
         create: { before: async (a) => noTokens(a) },
         update: { before: async (a) => noTokens(a) },
       },
+      session: {
+        create: { after: async (session, ctx) => rememberCountry(session, ctx) },
+      },
     },
+    hooks: { before: protectStaff },
+    plugins: [
+      admin({
+        ac,
+        roles: ROLES,
+        defaultRole: 'user',
+        adminRoles: [...STAFF_ROLES],
+        impersonationSessionDuration: IMPERSONATION_SECONDS,
+        bannedUserMessage: 'This account is banned',
+        schema: {
+          user: { fields: { banReason: 'ban_reason', banExpires: 'ban_expires' } },
+          session: { fields: { impersonatedBy: 'impersonated_by' } },
+        },
+      }),
+    ],
     // Better Auth's own limiter keeps counts in memory, per isolate; the Worker uses
     // Cloudflare's AUTH_LIMITER instead.
     rateLimit: { enabled: false },
@@ -128,6 +244,10 @@ export interface SessionUser {
   id: string;
   username: string | null;
   image: string | null;
+  /** owner or admin; null for everyone else. */
+  role: StaffRole | null;
+  /** True in a session an owner started with "impersonate". */
+  impersonating: boolean;
 }
 
 /** Whether the request carries a session cookie (`__Secure-` prefixed on https). */
@@ -147,8 +267,9 @@ export async function sessionUser(env: AuthEnv, req: Request, out?: Headers): Pr
   const { headers, response } = await getAuth(env).api.getSession({ headers: req.headers, returnHeaders: true });
   if (out) for (const c of headers.getSetCookie()) out.append('Set-Cookie', c);
   if (!response) return null;
-  const u = response.user as typeof response.user & { username?: string | null };
-  return { id: u.id, username: u.username ?? null, image: u.image ?? null };
+  const u = response.user as typeof response.user & { username?: string | null; role?: string | null };
+  const s = response.session as typeof response.session & { impersonatedBy?: string | null };
+  return { id: u.id, username: u.username ?? null, image: u.image ?? null, role: staffRole(u.role), impersonating: Boolean(s.impersonatedBy) };
 }
 
 /** Only https avatars go out (they come from Google, but be strict about what reaches an <img>). */

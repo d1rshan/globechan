@@ -11,6 +11,7 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [profiles.md](profiles.md)           | Public profiles `/u/<name>`: daily and blitz stats, charts, spoilers   |
 | [friends.md](friends.md)             | Friend requests, the `friends` table, friends page and button          |
 | [auth.md](auth.md)                   | Google sign-in, usernames, sessions, CSRF, auth tables, account UI     |
+| [admin.md](admin.md)                 | Admin dashboard: roles, bans, impersonation, stored country            |
 | [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
 | [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |
 | [design.md](design.md)               | Look and feel: colours, fonts, copy, mobile layout, icons, sound       |

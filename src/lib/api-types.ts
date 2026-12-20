@@ -11,6 +11,10 @@ export interface Me {
   bests: Partial<Record<QuizId, Omit<BoardEntry, 'rank' | 'username' | 'avatar'>>>;
   /** Friend requests waiting for this player (the account button's dot). */
   requests: number;
+  /** The player's own staff role (docs/admin.md); null for everyone else. */
+  role: StaffRole | null;
+  /** True while an owner is impersonating this player (the "stop" banner). */
+  impersonating: boolean;
 }
 
 export interface BoardEntry {
@@ -147,6 +151,40 @@ export interface ProfileDayDetail extends Omit<DayRecord, 'rounds'> {
   rounds: ProfileRound[];
   /** Country names held back (spoilers). */
   hidden: boolean;
+}
+
+// --- admin -------------------------------------------------------------------------
+
+/** Roles with powers: `owner` can ban and impersonate, `admin` only sees the list. */
+export type StaffRole = 'owner' | 'admin';
+
+/** One account on the admin dashboard. Only owners and admins ever get these. */
+export interface AdminUser {
+  id: string;
+  /** Null while the player is still picking one. */
+  username: string | null;
+  /** Google name and email. */
+  name: string;
+  email: string;
+  avatar: string | null;
+  /** Sign-up time, ms since epoch. */
+  createdAt: number;
+  /** ISO 3166-1 alpha-2 code from the last sign-in, or null. */
+  country: string | null;
+  role: StaffRole | null;
+  banned: boolean;
+  banReason: string | null;
+}
+
+/** GET /api/admin/users?q=&offset= */
+export interface AdminUsers {
+  users: AdminUser[];
+  /** Matching accounts, across every page. */
+  total: number;
+  /** Pass as `offset` for the next page; null on the last page. */
+  next: number | null;
+  /** The viewer's role: only an owner gets ban and impersonate buttons. */
+  viewer: StaffRole;
 }
 
 export interface ApiError {

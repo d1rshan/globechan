@@ -28,8 +28,8 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'ignore',
-  // Profiles and the friends page are per player: not in the sitemap.
-  integrations: [sitemap({ filter: (page) => !/\/(u|friends)\/$/.test(new URL(page).pathname) })],
+  // Profiles, the friends page and the admin dashboard are per player: not in the sitemap.
+  integrations: [sitemap({ filter: (page) => !/\/(u|friends|admin)\/$/.test(new URL(page).pathname) })],
   vite: {
     build: { chunkSizeWarningLimit: 800 },
     // `npm run dev` serves pages; the API comes from the Worker (`npm run dev:api`).
