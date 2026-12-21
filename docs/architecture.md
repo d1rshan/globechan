@@ -56,13 +56,15 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
 | `src/lib/provider-logos.ts`      | Google, Discord and GitHub marks for the sign-in dialog and settings     |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
+| `src/lib/og.ts`                  | Link preview cards (`og:image`) a page can pick ([design.md](design.md#social-image)) |
 | `src/lib/changelog.ts`           | Fetches GitHub releases and parses their notes (build time only)         |
 | `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, `.search`, quiz chips, tiles, people rows, empty states) |
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
+| `worker/og.ts`                   | Profile link previews: per-player title and description ([profiles.md](profiles.md#link-previews)) |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
 | `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts`, `admin.ts`, `game-data.ts` | Better Auth setup (with the admin plugin and roles); daily, blitz bests and ranking, friends and profile queries; the admin user list; deleting a player's game data |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `admin`, `social`, `delete-data`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
+| `tests/`                         | Vitest: `game`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `og`, `admin`, `social`, `delete-data`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
 
 ## Build scripts
 
@@ -70,7 +72,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | --------------------- | ------------------------- | ------------------------------------------------------------------- |
 | `npm run build:data`  | `scripts/build-data.mjs`  | `src/data/countries.json`, `public/data/countries.topo.json` (see [countries.md](countries.md)) |
 | `npm run build:icons` | `scripts/build-icons.mjs` | `src/data/region-icons.json`: blitz region silhouettes              |
-| `npm run build:og`    | `scripts/build-og.mjs`    | `public/og.png`, `public/apple-touch-icon.png` from `scripts/og/og.svg` |
+| `npm run build:og`    | `scripts/build-og.mjs`    | `public/og.png`, `og-blitz.png`, `apple-touch-icon.png` from `scripts/og/*.svg` |
 
 All outputs are committed, so `npm run build` never needs the network.
 

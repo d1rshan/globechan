@@ -61,7 +61,14 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 
 ## Social image
 
-`public/og.png` and `public/apple-touch-icon.png` come from `scripts/og/og.svg` (`npm run build:og`).
+Link preview cards (1200×630), drawn by `npm run build:og` from SVGs in `scripts/og/` with a real pastel globe in the same frame: wordmark, a two-line tagline, a status row, the teal button, and a floating answer card on the globe.
+
+| Card                   | From          | Used by                          |
+| ---------------------- | ------------- | -------------------------------- |
+| `public/og.png`        | `og.svg`      | Every page by default (daily)    |
+| `public/og-blitz.png`  | `og-blitz.svg`| Blitz, leaderboard               |
+
+A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles keep the default card but get their own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
 
 ## Never change
 
