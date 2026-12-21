@@ -17,9 +17,9 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
     <div class="quiz-strip" role="radiogroup" aria-label="Quiz">
       {
         QUIZZES.map((q) => (
-          <button type="button" role="radio" class="quiz-chip" data-quiz={q.id} aria-checked="false" style={`--tile-bg:${REGION_COLORS[q.id].bg}`}>
+          <button type="button" role="radio" class="quiz-chip" data-quiz={q.id} aria-checked="false" title={q.name} style={`--tile-bg:${REGION_COLORS[q.id].bg}`}>
             <span class="quiz-chip-art" set:html={regionIcon(q.id, 26)} />
-            <span>{q.name}</span>
+            <span class="quiz-chip-name">{q.name}</span>
           </button>
         ))
       }

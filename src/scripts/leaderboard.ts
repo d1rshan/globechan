@@ -10,6 +10,7 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import { sfx } from '../lib/sound';
 import { account } from './account';
 import { avatar, esc, fmt, profileUrl } from './ui';
+import { boardSkeleton } from './skeleton';
 
 let quiz: QuizId = 'world';
 let scope: Scope = 'global';
@@ -108,7 +109,7 @@ async function load(): Promise<void> {
   if (id !== seq) return;
   // Keep the old board on screen for a quick switch; show the skeleton only on a slow one.
   const skel = setTimeout(() => {
-    if (id === seq) el.innerHTML = '<div class="skel" aria-label="Loading"><i></i><i></i><i></i><i></i></div>';
+    if (id === seq) el.innerHTML = boardSkeleton();
   }, last ? 250 : 0);
 
   let board: Board;

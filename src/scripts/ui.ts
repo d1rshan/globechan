@@ -9,6 +9,26 @@ export const isTouch = () => matchMedia('(pointer: coarse)').matches;
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 
+/**
+ * Game buttons don't take focus from a click or tap: the answer box keeps it (and the phone
+ * keyboard stays up), and no focus ring is left behind. Tab still reaches them. Enter presses
+ * the card's main button (`[data-enter]`) whenever nothing else that takes keys is focused.
+ */
+export function gameButtons(root: HTMLElement): void {
+  root.addEventListener('mousedown', (e) => {
+    if ((e.target as HTMLElement).closest('button')) e.preventDefault();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.repeat || e.defaultPrevented) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active.matches('input, textarea, select, button, a, [contenteditable], dialog *')) return;
+    const main = root.querySelector<HTMLButtonElement>('[data-enter]:not(:disabled)');
+    if (!main) return;
+    e.preventDefault();
+    main.click();
+  });
+}
+
 /** Swaps the card's content, with a soft springy pop unless `animate` is false. */
 export function render(panel: HTMLElement, html: string, animate = true): void {
   panel.innerHTML = `<div class="panel-inner">${html}</div>`;

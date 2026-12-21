@@ -33,7 +33,7 @@ import { icon, regionIcon } from '../lib/icons';
 import { account } from './account';
 import { bootGlobe } from './globe-boot';
 import { blitzMenuHtml } from './first-cards';
-import { $, confetti as burstConfetti, countUp, esc, fmt, isTouch, render as renderCard, replay, shake } from './ui';
+import { $, confetti as burstConfetti, countUp, esc, fmt, gameButtons, render as renderCard, replay, shake } from './ui';
 
 /** How long a name that starts a longer one ("niger"…) waits for more typing. */
 const WAIT_MS = 650;
@@ -119,6 +119,7 @@ function rememberQuiz(id: QuizId): void {
 
 export function start(): void {
   panel = $('panel-body');
+  gameButtons($('game'));
   panel.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (b && !b.disabled && !b.classList.contains('quiz-tile')) sfx.tap();
@@ -267,7 +268,6 @@ function showMenu(animate = true): void {
     previewQuiz(quiz);
     go.disabled = false;
     label();
-    if (!isTouch()) go.focus({ preventScroll: true });
   });
   go.addEventListener('click', begin);
 }

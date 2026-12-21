@@ -32,7 +32,7 @@ import { sfx } from '../lib/sound';
 import { icon } from '../lib/icons';
 import { bootGlobe } from './globe-boot';
 import { dailyIntroHtml } from './first-cards';
-import { $, confetti as burstConfetti, copyText, countUp, esc, fmt, isTouch, pick, render as renderCard, shake, verdict } from './ui';
+import { $, confetti as burstConfetti, copyText, countUp, esc, fmt, gameButtons, pick, render as renderCard, shake, verdict } from './ui';
 
 /** Camera flight before a round's clock starts. */
 const FLY_MS = 1100;
@@ -62,6 +62,7 @@ let loadId = 0;
 
 export function start(): void {
   panel = $('panel-body');
+  gameButtons($('game'));
   // A soft click for every button press in the game card.
   panel.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest('button');
@@ -175,7 +176,6 @@ function showIntro(): void {
     }
     btn.disabled = false;
     btn.innerHTML = `${resuming ? 'Keep going' : 'Let’s go!'} ${icon('arrow')}`;
-    if (!isTouch()) btn.focus({ preventScroll: true });
   });
   btn.addEventListener('click', () => beginRound(results.length));
 }
@@ -457,10 +457,8 @@ function showRoundResult(round: Round, res: RoundResult, headline: string): void
       <span>${round.mode === 'name' ? 'Answer' : 'Accuracy'} <b>${fmt(res.base)}</b></span>
       <span>Speed bonus <b>+${fmt(res.speedBonus)}</b></span>
     </div>
-    <div class="row"><button class="btn" id="next">${last ? 'See my results' : 'Next round'} ${icon('arrow')}</button></div>`);
-  const next = $<HTMLButtonElement>('next');
-  next.focus({ preventScroll: true });
-  next.addEventListener('click', () => (last ? finishGame() : beginRound(round.index + 1)));
+    <div class="row"><button class="btn" id="next" data-enter>${last ? 'See my results' : 'Next round'} ${icon('arrow')}</button></div>`);
+  $<HTMLButtonElement>('next').addEventListener('click', () => (last ? finishGame() : beginRound(round.index + 1)));
 }
 
 function finishGame(celebrate = true): void {

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { icon } from '../lib/icons';
+import { settingsSkeleton } from '../scripts/skeleton';
 ---
 
 <Base title="Settings" noindex tabs={false} description="Your globechan picture, sign-in methods and game data.">
@@ -9,7 +10,7 @@ import { icon } from '../lib/icons';
       <h1><span class="page-badge" set:html={icon('settings', 24)} /> Settings</h1>
     </div>
     <div id="settings-app">
-      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i></div></section>
+      <Fragment set:html={settingsSkeleton()} />
     </div>
   </main>
 </Base>
