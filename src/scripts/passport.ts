@@ -5,12 +5,14 @@
  */
 import { QUIZZES, type QuizId } from '../lib/blitz';
 import { BY_ID } from '../lib/countries';
-import { flagImg } from '../lib/flags';
+import { flagCell, flagImg } from '../lib/flags';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import {
   LEVEL_NAMES,
   hintFor,
+  isUnlocked,
   passportGrid,
+  regionPool,
   regionProgress,
   type PassportEntry,
   type SkillView,
@@ -39,27 +41,47 @@ export function levelBar(v: SkillView | null): string {
     aria-label="Confidence"><i style="--p:${pct}%"></i></span>`;
 }
 
-function card(e: PassportEntry): string {
+function card(e: PassportEntry, hidden: boolean): string {
   const n = name(e.id);
   const stamped = e.stamp === 'stamped' || e.stamp === 'gold';
-  return `<button type="button" class="pp-card s-${e.stamp}" data-country="${e.id}" aria-label="${esc(n)}: ${STAMP_LABEL[e.stamp]}">
-    <span class="pp-flag">${flagImg(e.id)}${stamped ? `<span class="pp-stamp" aria-hidden="true">${icon(e.stamp === 'gold' ? 'star' : 'check', 14)}</span>` : ''}</span>
+  return `<button type="button" class="pp-card s-${e.stamp}" data-country="${e.id}" aria-label="${esc(n)}: ${STAMP_LABEL[e.stamp]}"${hidden ? ' hidden' : ''}>
+    <span class="pp-flag">${flagCell(e.id, !isUnlocked(e))}${stamped ? `<span class="pp-stamp" aria-hidden="true">${icon(e.stamp === 'gold' ? 'star' : 'check', 13)}</span>` : ''}</span>
     <span class="pp-name">${esc(n)}</span>
     ${e.stamp === 'none' ? '' : `<span class="pp-dots" aria-hidden="true">${dot(e.name, 'Name it')}${dot(e.find, 'Find it')}</span>`}
   </button>`;
 }
 
-/** The grid for one region (or the world). */
 /**
- * The grid for a region. With `limit`, only that many cards (the strongest) and a button to
- * show the rest (`data-act="pp-all"`): the world's 195 flags would make a profile very long.
+ * The whole world's grid, built once: switching region only hides cards (`showRegion`), so
+ * no card or image is made twice. Each region's order is the world's order filtered (see
+ * `passportGrid`). With `limit`, only that many cards show (the strongest), with a button to
+ * show the rest (`data-act="pp-all"`): 195 flags would make a profile very long.
  */
 export function passportHtml(entries: PassportEntry[], region: QuizId, limit = Infinity): string {
-  const all = passportGrid(entries, region);
-  const more = all.length - limit;
-  return `<div class="pp-grid">${all.slice(0, limit).map(card).join('')}</div>${
-    more > 0 ? `<p class="pp-more"><button type="button" class="btn secondary small" data-act="pp-all">Show all ${all.length}</button></p>` : ''
-  }`;
+  const all = passportGrid(entries, 'world');
+  const inside = regionIds(region);
+  let shown = 0;
+  const cards = all.map((e) => card(e, !inside.has(e.id) || shown++ >= limit)).join('');
+  return `<div class="pp-grid">${cards}</div>${moreButton(inside.size, limit)}`;
+}
+
+const regionIds = (region: QuizId) => new Set(regionPool(region).map((c) => c.id));
+const moreButton = (total: number, limit: number) =>
+  `<p class="pp-more"${total > limit ? '' : ' hidden'}><button type="button" class="btn secondary small" data-act="pp-all">Show all ${total}</button></p>`;
+
+/** Shows one region's cards in a grid made by `passportHtml` (and its "Show all" button, if limited). */
+export function showRegion(root: HTMLElement, region: QuizId, limit = Infinity): void {
+  const inside = regionIds(region);
+  let shown = 0;
+  root.querySelectorAll<HTMLElement>('.pp-card').forEach((c) => {
+    c.hidden = !inside.has(c.dataset.country!) || shown++ >= limit;
+  });
+  const more = root.querySelector<HTMLElement>('.pp-more');
+  if (more) {
+    more.hidden = inside.size <= limit;
+    more.querySelector('button')!.textContent = `Show all ${inside.size}`;
+  }
+  root.closest('dialog, section')?.querySelectorAll('[data-region]').forEach((b) => b.setAttribute('aria-checked', String((b as HTMLElement).dataset.region === region)));
 }
 
 /** Region chips with a ring for the share unlocked; a region fully unlocked goes gold. */
@@ -104,7 +126,7 @@ export function openPassportDetail(e: PassportEntry): void {
   const d = document.createElement('dialog');
   d.className = 'auth pp-dlg';
   d.setAttribute('aria-label', name(e.id));
-  d.innerHTML = `<div class="auth-card">
+  d.innerHTML = `<div class="auth-card" tabindex="-1">
     <button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>
     ${passportDetail(e)}
   </div>`;
@@ -114,4 +136,6 @@ export function openPassportDetail(e: PassportEntry): void {
   });
   d.addEventListener('close', () => d.remove());
   d.showModal();
+  // Focus the card itself, not its close button: no stray focus ring after a tap.
+  d.querySelector<HTMLElement>('.auth-card')!.focus({ preventScroll: true });
 }

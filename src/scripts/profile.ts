@@ -30,7 +30,7 @@ import { sfx } from '../lib/sound';
 import { account } from './account';
 import { dailyChart, learnChart, nearestDay, nearestLearnDay, nearestRun, runChart } from './charts';
 import { bindFriendButtons, friendButtons } from './friend-ui';
-import { openPassportDetail, passportHtml, regionChips } from './passport';
+import { openPassportDetail, passportHtml, regionChips, showRegion } from './passport';
 import { $, avatar, copyText, esc, fmt, profileUrl } from './ui';
 import { daySkeleton } from './skeleton';
 
@@ -478,15 +478,12 @@ export function start(): void {
       if (id === ppRegion) return;
       sfx.tap();
       ppRegion = id;
-      root.querySelectorAll('[data-region]').forEach((b) => b.setAttribute('aria-checked', String(b === regionChip)));
-      $('pp-grid').innerHTML = passportHtml(prof.learn.countries, ppRegion, ppAll ? Infinity : PP_LIMIT);
-      return;
+      return showRegion($('pp-grid'), ppRegion, ppAll ? Infinity : PP_LIMIT);
     }
     if (t.closest('[data-act=pp-all]')) {
       sfx.tap();
       ppAll = true;
-      $('pp-grid').innerHTML = passportHtml(prof.learn.countries, ppRegion);
-      return;
+      return showRegion($('pp-grid'), ppRegion);
     }
     const ppCard = t.closest<HTMLElement>('[data-country]');
     if (ppCard) {

@@ -2,17 +2,18 @@
 
 The home page (`/`): learn every country's name and place, at your own pace, and collect them in a **Passport**. Daily and blitz games don't count towards it.
 
-**Files:** `src/pages/index.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`, `migrations/0009_learn_merges.sql`.
+**Files:** `src/pages/index.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/scripts/learn-moments.ts` (big moments), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`, `migrations/0009_learn_merges.sql`.
 
 ## Sessions and rounds
 
 - The menu picks a region (World or one of the six [blitz regions](blitz.md)) and a mode: **Mix**, **Name** or **Find**. Both are remembered (`prefs`).
 - Rounds go on until **Stop for today**, which shows a summary: time, rounds, % right, new countries, unlocks, stamps, gold, level ups and drops.
 - **Name:** the country is orange; type its name, exact match through `resolveAnswer` ([countries.md](countries.md)). One try: any other country is a miss. A name the game doesn't know is shaken off and costs nothing.
-- **Find:** tap the country on the globe, then **Lock it in**. Tapping another country is a miss.
+- **Find:** tap the country on the globe, then **Lock it in** (full width, where a Name round's input is). Tapping another country is a miss.
+- Both kinds end with the same row: **I don't know** on the left, **Stop for today** on the right.
 - **I don't know** is a miss. **Next** is always pressed by hand (keeps the phone keyboard steady).
 - **Meeting a country:** its first round shows a card first: _New country_ badge, flag, name, subregion, hint, the globe flying to it. **Quiz me** starts the round. In Mix, a new country's first skill is random.
-- **Hint** (bulb button) shows the hint on any round. An answer after opening it is recorded as a miss (ok = 0) but gets no wrong-answer feedback.
+- **Hint** (a labelled bulb pill in the round's top row, next to the pair's level so far) shows the hint on any round. An answer after opening it is recorded as a miss (ok = 0) but gets no wrong-answer feedback.
 - Countries outside a region session's pool are muted on the globe.
 - A session survives a reload: it resumes if the player comes back within 30 minutes (`RESUME_MS`). A guest's session carries on into the account they sign in to.
 
@@ -47,9 +48,28 @@ Every answer is a `LearnAnswer` (`id`, `skill`, `ok`, `at`, `day`, `ms`, `active
 
 Sorted strongest first (stamp, then summed confidence). Region chips show a progress ring of unlocked countries; a region with every country unlocked turns gold. Tapping a card opens its detail: flag, region, unlock date, hint, each skill's level bar and record.
 
-**In a session:** the confidence bar moves on every answer; toasts (with sounds `levelUp`, `unlock`, `stamp`, `gold`) for a level up, unlock, stamp and gold. Drops only show in the summary. Reduced motion turns animations off.
+**In a session:**
+
+- The result's confidence bar fills from where it was to where it is now; a level up adds a _Level up_ chip and the `levelUp` chime. Three or more right in a row add an _N in a row_ chip, and the right-answer chime (`correct(streak)`) starts a step higher with each one, up to six.
+- **Big moments** (unlocked, stamped, gold; just the biggest if one answer brings several) show in the middle of the globe's space, not as a toast: the flag card pops in with `swell`, then at the hit (~0.33 s) an unlocked flag colours in from grey, or a stamp thumps down, with pastel (gold: golden) confetti and `unlock` / `stamp` / `gold`. After 1.7–2.3 s, a tap, or the next round, the card flies into the passport button, which bumps (`collect`). One at a time; the next round drops any waiting (the summary lists them all).
+- Drops only show in the summary. The summary's numbers count up and its flags pop in one by one.
+- Reduced motion: the moment only fades in and out, no confetti, no flight.
+
+**Passport sheet** (the learn page): unlocked of 195 with a meter, stamped and gold counts, a sign-in note for guests, region chips, the grid.
 
 **Timer:** counts active time only: it pauses when the page is hidden and after 60 s without input. Tapping it hides it (remembered). Active time is sent with each answer, so time after a session's last answer isn't kept on the server.
+
+## Performance
+
+The passport has 195 flags, and once made the whole site lag. Measured at 390 px with 4× CPU throttling (headless Chromium; the learn page's globe on software GL): showing all 195 on a profile took 1.9 s of main thread with a 700 ms frame, and each region chip on the learn page's sheet ~5 s. The causes, and the rules that follow:
+
+- **Small flags come from a sprite sheet** (`flagCell`), never one SVG `<img>` each: Chromium builds a whole SVG document on the main thread per SVG image (~1.3 s for the grid). Greyed flags have their own grey sheet, so no CSS `filter` per card. Big single flags (a new country's card, the detail, a moment) stay SVG.
+- **The grid is built once** per opening, every country in it; region chips and Show all only toggle `hidden`. Cards are `content-visibility: auto`.
+- **The globe stops drawing while the passport sheet is open** (`GameGlobe.setPaused`), and passport dialogs have no `backdrop-filter`: a blurred backdrop over a spinning globe is redrawn every frame.
+- The page's colour washes are a fixed layer (`body::before`), not `background-attachment: fixed`, which repaints the whole screen on every scrolled frame.
+- Level bars fill with a transform, not `width`.
+
+After: showing all 311 ms with one long frame (133 ms); scrolling the grid and switching chips with no frame over 50 ms (avg 16.7–17.6 ms).
 
 ## Storage and sync
 
@@ -82,7 +102,7 @@ The Learn section of [profiles.md](profiles.md); levels are worked out on the se
 ## Decisions
 
 - Typing only on Name rounds, exact match: the same rules as the daily game.
-- Flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), copied to `public/flags/` by `npm run build:flags`, shown in our card style. Locked flags are grey, not hidden.
+- Flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), copied to `public/flags/` by `npm run build:flags`, which also draws the two sprite sheets (file names hashed, so a rebuild never serves a stale sheet). Shown in our card style. Locked flags are grey, not hidden.
 - Daily and blitz stay separate: their rounds aren't spaced repetition.
 
 ## Never change

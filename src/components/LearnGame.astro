@@ -1,6 +1,7 @@
 ---
 /**
- * Learn mode: the shared game shell plus a timer status bar and the progress toasts.
+ * Learn mode: the shared game shell plus a timer status bar and the layer for big moments
+ * (src/scripts/learn-moments.ts).
  * The controller is src/scripts/learn-game.ts.
  */
 import GameShell from './GameShell.astro';
@@ -19,7 +20,7 @@ import { learnMenuHtml } from '../scripts/first-cards';
     </button>
   </div>
   <div class="panel-inner" slot="card" set:html={learnMenuHtml('world', 'mix')} />
-  <div class="lr-toasts" id="lr-toasts" aria-live="polite"></div>
+  <div class="lr-moments" id="lr-moments" aria-live="polite"></div>
   <!-- Before the first paint: the region and mode picked last time, as learn-game.ts will. -->
   <script is:inline>
     try {
@@ -49,25 +50,40 @@ import { learnMenuHtml } from '../scripts/first-cards';
     border: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    min-height: 44px;
+    min-height: 48px;
     margin-top: 8px;
-    padding: 6px 12px;
+    padding: 6px 10px 8px 12px;
     border-radius: var(--radius-sm);
     background: #f3f1ff;
+    box-shadow: inset 0 -3px 0 #e4e0ff;
     color: var(--lilac-deep);
-    font: 600 0.95rem var(--font-fun);
+    font: 600 1rem var(--font-fun);
     text-align: left;
     cursor: pointer;
     transition: transform 0.15s var(--spring);
   }
-  .lr-progress span {
+  .lp-label {
     flex: 1;
+    display: grid;
     color: var(--ink);
+    line-height: 1.2;
   }
-  .lr-progress b {
+  .lp-label small {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font: 700 0.78rem var(--font-body);
+    color: #e2843a;
+  }
+  .lp-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+  .lp-count b {
     color: var(--lilac-deep);
+    font-size: 1.15rem;
   }
   .lr-progress:active:not(:disabled) {
     transform: scale(0.98);
@@ -168,18 +184,107 @@ import { learnMenuHtml } from '../scripts/first-cards';
     box-shadow: inset 0 -2px 0 var(--accent-deep);
     font-size: 0.78rem;
   }
+  /* The round's top row: skill, the level so far, the hint button. */
+  .lr-head {
+    gap: 8px;
+  }
+  .lr-head .kicker {
+    flex: 1;
+  }
+  .lr-lv {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .lr-lv .lv-bar {
+    width: 46px;
+    height: 7px;
+  }
+  .lr-hint-btn {
+    appearance: none;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 0 12px 2px 9px;
+    border-radius: 999px;
+    background: #fff8e6;
+    box-shadow: inset 0 -3px 0 #f6e6b8;
+    color: #8a6500;
+    font: 600 0.88rem var(--font-fun);
+    cursor: pointer;
+    transition: transform 0.15s var(--spring), opacity 0.2s;
+  }
+  .lr-hint-btn .ic {
+    color: #d9a520;
+  }
+  .lr-hint-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .lr-hint-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .lr-lock {
+    margin-top: 10px;
+  }
+  .lr-lock .btn {
+    width: 100%;
+  }
+  #feedback:empty {
+    display: none;
+  }
+  /* The result's level: its name, the bar filling up, and chips for a level up or a run. */
   .lr-conf {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin: 6px 0 2px;
+    gap: 6px 8px;
+    margin: 8px 0 2px;
     font-size: 0.8rem;
     font-weight: 800;
     color: var(--ink-soft);
   }
   .lr-conf .lv-bar {
     flex: 1;
+    min-width: 90px;
     max-width: 180px;
+  }
+  .lr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 9px 3px 7px;
+    border-radius: 999px;
+    font: 600 0.78rem var(--font-fun);
+    animation: chip-pop 0.5s var(--spring) 0.45s both;
+  }
+  .lr-chip.up {
+    color: var(--primary-deep);
+    background: #e4f7f3;
+  }
+  .lr-chip.up .ic {
+    animation: twinkle 0.9s ease-in-out 0.6s 2;
+  }
+  .lr-chip.streak {
+    color: #d06c22;
+    background: #fff0e2;
+    animation-delay: 0.55s;
+  }
+  @keyframes chip-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      transform: scale(1.35) rotate(20deg);
+    }
   }
   .lr-hint {
     display: flex;
@@ -258,11 +363,20 @@ import { learnMenuHtml } from '../scripts/first-cards';
     padding: 0;
     list-style: none;
   }
-  .lr-sum-flags .flag {
-    width: 36px;
-    height: auto;
-    border-radius: 5px;
-    box-shadow: 0 0 0 1.5px var(--line);
+  .lr-sum-flags li {
+    line-height: 0;
+    animation: pop-in 0.4s var(--spring) both;
+    animation-delay: calc(0.35s + var(--i) * 0.06s);
+  }
+  .lr-sum-flags .fl {
+    width: 44px;
+    height: 33px;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 var(--card-depth), 0 0 0 1.5px var(--line);
+  }
+  .lr-sum h3 small {
+    font: 700 0.8rem var(--font-body);
+    color: var(--ink-soft);
   }
   .lr-sum h3 {
     display: flex;
@@ -280,119 +394,118 @@ import { learnMenuHtml } from '../scripts/first-cards';
     color: var(--ink-soft);
   }
 
-  /* --- progress toasts, at the top of the globe's space --- */
-  .lr-toasts {
+  /* --- big moments (learn-moments.ts): a flag card in the middle of the globe's space --- */
+  .lr-moments {
     position: absolute;
-    top: calc(var(--band-top) + 6px);
+    top: var(--band-top);
+    bottom: var(--band-bottom);
     left: var(--band-left);
     right: var(--band-right);
-    z-index: 5;
+    z-index: 4;
     display: grid;
-    justify-items: center;
-    gap: 6px;
+    place-items: center;
     pointer-events: none;
   }
-  .lr-toast {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    max-width: min(340px, calc(100% - 24px));
-    padding: 8px 14px 8px 8px;
-    border-radius: 18px;
+  .lr-moment {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+  }
+  /* A soft halo behind the card (a gradient, no blur filter: cheap to draw). */
+  .mo-glow {
+    grid-area: 1 / 1;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55) 45%, transparent);
+  }
+  .k-gold .mo-glow {
+    background: radial-gradient(closest-side, rgba(255, 246, 214, 0.95), rgba(255, 233, 168, 0.5) 50%, transparent);
+  }
+  .mo-card {
+    grid-area: 1 / 1;
+    appearance: none;
+    border: 0;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: 190px;
+    padding: 18px 26px 16px;
+    border-radius: 26px;
     background: #fff;
     color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow:
+      0 6px 0 var(--lilac-deep),
+      inset 0 0 0 3px var(--lilac),
+      0 18px 40px rgba(98, 118, 230, 0.28);
+  }
+  .k-stamp .mo-card {
+    box-shadow:
+      0 6px 0 var(--primary-deep),
+      inset 0 0 0 3px var(--primary),
+      0 18px 40px rgba(63, 191, 174, 0.3);
+  }
+  .k-gold .mo-card {
+    background: linear-gradient(180deg, #fffaf0, #fff1c4);
+    box-shadow:
+      0 6px 0 #e2b23a,
+      inset 0 0 0 3px var(--butter),
+      0 18px 40px rgba(217, 165, 32, 0.32);
+  }
+  .mo-flag {
+    position: relative;
+    display: grid;
+    margin-bottom: 8px;
+    line-height: 0;
+    border-radius: 12px;
     box-shadow:
       0 4px 0 var(--card-depth),
-      0 12px 26px rgba(70, 90, 120, 0.18);
-    animation: toast-in 0.4s var(--spring) both;
+      0 0 0 2px var(--line);
   }
-  .lr-toast.out {
-    animation: toast-out 0.3s ease-in both;
+  .mo-flag > * {
+    grid-area: 1 / 1;
   }
-  .lr-toast .flag {
-    flex: none;
-    width: 40px;
-    height: auto;
-    border-radius: 6px;
-    box-shadow: 0 0 0 1.5px var(--line);
+  .mo-flag .flag,
+  .mo-flag .fl {
+    width: 112px;
+    height: 84px;
+    border-radius: 12px;
+    object-fit: cover;
   }
-  .lr-toast b {
-    display: block;
-    font: 600 0.98rem/1.2 var(--font-fun);
+  .k-gold .mo-flag {
+    overflow: hidden;
   }
-  .lr-toast span {
+  .k-gold .mo-flag .pp-stamp {
+    /* inside the clip: tuck the stamp into the corner */
+    right: 4px;
+    bottom: 4px;
+  }
+  .mo-shine {
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  .mo-title {
+    font: 600 1.45rem/1.1 var(--font-fun);
+    color: var(--lilac-deep);
+  }
+  .k-stamp .mo-title {
+    color: var(--primary-deep);
+  }
+  .k-gold .mo-title {
+    color: #b98500;
+  }
+  .mo-name {
+    font: 600 1.05rem var(--font-fun);
+  }
+  .mo-sub {
     font-size: 0.82rem;
     font-weight: 700;
     color: var(--ink-soft);
-  }
-  .lr-toast.level span {
-    color: var(--primary-deep);
-  }
-  /* The big moments: unlocked, stamped, gold. */
-  .lr-toast.big {
-    padding: 10px 16px 10px 10px;
-  }
-  .lr-toast.big .flag {
-    width: 56px;
-  }
-  .lr-toast.unlock {
-    box-shadow:
-      0 4px 0 var(--lilac-deep),
-      inset 0 0 0 2.5px var(--lilac),
-      0 12px 26px rgba(98, 118, 230, 0.25);
-  }
-  .lr-toast.unlock span {
-    color: var(--lilac-deep);
-  }
-  .lr-toast.stamp {
-    box-shadow:
-      0 4px 0 var(--primary-deep),
-      inset 0 0 0 2.5px var(--primary),
-      0 12px 26px rgba(63, 191, 174, 0.25);
-  }
-  .lr-toast.gold {
-    background: linear-gradient(180deg, #fffaf0, #fff3cf);
-    box-shadow:
-      0 4px 0 #e2b23a,
-      inset 0 0 0 2.5px var(--butter),
-      0 12px 26px rgba(217, 165, 32, 0.3);
-  }
-  .lr-toast.gold span {
-    color: #a37800;
-  }
-  .lr-toast .t-flag {
-    position: relative;
-    flex: none;
-  }
-  .lr-toast .pp-stamp {
-    animation: stamp-down 0.5s var(--spring) 0.15s both;
-  }
-  .lr-toast.unlock .flag {
-    animation: flip-in 0.6s var(--spring) both;
-  }
-  @keyframes toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(-14px) scale(0.92);
-    }
-  }
-  @keyframes toast-out {
-    to {
-      opacity: 0;
-      transform: translateY(-10px) scale(0.96);
-    }
-  }
-  @keyframes flip-in {
-    from {
-      transform: rotateY(90deg);
-      filter: grayscale(1);
-    }
-  }
-  @keyframes stamp-down {
-    from {
-      opacity: 0;
-      transform: scale(2.2) rotate(-20deg);
-    }
   }
 </style>
 

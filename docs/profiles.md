@@ -28,7 +28,7 @@ The header has no Learn / Daily / Blitz / Leaderboard tabs here (`tabs={false}`)
    - Tiles: unlocked of 195, stamped (gold included), gold, learning streak with best, total active time (`learnTiles`).
    - Chart: a bar per day for minutes learned, and a line for the unlocked count climbing on its own scale, its latest value labelled (`learnSlots`, `learnChart`; unlock days are UTC dates). 30 days / 90 days / All. Tapping a bar shows that day: rounds right, new countries, unlocked by then.
    - Skill line (`learnSkill`): accuracy and mean seconds for Name and Find.
-   - **Passport:** region chips with a ring of unlocked progress (gold when every country is unlocked); the grid of flags, strongest first, never-met countries greyed; the first 12, then "Show all". Tapping a flag opens its detail.
+   - **Passport:** region chips with a ring of unlocked progress (gold when every country is unlocked); the grid of flags, strongest first, never-met countries greyed; the first 12, then "Show all". The grid is built once with every country; a chip or Show all only hides and shows cards ([learn.md](learn.md#performance)). Tapping a flag opens its detail.
 3. **Daily** (the `daily` table: signed-in games only):
    - Tiles: played, streak, best streak, best, average (`dailyTiles`).
    - Chart: a bar per day coloured like the share squares (`scoreBucket`: ≥ 65% green, ≥ 40% yellow), gaps for missed days, the 7-day average line (`chartSlots`). 30 days / 90 days / All (from the first game, at least 30 days).

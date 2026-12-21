@@ -12,7 +12,7 @@ import { api, ApiError } from '../lib/api';
 import { QUIZZES, getQuiz, type QuizId } from '../lib/blitz';
 import { BY_ID, checkAnswer, type CountryMeta } from '../lib/countries';
 import { localDateKey } from '../lib/daily';
-import { flagImg } from '../lib/flags';
+import { flagCell, flagImg, preloadFlag } from '../lib/flags';
 import { cameraAltitudeFor, distanceToFeatureKm } from '../lib/geo';
 import type { CountryHit, GameGlobe, HighlightState } from '../lib/globe';
 import { icon } from '../lib/icons';
@@ -47,8 +47,9 @@ import { sfx } from '../lib/sound';
 import { account } from './account';
 import { learnMenuHtml } from './first-cards';
 import { bootGlobe } from './globe-boot';
-import { levelBar, openPassportDetail, passportHtml, regionChips } from './passport';
-import { $, confetti as burstConfetti, esc, gameButtons, pick as pickOne, render as renderCard, replay, shake, verdict } from './ui';
+import { hurryMoments, showMoment } from './learn-moments';
+import { levelBar, openPassportDetail, passportHtml, regionChips, showRegion } from './passport';
+import { $, PASTEL, confetti as burstConfetti, countUp, esc, gameButtons, pick as pickOne, render as renderCard, replay, shake, verdict } from './ui';
 
 /** Camera flight before a round. */
 const FLY_MS = 1000;
@@ -56,7 +57,6 @@ const FLY_MS = 1000;
 const IDLE_MS = 60_000;
 /** Most answers sent in one request (a keepalive body must stay under 64 KB). */
 const SYNC_BATCH = 300;
-const TOAST_MS = 2400;
 
 type Phase = 'loading' | 'menu' | 'intro' | 'play' | 'result' | 'summary';
 
@@ -80,7 +80,7 @@ let loadId = 0;
 let syncNote = '';
 
 const render = (html: string) => renderCard(panel, html);
-const confetti = (n?: number) => burstConfetti($('panel'), n);
+const confetti = (n?: number) => burstConfetti($('panel'), n, { colors: PASTEL });
 const now = () => Date.now();
 const countryName = (id: string) => BY_ID.get(id)?.name ?? id;
 
@@ -274,14 +274,11 @@ function drawTimer(): void {
   $('lr-time').textContent = formatTimer(session?.activeMs ?? 0);
 }
 
-let shownUnlocked = -1;
 function updateHud(): void {
   const entries = passportEntries(state.records, now());
   const { unlocked, total } = regionProgress(entries, 'world');
   $('lr-unlocked').textContent = String(unlocked);
   $('lr-total').textContent = String(total);
-  if (shownUnlocked >= 0 && unlocked > shownUnlocked) replay($('lr-pass'), 'bump');
-  shownUnlocked = unlocked;
   $('lr-right').textContent = String(session?.correct ?? 0);
   $('lr-rounds').textContent = String(session?.rounds ?? 0);
   drawTimer();
@@ -298,11 +295,17 @@ function showMenu(animate = true): void {
   const t = now();
   const entries = passportEntries(state.records, t);
   const tiles = learnTiles(entries, Object.values(state.days), localDateKey());
-  const progress = `<b>${tiles.unlocked}</b> / ${regionPool('world').length} unlocked${tiles.streak ? ` · ${tiles.streak}-day streak` : ''}`;
-  const html = learnMenuHtml(save.prefs.region, save.prefs.mode, progress, (q) => {
-    const p = regionProgress(entries, q.id);
-    return `${p.unlocked}/${p.total} unlocked`;
-  });
+  const progress = `<b>${tiles.unlocked}</b>/${regionPool('world').length}`;
+  const html = learnMenuHtml(
+    save.prefs.region,
+    save.prefs.mode,
+    progress,
+    (q) => {
+      const p = regionProgress(entries, q.id);
+      return `${p.unlocked}/${p.total} unlocked`;
+    },
+    tiles.streak
+  );
   if (animate) render(html);
   else renderCard(panel, html, false);
   if (syncNote) panel.firstElementChild!.insertAdjacentHTML('beforeend', `<p class="muted sync-note">${icon('info', 16)} ${esc(syncNote)}</p>`);
@@ -419,6 +422,9 @@ function beginRound(p: Pick): void {
   updateHud();
   resetGlobe();
   globe.setIdle(false);
+  hurryMoments();
+  // A right answer may unlock it: its big flag is then ready without a hitch.
+  preloadFlag(p.country.id);
   sfx.swoosh();
   if (p.isNew) meet(p);
   else ask(p);
@@ -457,18 +463,18 @@ function bindStop(): void {
   document.getElementById('stop')?.addEventListener('click', stopForToday);
 }
 
-/** The status line of a round: the skill, "New" on a first round, this pair's confidence bar. */
+/** The top of a round: the skill (and "New" on a first try), the hint button, this pair's level so far. */
 function roundHead(p: Pick): string {
   const rec = state.records[recordKey(p.country.id, p.skill)];
   const view = passportEntry(state.records, p.country.id, now())[p.skill];
   return `
-    <div class="head-row">
+    <div class="head-row lr-head">
       <span class="kicker">${icon(p.skill === 'name' ? 'eye' : 'pin')} ${p.skill === 'name' ? 'Name it' : 'Find it'}${
         p.isNew && !rec ? ' <span class="new-badge">New</span>' : ''
       }</span>
-      <button class="icon-btn" type="button" id="hint" aria-label="Show a hint" title="Hint">${icon('bulb', 22)}</button>
-    </div>
-    <div class="lr-conf"><span>${view ? LEVEL_NAMES[view.level] : 'New'}</span>${levelBar(view)}</div>`;
+      ${view ? `<span class="lr-lv lv-${view.level}">${LEVEL_NAMES[view.level]}${levelBar(view)}</span>` : ''}
+      <button class="lr-hint-btn" type="button" id="hint" aria-label="Show a hint">${icon('bulb', 17)}Hint</button>
+    </div>`;
 }
 
 function bindHint(): void {
@@ -479,6 +485,7 @@ function bindHint(): void {
     el.hidden = false;
     hinted = true;
     btn.setAttribute('aria-pressed', 'true');
+    (btn as HTMLButtonElement).disabled = true;
     (document.getElementById('answer') as HTMLInputElement | null)?.focus({ preventScroll: true });
   });
 }
@@ -558,13 +565,13 @@ function findRound(p: Pick): void {
   render(`
     ${roundHead(p)}
     <h2>Find <span class="target-name">${esc(c.name)}</span></h2>
+    <div class="row lr-lock"><button class="btn lilac" id="confirm" disabled>${icon('pin', 18)} Tap the globe</button></div>
+    <p class="muted feedback" id="feedback" aria-live="polite"></p>
     ${hintHtml(c.id)}
-    <div class="foot">
+    <div class="lr-acts">
       <button class="btn secondary small" type="button" id="skip">I don’t know</button>
-      <button class="btn lilac small" id="confirm" disabled>${icon('pin', 18)} Tap the globe</button>
-    </div>
-    <p class="muted feedback" id="feedback"></p>
-    ${stopButton()}`);
+      <button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
+    </div>`);
   let hit: CountryHit | null = null;
   const confirm = $<HTMLButtonElement>('confirm');
   g.setPicking(true, (h) => {
@@ -651,19 +658,33 @@ function record(p: Pick, right: boolean): Outcome {
   return { before, after, events, ok };
 }
 
+/** Right answers in a row this session, counting the one just given. */
+function sessionStreak(): number {
+  const h = session?.history ?? [];
+  let n = 0;
+  for (let i = h.length - 1; i >= 0 && h[i].ok; i--) n++;
+  return n;
+}
+
 function showResult(p: Pick, out: Outcome, right: boolean, title: string, sub: string): void {
   phase = 'result';
   const kind = right ? (out.ok ? 'yay' : 'meh') : 'no';
   const badge = icon(right ? (out.ok ? 'star' : 'bulb') : p.skill === 'name' ? 'bulb' : 'pin', 26);
   const was = out.before[p.skill];
   const is = out.after[p.skill];
+  const leveledUp = out.events.some((e) => e.kind === 'level' && levelRank(e.to) > levelRank(e.from));
+  const streak = out.ok ? sessionStreak() : 0;
+  const chips = [
+    leveledUp && is ? `<span class="lr-chip up">${icon('sparkle', 14)} Level up</span>` : '',
+    streak >= 3 ? `<span class="lr-chip streak">${icon('flame', 14)} ${streak} in a row</span>` : '',
+  ].join('');
   render(`
     <div class="verdict-wrap">${verdict(kind, badge, title, sub)}</div>
-    <div class="lr-conf" id="result-conf"><span>${is ? LEVEL_NAMES[is.level] : ''}</span>${levelBar(was)}</div>
+    <div class="lr-conf" id="result-conf"><span class="lr-lv-name lv-${is?.level ?? 'new'}">${is ? LEVEL_NAMES[is.level] : ''}</span>${levelBar(was)}${chips}</div>
     ${right ? '' : `<p class="lr-hint">${icon('bulb', 18)}<span>${esc(hintFor(p.country.id))}</span></p>`}
     <div class="row"><button class="btn" id="next" data-enter>Next ${icon('arrow')}</button></div>
     ${stopButton()}`);
-  // The bar moves from where it was to where it is now.
+  // The bar fills from where it was to where it is now.
   const bar = document.querySelector<HTMLElement>('#result-conf .lv-bar');
   if (bar && is) {
     requestAnimationFrame(() =>
@@ -679,59 +700,37 @@ function showResult(p: Pick, out: Outcome, right: boolean, title: string, sub: s
   updateHud();
 
   if (out.ok) {
-    sfx.correct();
-    confetti(18);
+    // The chime climbs with the run of right answers.
+    sfx.correct(Math.max(0, streak - 1));
+    confetti(Math.min(14 + streak * 2, 30));
   } else if (right) sfx.close();
   else sfx.miss();
   celebrate(out.events);
 }
 
-// --- progress toasts -----------------------------------------------------------------------
+// --- progress moments ----------------------------------------------------------------------
 
-const queue: LearnEvent[] = [];
-let showing = 0;
-
-/** Level ups get a small toast; unlocked, stamped and gold a big one (just the biggest, if several). */
+/**
+ * Unlocked, stamped and gold get a big moment over the globe (just the biggest, if one answer
+ * brings several); a level up gets the chip on the card and a chime.
+ */
 function celebrate(events: LearnEvent[]): void {
-  const big = events.filter((e) => e.kind !== 'level');
+  const big = events.filter((e): e is Extract<LearnEvent, { kind: 'unlock' | 'stamp' | 'gold' }> => e.kind !== 'level');
   const top = big.length ? big[big.length - 1] : null;
-  // The level reaching Shaky is what unlocks it: the unlock toast says it all.
-  const ups = events.filter((e): e is Extract<LearnEvent, { kind: 'level' }> => e.kind === 'level' && levelRank(e.to) > levelRank(e.from));
-  if (top) queue.push(top);
-  else if (ups.length) queue.push(ups[0]);
-  pump();
-  if (top) setTimeout(() => (top.kind === 'gold' ? sfx.gold() : top.kind === 'stamp' ? sfx.stamp() : sfx.unlock()), 350);
-  else if (ups.length) setTimeout(sfx.levelUp, 350);
-}
-
-function pump(): void {
-  const layer = $('lr-toasts');
-  while (showing < 2 && queue.length) {
-    const e = queue.shift()!;
-    const el = document.createElement('div');
-    const c = countryName(e.id);
-    const stampIc = e.kind === 'gold' ? 'star' : 'check';
-    if (e.kind === 'level') {
-      el.className = 'lr-toast level';
-      el.innerHTML = `${flagImg(e.id, 'flag', false)}<div><b>${esc(c)}</b><span>${e.skill === 'name' ? 'Name it' : 'Find it'} · ${LEVEL_NAMES[e.to]}</span></div>`;
-    } else {
-      el.className = `lr-toast big ${e.kind}`;
-      const what = e.kind === 'unlock' ? `Unlocked · ${regionProgress(passportEntries(state.records, now()), 'world').unlocked} / ${regionPool('world').length}` : e.kind === 'stamp' ? 'Stamped: Known both ways' : 'Gold: Mastered both ways';
-      el.innerHTML = `<span class="t-flag pp-flag">${flagImg(e.id, 'flag', false)}${
-        e.kind === 'unlock' ? '' : `<span class="pp-stamp${e.kind === 'gold' ? ' gold' : ''}">${icon(stampIc, 14)}</span>`
-      }</span><div><b>${esc(c)}</b><span>${what}</span></div>`;
-    }
-    layer.appendChild(el);
-    showing++;
-    setTimeout(() => {
-      el.classList.add('out');
-      setTimeout(() => {
-        el.remove();
-        showing--;
-        pump();
-      }, 300);
-    }, TOAST_MS);
+  if (top) {
+    const total = regionPool('world').length;
+    const sub =
+      top.kind === 'unlock'
+        ? `${regionProgress(passportEntries(state.records, now()), 'world').unlocked} / ${total} in your passport`
+        : top.kind === 'stamp'
+          ? 'Known both ways'
+          : 'Mastered both ways';
+    // After the right-answer chime has had its moment.
+    setTimeout(() => showMoment({ kind: top.kind, id: top.id, sub }), 380);
+    return;
   }
+  // The level reaching Shaky is what unlocks a country: the moment says it all.
+  if (events.some((e) => e.kind === 'level' && levelRank(e.to) > levelRank(e.from))) setTimeout(sfx.levelUp, 420);
 }
 
 // --- stopping -----------------------------------------------------------------------------
@@ -753,21 +752,25 @@ function summary(s: LearnSession): void {
   resetGlobe();
   globe?.setIdle(true);
   globe?.flyToOverview(20, 10, 1500);
+  let n = 0;
   const flags = (ids: string[]) =>
-    `<ul class="lr-sum-flags">${[...new Set(ids)].map((id) => `<li title="${esc(countryName(id))}">${flagImg(id, 'flag', false)}</li>`).join('')}</ul>`;
+    `<ul class="lr-sum-flags">${[...new Set(ids)]
+      .map((id) => `<li title="${esc(countryName(id))}" style="--i:${n++}">${flagCell(id)}</li>`)
+      .join('')}</ul>`;
   const acc = s.rounds ? Math.round((s.correct / s.rounds) * 100) : 0;
+  const met = new Set(s.met).size;
   const drops = [...new Map(s.drops.map((d) => [d.id, d])).values()].filter((d) => !s.ups.some((u) => u.id === d.id && u.skill === d.skill));
   render(`
     <div class="final-head"><h2>${s.rounds ? pickOne(['Nice session!', 'Good work today!', 'See you tomorrow!']) : 'See you soon!'}</h2></div>
     <div class="stats">
       <div><b>${formatDuration(s.activeMs)}</b><span>Time</span></div>
-      <div><b>${s.rounds}</b><span>Rounds</span></div>
-      <div><b>${acc}%</b><span>Right</span></div>
-      <div><b>${new Set(s.met).size}</b><span>New</span></div>
+      <div><b data-count="${s.rounds}">0</b><span>Rounds</span></div>
+      <div><b data-count="${acc}" data-suffix="%">0%</b><span>Right</span></div>
+      <div><b data-count="${met}">0</b><span>New</span></div>
     </div>
     <div class="lr-sum">
-      ${s.unlocked.length ? `<h3>${icon('passport', 18)} Unlocked</h3>${flags(s.unlocked)}` : ''}
-      ${s.stamped.length || s.gold.length ? `<h3>${icon('stamp', 18)} Stamped</h3>${flags([...s.gold, ...s.stamped])}` : ''}
+      ${s.unlocked.length ? `<h3>${icon('passport', 18)} Unlocked <small>${new Set(s.unlocked).size}</small></h3>${flags(s.unlocked)}` : ''}
+      ${s.stamped.length || s.gold.length ? `<h3>${icon('stamp', 18)} Stamped <small>${new Set([...s.gold, ...s.stamped]).size}</small></h3>${flags([...s.gold, ...s.stamped])}` : ''}
       ${s.ups.length ? `<h3>${icon('sparkle', 18)} ${s.ups.length} level${s.ups.length === 1 ? '' : 's'} up</h3>` : ''}
       ${drops.length ? `<h3>${icon('replay', 18)} Needs practice</h3><p class="needs">${drops.map((d) => esc(countryName(d.id))).join(', ')}</p>` : ''}
     </div>
@@ -775,6 +778,9 @@ function summary(s: LearnSession): void {
       <button class="btn secondary" id="sum-pass">${icon('passport')} Passport</button>
       <button class="btn" id="again" data-enter>Keep going ${icon('arrow')}</button>
     </div>`);
+  panel.querySelectorAll<HTMLElement>('[data-count]').forEach((el, i) =>
+    setTimeout(() => countUp(el, 0, Number(el.dataset.count), 650, el.dataset.suffix), 150 + i * 120)
+  );
   if (s.rounds) sfx.fanfare();
   $('again').addEventListener('click', () => {
     save.prefs.region = s.region;
@@ -786,53 +792,64 @@ function summary(s: LearnSession): void {
 
 // --- passport ------------------------------------------------------------------------------
 
+/**
+ * The passport sheet. Built once per opening (every card, every region): a region chip only
+ * hides cards. The globe stops drawing while the sheet covers it.
+ */
 function openPassport(): void {
   document.querySelector('dialog.passport-dlg')?.remove();
   const d = document.createElement('dialog');
   d.className = 'passport-dlg';
   d.setAttribute('aria-label', 'Passport');
-  document.body.appendChild(d);
   let region: QuizId = session?.region ?? save.prefs.region;
-  const draw = () => {
-    const entries = passportEntries(state.records, now());
-    const p = regionProgress(entries, 'world');
-    d.innerHTML = `<div class="pp-sheet">
-      <div class="box-head"><h2>${icon('passport', 22)} Passport</h2>
-        <span class="count">${p.unlocked} / ${p.total}</span>
-        <button class="icon-btn" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button></div>
-      ${
-        player
-          ? ''
-          : `<p class="muted pp-note">${icon('info', 16)} Kept in this browser. <button type="button" class="linklike" data-act="signin">Sign in</button> to keep it on your profile.</p>`
-      }
-      <div class="quiz-strip" role="radiogroup" aria-label="Region">${regionChips(entries, region)}</div>
-      ${passportHtml(entries, region)}
-    </div>`;
-  };
-  draw();
+  const entries = passportEntries(state.records, now());
+  const t = learnTiles(entries, Object.values(state.days), localDateKey());
+  const total = regionPool('world').length;
+  d.innerHTML = `<div class="pp-sheet" tabindex="-1">
+    <div class="pp-sheet-head">
+      <h2>${icon('passport', 22)} Passport</h2>
+      <button class="icon-btn" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>
+    </div>
+    <div class="pp-sum">
+      <p class="pp-sum-main"><b>${t.unlocked}</b> / ${total} unlocked</p>
+      <span class="pp-meter" aria-hidden="true"><i style="--p:${(t.unlocked / total) * 100}%"></i></span>
+      <p class="pp-tags"><span class="pp-tag stamped">${icon('check', 14)} ${t.stamped} stamped</span><span class="pp-tag gold">${icon('star', 14)} ${t.gold} gold</span></p>
+    </div>
+    ${
+      player
+        ? ''
+        : `<p class="pp-note">${icon('info', 16)}<span>Only in this browser</span><button type="button" class="btn secondary small" data-act="signin">Sign in to keep it</button></p>`
+    }
+    <div class="quiz-strip" role="radiogroup" aria-label="Region">${regionChips(entries, region)}</div>
+    <div class="pp-body">${passportHtml(entries, region)}</div>
+  </div>`;
+  document.body.appendChild(d);
   d.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (t === d || t.closest('[data-act=close]')) return d.close();
-    if (t.closest('[data-act=signin]')) {
+    const el = e.target as HTMLElement;
+    if (el === d || el.closest('[data-act=close]')) return d.close();
+    if (el.closest('[data-act=signin]')) {
       d.close();
       return void account.openAuth();
     }
-    const chip = t.closest<HTMLElement>('[data-region]');
+    const chip = el.closest<HTMLElement>('[data-region]');
     if (chip) {
+      if (chip.dataset.region === region) return;
       region = chip.dataset.region as QuizId;
       sfx.tap();
-      const scroll = d.querySelector('.quiz-strip')?.scrollLeft ?? 0;
-      draw();
-      const strip = d.querySelector('.quiz-strip');
-      if (strip) strip.scrollLeft = scroll;
-      return;
+      return showRegion(d, region);
     }
-    const card = t.closest<HTMLElement>('[data-country]');
+    const card = el.closest<HTMLElement>('[data-country]');
     if (card) {
       sfx.tap();
       openPassportDetail(passportEntry(state.records, card.dataset.country!, now()));
     }
   });
-  d.addEventListener('close', () => d.remove());
+  d.addEventListener('close', () => {
+    globe?.setPaused(false);
+    d.remove();
+  });
+  globe?.setPaused(true);
   d.showModal();
+  // Focus the sheet itself, not its close button: no stray focus ring after a tap.
+  d.querySelector<HTMLElement>('.pp-sheet')!.focus({ preventScroll: true });
 }

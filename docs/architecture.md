@@ -28,13 +28,14 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 - `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Learn/Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, Changelog, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by the game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS (region tiles included).
-- `components/LearnGame.astro`, `DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. LearnGame also has the toast layer and the learn CSS; BlitzGame the race-light countdown and the blitz CSS.
+- `components/LearnGame.astro`, `DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. LearnGame also has the layer for big moments and the learn CSS; BlitzGame the race-light countdown and the blitz CSS.
 
 ## Code map
 
 | Path                             | Role                                                                     |
 | -------------------------------- | ------------------------------------------------------------------------ |
-| `src/scripts/learn-game.ts`      | Learn controller: sessions, rounds, toasts, timer, sync ([learn.md](learn.md)) |
+| `src/scripts/learn-game.ts`      | Learn controller: sessions, rounds, timer, passport sheet, sync ([learn.md](learn.md)) |
+| `src/scripts/learn-moments.ts`   | Learn's big moments: unlocked / stamped / gold flag cards over the globe ([learn.md](learn.md#passport)) |
 | `src/scripts/passport.ts`        | Passport grid, region chips with rings, country detail dialog (learn and profiles) |
 | `src/scripts/daily-game.ts`      | Daily controller: rounds, scoring, saving, cards                         |
 | `src/scripts/blitz-game.ts`      | Blitz controller                                                         |
@@ -54,7 +55,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/daily.ts`, `scoring.ts`, `storage.ts`, `stats.ts`, `share.ts`, `daily-check.ts` | Daily game ([daily.md](daily.md)) |
 | `src/lib/profile.ts`             | Profile stats, chart data, spoiler window (browser and Worker)           |
 | `src/lib/learn.ts`, `learn-storage.ts` | Learn maths, picker, passport, merge and validation (browser and Worker); `globechan:learn` |
-| `src/lib/flags.ts`               | Flag image URLs (`public/flags/`)                                        |
+| `src/lib/flags.ts`               | Flags: one SVG (`flagImg`) or a sprite-sheet cell (`flagCell`) ([learn.md](learn.md#performance)) |
 | `src/lib/blitz.ts`               | Blitz quizzes, scoring, validation, auto-enter (browser and Worker)      |
 | `src/lib/api.ts`, `api-types.ts` | API client and response types                                            |
 | `src/lib/settings.ts`            | Globe settings (`globechan:settings`)                                    |
@@ -70,7 +71,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
 | `worker/auth.ts`, `learn.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts`, `admin.ts`, `game-data.ts` | Better Auth setup (with the admin plugin and roles); learn, daily, blitz bests and ranking, friends and profile queries; the admin user list; deleting a player's game data |
 | `migrations/`                    | D1 schema migrations                                                     |
-| `tests/`                         | Vitest: `game`, `learn`, `learn-sync`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `og`, `admin`, `social`, `delete-data`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
+| `tests/`                         | Vitest: `game`, `learn`, `learn-sync`, `flags`, `blitz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `og`, `admin`, `social`, `delete-data`, `changelog`; `helpers/d1.ts` runs Worker queries on node:sqlite |
 
 ## Build scripts
 
@@ -79,7 +80,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `npm run build:data`  | `scripts/build-data.mjs`  | `src/data/countries.json`, `public/data/countries.topo.json` (see [countries.md](countries.md)) |
 | `npm run build:icons` | `scripts/build-icons.mjs` | `src/data/region-icons.json`: blitz region silhouettes              |
 | `npm run build:og`    | `scripts/build-og.mjs`    | `public/og*.png` (link preview cards), `apple-touch-icon.png`, from `scripts/og/*.svg` |
-| `npm run build:flags` | `scripts/build-flags.mjs` | `public/flags/*.svg`: the pool's flags from the `flag-icons` package (MIT) |
+| `npm run build:flags` | `scripts/build-flags.mjs` | `public/flags/*.svg`: the pool's flags from the `flag-icons` package (MIT); `public/flags/sprite-*.webp` (colour and grey sheets) and `src/data/flag-sprite.json` |
 
 All outputs are committed, so `npm run build` never needs the network.
 

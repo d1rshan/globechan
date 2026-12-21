@@ -57,12 +57,21 @@ body {
 }
 body {
   min-height: 100dvh;
+  background: var(--sky-a);
+}
+/* The soft colour washes stay put as the page scrolls. A fixed layer of its own rather than
+   background-attachment: fixed, which makes the browser repaint the whole screen on every
+   scrolled frame (and every flag and card with it). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(60vw 50vh at 5% 0%, #e6f4ea 0%, transparent 65%),
     radial-gradient(60vw 60vh at 100% 15%, #fbefdf 0%, transparent 60%),
-    radial-gradient(70vw 60vh at 50% 115%, #eceefa 0%, transparent 60%),
-    var(--sky-a);
-  background-attachment: fixed;
+    radial-gradient(70vw 60vh at 50% 115%, #eceefa 0%, transparent 60%);
 }
 
 a {
@@ -923,16 +932,16 @@ dialog.auth[open] .auth-card {
 .lv-bar i {
   display: block;
   height: 100%;
-  width: var(--p);
-  min-width: 9px;
   border-radius: inherit;
   background: var(--lv);
+  /* Filled by sliding a full-width bar in from the left: a transform, so it never costs a layout. */
+  transform: translateX(max(calc(var(--p) - 100%), calc(9px - 100%)));
   transition:
-    width 0.9s var(--spring),
-    background 0.4s;
+    transform 0.9s var(--spring),
+    background-color 0.4s;
 }
 .lv-new.lv-bar i {
-  min-width: 0;
+  transform: translateX(calc(var(--p) - 100%));
 }
 
 .pp-more {
@@ -945,6 +954,9 @@ dialog.auth[open] .auth-card {
   gap: 8px;
 }
 .pp-card {
+  /* Off-screen cards skip layout and paint until they scroll near. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 86px;
   appearance: none;
   border: 0;
   display: grid;
@@ -974,10 +986,14 @@ dialog.auth[open] .auth-card {
   display: block;
   line-height: 0;
 }
-.pp-flag .flag {
+/* A flag from the sprite sheet (flagCell in src/lib/flags.ts): sized here, placed inline. */
+.fl {
+  display: block;
+  background-repeat: no-repeat;
+}
+.pp-flag .fl {
   width: 52px;
   height: 39px;
-  object-fit: cover;
   border-radius: 7px;
   box-shadow: 0 0 0 1.5px var(--line);
 }
@@ -1003,13 +1019,12 @@ dialog.auth[open] .auth-card {
   background: #f6f7fa;
   box-shadow: 0 3px 0 var(--card-depth);
 }
-.s-none .pp-flag .flag {
-  filter: grayscale(1);
-  opacity: 0.3;
+/* The grey flags are already grey in their own sheet: opacity only, no filter per card. */
+.s-none .pp-flag .fl {
+  opacity: 0.45;
 }
-.s-met .pp-flag .flag {
-  filter: grayscale(1);
-  opacity: 0.6;
+.s-met .pp-flag .fl {
+  opacity: 0.85;
 }
 .pp-card.s-none .pp-name {
   color: var(--ink-soft);
@@ -1029,12 +1044,12 @@ dialog.auth[open] .auth-card {
 /* The stamp: a round ink mark over the flag's corner, gold for Mastered. */
 .pp-stamp {
   position: absolute;
-  right: -7px;
-  bottom: -6px;
+  right: -8px;
+  top: -7px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
   color: #fff;
   background: var(--primary);
@@ -1053,6 +1068,7 @@ dialog.auth[open] .auth-card {
 .pp-stamp.big {
   width: 34px;
   height: 34px;
+  top: auto;
   right: -10px;
   bottom: -8px;
 }
@@ -1183,29 +1199,119 @@ dialog.passport-dlg {
     0 7px 0 var(--card-depth),
     0 24px 50px rgba(70, 90, 120, 0.25);
 }
-dialog.passport-dlg::backdrop {
-  background: rgba(52, 64, 90, 0.32);
-  backdrop-filter: blur(4px);
+/* A plain tint, no blur: blurring the live globe behind costs every frame it moves. */
+dialog.passport-dlg::backdrop,
+dialog.pp-dlg::backdrop {
+  background: rgba(52, 64, 90, 0.4);
+  backdrop-filter: none;
+}
+.pp-sheet:focus,
+.pp-dlg .auth-card:focus {
+  outline: none;
+}
+.pp-card[hidden],
+.pp-more[hidden] {
+  display: none;
 }
 dialog.passport-dlg[open] {
   animation: menu-in 0.35s var(--spring);
 }
 .pp-sheet {
-  padding: 16px 16px 20px;
+  padding: 0 16px 20px;
 }
-.pp-sheet .box-head {
+.pp-sheet-head {
   position: sticky;
-  top: -16px;
-  z-index: 1;
-  margin: -16px -16px 12px;
-  padding: 14px 12px 10px 16px;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 12px 10px 8px 18px;
   background: var(--sky-a);
 }
-.pp-sheet .box-head {
-  flex-wrap: nowrap;
-}
-.pp-sheet .box-head h2 {
+.pp-sheet-head h2 {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.3rem;
+}
+.pp-sheet-head h2 .ic {
+  color: var(--lilac-deep);
+}
+/* The sheet's summary: unlocked of all, a meter, then stamped and gold. */
+.pp-sum {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 2px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--card-depth);
+}
+.pp-sum-main {
+  margin: 0;
+  font: 600 0.95rem var(--font-fun);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.pp-sum-main b {
+  font-size: 1.5rem;
+  color: var(--lilac-deep);
+}
+.pp-meter {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: #eef0ff;
+  overflow: hidden;
+}
+.pp-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lilac), var(--lilac-deep));
+  transform: translateX(max(calc(var(--p) - 100%), calc(10px - 100%)));
+}
+.pp-tags {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+.pp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 3px 7px;
+  border-radius: 999px;
+  font: 600 0.82rem var(--font-fun);
+}
+.pp-tag.stamped {
+  color: var(--primary-deep);
+  background: #e4f7f3;
+}
+.pp-tag.gold {
+  color: #a37800;
+  background: #fff3cf;
+}
+.pp-sheet .pp-note {
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--card-depth);
+}
+.pp-sheet .pp-note span {
+  flex: 1;
+}
+.pp-sheet .pp-note .btn {
+  margin: 0;
 }
 
 /* People: avatar, name, then actions on the right. */

@@ -41,7 +41,15 @@ Globe state colours are in [globe.md](globe.md). Each blitz region has its own c
 
 - **Levels** are coloured on a bar (`.lv-*` in global.css): Learning coral, Shaky yellow, Known teal, Mastered gold.
 - **Flags** are flag-icons SVGs in a rounded card with a soft shadow. Not yet unlocked: greyed and faded. Stamped cards get a stamp badge, gold ones a gold rim.
-- **Toasts** drop in at the top for a level up, unlock, stamp or gold, one at a time, with a sound; a new country's card has an orange _New country_ badge.
+- **Big moments** (unlocked, stamped, gold) are a flag card in the middle of the globe's space, not a toast: a springy pop, the hit (colour in / stamp thump), pastel confetti, then it flies into the passport button. Level ups stay small: a chip on the card. A new country's card has an orange _New country_ badge.
+- **Pastel confetti** (`PASTEL` in ui.ts: the palette's tints) for learn; the games keep the brighter set.
+
+## Motion
+
+- Animate only `transform` and `opacity` (Web Animations or CSS), never sizes or positions: no layout per frame. Bars fill with a transform.
+- No `backdrop-filter` or CSS `filter` on things over the live globe or repeated many times.
+- Springy entrances (`--spring`), quick exits. Moments and chips never hold up play: they go on a tap or the next round.
+- `prefers-reduced-motion`: fades only, no confetti.
 
 ## Icons
 
@@ -64,7 +72,11 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 | `ding(combo)`    | Blitz answer; climbs a scale with the combo          |
 | `nope`           | Blitz: already named or not in the quiz              |
 | `count`, `go`    | Blitz countdown: three beeps on one note, then a higher, longer Go |
-| `levelUp`, `unlock`, `stamp`, `gold` | Learn toasts: a skill goes up a level, a country unlocks, gets stamped, turns gold |
+| `correct(streak)` | Learn: the right-answer arpeggio, a pentatonic step higher per right answer in a row (up to six) |
+| `levelUp`        | Learn: a skill goes up a level (a glide into two bells) |
+| `swell`          | Learn: a big moment's card pops in (the build-up)    |
+| `unlock`, `stamp`, `gold` | Learn's big moments, at the hit: a soft pop and a rising sparkle; a papery thump (filtered noise) and a warm chord; the thump, a two-octave shimmer and a wobbly held chord |
+| `collect`        | Learn: a moment's card lands in the passport button  |
 | `tick`           | Blitz last 10 s                                      |
 | `fanfare`        | Results                                              |
 

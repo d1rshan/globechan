@@ -94,6 +94,44 @@ function tone(freq: number, at: number, dur: number, o: ToneOpts = {}): void {
 
 const notes = (fs: number[], step: number, dur: number, o?: ToneOpts) => fs.forEach((f, i) => tone(f, i * step, dur, o));
 
+let noiseBuf: AudioBuffer | null = null;
+/** A short puff of filtered noise: the papery part of a stamp. */
+function noise(at: number, dur: number, vol: number, lp: number): void {
+  const ac = audio();
+  if (!ac || !master) return;
+  if (!noiseBuf) {
+    noiseBuf = ac.createBuffer(1, Math.ceil(ac.sampleRate * 0.5), ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = ac.currentTime + at;
+  const src = ac.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = ac.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = lp;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(master);
+  src.start(t);
+  src.stop(t + dur + 0.02);
+}
+
+/** A soft bell: a sine with a quiet octave above, for sparkles. */
+const bell = (f: number, at: number, dur: number, vol = 0.045) => {
+  tone(f, at, dur, { vol });
+  tone(f * 2, at, dur * 0.6, { vol: vol * 0.35 });
+};
+/** The pentatonic steps a climbing sound walks up (blitz combo, learn streak). */
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const up = (f: number, step: number) => f * Math.pow(2, PENTA[Math.min(step, PENTA.length - 1)] / 12);
+/** A soft low thump with a papery puff: something landing. */
+const thump = (from: number, vol: number, paper: number) => {
+  tone(from, 0, 0.2, { to: from / 2, vol, type: 'triangle', lp: 800 });
+  noise(0, 0.08, paper, 1400);
+};
+
 export const sfx = {
   /** Button press: a soft little pop. */
   tap: () => tone(560, 0, 0.09, { to: 760, vol: 0.07, type: 'triangle' }),
@@ -105,16 +143,19 @@ export const sfx = {
   hm: () => notes([440, 392], 0.09, 0.12, { vol: 0.06, type: 'triangle' }),
   /** Wrong guess: a soft low "bonk". */
   wrong: () => tone(300, 0, 0.28, { to: 180, vol: 0.12, type: 'triangle' }),
-  /** Right answer: bright little arpeggio. */
-  correct: () => notes([523.25, 659.25, 783.99, 1046.5], 0.075, 0.32, { vol: 0.1, type: 'triangle' }),
+  /** Right answer: bright little arpeggio. In learn it starts a little higher with each right
+   *  answer in a row (`streak`, from 0), up to an octave and a bit: a good run sings. */
+  correct: (streak = 0) => {
+    const k = Math.pow(2, PENTA[Math.min(streak, 6)] / 12);
+    notes([523.25, 659.25, 783.99, 1046.5].map((f) => f * k), 0.075, 0.32, { vol: 0.1, type: 'triangle' });
+  },
   /** Close, or correct on a later try. */
   close: () => notes([523.25, 659.25], 0.1, 0.3, { vol: 0.09, type: 'triangle' }),
   /** Missed: two descending notes, not too sad. */
   miss: () => notes([392, 311.13], 0.14, 0.35, { vol: 0.09, type: 'triangle' }),
   /** Blitz: a country named. Climbs a pentatonic scale as the combo grows, so a hot streak sings. */
   ding: (combo = 0) => {
-    const steps = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-    const f = 587.33 * Math.pow(2, steps[Math.min(combo, steps.length - 1)] / 12);
+    const f = up(587.33, combo);
     tone(f, 0, 0.22, { vol: 0.09, type: 'triangle' });
     tone(f * 2, 0.045, 0.16, { vol: 0.035 });
   },
@@ -133,22 +174,35 @@ export const sfx = {
   },
   /** Blitz: the last seconds ticking away. */
   tick: () => tone(1200, 0, 0.04, { vol: 0.03, type: 'square' }),
-  /** Learn: a skill's level went up. A quick rising chime. */
-  levelUp: () => notes([659.25, 880, 1174.66], 0.07, 0.26, { vol: 0.08, type: 'triangle' }),
-  /** Learn: a country unlocked. A soft thump, then a sparkle. */
+  /** Learn: a skill's level went up. A quick glide up into two little bells. */
+  levelUp: () => {
+    tone(520, 0, 0.16, { to: 1040, vol: 0.04, attack: 0.05 });
+    bell(1046.5, 0.12, 0.35);
+    bell(1567.98, 0.2, 0.45, 0.04);
+  },
+  /** Learn: the build-up as a big moment's card pops in (the hit follows ~0.3 s later). */
+  swell: () => tone(320, 0, 0.32, { to: 880, vol: 0.035, attack: 0.22, lp: 2400 }),
+  /** Learn: a country unlocked. A soft pop, then a sparkle running up. */
   unlock: () => {
-    tone(160, 0, 0.18, { to: 90, vol: 0.14, type: 'triangle', lp: 900 });
-    notes([783.99, 1046.5, 1318.5], 0.06, 0.3, { vol: 0.06, type: 'triangle' });
+    thump(200, 0.12, 0.05);
+    [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => bell(f, 0.05 + i * 0.055, 0.4, 0.04));
   },
-  /** Learn: a stamp lands (both skills Known). A firmer thump and a bright chord. */
+  /** Learn: a stamp lands (both skills Known). A firm papery thump and a warm chord. */
   stamp: () => {
-    tone(130, 0, 0.22, { to: 70, vol: 0.16, type: 'triangle', lp: 700 });
-    [523.25, 659.25, 783.99].forEach((f) => tone(f, 0.12, 0.6, { vol: 0.05, type: 'triangle' }));
+    thump(140, 0.16, 0.12);
+    [523.25, 659.25, 783.99].forEach((f) => tone(f, 0.1, 0.7, { vol: 0.045, type: 'triangle' }));
+    bell(1567.98, 0.22, 0.5, 0.035);
   },
-  /** Learn: gold (both skills Mastered). The stamp, then a shimmer climbing an octave. */
+  /** Learn: gold (both skills Mastered). The stamp, then a shimmer climbing two octaves and a held, wobbly chord. */
   gold: () => {
-    tone(130, 0, 0.22, { to: 70, vol: 0.16, type: 'triangle', lp: 700 });
-    notes([783.99, 987.77, 1174.66, 1567.98], 0.07, 0.5, { vol: 0.05, type: 'triangle', vibrato: 4 });
+    thump(140, 0.16, 0.12);
+    [783.99, 987.77, 1174.66, 1567.98, 1975.53, 2349.32].forEach((f, i) => bell(f, 0.08 + i * 0.05, 0.5, 0.035));
+    [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(f, 0.38, 1.1, { vol: 0.035, type: 'triangle', vibrato: 4, hold: 0.4 }));
+  },
+  /** Learn: a moment's card lands in the passport button. A tiny plink. */
+  collect: () => {
+    tone(880, 0, 0.1, { to: 1320, vol: 0.05 });
+    bell(1760, 0.06, 0.18, 0.03);
   },
   /** End of the game. */
   fanfare: () => {

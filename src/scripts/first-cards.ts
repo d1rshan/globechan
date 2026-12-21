@@ -60,13 +60,14 @@ const MODE_ICON = { mix: 'sparkle', name: 'eye', find: 'pin' } as const;
 
 /**
  * The learn menu: progress (opens the passport), the region tiles, Name / Find / Mix, Start.
- * `progress` is the passport line once known; `meta` each tile's line.
+ * `progress` is the passport's count once known; `meta` each tile's line; `streak` the days in a row.
  */
 export function learnMenuHtml(
   region: QuizId,
   mode: LearnMode,
   progress = '',
-  meta: (q: Quiz) => string = (q) => `${q.countries.length} countries`
+  meta: (q: Quiz) => string = (q) => `${q.countries.length} countries`,
+  streak = 0
 ): string {
   const seg = (m: LearnMode) =>
     `<button type="button" role="radio" data-mode="${m}" aria-checked="${m === mode}">${icon(MODE_ICON[m], 16)}${MODE_LABEL[m]}</button>`;
@@ -75,7 +76,9 @@ export function learnMenuHtml(
       <h2>Learn every country</h2>
       <a class="icon-btn" href="/how-to-play/#learn" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
     </div>
-    <button class="lr-progress" type="button" id="lr-passport" ${progress ? '' : 'disabled'}>${icon('passport', 20)}<span id="lr-progress">${progress || 'Your passport'}</span>${icon('chevron-right', 18)}</button>
+    <button class="lr-progress" type="button" id="lr-passport" ${progress ? '' : 'disabled'}>${icon('passport', 22)}<span class="lp-label">Your passport${
+      streak ? `<small>${icon('flame', 14)} ${streak}-day streak</small>` : ''
+    }</span><span class="lp-count" id="lr-progress">${progress}</span>${icon('chevron-right', 18)}</button>
     <div class="quiz-grid" role="group" aria-label="Pick a region">${QUIZZES.map((q) => learnTile(q, region, meta(q))).join('')}</div>
     <div class="lr-mode"><div class="seg flat" role="radiogroup" aria-label="What to practise">${(['mix', 'name', 'find'] as LearnMode[]).map(seg).join('')}</div></div>
     <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;
