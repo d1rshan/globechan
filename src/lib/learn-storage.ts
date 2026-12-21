@@ -123,3 +123,14 @@ export function guestMergeDone(d: LearnSave, id: string): void {
 export function withProgress(acc: LearnAccount, progress: LearnState, player: string): LearnAccount {
   return { ...acc, records: progress.records, days: progress.days, player };
 }
+
+/**
+ * Puts the progress in play back into the save: the account's (`player` a name), the guest's
+ * (null), or nothing while it's undefined. Before the first load picks whose progress is in
+ * play, the game holds an empty placeholder, and saving that as the guest's would wipe it.
+ */
+export function storeProgress(d: LearnSave, player: string | null | undefined, progress: LearnState): void {
+  if (player === undefined) return;
+  if (player && d.account) d.account = withProgress(d.account, progress, player);
+  else if (!player) d.guest = progress;
+}

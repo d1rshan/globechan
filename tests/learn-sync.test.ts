@@ -100,6 +100,23 @@ describe('learn sync', () => {
     expect((await call('/api/learn/merge', guest)).status).toBe(422);
   });
 
+  it('counts an account’s queued answers sent before a newer guest merge', async () => {
+    // The order the browser uses (learn-game.ts load): the account's own queue first, then the
+    // guest's progress. A merge first would move the record past the queued answers, and the
+    // server would then skip them as old.
+    const { call, session } = setup();
+    vi.spyOn(sessions, 'sessionUser').mockResolvedValue(session);
+    const queued = [ans('PER', 'find', true, now - 5000), ans('PER', 'find', false, now - 4000)];
+    expect(await (await call('/api/learn', { answers: queued })).json()).toEqual({ applied: 2 });
+    const guest = emptyState();
+    applyAnswers(guest, [ans('PER', 'find', true, now - 1000)]);
+    const merged = (await (await call('/api/learn/merge', { ...guest, mergeId: 'merge-order' })).json()) as LearnData;
+    expect(merged.records['PER:find']).toMatchObject({ attempts: 3, correct: 2 });
+    expect(merged.days[day(now)].rounds).toBe(3);
+    // The other way round loses them: once merged, the queued answers are older than the record.
+    expect(await (await call('/api/learn', { answers: [ans('PER', 'find', true, now - 3000)] })).json()).toEqual({ applied: 0 });
+  });
+
   it('shows on the profile, worked out at request time', async () => {
     const { call, session } = setup();
     vi.spyOn(sessions, 'sessionUser').mockResolvedValue(session);

@@ -41,7 +41,7 @@ import {
   type Pick,
   type Skill,
 } from '../lib/learn';
-import { guestMergeDone, loadLearn, nextGuestMerge, resumable, saveLearn, withProgress, RESUME_MS, type LearnSave, type LearnSession } from '../lib/learn-storage';
+import { guestMergeDone, loadLearn, nextGuestMerge, resumable, saveLearn, storeProgress, RESUME_MS, type LearnSave, type LearnSession } from '../lib/learn-storage';
 import { formatKm } from '../lib/share';
 import { sfx } from '../lib/sound';
 import { account } from './account';
@@ -68,6 +68,8 @@ let save: LearnSave;
 /** The progress in use: the guest's, or the signed-in player's (`save.account`). */
 let state: LearnState = emptyState();
 let player: string | null = null;
+/** Set once a load has picked whose progress `state` is; until then it's an empty placeholder. */
+let loaded = false;
 let session: LearnSession | null = null;
 let current: Pick | null = null;
 /** Set when the hint was opened this round: a right answer then doesn't count as right. */
@@ -149,11 +151,22 @@ async function load(who: string | null): Promise<void> {
   syncNote = '';
   if (!who) {
     state = save.guest;
+    loaded = true;
   } else {
     // The cached copy first, so the game works offline; then the server's.
     if (save.account?.player !== who) save.account = { player: who, ...emptyState(), pending: [] };
     state = save.account;
+    loaded = true;
     try {
+      // The account's own unsent answers go before any guest merge: a merge can move the
+      // server's records past them, and they'd then be skipped as old. If they can't be sent,
+      // this throws and both the queue and the guest's progress wait for the next try.
+      if (save.guestMerge || Object.keys(save.guest.records).length) {
+        while (save.account?.player === who && save.account.pending.length) {
+          await sendBatch(save.account.pending.slice(0, SYNC_BATCH), false);
+          if (id !== loadId) return;
+        }
+      }
       // Guest progress goes in first: a merge sent before whose answer never came (as it was
       // sent, same id), then anything played as a guest since, under a new id.
       let fromServer: LearnState | null = null;
@@ -209,8 +222,7 @@ function persist(): void {
   if (session) {
     save.session = session;
   }
-  if (player && save.account) save.account = withProgress(save.account, state, player);
-  else if (!player) save.guest = state;
+  storeProgress(save, loaded ? player : undefined, state);
   saveLearn(save);
 }
 
@@ -227,24 +239,32 @@ async function flush(keepalive = false): Promise<void> {
   const batch = acc.pending.slice(0, SYNC_BATCH);
   flushing = !keepalive || flushing;
   try {
-    await api.learnSync(batch, keepalive);
-    const sent = new Set(batch.map(answerKey));
-    if (save.account) save.account.pending = save.account.pending.filter((a) => !sent.has(answerKey(a)));
-    saveLearn(save);
+    await sendBatch(batch, keepalive);
     if (!keepalive && save.account?.pending.length) {
       flushing = false;
       return flush();
     }
-  } catch (e) {
-    // Turned away for good (bad data, or viewing as someone else): don't keep resending it.
-    if (e instanceof ApiError && (e.status === 422 || e.status === 403) && save.account) {
-      const bad = new Set(batch.map(answerKey));
-      save.account.pending = save.account.pending.filter((a) => !bad.has(answerKey(a)));
-      saveLearn(save);
-    }
+  } catch {
+    // Offline or the server is down: the answers stay queued for the next try.
   } finally {
     if (!keepalive) flushing = false;
   }
+}
+
+/**
+ * Sends one batch of the account's answers and takes it off the queue. Answers turned away
+ * for good (bad data, or viewing as someone else) come off too, so they aren't resent forever.
+ * Throws when the batch didn't get through, leaving it queued.
+ */
+async function sendBatch(batch: LearnAnswer[], keepalive: boolean): Promise<void> {
+  try {
+    await api.learnSync(batch, keepalive);
+  } catch (e) {
+    if (!(e instanceof ApiError && (e.status === 422 || e.status === 403))) throw e;
+  }
+  const done = new Set(batch.map(answerKey));
+  if (save.account) save.account.pending = save.account.pending.filter((a) => !done.has(answerKey(a)));
+  saveLearn(save);
 }
 
 // --- status bar and timer ---------------------------------------------------------------

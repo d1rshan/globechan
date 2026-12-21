@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import HINTS from '../src/data/hints.json';
 import { ALIAS_INDEX, POOL, normalizeName } from '../src/lib/countries';
-import { RESUME_MS, guestMergeDone, nextGuestMerge, resumable, withProgress, type LearnAccount, type LearnSave } from '../src/lib/learn-storage';
+import { RESUME_MS, guestMergeDone, nextGuestMerge, resumable, storeProgress, withProgress, type LearnAccount, type LearnSave } from '../src/lib/learn-storage';
 import {
   answerEvents,
   applyAnswer,
@@ -441,5 +441,16 @@ describe('guest merges', () => {
     const saved = withProgress(acc, inPlay, 'ana');
     expect(saved.pending).toBe(acc.pending);
     expect(saved.records).toBe(inPlay.records);
+  });
+
+  it('saves nothing as the guest’s before a load has picked whose progress is in play', () => {
+    const d = fresh();
+    applyAnswers(d.guest, [ans('PER', 'find', true, T0)]);
+    const kept = d.guest;
+    // The page is hidden before the account lookup answers: the game only has its placeholder.
+    storeProgress(d, undefined, emptyState());
+    expect(d.guest).toBe(kept);
+    storeProgress(d, null, kept);
+    expect(Object.keys(d.guest.records)).toEqual(['PER:find']);
   });
 });
