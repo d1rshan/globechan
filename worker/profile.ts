@@ -6,6 +6,7 @@ import type { RoundResult } from '../src/lib/scoring';
 import { safeAvatar } from './auth';
 import { rankStatement, type RankRow } from './blitz';
 import { getPair, stateFor } from './friends';
+import { profileLearn } from './learn';
 import { HttpError } from './http';
 
 /** Runs sent per quiz (the most recent); the best run (`blitz_best`), the count and `pbBefore` cover the rest. */
@@ -38,9 +39,10 @@ interface RunRow {
 
 const toRun = (r: Omit<RunRow, 'quiz'>): ProfileRun => ({ at: r.finished_at, score: r.score, found: r.found, total: r.total, durationMs: r.duration_ms });
 
-export async function profile(db: D1Database, username: string, viewerId: string | null): Promise<Profile> {
+export async function profile(db: D1Database, username: string, viewerId: string | null, now = Date.now()): Promise<Profile> {
   const user = await profileUser(db, username);
-  const [daily, runs, pair] = await Promise.all([
+  const [learn, daily, runs, pair] = await Promise.all([
+    profileLearn(db, user.id, now),
     db.prepare('SELECT date, number, total, rounds FROM daily WHERE user_id = ? ORDER BY date').bind(user.id).all<{
       date: string;
       number: number;
@@ -87,6 +89,7 @@ export async function profile(db: D1Database, username: string, viewerId: string
     avatar: safeAvatar(user.image),
     since: Date.parse(user.created_at) || 0,
     relation: viewerId === null ? null : viewerId === user.id ? 'self' : stateFor(pair, viewerId),
+    learn,
     daily: {
       days: daily.results.map((d) => ({ date: d.date, number: d.number, total: d.total })),
       skill: dailySkill(daily.results.flatMap((d) => JSON.parse(d.rounds) as RoundResult[])),

@@ -1,0 +1,402 @@
+---
+/**
+ * Learn mode: the shared game shell plus a timer status bar and the progress toasts.
+ * The controller is src/scripts/learn-game.ts.
+ */
+import GameShell from './GameShell.astro';
+import { icon } from '../lib/icons';
+import { learnMenuHtml } from '../scripts/first-cards';
+---
+
+<GameShell label="Learn every country">
+  <div class="hud lr-hud" id="hud" slot="hud" hidden>
+    <button class="lr-timer fun" id="lr-timer" type="button" aria-label="Time learning today. Tap to hide">
+      <Fragment set:html={icon('clock', 16)} /><span id="lr-time">0:00</span>
+    </button>
+    <span class="lr-score fun" aria-label="Right this session"><Fragment set:html={icon('check', 16)} /><b id="lr-right">0</b>/<span id="lr-rounds">0</span></span>
+    <button class="lr-pass fun" id="lr-pass" type="button" aria-label="Passport">
+      <Fragment set:html={icon('passport', 16)} /><span id="lr-unlocked">0</span>/<span id="lr-total">195</span>
+    </button>
+  </div>
+  <div class="panel-inner" slot="card" set:html={learnMenuHtml('world', 'mix')} />
+  <div class="lr-toasts" id="lr-toasts" aria-live="polite"></div>
+  <!-- Before the first paint: the region and mode picked last time, as learn-game.ts will. -->
+  <script is:inline>
+    try {
+      const prefs = JSON.parse(localStorage.getItem('globechan:learn') || '{}').prefs || {};
+      const tiles = document.querySelectorAll('.quiz-tile');
+      const pick = [...tiles].find((t) => t.dataset.quiz === prefs.region);
+      if (pick) {
+        tiles.forEach((t) => {
+          t.classList.toggle('on', t === pick);
+          t.setAttribute('aria-pressed', String(t === pick));
+        });
+        const grid = pick.parentElement;
+        grid.scrollLeft = pick.offsetLeft - grid.clientWidth / 2 + pick.clientWidth / 2;
+      }
+      if (prefs.mode)
+        document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === prefs.mode)));
+    } catch {
+      /* storage blocked: World and Mix it is */
+    }
+  </script>
+</GameShell>
+
+<style is:global>
+  /* --- menu (the region tiles are GameShell.astro's) --- */
+  .lr-progress {
+    appearance: none;
+    border: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background: #f3f1ff;
+    color: var(--lilac-deep);
+    font: 600 0.95rem var(--font-fun);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s var(--spring);
+  }
+  .lr-progress span {
+    flex: 1;
+    color: var(--ink);
+  }
+  .lr-progress b {
+    color: var(--lilac-deep);
+  }
+  .lr-progress:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .lr-progress:disabled {
+    cursor: default;
+  }
+  .lr-mode {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .lr-mode .seg button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 76px;
+    justify-content: center;
+  }
+
+  /* --- status bar --- */
+  .lr-hud {
+    gap: 8px;
+  }
+  .lr-timer,
+  .lr-pass {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .lr-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 3px 12px 5px 9px;
+    border-radius: 999px;
+    background: #f1f3f7;
+    box-shadow: inset 0 -3px 0 #e0e4eb;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .lr-timer .ic {
+    color: var(--ink-soft);
+  }
+  .lr-timer.off span {
+    display: none;
+  }
+  .lr-timer.off {
+    padding: 3px 7px 5px;
+  }
+  .lr-timer.paused span {
+    opacity: 0.5;
+  }
+  .lr-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .lr-score .ic {
+    color: var(--mint-deep);
+  }
+  .lr-score b {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .lr-pass {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    margin-left: auto;
+    padding: 3px 11px 5px 8px;
+    border-radius: 999px;
+    background: #f3f1ff;
+    box-shadow: inset 0 -3px 0 #dedbff;
+    font: inherit;
+    color: var(--lilac-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .lr-pass.bump {
+    animation: bump 0.45s var(--spring);
+  }
+
+  /* --- rounds --- */
+  .kicker .new-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 8px 2px 6px;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(180deg, #ffb46e, var(--accent));
+    box-shadow: inset 0 -2px 0 var(--accent-deep);
+    font-size: 0.78rem;
+  }
+  .lr-conf {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 2px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .lr-conf .lv-bar {
+    flex: 1;
+    max-width: 180px;
+  }
+  .lr-hint {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: #fff8e6;
+    color: #7a5a00;
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+  .lr-hint .ic {
+    flex: none;
+    color: #d9a520;
+    margin-top: 1px;
+  }
+  .lr-hint[hidden] {
+    display: none;
+  }
+  .lr-acts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .lr-acts .btn.small {
+    margin: 0;
+  }
+  .lr-stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 0 6px;
+    font-size: 0.88rem;
+  }
+
+  /* --- meeting a country --- */
+  .lr-meet {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 14px;
+    margin-top: 8px;
+  }
+  .lr-meet .flag {
+    grid-row: span 2;
+    width: 78px;
+    height: auto;
+    border-radius: 10px;
+    box-shadow:
+      0 3px 0 var(--card-depth),
+      0 0 0 2px var(--line);
+    animation: pop-in 0.45s var(--spring) both;
+  }
+  .panel .lr-meet h2 {
+    margin: 0;
+    align-self: end;
+    font-size: 1.5rem;
+  }
+  .panel .lr-meet p {
+    margin: 0;
+    align-self: start;
+  }
+
+  /* --- summary --- */
+  .lr-sum-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lr-sum-flags .flag {
+    width: 36px;
+    height: auto;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1.5px var(--line);
+  }
+  .lr-sum h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 0;
+    font: 600 0.95rem var(--font-fun);
+  }
+  .lr-sum h3 .ic {
+    color: var(--lilac-deep);
+  }
+  .lr-sum .needs {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  /* --- progress toasts, at the top of the globe's space --- */
+  .lr-toasts {
+    position: absolute;
+    top: calc(var(--band-top) + 6px);
+    left: var(--band-left);
+    right: var(--band-right);
+    z-index: 5;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .lr-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(340px, calc(100% - 24px));
+    padding: 8px 14px 8px 8px;
+    border-radius: 18px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow:
+      0 4px 0 var(--card-depth),
+      0 12px 26px rgba(70, 90, 120, 0.18);
+    animation: toast-in 0.4s var(--spring) both;
+  }
+  .lr-toast.out {
+    animation: toast-out 0.3s ease-in both;
+  }
+  .lr-toast .flag {
+    flex: none;
+    width: 40px;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1.5px var(--line);
+  }
+  .lr-toast b {
+    display: block;
+    font: 600 0.98rem/1.2 var(--font-fun);
+  }
+  .lr-toast span {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .lr-toast.level span {
+    color: var(--primary-deep);
+  }
+  /* The big moments: unlocked, stamped, gold. */
+  .lr-toast.big {
+    padding: 10px 16px 10px 10px;
+  }
+  .lr-toast.big .flag {
+    width: 56px;
+  }
+  .lr-toast.unlock {
+    box-shadow:
+      0 4px 0 var(--lilac-deep),
+      inset 0 0 0 2.5px var(--lilac),
+      0 12px 26px rgba(98, 118, 230, 0.25);
+  }
+  .lr-toast.unlock span {
+    color: var(--lilac-deep);
+  }
+  .lr-toast.stamp {
+    box-shadow:
+      0 4px 0 var(--primary-deep),
+      inset 0 0 0 2.5px var(--primary),
+      0 12px 26px rgba(63, 191, 174, 0.25);
+  }
+  .lr-toast.gold {
+    background: linear-gradient(180deg, #fffaf0, #fff3cf);
+    box-shadow:
+      0 4px 0 #e2b23a,
+      inset 0 0 0 2.5px var(--butter),
+      0 12px 26px rgba(217, 165, 32, 0.3);
+  }
+  .lr-toast.gold span {
+    color: #a37800;
+  }
+  .lr-toast .t-flag {
+    position: relative;
+    flex: none;
+  }
+  .lr-toast .pp-stamp {
+    animation: stamp-down 0.5s var(--spring) 0.15s both;
+  }
+  .lr-toast.unlock .flag {
+    animation: flip-in 0.6s var(--spring) both;
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.92);
+    }
+  }
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+    }
+  }
+  @keyframes flip-in {
+    from {
+      transform: rotateY(90deg);
+      filter: grayscale(1);
+    }
+  }
+  @keyframes stamp-down {
+    from {
+      opacity: 0;
+      transform: scale(2.2) rotate(-20deg);
+    }
+  }
+</style>
+
+<script>
+  import { start } from '../scripts/learn-game';
+  start();
+</script>

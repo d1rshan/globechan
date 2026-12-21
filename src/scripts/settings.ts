@@ -146,6 +146,7 @@ function openDelete(username: string): void {
       <div class="warn-art">${icon('alert', 34)}</div>
       <h2>Delete all your game data?</h2>
       <ul class="gone">
+        ${gone('passport', 'Your Learn progress and passport')}
         ${gone('calendar', 'Every daily game and your streak')}
         ${gone('bolt', 'Every Blitz run and best')}
         ${gone('trophy', 'Your leaderboard spots')}

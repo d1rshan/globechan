@@ -133,6 +133,23 @@ export const sfx = {
   },
   /** Blitz: the last seconds ticking away. */
   tick: () => tone(1200, 0, 0.04, { vol: 0.03, type: 'square' }),
+  /** Learn: a skill's level went up. A quick rising chime. */
+  levelUp: () => notes([659.25, 880, 1174.66], 0.07, 0.26, { vol: 0.08, type: 'triangle' }),
+  /** Learn: a country unlocked. A soft thump, then a sparkle. */
+  unlock: () => {
+    tone(160, 0, 0.18, { to: 90, vol: 0.14, type: 'triangle', lp: 900 });
+    notes([783.99, 1046.5, 1318.5], 0.06, 0.3, { vol: 0.06, type: 'triangle' });
+  },
+  /** Learn: a stamp lands (both skills Known). A firmer thump and a bright chord. */
+  stamp: () => {
+    tone(130, 0, 0.22, { to: 70, vol: 0.16, type: 'triangle', lp: 700 });
+    [523.25, 659.25, 783.99].forEach((f) => tone(f, 0.12, 0.6, { vol: 0.05, type: 'triangle' }));
+  },
+  /** Learn: gold (both skills Mastered). The stamp, then a shimmer climbing an octave. */
+  gold: () => {
+    tone(130, 0, 0.22, { to: 70, vol: 0.16, type: 'triangle', lp: 700 });
+    notes([783.99, 987.77, 1174.66, 1567.98], 0.07, 0.5, { vol: 0.05, type: 'triangle', vibrato: 4 });
+  },
   /** End of the game. */
   fanfare: () => {
     notes([523.25, 659.25, 783.99], 0.11, 0.25, { vol: 0.09, type: 'triangle' });

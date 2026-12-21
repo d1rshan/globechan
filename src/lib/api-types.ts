@@ -1,5 +1,6 @@
 /** Shapes of the API's JSON responses, shared by the Worker and the browser. */
 import type { QuizId, RunScore } from './blitz';
+import type { LearnDay, LearnSkill, LearnState, LearnTiles, PassportEntry } from './learn';
 import type { DayRecord, RoundResult } from './scoring';
 
 export interface Me {
@@ -68,6 +69,9 @@ export interface FinishedRun extends RunScore {
 export interface DailyDays {
   days: DayRecord[];
 }
+
+/** GET /api/learn: the signed-in player's learn records and day rows (POST /api/learn/merge returns it too). */
+export type LearnData = LearnState;
 
 // --- friends ---------------------------------------------------------------------
 
@@ -139,8 +143,19 @@ export interface Profile {
   since: number;
   /** The viewer's relationship to this player: 'self' on your own profile, null signed out. */
   relation: FriendState | 'self' | null;
+  learn: ProfileLearn;
   daily: { days: ProfileDay[]; skill: DailySkill };
   blitz: ProfileQuiz[];
+}
+
+/** A profile's Learn section (docs/learn.md#profile). Levels are as of the request. */
+export interface ProfileLearn {
+  /** Every day with learning, oldest first. */
+  days: LearnDay[];
+  /** Every country met; the rest of the passport is filled in by the page. */
+  countries: PassportEntry[];
+  tiles: LearnTiles;
+  skill: LearnSkill;
 }
 
 /** A round on a profile. `countryId`/`guessId` are null while the puzzle may still be live and the viewer hasn't played it. */

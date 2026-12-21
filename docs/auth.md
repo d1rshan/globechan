@@ -38,7 +38,7 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 
 - **Profile:** username (permanent), and picture tiles (initial, then each linked provider's picture with its logo). Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
 - **Sign-in methods:** Google, Discord, GitHub with their logos, Linked or Not linked. Read-only: signing in with the same verified email links one.
-- **Delete game data:** permanently deletes the player's daily games, blitz runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
+- **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, blitz runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
 ## Usernames
 

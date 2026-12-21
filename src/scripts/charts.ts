@@ -3,7 +3,7 @@
  * real pixel width so text stays crisp, and redrawn on resize. The data shaping is in
  * src/lib/profile.ts; tapping is handled by the caller with `nearestDay` / `nearestRun`.
  */
-import { DAY_MAX, niceRange, scoreBucket, shortDate, type ChartSlot, type RunPoint } from '../lib/profile';
+import { DAY_MAX, niceRange, scoreBucket, shortDate, type ChartSlot, type LearnSlot, type RunPoint } from '../lib/profile';
 import { fmt } from './ui';
 
 export const CHART_H = 190;
@@ -74,16 +74,59 @@ export function dailyChart(slots: ChartSlot[], w: number, selected: number | nul
   );
 }
 
-/** The daily slot under a tap at `px`, snapped to the nearest day with a game. */
-export function nearestDay(slots: ChartSlot[], w: number, px: number): number | null {
-  const n = slots.length;
+/** The slot under a tap at `px`, snapped to the nearest one that `has` something. */
+function nearestSlot(n: number, w: number, px: number, has: (i: number) => boolean): number | null {
   const i = Math.max(0, Math.min(n - 1, Math.floor((px - PAD.left) / (plotW(w) / n))));
   for (let d = 0; d < n; d++) {
-    if (slots[i - d]?.total != null) return i - d;
-    if (slots[i + d]?.total != null) return i + d;
+    if (i - d >= 0 && has(i - d)) return i - d;
+    if (i + d < n && has(i + d)) return i + d;
   }
   return null;
 }
+
+/** The daily slot under a tap at `px`, snapped to the nearest day with a game. */
+export const nearestDay = (slots: ChartSlot[], w: number, px: number) => nearestSlot(slots.length, w, px, (i) => slots[i].total !== null);
+
+const LEARN_BAR = '#7fd8cb';
+const UNLOCK_STROKE = '#6276e6';
+
+/**
+ * Learn: a bar per day for minutes learned, and a line for the unlocked count climbing, on
+ * its own scale (its latest value labelled at the end, since the axis is the minutes').
+ */
+export function learnChart(slots: LearnSlot[], w: number, selected: number | null, thisYear: number): string {
+  const n = slots.length;
+  const step = plotW(w) / n;
+  const bw = Math.max(1.5, Math.min(16, step * 0.72));
+  const mins = slots.map((s) => s.minutes ?? 0);
+  const { min, max, ticks } = niceRange([0, ...mins, 5]);
+  const y = yScale(min, max);
+  let bars = '';
+  slots.forEach((s, i) => {
+    if (s.minutes === null) return;
+    const x = dayX(w, n, i);
+    const top = Math.min(y(s.minutes), PAD.top + plotH - 2);
+    const on = i === selected;
+    if (on) bars += `<rect x="${x - Math.max(step, 12) / 2}" y="${PAD.top - 4}" width="${Math.max(step, 12)}" height="${plotH + 4}" rx="6" class="sel-col"/>`;
+    bars += `<rect x="${x - bw / 2}" y="${top}" width="${bw}" height="${PAD.top + plotH - top}" rx="${Math.min(4, bw / 2)}" fill="${LEARN_BAR}"
+      class="bar${selected !== null && !on ? ' dim' : ''}"/>`;
+  });
+  const top = Math.max(1, ...slots.map((s) => s.unlocked));
+  const uy = (v: number) => PAD.top + plotH - (v / top) * plotH * 0.92;
+  const line = slots.map((s, i) => `${i ? 'L' : 'M'}${dayX(w, n, i).toFixed(1)},${uy(s.unlocked).toFixed(1)}`).join('');
+  const last = slots[n - 1];
+  const label = `<text x="${(dayX(w, n, n - 1) - 4).toFixed(1)}" y="${(uy(last.unlocked) - 7).toFixed(1)}" text-anchor="end" class="tick unl" fill="${UNLOCK_STROKE}">${last.unlocked}</text>`;
+  return frame(
+    w,
+    min,
+    max,
+    ticks,
+    bars + `<path d="${line}" class="avg" stroke="${UNLOCK_STROKE}"/>` + label + xLabels(w, shortDate(slots[0].date, thisYear), shortDate(last.date, thisYear)),
+    `Minutes learning a day and countries unlocked, ${shortDate(slots[0].date, thisYear)} to ${shortDate(last.date, thisYear)}`
+  );
+}
+
+export const nearestLearnDay = (slots: LearnSlot[], w: number, px: number) => nearestSlot(slots.length, w, px, (i) => slots[i].minutes !== null);
 
 const INSET = 12;
 

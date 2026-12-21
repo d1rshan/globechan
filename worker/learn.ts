@@ -1,0 +1,134 @@
+/**
+ * Learn mode on the server (docs/learn.md): signed-in players' records and day rows (the
+ * `learn` and `learn_days` tables, migrations/0008). Answers are applied with the same
+ * functions as in the browser (src/lib/learn.ts), so both sides agree.
+ */
+import type { ProfileLearn } from '../src/lib/api-types';
+import {
+  applyAnswers,
+  learnSkill,
+  learnTiles,
+  mergeState,
+  passportEntries,
+  recordKey,
+  type LearnAnswer,
+  type LearnDay,
+  type LearnRecord,
+  type LearnState,
+  type Skill,
+} from '../src/lib/learn';
+import { streakToday } from '../src/lib/profile';
+
+interface RecordRow {
+  country: string;
+  skill: Skill;
+  seen_at: number;
+  last_at: number;
+  attempts: number;
+  correct: number;
+  streak: number;
+  recent: number;
+  days: number;
+  last_day: string | null;
+  avg_ms: number;
+  unlocked_at: number | null;
+}
+interface DayRow {
+  date: string;
+  rounds: number;
+  correct: number;
+  new_countries: number;
+  active_ms: number;
+}
+
+const toRecord = (r: RecordRow): LearnRecord => ({
+  seenAt: r.seen_at,
+  lastAt: r.last_at,
+  attempts: r.attempts,
+  correct: r.correct,
+  streak: r.streak,
+  recent: r.recent,
+  days: r.days,
+  lastDay: r.last_day,
+  avgMs: r.avg_ms,
+  unlockedAt: r.unlocked_at,
+});
+const toDay = (d: DayRow): LearnDay => ({ date: d.date, rounds: d.rounds, correct: d.correct, newCountries: d.new_countries, activeMs: d.active_ms });
+
+export async function loadLearn(db: D1Database, userId: string): Promise<LearnState> {
+  const [recs, days] = await db.batch<RecordRow | DayRow>([
+    db.prepare('SELECT * FROM learn WHERE user_id = ?').bind(userId),
+    db.prepare('SELECT * FROM learn_days WHERE user_id = ? ORDER BY date').bind(userId),
+  ]);
+  const state: LearnState = { records: {}, days: {} };
+  for (const r of recs.results as RecordRow[]) state.records[recordKey(r.country, r.skill)] = toRecord(r);
+  for (const d of days.results as DayRow[]) state.days[d.date] = toDay(d);
+  return state;
+}
+
+/**
+ * Writes absolute values worked out from what was read, so a retried sync (or the same
+ * answers sent twice at once) writes the same rows again. An older write never replaces a
+ * newer record.
+ */
+const UPSERT_RECORD = `INSERT INTO learn (user_id, country, skill, seen_at, last_at, attempts, correct, streak, recent, days, last_day, avg_ms, unlocked_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  ON CONFLICT (user_id, country, skill) DO UPDATE SET seen_at = excluded.seen_at, last_at = excluded.last_at, attempts = excluded.attempts,
+    correct = excluded.correct, streak = excluded.streak, recent = excluded.recent, days = excluded.days, last_day = excluded.last_day,
+    avg_ms = excluded.avg_ms, unlocked_at = excluded.unlocked_at
+  WHERE excluded.last_at >= learn.last_at`;
+const UPSERT_DAY = `INSERT INTO learn_days (user_id, date, rounds, correct, new_countries, active_ms) VALUES (?, ?, ?, ?, ?, ?)
+  ON CONFLICT (user_id, date) DO UPDATE SET rounds = excluded.rounds, correct = excluded.correct,
+    new_countries = excluded.new_countries, active_ms = excluded.active_ms`;
+
+async function write(db: D1Database, userId: string, state: LearnState, keys: Set<string>, dates: Set<string>): Promise<void> {
+  const stmts: D1PreparedStatement[] = [];
+  for (const k of keys) {
+    const r = state.records[k];
+    const [country, skill] = k.split(':');
+    stmts.push(
+      db.prepare(UPSERT_RECORD).bind(userId, country, skill, r.seenAt, r.lastAt, r.attempts, r.correct, r.streak, r.recent, r.days, r.lastDay, r.avgMs, r.unlockedAt)
+    );
+  }
+  for (const date of dates) {
+    const d = state.days[date];
+    stmts.push(db.prepare(UPSERT_DAY).bind(userId, date, d.rounds, d.correct, d.newCountries, d.activeMs));
+  }
+  if (stmts.length) await db.batch(stmts);
+}
+
+/** Applies a sync's answers. Returns how many were new to the server. */
+export async function saveAnswers(db: D1Database, userId: string, answers: LearnAnswer[]): Promise<number> {
+  const state = await loadLearn(db, userId);
+  const applied = applyAnswers(state, answers);
+  await write(
+    db,
+    userId,
+    state,
+    new Set(applied.map((a) => recordKey(a.answer.id, a.answer.skill))),
+    new Set(applied.map((a) => a.answer.day))
+  );
+  return applied.length;
+}
+
+/** A guest's progress, added to the account they just signed in to. Returns the merged state. */
+export async function mergeGuest(db: D1Database, userId: string, guest: LearnState): Promise<LearnState> {
+  const state = mergeState(await loadLearn(db, userId), guest);
+  // The merged record is newer-or-equal by construction, so the guard always lets it through.
+  await write(db, userId, state, new Set(Object.keys(guest.records)), new Set(Object.keys(guest.days)));
+  return state;
+}
+
+/** The profile's Learn section; levels are worked out now, since confidence fades. */
+export async function profileLearn(db: D1Database, userId: string, now: number): Promise<ProfileLearn> {
+  const state = await loadLearn(db, userId);
+  const days = Object.values(state.days);
+  const entries = passportEntries(state.records, now);
+  const last = days.length ? days[days.length - 1].date : null;
+  return {
+    days,
+    countries: entries,
+    tiles: learnTiles(entries, days, streakToday(last, now)),
+    skill: learnSkill(state.records),
+  };
+}

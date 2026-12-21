@@ -19,6 +19,14 @@
 
 ## 🧭 How to play
 
+### 📖 Learn
+
+Learn every country's name and place at your own pace. Pick the world or a region, then name them, find them, or both.
+New countries come with their flag and a hint to help them stick, and the ones you miss come back sooner. Collect
+flags in your **Passport**: unlocked, stamped, then gold.
+
+### 📅 Daily
+
 | | Round | What you do |
 |:-:|---|---|
 | 🔍 | **1 – 3** | A country lights up. Type its name and press Enter. |
@@ -39,7 +47,7 @@ get on the leaderboard.
 - A soft pastel globe you can spin, zoom and tap. It's smooth on phones too.
 - Tiny countries are easy to tap, even without zooming in.
 - Soft sound effects, made in the browser.
-- No trackers. Play without an account and your daily streak lives in your browser; sign in to keep it across devices and put blitz runs on the leaderboard.
+- No trackers. Play without an account and your progress lives in your browser; sign in to keep it across devices, show your passport on your profile and put blitz runs on the leaderboard.
 
 ## 🛠️ Run it locally
 

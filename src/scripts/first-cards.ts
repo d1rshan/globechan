@@ -1,11 +1,12 @@
 /**
- * The first card each game page shows (the daily intro, the blitz menu). Rendered into the
+ * The first card each game page shows (the learn menu, the daily intro, the blitz menu). Rendered into the
  * page by the Astro components, so the card is there at first paint and the loader can be
  * centred in the right place from the start; the controllers then redraw the same HTML
  * (without the entrance animation) once they take over. No DOM use here: runs at build time.
  */
 import { QUIZZES, formatClock, type Quiz, type QuizId } from '../lib/blitz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
+import type { LearnMode } from '../lib/learn';
 
 export function dailyIntroHtml(heading: string): string {
   return `
@@ -40,5 +41,42 @@ export function blitzMenuHtml(selected: QuizId, best: (q: Quiz) => string = () =
       <a class="icon-btn" href="/how-to-play/#blitz" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
     </div>
     <div class="quiz-grid" role="group" aria-label="Pick a quiz">${QUIZZES.map((q) => quizTile(q, selected, best(q))).join('')}</div>
+    <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;
+}
+
+/** The learn menu's quiz tile: `meta` is the unlocked count once known, else the country count. */
+function learnTile(q: Quiz, selected: QuizId, meta: string): string {
+  return `
+    <button class="quiz-tile${q.id === selected ? ' on' : ''}${q.id === 'world' ? ' wide' : ''}" type="button"
+      data-quiz="${q.id}" aria-pressed="${q.id === selected}" style="--tile-bg:${REGION_COLORS[q.id].bg}">
+      <span class="qt-art">${regionIcon(q.id, 32)}</span>
+      <span class="qt-name">${q.name}</span>
+      <span class="qt-meta">${meta}</span>
+    </button>`;
+}
+
+const MODE_LABEL: Record<LearnMode, string> = { mix: 'Mix', name: 'Name', find: 'Find' };
+const MODE_ICON = { mix: 'sparkle', name: 'eye', find: 'pin' } as const;
+
+/**
+ * The learn menu: progress (opens the passport), the region tiles, Name / Find / Mix, Start.
+ * `progress` is the passport line once known; `meta` each tile's line.
+ */
+export function learnMenuHtml(
+  region: QuizId,
+  mode: LearnMode,
+  progress = '',
+  meta: (q: Quiz) => string = (q) => `${q.countries.length} countries`
+): string {
+  const seg = (m: LearnMode) =>
+    `<button type="button" role="radio" data-mode="${m}" aria-checked="${m === mode}">${icon(MODE_ICON[m], 16)}${MODE_LABEL[m]}</button>`;
+  return `
+    <div class="head-row">
+      <h2>Learn every country</h2>
+      <a class="icon-btn" href="/how-to-play/#learn" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
+    </div>
+    <button class="lr-progress" type="button" id="lr-passport" ${progress ? '' : 'disabled'}>${icon('passport', 20)}<span id="lr-progress">${progress || 'Your passport'}</span>${icon('chevron-right', 18)}</button>
+    <div class="quiz-grid" role="group" aria-label="Pick a region">${QUIZZES.map((q) => learnTile(q, region, meta(q))).join('')}</div>
+    <div class="lr-mode"><div class="seg flat" role="radiogroup" aria-label="What to practise">${(['mix', 'name', 'find'] as LearnMode[]).map(seg).join('')}</div></div>
     <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;
 }

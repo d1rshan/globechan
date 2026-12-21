@@ -3,6 +3,7 @@
  * (spoiler window, skill line) and the profile page (tiles, charts). No DOM use here.
  */
 import type { DailySkill, ProfileDay, ProfileRun } from './api-types';
+import type { LearnDay, PassportEntry } from './learn';
 import { ROUNDS, addDays } from './daily';
 import { MAX_ROUND_POINTS, type RoundResult } from './scoring';
 import { byDate, computeStats } from './stats';
@@ -107,6 +108,49 @@ export function chartSlots(days: ProfileDay[], range: ChartRange, today: string)
     }
     s.avg = n ? sum / n : null;
   });
+  return slots;
+}
+
+export interface LearnSlot {
+  date: string;
+  /** Null on a day without learning: a gap. */
+  minutes: number | null;
+  rounds: number;
+  correct: number;
+  newCountries: number;
+  /** Countries unlocked by the end of this day (UTC dates: the server doesn't know the time zone). */
+  unlocked: number;
+}
+
+/** The Learn chart: minutes per day, and the unlocked count climbing. Same windows as the daily chart. */
+export function learnSlots(days: LearnDay[], countries: PassportEntry[], range: ChartRange, today: string): LearnSlot[] {
+  const map = byDate(days);
+  const dates = days.map((d) => d.date).sort();
+  const end = dates.length && dates[dates.length - 1] > today ? dates[dates.length - 1] : today;
+  const min30 = addDays(end, -29);
+  const start = range === 'all' ? (dates.length && dates[0] < min30 ? dates[0] : min30) : addDays(end, -(range - 1));
+  const unlocks = countries
+    .filter((c) => c.unlockedAt !== null)
+    .map((c) => utcDate(c.unlockedAt!))
+    .sort();
+  let u = unlocks.filter((d) => d < start).length;
+  let i = u;
+  const slots: LearnSlot[] = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    while (i < unlocks.length && unlocks[i] <= d) {
+      i++;
+      u++;
+    }
+    const day = map[d];
+    slots.push({
+      date: d,
+      minutes: day && day.rounds ? day.activeMs / 60_000 : null,
+      rounds: day?.rounds ?? 0,
+      correct: day?.correct ?? 0,
+      newCountries: day?.newCountries ?? 0,
+      unlocked: u,
+    });
+  }
   return slots;
 }
 

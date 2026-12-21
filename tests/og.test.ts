@@ -19,7 +19,7 @@ describe('profile link previews', () => {
     addUser(db, 'Ana');
     expect(await profileMeta(d1(db), 'ana', ORIGIN, NOW)).toEqual({
       title: 'Ana | globechan',
-      description: 'Ana plays globechan, a daily geography game on a 3D globe.',
+      description: 'Ana plays globechan, a geography game on a 3D globe.',
       url: 'https://globechan.lol/u/Ana',
     });
   });
