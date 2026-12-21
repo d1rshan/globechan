@@ -1,19 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { fetchReleases, type Release } from '../lib/changelog';
+import { buildReleases } from '../lib/changelog';
 import { icon, type IconName } from '../lib/icons';
 
 // Fetched once at build: publishing a release runs deploy.yml, so each deploy lists itself.
-// The workflows pass GITHUB_TOKEN, and there a failed fetch fails the build rather than
-// shipping an empty changelog. Without one (local builds, offline) it warns and shows none.
-const token = process.env.GITHUB_TOKEN;
-let releases: Release[] = [];
-try {
-  releases = await fetchReleases(token);
-} catch (err) {
-  if (token) throw err;
-  console.warn(`changelog: no releases (${(err as Error).message})`);
-}
+const releases = await buildReleases();
 
 const SECTION_ICONS: Record<string, IconName> = {
   Features: 'star',
