@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <!--
-    globechan profile share image (public/og-profile.png), used by every /u/<username> (the Worker adds the player's own text).
-    Shares the daily card's frame (og.svg). Rendered by scripts/build-og.mjs:
+    globechan profile share image (public/og-profile.png). Rendered by scripts/build-og.mjs:
       npm run build:og
-    No globe on this one. Text uses the Fredoka and Nunito fonts
-    in scripts/og/fonts (family names are aliased by the build script's fontconfig).
+    Same frame as og.svg, with no globe, no players and no game mode: it has to fit every
+    every /u/<username> (the Worker adds the player's own text), and every mode to come. Text uses the Fredoka and Nunito fonts in scripts/og/fonts
+    (family names are aliased by the build script's fontconfig).
     Keep important content inside the centred ~1100x580 safe area.
   -->
   <defs>
@@ -45,7 +45,7 @@
   <rect width="1200" height="630" fill="url(#bg-peach)"/>
   <rect width="1200" height="630" fill="url(#bg-lilac)"/>
 
-  <!-- ===== left: brand, tagline, streak, button ===== -->
+  <!-- ===== left: brand, tagline, address, button ===== -->
   <g transform="translate(84 0)">
     <!-- wordmark: "globe" in ink, "chan" in teal, with the brand's soft drop -->
     <text x="0" y="212" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
@@ -53,83 +53,65 @@
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
-      <tspan x="4" y="292">Daily streaks</tspan>
-      <tspan x="4" y="348">and blitz bests</tspan>
+      <tspan x="4" y="292">Stats, streaks</tspan>
+      <tspan x="4" y="348">and bests</tspan>
     </text>
 
-    <!-- a streak chip -->
+    <!-- a chip and a note, like the status row on the game cards -->
     <g transform="translate(4 384)">
-      <rect x="0" y="6" width="236" height="50" rx="16" fill="#e3e7ee"/>
-      <rect x="0" y="0" width="236" height="50" rx="16" fill="#ffffff"/>
-      <g transform="translate(14 7) scale(1.5)" fill="#ff9a3d"><path d="M12 21.5c-3.8 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.4 3.6-7.6.5 1.6 1.4 2.6 2.4 3.1C11.6 7.4 12.6 5 15 2.5c.4 3.5 3.5 6.2 3.5 11.2 0 4.6-2.8 7.8-6.5 7.8z"/></g>
-      <text x="56" y="36" font-family="Fredoka" font-weight="600" font-size="28" fill="#34405a">23-day streak</text>
-      <text x="260" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">and counting</text>
-    </g>
-
-    <!-- "Play today’s puzzle" chip -->
-    <g transform="translate(4 470)">
-      <rect x="6" y="22" width="476" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
-      <rect x="0" y="8" width="476" height="82" rx="26" fill="#2c9d8f"/>
-      <rect x="0" y="0" width="476" height="82" rx="26" fill="url(#btn)"/>
-      <rect x="18" y="5" width="440" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
+      <rect x="0" y="6" width="206" height="50" rx="16" fill="#e3e7ee"/>
+      <rect x="0" y="0" width="206" height="50" rx="16" fill="#ffffff"/>
       
-      <text x="40" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Play today’s puzzle</text>
-      <path d="M428 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="22" y="35" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">/u/your-name</text>
+      <text x="228" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">every player has one</text>
+    </g>
+
+    <!-- "View profile" chip -->
+    <g transform="translate(4 470)">
+      <rect x="6" y="22" width="380" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
+      <rect x="0" y="8" width="380" height="82" rx="26" fill="#2c9d8f"/>
+      <rect x="0" y="0" width="380" height="82" rx="26" fill="url(#btn)"/>
+      <rect x="18" y="5" width="344" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
+      <g transform="translate(28 17) scale(1.95)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/></g>
+      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">View profile</text>
+      <path d="M332 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </g>
 
-  <!-- ===== right: a profile card ===== -->
-  <rect x="644" y="88" width="500" height="500" rx="30" fill="#465a78" opacity="0.18" filter="url(#soft-shadow)"/>
-  <rect x="640" y="71" width="500" height="500" rx="30" fill="#e3e7ee"/>
-  <rect x="640" y="64" width="500" height="500" rx="30" fill="#ffffff"/>
-  <!-- head: avatar, name, since -->
-  <circle cx="708" cy="132" r="38" fill="url(#av)"/>
-  <g transform="translate(684 106) scale(2)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/></g>
-  <text x="764" y="128" font-family="Fredoka" font-weight="600" font-size="36" fill="#34405a">Player profile</text>
-  <text x="765" y="157" font-family="Nunito" font-weight="800" font-size="18" fill="#7b8499">Daily stats · blitz bests</text>
-  <g>
-    <rect x="668.0" y="196" width="140.0" height="88" rx="18" fill="#e3e7ee"/>
-    <rect x="668.0" y="192" width="140.0" height="88" rx="18" fill="#ffffff" stroke="#e8ebf0" stroke-width="2"/>
-    <text x="738.0" y="236" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="30" fill="#34405a">128</text>
-    <text x="738.0" y="262" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="#7b8499">Played</text>
+  <!-- ===== right: a player card ===== -->
+  <defs>
+    <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fbfae" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#3fbfae" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="card-clip"><rect x="660" y="64" width="480" height="500" rx="30"/></clipPath>
+  </defs>
+  <rect x="664" y="88" width="480" height="500" rx="30" fill="#465a78" opacity="0.18" filter="url(#soft-shadow)"/>
+  <rect x="660" y="71" width="480" height="500" rx="30" fill="#e3e7ee"/>
+  <rect x="660" y="64" width="480" height="500" rx="30" fill="#ffffff"/>
+  <g clip-path="url(#card-clip)">
+    <path d="M660.0 530.3 C693.6 530.3 693.6 518.6 727.2 518.6 C756.0 518.6 756.0 523.3 784.8 523.3 C818.4 523.3 818.4 506.1 852.0 506.1 C883.2 506.1 883.2 510.8 914.4 510.8 C948.0 510.8 948.0 493.6 981.6 493.6 C1012.8 493.6 1012.8 496.8 1044.0 496.8 C1092.0 496.8 1092.0 474.9 1140.0 474.9 L1140 564 L660 564Z" fill="url(#trend-fill)"/>
+    <path d="M660.0 530.3 C693.6 530.3 693.6 518.6 727.2 518.6 C756.0 518.6 756.0 523.3 784.8 523.3 C818.4 523.3 818.4 506.1 852.0 506.1 C883.2 506.1 883.2 510.8 914.4 510.8 C948.0 510.8 948.0 493.6 981.6 493.6 C1012.8 493.6 1012.8 496.8 1044.0 496.8 C1092.0 496.8 1092.0 474.9 1140.0 474.9" fill="none" stroke="#3fbfae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <g>
-    <rect x="820.0" y="196" width="140.0" height="88" rx="18" fill="#e3e7ee"/>
-    <rect x="820.0" y="192" width="140.0" height="88" rx="18" fill="#ffffff" stroke="#e8ebf0" stroke-width="2"/>
-    <g transform="translate(852.0 206) scale(1.15)" fill="#ff9a3d"><path d="M12 21.5c-3.8 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.4 3.6-7.6.5 1.6 1.4 2.6 2.4 3.1C11.6 7.4 12.6 5 15 2.5c.4 3.5 3.5 6.2 3.5 11.2 0 4.6-2.8 7.8-6.5 7.8z"/></g><text x="902.0" y="236" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="30" fill="#34405a">23</text>
-    <text x="890.0" y="262" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="#7b8499">Streak</text>
+  <circle cx="1044.0" cy="496.8" r="10" fill="#fff" stroke="#3fbfae" stroke-width="5"/>
+  <!-- the avatar: a letter-avatar circle with a thick ring and the person icon -->
+  <circle cx="900.0" cy="181" r="68" fill="#c7cff9"/>
+  <circle cx="900.0" cy="176" r="68" fill="#e6e9ff"/>
+  <circle cx="900.0" cy="176" r="54" fill="url(#av)"/>
+  <g transform="translate(867.0 140) scale(2.75)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/></g>
+  <!-- the @username pill -->
+  <g transform="translate(782.0 262)">
+    <rect x="0" y="5" width="236" height="50" rx="25" fill="#2c9d8f"/>
+    <rect x="0" y="0" width="236" height="50" rx="25" fill="url(#btn)"/>
+    <text x="118" y="34" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="27" fill="#fff">@username</text>
   </g>
-  <g>
-    <rect x="972.0" y="196" width="140.0" height="88" rx="18" fill="#e3e7ee"/>
-    <rect x="972.0" y="192" width="140.0" height="88" rx="18" fill="#ffffff" stroke="#e8ebf0" stroke-width="2"/>
-    <text x="1042.0" y="236" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="30" fill="#34405a">6,840</text>
-    <text x="1042.0" y="262" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="#7b8499">Best</text>
-  </g>
-  <!-- daily scores: bars in the share-square colours, the lilac average line -->
-  <line x1="668" y1="314.0" x2="1112" y2="314.0" stroke="#e8ebf0" stroke-width="2"/>
-  <line x1="668" y1="360.7" x2="1112" y2="360.7" stroke="#e8ebf0" stroke-width="2"/>
-  <line x1="668" y1="407.3" x2="1112" y2="407.3" stroke="#e8ebf0" stroke-width="2"/>
-  <line x1="668" y1="454.0" x2="1112" y2="454.0" stroke="#e8ebf0" stroke-width="2"/>
-  <rect x="668.0" y="356.9" width="24.3" height="97.1" rx="6" fill="#46d39a"/>
-  <rect x="700.3" y="340.1" width="24.3" height="113.9" rx="6" fill="#46d39a"/>
-  <rect x="732.6" y="381.2" width="24.3" height="72.8" rx="6" fill="#ffd66e"/>
-  <rect x="764.9" y="326.3" width="24.3" height="127.7" rx="6" fill="#46d39a"/>
-  <rect x="797.1" y="349.5" width="24.3" height="104.5" rx="6" fill="#46d39a"/>
-  <rect x="829.4" y="405.5" width="24.3" height="48.5" rx="6" fill="#ff7b7b"/>
-  <rect x="861.7" y="336.4" width="24.3" height="117.6" rx="6" fill="#46d39a"/>
-  <rect x="894.0" y="343.9" width="24.3" height="110.1" rx="6" fill="#46d39a"/>
-  <rect x="926.3" y="366.3" width="24.3" height="87.7" rx="6" fill="#ffd66e"/>
-  <rect x="958.6" y="332.7" width="24.3" height="121.3" rx="6" fill="#46d39a"/>
-  <rect x="990.9" y="342.0" width="24.3" height="112.0" rx="6" fill="#46d39a"/>
-  <rect x="1023.1" y="392.4" width="24.3" height="61.6" rx="6" fill="#ffd66e"/>
-  <rect x="1055.4" y="338.3" width="24.3" height="115.7" rx="6" fill="#46d39a"/>
-  <rect x="1087.7" y="328.9" width="24.3" height="125.1" rx="6" fill="#46d39a"/>
-  <line x1="668" y1="352.9" x2="1112" y2="352.9" stroke="#7f93ff" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>
-  <!-- a blitz best, in World's region colours -->
-  <g transform="translate(668 482)">
-    <rect x="0" y="0" width="444" height="56" rx="18" fill="#dff1fb"/>
-    <g transform="translate(14 8) scale(0.84)"><circle cx="24" cy="24" r="21" fill="#4aa3d8" opacity=".3"/><path d="M33.5 14.5L32.7 13.8L33.1 13.4L32.9 13L32.4 12.9L31.9 13.9L33.2 15.1L33.3 16L34.6 16.1L33.8 15L34.1 14.6L33.6 14.6ZM39.2 9.5L41.5 12.4L43.3 15.8L44.6 19.7L45 23.7L44 19.1L43.8 19.7L42.7 17.5L42.4 24.2L40.4 19.6L40.2 20.3L39.9 19.6L38.8 19L37.8 19.6L36.7 19.6L36.3 19.2L35.7 19.5L34.1 18.5L33.9 18.9L35.2 20.4L35.2 20L35.3 20.5L36 20.5L36.5 19.5L37.7 20.7L36.9 22.9L33.8 25.2L33.3 23.8L30.2 20L30.2 19.5L30.1 20.1L29.5 19.4L32.4 24.3L33.7 25.3L33.5 25.6L34.3 25.9L36 25L36.1 25.9L35.3 28.1L32.6 31.5L32.8 34.7L30.7 36.5L30.7 37.7L27.9 40.2L25 40.6L22.9 36.3L23.6 34.2L23.3 32.5L21.7 30.8L22 29L20.8 28.9L20.1 28.1L17.9 28.5L15.4 28.1L13.2 25.1L13.7 21.7L18.1 17.2L19 17.6L22.8 17.1L22.5 18.2L25.2 19.5L26 18.6L28.4 19.2L29.9 18.9L30.1 16.9L27.7 17.1L27.1 16L28.9 15.2L31 15.1L29.5 14.1L29.8 13.3L29 13.7L29.4 14.1L28.9 14.4L28.6 13.9L27.9 13.8L27.3 15.2L27.8 15.6L26.1 15.9L26.6 16.7L26.3 17.3L25.8 16.8L26.3 16.7L25.8 16.7L25.3 15.5L23.6 14.2L23.3 14.7L25 16L24.5 16L24.3 16.8L24.2 16.1L22.4 14.6L20.9 15L19.1 17L18 17.2L17.2 16.7L17.7 14.7L19.7 14.7L20 13.9L19.3 13.1L20.1 13.1L22.6 11.8L23 10.6L23.1 11.6L24.9 11.5L25.3 10.6L25.8 10.7L25.6 10.1L26.8 9.9L25.2 9.8L25 9.2L25.6 8.6L25.2 8.4L24.4 9.3L24.7 10L24.2 11L23.6 11.2L23.2 10L22.2 10.3L22.3 9.3L23.4 8.9L24.4 7.6L25.5 7.2L27.5 7.7L27.4 8.2L26.4 8L27.5 8.7L27.3 8.4L28.2 8.1L27.6 7.5L28.3 7.8L28.7 7.2L29.4 7.1L29.2 6.8L30.2 6.9L29 6L31.1 7.1L30.6 6.5L31.2 6.6L29.4 5.9L30.6 6L29.4 5.6L29.6 5.4L28.5 4.5L30.2 4.9L29.5 4.1L30.2 4.2L27.6 3.3L33.8 5.4L39.1 9.4ZM20 3.4L13.1 6.2L10.9 8.1L14.3 6.1L13.2 7.2L13.8 7.2L12.4 8.9L11.9 9L12.2 8.9L12.1 9.3L11 9.7L10.7 9.3L9.2 9.9L10.5 9.6L9.6 10.9L9 11L9.6 10.5L8.9 10.6L7.3 11.8L7.8 11.2L5.1 14.9L7.4 11.1L11.1 7.5L14.8 5.1L19.6 3.5ZM3.3 20.5L3.2 21L3.5 20.1L3.3 21.2L3.6 20.3L4.1 24L4.8 25.2L5 26.3L4.6 27L5.1 27.7L5.4 27.2L5.9 28.4L6.8 28.7L7.9 30.1L8.1 31.2L7.5 32.3L7.8 34.9L7 35.2L7.9 37.3L7 36.3L8.3 37.9L5.7 34.3L3.9 30.2L3.1 25.9L3.2 20.8ZM20 12.2L19.5 12.1L20.2 11.4L19.9 10.6L20.6 10.2L20.3 10.9L21.1 12L20.8 12.5L19.3 12.5L20.1 12.2ZM35.6 33.5L35.8 34.4L34.3 37.1L33.3 37.6L33.9 35L35.6 33.5ZM22.3 4.7L22 5.1L22.6 5.1L19.9 6.3L20.3 6.4L19.9 6.4L19.8 6.9L19.6 6.6L19.2 6.9L19.6 7L16.7 7.4L14.9 8.4L15.9 6.8L19.1 4.7L22.3 4.6ZM17.3 4.7L18.2 4.6L15.9 6.3L15.3 6.5L15.6 6L14.2 6.9L15 5.8L18.3 4.4L17.3 4.7Z" fill="#4aa3d8"/></g>
-    <text x="64" y="37" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">World blitz</text>
-    <text x="426" y="37" text-anchor="end" font-family="Fredoka" font-weight="600" font-size="24" fill="#4aa3d8">195/195 · 9:41</text>
-  </g>
+  <rect x="734.0" y="350" width="96" height="96" rx="24" fill="#f8dcc4"/>
+  <rect x="734.0" y="344" width="96" height="96" rx="24" fill="#fff1e4"/>
+  <g transform="translate(754.0 364.0) scale(2.35)" fill="#ff9a3d"><path d="M12 21.5c-3.8 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.4 3.6-7.6.5 1.6 1.4 2.6 2.4 3.1C11.6 7.4 12.6 5 15 2.5c.4 3.5 3.5 6.2 3.5 11.2 0 4.6-2.8 7.8-6.5 7.8z"/></g>
+  <rect x="852.0" y="350" width="96" height="96" rx="24" fill="#f6e3a8"/>
+  <rect x="852.0" y="344" width="96" height="96" rx="24" fill="#fdf3cf"/>
+  <g transform="translate(872.0 364.0) scale(2.35)" fill="none" stroke="#b98a00" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
+  <rect x="970.0" y="350" width="96" height="96" rx="24" fill="#c7cff9"/>
+  <rect x="970.0" y="344" width="96" height="96" rx="24" fill="#e6e9ff"/>
+  <g transform="translate(990.0 364.0) scale(2.35)" fill="none" stroke="#6276e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></g>
 </svg>

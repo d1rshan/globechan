@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <!--
-    globechan leaderboard share image (public/og-leaderboard.png), used by the leaderboard.
-    Shares the daily card's frame (og.svg). Rendered by scripts/build-og.mjs:
+    globechan leaderboard share image (public/og-leaderboard.png). Rendered by scripts/build-og.mjs:
       npm run build:og
-    No globe on this one. Text uses the Fredoka and Nunito fonts
-    in scripts/og/fonts (family names are aliased by the build script's fontconfig).
+    Same frame as og.svg, with no globe, no players and no game mode: it has to fit every
+    quiz, and every mode to come. Text uses the Fredoka and Nunito fonts in scripts/og/fonts
+    (family names are aliased by the build script's fontconfig).
     Keep important content inside the centred ~1100x580 safe area.
   -->
   <defs>
@@ -53,74 +53,79 @@
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
-      <tspan x="4" y="292">Who names the most</tspan>
-      <tspan x="4" y="348">countries fastest?</tspan>
+      <tspan x="4" y="292">Climb the</tspan>
+      <tspan x="4" y="348">leaderboard</tspan>
     </text>
 
-    <!-- the board's scope, like its toggles -->
+    <!-- a chip and a note, like the status row on the game cards -->
     <g transform="translate(4 384)">
-      <rect x="0" y="6" width="150" height="50" rx="16" fill="#e3e7ee"/>
-      <rect x="0" y="0" width="150" height="50" rx="16" fill="#ffffff"/>
-      <text x="75" y="35" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#34405a">Global</text>
-      <text x="174" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">or just friends</text>
+      <rect x="0" y="6" width="124" height="50" rx="16" fill="#e3e7ee"/>
+      <rect x="0" y="0" width="124" height="50" rx="16" fill="#ffffff"/>
+      
+      <text x="22" y="35" font-family="Fredoka" font-weight="600" font-size="26" fill="#34405a">Global</text>
+      <text x="146" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">or just friends</text>
     </g>
 
-    <!-- "Start a blitz" chip -->
+    <!-- "See the rankings" chip -->
     <g transform="translate(4 470)">
-      <rect x="6" y="22" width="380" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
-      <rect x="0" y="8" width="380" height="82" rx="26" fill="#2c9d8f"/>
-      <rect x="0" y="0" width="380" height="82" rx="26" fill="url(#btn)"/>
-      <rect x="18" y="5" width="344" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
-      <g transform="translate(30 19) scale(1.8)" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
-        <path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>
-      </g>
-      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Start a blitz</text>
-      <path d="M332 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="6" y="22" width="470" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
+      <rect x="0" y="8" width="470" height="82" rx="26" fill="#2c9d8f"/>
+      <rect x="0" y="0" width="470" height="82" rx="26" fill="url(#btn)"/>
+      <rect x="18" y="5" width="434" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
+      <g transform="translate(28 17) scale(1.95)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
+      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">See the rankings</text>
+      <path d="M422 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </g>
 
-  <!-- ===== right: the podium card ===== -->
-  <rect x="644" y="88" width="500" height="500" rx="30" fill="#465a78" opacity="0.18" filter="url(#soft-shadow)"/>
-  <rect x="640" y="71" width="500" height="500" rx="30" fill="#e3e7ee"/>
-  <rect x="640" y="64" width="500" height="500" rx="30" fill="#ffffff"/>
-  <g transform="translate(672 94)">
-    <rect x="0" y="4" width="56" height="56" rx="18" fill="#f6e3a8"/>
-    <rect x="0" y="0" width="56" height="56" rx="18" fill="#fdf3cf"/>
-    <g transform="translate(10 8) scale(1.5)" fill="none" stroke="#b98a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
-    <text x="74" y="28" font-family="Fredoka" font-weight="600" font-size="32" fill="#34405a">World blitz</text>
-    <text x="75" y="54" font-family="Nunito" font-weight="800" font-size="18" fill="#7b8499">All time · 195 countries</text>
+  <!-- ===== right: an empty podium, a trophy over first place ===== -->
+  <ellipse cx="905" cy="574" rx="290" ry="22" fill="#465a78" opacity="0.16" filter="url(#soft-shadow)"/>
+  <g>
+    <rect x="668.0" y="402" width="150" height="168" rx="24" fill="#d5dce8"/>
+    <rect x="668.0" y="392" width="150" height="168" rx="24" fill="#eef1f6"/>
+    <rect x="684.0" y="399" width="118" height="4" rx="2" fill="#fff" opacity="0.8"/>
+    <text x="743" y="478" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#d5dce8">2</text>
+    <text x="743" y="473" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#9aa6bb">2</text>
   </g>
   <g>
-    <rect x="674.0" y="434" width="132" height="96" rx="20" fill="#eef1f6"/>
-    <rect x="674.0" y="520" width="132" height="10" rx="5" fill="#465a78" opacity="0.06"/>
-    <text x="740.0" y="420" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#7b8499">10:58</text>
-    <text x="740.0" y="396" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="25" fill="#2c9d8f">195/195</text>
-    <text x="740.0" y="366" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">kiwi</text>
-    <circle cx="740.0" cy="298" r="44" fill="#d5dce8"/><circle cx="740.0" cy="298" r="38" fill="url(#av)"/><text x="740.0" y="311.7" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">K</text>
-    <circle cx="767.36" cy="325.36" r="17" fill="#fff"/>
-    <circle cx="767.36" cy="325.36" r="14" fill="#9aa6bb"/>
-    <text x="767.36" y="331.36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">2</text>
+    <rect x="830.0" y="334" width="150" height="236" rx="24" fill="#f6e3a8"/>
+    <rect x="830.0" y="324" width="150" height="236" rx="24" fill="#fdf3cf"/>
+    <rect x="846.0" y="331" width="118" height="4" rx="2" fill="#fff" opacity="0.8"/>
+    <text x="905" y="410" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#f6e3a8">1</text>
+    <text x="905" y="405" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#e9b93f">1</text>
   </g>
   <g>
-    <rect x="824.0" y="390" width="132" height="140" rx="20" fill="#fdf3cf"/>
-    <rect x="824.0" y="520" width="132" height="10" rx="5" fill="#465a78" opacity="0.06"/>
-    <text x="890.0" y="376" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#7b8499">9:41</text>
-    <text x="890.0" y="352" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="25" fill="#2c9d8f">195/195</text>
-    <text x="890.0" y="322" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">mapnerd</text>
-    <circle cx="890.0" cy="244" r="54" fill="#ffd66e"/><circle cx="890.0" cy="244" r="48" fill="url(#av)"/><text x="890.0" y="261.3" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="50" fill="#fff">M</text>
-    <circle cx="924.56" cy="278.56" r="17" fill="#fff"/>
-    <circle cx="924.56" cy="278.56" r="14" fill="#e9b93f"/>
-    <text x="924.56" y="284.56" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">1</text>
+    <rect x="992.0" y="446" width="150" height="124" rx="24" fill="#f6c39a"/>
+    <rect x="992.0" y="436" width="150" height="124" rx="24" fill="#fde9d8"/>
+    <rect x="1008.0" y="443" width="118" height="4" rx="2" fill="#fff" opacity="0.8"/>
+    <text x="1067" y="522" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#f6c39a">3</text>
+    <text x="1067" y="517" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#d98d52">3</text>
   </g>
-  <g>
-    <rect x="974.0" y="460" width="132" height="70" rx="20" fill="#fde9d8"/>
-    <rect x="974.0" y="520" width="132" height="10" rx="5" fill="#465a78" opacity="0.06"/>
-    <text x="1040.0" y="446" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#7b8499">14:20</text>
-    <text x="1040.0" y="422" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="25" fill="#2c9d8f">193/195</text>
-    <text x="1040.0" y="392" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">borderline</text>
-    <circle cx="1040.0" cy="324" r="44" fill="#f6c39a"/><circle cx="1040.0" cy="324" r="38" fill="url(#av)"/><text x="1040.0" y="337.7" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">B</text>
-    <circle cx="1067.36" cy="351.36" r="17" fill="#fff"/>
-    <circle cx="1067.36" cy="351.36" r="14" fill="#d98d52"/>
-    <text x="1067.36" y="357.36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">3</text>
+  <!-- the trophy: a gold cup, chunky like the buttons -->
+  <g transform="translate(905 310)">
+    <ellipse cx="0" cy="4" rx="62" ry="10" fill="#b98a00" opacity="0.18"/>
+    <rect x="-56" y="-26" width="112" height="26" rx="10" fill="#e9b93f"/>
+    <rect x="-56" y="-32" width="112" height="24" rx="10" fill="#ffd66e"/>
+    <rect x="-16" y="-74" width="32" height="46" rx="6" fill="#e9b93f"/>
+    <path d="M-34 -78 q34 14 68 0 l-6 10 q-28 10 -56 0z" fill="#e9b93f"/>
+    <path d="M-92 -196 h-6 a38 38 0 0 0 44 58" fill="none" stroke="#e9b93f" stroke-width="15" stroke-linecap="round"/>
+    <path d="M92 -196 h6 a38 38 0 0 1 -44 58" fill="none" stroke="#e9b93f" stroke-width="15" stroke-linecap="round"/>
+    <path d="M-74 -212 h148 v38 a74 74 0 0 1 -148 0z" fill="#e9b93f" transform="translate(0 6)"/>
+    <path d="M-74 -212 h148 v38 a74 74 0 0 1 -148 0z" fill="#ffd66e"/>
+    <rect x="-74" y="-212" width="148" height="14" rx="7" fill="#ffe59a"/>
+    <path d="M-48 -186 v26 a40 40 0 0 0 18 32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
+    <path d="M0 -176 l9 18 20 3 -14.5 14 3.5 20 -18 -9.5 -18 9.5 3.5 -20 -14.5 -14 20 -3z" fill="#fff" opacity="0.9"/>
   </g>
+  <rect x="704" y="145.5" width="22" height="9" rx="4.5" fill="#7f93ff" transform="rotate(-28 715 150)"/>
+  <circle cx="667" cy="230" r="8" fill="#3fbfae"/>
+  <path d="M755 80 Q755 96 771 96 Q755 96 755 112 Q755 96 739 96 Q755 96 755 80Z" fill="#ffd66e"/>
+  <rect x="1094" y="123.5" width="22" height="9" rx="4.5" fill="#3fbfae" transform="rotate(32 1105 128)"/>
+  <circle cx="1151" cy="214" r="8" fill="#ff9a3d"/>
+  <path d="M1055 65 Q1055 78 1068 78 Q1055 78 1055 91 Q1055 78 1042 78 Q1055 78 1055 65Z" fill="#7f93ff"/>
+  <circle cx="785" cy="238" r="6" fill="#ffd66e"/>
+  <rect x="1024" y="257.5" width="22" height="9" rx="4.5" fill="#ff9a3d" transform="rotate(-18 1035 262)"/>
+  <path d="M1157 289 Q1157 300 1168 300 Q1157 300 1157 311 Q1157 300 1146 300 Q1157 300 1157 289Z" fill="#3fbfae"/>
+  <rect x="632" y="313.5" width="22" height="9" rx="4.5" fill="#ffd66e" transform="rotate(22 643 318)"/>
+  <circle cx="945" cy="60" r="6" fill="#3fbfae"/>
+  <circle cx="845" cy="70" r="5" fill="#ff9a3d"/>
 </svg>

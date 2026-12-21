@@ -10,10 +10,10 @@ export const OG_CARDS = {
   },
   leaderboard: {
     src: '/og-leaderboard.png',
-    alt: 'globechan leaderboard: who names the most countries fastest? A podium of the top three World blitz players, and a "Start a blitz" button.',
+    alt: 'globechan leaderboard: climb the leaderboard, global or just friends. A gold trophy over an empty podium, and a "See the rankings" button.',
   },
   profile: {
     src: '/og-profile.png',
-    alt: 'A globechan player profile: daily stat tiles, a chart of daily scores and a World blitz best.',
+    alt: 'globechan profiles: stats, streaks and bests. A player card with an avatar, an @username pill, streak, trophy and globe tiles, and a rising line.',
   },
 } as const;
