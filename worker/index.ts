@@ -360,7 +360,11 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
  */
 async function profilePage(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
-  const page = await env.ASSETS.fetch(new Request(new URL('/u/', url), req));
+  // Always the full template: a 304 from the static page's validator would skip the rewrite
+  // (say a client cached the plain page while the player didn't exist yet).
+  const asset = new Request(new URL('/u/', url), req);
+  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range']) asset.headers.delete(h);
+  const page = await env.ASSETS.fetch(asset);
   const name = url.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})\/?$/)?.[1];
   if (!name || !page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
   try {

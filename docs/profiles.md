@@ -38,7 +38,7 @@ The static page's title and description are generic, so `profilePage` rewrites t
 
 - **Title:** `<username> | globechan`.
 - **Description:** `<username> on globechan.`, then daily puzzles played with the current streak (or the best one, once it's over), then one blitz best with its global rank: World if played, else the quiz they got furthest through. With no games: `<username> plays globechan, a daily geography game on a 3D globe.`
-- No such player, or a failed query: the page goes out unchanged. A rewritten page drops the static ETag, so a 304 can't keep old stats.
+- No such player, or a failed query: the page goes out unchanged. The template is fetched without conditional headers and a rewritten page drops the static ETag, so a 304 can neither skip the rewrite nor keep old stats.
 - `npm run dev` doesn't rewrite (the Vite middleware serves the static page); `npm run preview` does.
 
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
