@@ -81,3 +81,34 @@ export async function fetchReleases(token?: string): Promise<Release[]> {
     .map((r) => ({ tag: r.tag_name, date: r.published_at!, url: r.html_url, sections: parseNotes(r.body ?? '') }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
+
+let cached: Promise<Release[]> | null = null;
+
+/**
+ * This build's releases, fetched once and shared by every page that needs them (the
+ * changelog page, the what's-new dialog in the layout). The workflows pass GITHUB_TOKEN,
+ * and there a failed fetch fails the build rather than shipping an empty changelog.
+ * Without one (local builds, offline) it warns and there are none.
+ */
+export function buildReleases(token = process.env.GITHUB_TOKEN): Promise<Release[]> {
+  cached ??= fetchReleases(token).catch((err: Error) => {
+    if (token) throw err;
+    console.warn(`changelog: no releases (${err.message})`);
+    return [];
+  });
+  return cached;
+}
+
+export interface WhatsNew {
+  tag: string;
+  items: ChangeItem[];
+}
+
+/** The newest release with features, and its feature PR titles: what the what's-new dialog shows. */
+export function whatsNew(releases: Release[]): WhatsNew | null {
+  for (const r of releases) {
+    const items = r.sections.find((s) => s.title === 'Features')?.items ?? [];
+    if (items.length) return { tag: r.tag, items };
+  }
+  return null;
+}

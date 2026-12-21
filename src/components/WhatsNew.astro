@@ -1,0 +1,106 @@
+---
+/**
+ * The what's-new dialog (docs/deploy.md#whats-new): the newest release with features and
+ * their PR titles, built into every page. src/scripts/whats-new.ts shows it once per release.
+ */
+import { buildReleases, whatsNew } from '../lib/changelog';
+import { icon } from '../lib/icons';
+
+const news = whatsNew(await buildReleases());
+// More than this and it stops being a glance; the changelog has the rest.
+const MAX_ITEMS = 4;
+const shown = news?.items.slice(0, MAX_ITEMS) ?? [];
+const more = (news?.items.length ?? 0) - shown.length;
+---
+
+{
+  news && (
+    <dialog class="auth whats-new" data-tag={news.tag} aria-labelledby="whats-new-title">
+      <div class="auth-card" tabindex="-1">
+        <button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close" set:html={icon('close', 22)} />
+        <div class="news-art" set:html={icon('sparkle', 34)} />
+        <h2 id="whats-new-title">What’s new</h2>
+        <span class="news-tag">{news.tag}</span>
+        <ul class="news-list">
+          {shown.map((it) => (
+            <li>
+              <Fragment set:html={icon('star', 16)} />
+              <span>{it.title}</span>
+            </li>
+          ))}
+          {more > 0 && <li class="news-more">and {more} more</li>}
+        </ul>
+        <a class="btn" href={`/changelog/#${news.tag}`} data-act="changelog">
+          See the changelog <Fragment set:html={icon('arrow', 20)} />
+        </a>
+        <button class="btn secondary" type="button" data-act="close">Got it</button>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import { initWhatsNew } from '../scripts/whats-new';
+  initWhatsNew();
+</script>
+
+<style>
+  .whats-new .auth-card {
+    gap: 12px;
+    outline: none;
+  }
+  .news-art {
+    display: grid;
+    place-items: center;
+    width: 72px !important;
+    height: 72px;
+    border-radius: 24px;
+    color: var(--lilac-deep);
+    background: #e6e9ff;
+    box-shadow: inset 0 -4px 0 #c7cff9;
+    animation: bob 3s ease-in-out infinite;
+  }
+  .whats-new h2 {
+    margin: 2px 0 -6px;
+  }
+  .news-tag {
+    width: auto !important;
+    padding: 3px 12px;
+    border-radius: 999px;
+    color: var(--primary-deep);
+    background: #e2f6f2;
+    font: 600 0.9rem var(--font-fun);
+  }
+  .news-list {
+    list-style: none;
+    margin: 2px 0 4px;
+    padding: 4px;
+    display: grid;
+    gap: 2px;
+    border-radius: var(--radius-sm);
+    background: #f8f9fb;
+    text-align: left;
+  }
+  .news-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 10px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .news-list li :global(.ic) {
+    flex: none;
+    margin-top: 2px;
+    color: #e9b93f;
+  }
+  .news-list .news-more {
+    padding-left: 36px;
+    color: var(--ink-soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .news-art {
+      animation: none;
+    }
+  }
+</style>

@@ -27,6 +27,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 - `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, Changelog, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by both game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS.
+- `components/WhatsNew.astro`: the once-per-release what's-new dialog, on every page ([deploy.md](deploy.md#whats-new)).
 - `components/DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. BlitzGame also has the race-light countdown and the blitz CSS.
 
 ## Code map
@@ -58,7 +59,8 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/provider-logos.ts`      | Google, Discord and GitHub marks for the sign-in dialog and settings     |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
 | `src/lib/og.ts`                  | Link preview cards (`og:image`) a page can pick ([design.md](design.md#social-image)) |
-| `src/lib/changelog.ts`           | Fetches GitHub releases and parses their notes (build time only)         |
+| `src/lib/changelog.ts`           | Fetches GitHub releases once per build, parses their notes, picks what's new (build time only) |
+| `src/scripts/whats-new.ts`       | Shows the what's-new dialog once per release (`globechan:seen-release`)  |
 | `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, `.search`, quiz chips, tiles, people rows, empty states, skeletons) |
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/og.ts`                   | Profile link previews: per-player title and description ([profiles.md](profiles.md#link-previews)) |
@@ -87,6 +89,7 @@ All outputs are committed, so `npm run build` never needs the network.
 | `globechan:blitz`      | localStorage    | Guests' blitz bests; last quiz (everyone)            | [blitz.md](blitz.md)   |
 | `globechan:settings`   | localStorage    | Globe settings                                       | [globe.md](globe.md)   |
 | `globechan:muted`      | localStorage    | Sound mute                                           | [design.md](design.md) |
+| `globechan:seen-release` | localStorage  | Tag of the last what's-new dialog seen               | [deploy.md](deploy.md#whats-new) |
 | `globechan:claim`      | sessionStorage  | A guest run waiting to be claimed after sign-in      | [blitz.md](blitz.md)   |
 | `globechan:auth-return`| sessionStorage  | Set before the Google redirect                       | [auth.md](auth.md)     |
 | `globechan-globe`      | Cache Storage   | Built land mesh                                      | [globe.md](globe.md)   |
