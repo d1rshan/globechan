@@ -16,7 +16,7 @@
  *   POST /api/daily                { date, rounds }  one finished daily game; the first save of a date wins
  *   GET  /api/learn                the signed-in player's learn records and day rows
  *   POST /api/learn                { answers }  learn answers since the last sync; ones already applied are skipped
- *   POST /api/learn/merge          { records, days }  a guest's learn progress, added to the account
+ *   POST /api/learn/merge          { records, days, mergeId }  a guest's learn progress, added to the account once
  *   GET  /api/friends              friends, incoming and outgoing requests
  *   GET  /api/friends/search?q=    players by username prefix, with how each relates to you
  *   POST /api/friends/:action      { username }  request | cancel | accept | decline | remove
@@ -337,7 +337,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       }
       const check = checkGuestState(await body<unknown>(req), now);
       if (!check.ok) throw new HttpError(422, `Progress rejected: ${check.reason}`);
-      return json((await mergeGuest(env.DB, user.id, check.value)) satisfies LearnData);
+      return json((await mergeGuest(env.DB, user.id, check.value.state, check.value.mergeId)) satisfies LearnData);
     }
   }
 

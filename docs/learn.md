@@ -2,7 +2,7 @@
 
 The home page (`/`): learn every country's name and place, at your own pace, and collect them in a **Passport**. Daily and blitz games don't count towards it.
 
-**Files:** `src/pages/index.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`.
+**Files:** `src/pages/index.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`, `migrations/0009_learn_merges.sql`.
 
 ## Sessions and rounds
 
@@ -55,7 +55,7 @@ Sorted strongest first (stamp, then summed confidence). Region chips show a prog
 
 - `globechan:learn` (`LearnSave`): the guest's state, the signed-in account's cached state with `pending` answers not yet on the server, the current session and prefs. Saved after every answer.
 - Signed in: pending answers go to `POST /api/learn` on Stop, when the page is hidden (keepalive, batches of 300 to stay under the 64 KB keepalive limit) and on the next visit. On load the server state is fetched and pending answers re-applied on top.
-- **Signing in with guest progress** sends it once to `POST /api/learn/merge` (`mergeState`: counts summed, the newer record's streak/form/speed, more `days`, earliest unlock; day rows summed), then clears the guest copy.
+- **Signing in with guest progress** sends it once to `POST /api/learn/merge` (`mergeState`: counts summed, the newer record's streak/form/speed, more `days`, earliest unlock; day rows summed), then clears the guest copy. It goes with a `mergeId` kept in `LearnSave.guestMergeId` until the response arrives; the server records it in `learn_merges` in the same transaction and skips an id it has seen, so a retry after a lost response isn't added twice.
 - Pending answers of a different player are dropped when someone else signs in.
 
 ## API
@@ -64,7 +64,7 @@ Sorted strongest first (stamp, then summed confidence). Region chips show a prog
 | --- | --- |
 | `GET /api/learn` | The player's records and days |
 | `POST /api/learn` `{answers}` | Applies up to 500 answers (`checkAnswers`: pool ids, real days within 2 days of `at`, `at` within the last 60 days, ms clamped). Rate-limited (`learn`). |
-| `POST /api/learn/merge` `{guest}` | Merges a guest state (`checkGuestState`) and returns the result |
+| `POST /api/learn/merge` `{records, days, mergeId}` | Merges a guest state (`checkGuestState`) and returns the result |
 
 All 401 when signed out, 403 while impersonating ([admin.md](admin.md)). The server writes absolute values, guarded so an older record never overwrites a newer one. Two devices syncing at the same instant can lose an update: accepted.
 

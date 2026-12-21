@@ -70,22 +70,24 @@ export async function loadLearn(db: D1Database, userId: string): Promise<LearnSt
  * Writes absolute values worked out from what was read, so a retried sync (or the same
  * answers sent twice at once) writes the same rows again. An older write never replaces a
  * newer record. The rows go in as one JSON array per table, so a big sync is two queries,
- * not hundreds (D1 caps queries per request). `WHERE true` is SQLite's way of letting an
- * upsert follow a SELECT.
+ * not hundreds (D1 caps queries per request). The SELECT needs a WHERE for SQLite to let an
+ * upsert follow it: it skips a guest merge (?3) already applied, checked inside the batch's
+ * transaction so a retry can't slip in between the read and the write.
  */
+const NOT_MERGED = 'NOT EXISTS (SELECT 1 FROM learn_merges WHERE user_id = ?1 AND merge_id = ?3)';
 const UPSERT_RECORDS = `INSERT INTO learn (user_id, country, skill, seen_at, last_at, attempts, correct, streak, recent, days, last_day, avg_ms, unlocked_at)
   SELECT ?1, j.value ->> 0, j.value ->> 1, j.value ->> 2, j.value ->> 3, j.value ->> 4, j.value ->> 5, j.value ->> 6, j.value ->> 7,
-    j.value ->> 8, j.value ->> 9, j.value ->> 10, j.value ->> 11 FROM json_each(?2) j WHERE true
+    j.value ->> 8, j.value ->> 9, j.value ->> 10, j.value ->> 11 FROM json_each(?2) j WHERE ${NOT_MERGED}
   ON CONFLICT (user_id, country, skill) DO UPDATE SET seen_at = excluded.seen_at, last_at = excluded.last_at, attempts = excluded.attempts,
     correct = excluded.correct, streak = excluded.streak, recent = excluded.recent, days = excluded.days, last_day = excluded.last_day,
     avg_ms = excluded.avg_ms, unlocked_at = excluded.unlocked_at
   WHERE excluded.last_at >= learn.last_at`;
 const UPSERT_DAYS = `INSERT INTO learn_days (user_id, date, rounds, correct, new_countries, active_ms)
-  SELECT ?1, j.value ->> 0, j.value ->> 1, j.value ->> 2, j.value ->> 3, j.value ->> 4 FROM json_each(?2) j WHERE true
+  SELECT ?1, j.value ->> 0, j.value ->> 1, j.value ->> 2, j.value ->> 3, j.value ->> 4 FROM json_each(?2) j WHERE ${NOT_MERGED}
   ON CONFLICT (user_id, date) DO UPDATE SET rounds = excluded.rounds, correct = excluded.correct,
     new_countries = excluded.new_countries, active_ms = excluded.active_ms`;
 
-async function write(db: D1Database, userId: string, state: LearnState, keys: Set<string>, dates: Set<string>): Promise<void> {
+async function write(db: D1Database, userId: string, state: LearnState, keys: Set<string>, dates: Set<string>, mergeId = ''): Promise<void> {
   const recs = [...keys].map((k) => {
     const r = state.records[k];
     const [country, skill] = k.split(':');
@@ -96,8 +98,9 @@ async function write(db: D1Database, userId: string, state: LearnState, keys: Se
     return [date, d.rounds, d.correct, d.newCountries, d.activeMs];
   });
   const stmts: D1PreparedStatement[] = [];
-  if (recs.length) stmts.push(db.prepare(UPSERT_RECORDS).bind(userId, JSON.stringify(recs)));
-  if (days.length) stmts.push(db.prepare(UPSERT_DAYS).bind(userId, JSON.stringify(days)));
+  if (recs.length) stmts.push(db.prepare(UPSERT_RECORDS).bind(userId, JSON.stringify(recs), mergeId));
+  if (days.length) stmts.push(db.prepare(UPSERT_DAYS).bind(userId, JSON.stringify(days), mergeId));
+  if (mergeId) stmts.push(db.prepare('INSERT OR IGNORE INTO learn_merges (user_id, merge_id, at) VALUES (?, ?, ?)').bind(userId, mergeId, Date.now()));
   if (stmts.length) await db.batch(stmts);
 }
 
@@ -115,12 +118,17 @@ export async function saveAnswers(db: D1Database, userId: string, answers: Learn
   return applied.length;
 }
 
-/** A guest's progress, added to the account they just signed in to. Returns the merged state. */
-export async function mergeGuest(db: D1Database, userId: string, guest: LearnState): Promise<LearnState> {
+/**
+ * A guest's progress, added to the account they just signed in to, once per `mergeId` (the
+ * browser keeps it until the merge's response arrives, so a retry sends the same id). Returns
+ * the account's state as stored.
+ */
+export async function mergeGuest(db: D1Database, userId: string, guest: LearnState, mergeId: string): Promise<LearnState> {
   const state = mergeState(await loadLearn(db, userId), guest);
-  // The merged record is newer-or-equal by construction, so the guard always lets it through.
-  await write(db, userId, state, new Set(Object.keys(guest.records)), new Set(Object.keys(guest.days)));
-  return state;
+  // The merged record is newer-or-equal by construction, so the last_at guard lets it through.
+  await write(db, userId, state, new Set(Object.keys(guest.records)), new Set(Object.keys(guest.days)), mergeId);
+  // Read back: if this id was merged before, nothing was written and `state` counts it twice.
+  return loadLearn(db, userId);
 }
 
 /** The profile's Learn section; levels are worked out now, since confidence fades. */

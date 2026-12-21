@@ -339,11 +339,12 @@ describe('checking what the browser sends', () => {
   it('checks a guest state', () => {
     const s = emptyState();
     applyAnswers(s, [ans('PER', 'find', true, now - 1000)]);
-    const ok = checkGuestState(JSON.parse(JSON.stringify(s)), now);
-    expect(ok.ok && ok.value).toEqual(s);
-    expect(checkGuestState({ records: { 'XXX:find': s.records['PER:find'] }, days: {} }, now).ok).toBe(false);
-    expect(checkGuestState({ records: { 'PER:find': { ...s.records['PER:find'], correct: 5 } }, days: {} }, now).ok).toBe(false);
-    expect(checkGuestState({ records: {}, days: { nope: {} } }, now).ok).toBe(false);
+    const ok = checkGuestState({ ...JSON.parse(JSON.stringify(s)), mergeId: 'merge-0001' }, now);
+    expect(ok.ok && ok.value).toEqual({ state: s, mergeId: 'merge-0001' });
+    expect(checkGuestState(JSON.parse(JSON.stringify(s)), now).ok).toBe(false);
+    expect(checkGuestState({ records: { 'XXX:find': s.records['PER:find'] }, days: {}, mergeId: 'merge-0001' }, now).ok).toBe(false);
+    expect(checkGuestState({ records: { 'PER:find': { ...s.records['PER:find'], correct: 5 } }, days: {}, mergeId: 'merge-0001' }, now).ok).toBe(false);
+    expect(checkGuestState({ records: {}, days: { nope: {} }, mergeId: 'merge-0001' }, now).ok).toBe(false);
   });
 });
 

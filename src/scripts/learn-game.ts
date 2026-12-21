@@ -155,10 +155,17 @@ async function load(who: string | null): Promise<void> {
     state = save.account;
     try {
       const hasGuest = Object.keys(save.guest.records).length > 0;
-      const fromServer = hasGuest ? await api.learnMerge(save.guest) : await api.learn();
+      if (hasGuest && !save.guestMergeId) {
+        save.guestMergeId = crypto.randomUUID();
+        saveLearn(save);
+      }
+      const fromServer = hasGuest ? await api.learnMerge(save.guest, save.guestMergeId!) : await api.learn();
       if (id !== loadId) return;
       save = loadLearn();
-      if (hasGuest) save.guest = emptyState();
+      if (hasGuest) {
+        save.guest = emptyState();
+        save.guestMergeId = null;
+      }
       const pending = save.account?.player === who ? save.account.pending : [];
       // Answers the server doesn't have yet go on top (it skips any it does have).
       applyAnswers(fromServer, pending);

@@ -86,7 +86,7 @@ export const api = {
   /** Answers played since the last sync. The server skips any it already has. */
   learnSync: (answers: LearnAnswer[], keepalive = false) => call<{ applied: number }>('learn', { answers }, 10000, keepalive),
   /** A guest's progress, added to the account just signed in to; returns the merged data. */
-  learnMerge: (guest: LearnState) => call<LearnData>('learn/merge', guest),
+  learnMerge: (guest: LearnState, mergeId: string) => call<LearnData>('learn/merge', { ...guest, mergeId }),
   /** `cursor`: the previous page's `next` (global only). */
   leaderboard: (quiz: QuizId, scope: Scope, cursor?: string) =>
     call<Board>(`leaderboard?quiz=${quiz}&scope=${scope}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`),

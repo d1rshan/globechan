@@ -105,7 +105,7 @@ All outputs are committed, so `npm run build` never needs the network.
 | `users`, `sessions`, `accounts`, `verifications` | Accounts and sign-in; roles, bans, country | [auth.md](auth.md), [admin.md](admin.md) |
 | `blitz`                                       | Blitz runs                              | [leaderboard.md](leaderboard.md)   |
 | `blitz_best`                                  | Each player's best run per quiz         | [leaderboard.md](leaderboard.md)   |
-| `learn`, `learn_days`                         | Learn records per country and skill; per-day activity | [learn.md](learn.md)  |
+| `learn`, `learn_days`, `learn_merges`         | Learn records per country and skill; per-day activity; guest merges applied | [learn.md](learn.md)  |
 | `daily`                                       | Signed-in players' finished daily games | [daily.md](daily.md)               |
 | `friends`                                     | Friend requests and friendships         | [friends.md](friends.md)           |
 

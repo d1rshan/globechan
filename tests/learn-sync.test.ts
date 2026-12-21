@@ -68,7 +68,8 @@ describe('learn sync', () => {
     // A stale merge (older lastAt) leaves the newer row alone.
     const [k, newer] = Object.entries(local.records)[0];
     db.prepare('UPDATE learn SET last_at = ? WHERE user_id = ? AND country = ? AND skill = ?').run(newer.lastAt + 50_000, alice, ...k.split(':'));
-    await call('/api/learn/merge', { guest: { records: { [k]: { ...newer, lastAt: newer.lastAt - 1 } }, days: {} } });
+    const stale = { ...newer, seenAt: newer.seenAt - 1, lastAt: newer.lastAt - 1 };
+    expect((await call('/api/learn/merge', { records: { [k]: stale }, days: {}, mergeId: 'stale-merge' })).status).toBe(200);
     const row = db.prepare('SELECT last_at, attempts FROM learn WHERE user_id = ? AND country = ? AND skill = ?').get(alice, ...k.split(':'));
     expect(row).toMatchObject({ last_at: newer.lastAt + 50_000 });
   });
@@ -86,12 +87,17 @@ describe('learn sync', () => {
     await call('/api/learn', { answers: [ans('PER', 'find', true, now - 5000)] });
     const guest = emptyState();
     applyAnswers(guest, [ans('PER', 'find', false, now - 1000), ans('BRA', 'name', true, now)]);
-    const merged = (await (await call('/api/learn/merge', guest)).json()) as LearnData;
+    const body = { ...guest, mergeId: 'merge-0001' };
+    const merged = (await (await call('/api/learn/merge', body)).json()) as LearnData;
     expect(merged.records['PER:find']).toMatchObject({ attempts: 2, correct: 1, streak: 0 });
     expect(merged.records['BRA:name'].attempts).toBe(1);
     expect(merged.days[day(now)].rounds).toBe(3);
     expect(await (await call('/api/learn')).json()).toEqual(merged);
-    expect((await call('/api/learn/merge', { records: { 'PER:find': { nope: 1 } }, days: {} })).status).toBe(422);
+    // A retry of the same merge (its response was lost) isn't added again.
+    expect(await (await call('/api/learn/merge', body)).json()).toEqual(merged);
+    expect(await (await call('/api/learn')).json()).toEqual(merged);
+    expect((await call('/api/learn/merge', { records: { 'PER:find': { nope: 1 } }, days: {}, mergeId: 'merge-0002' })).status).toBe(422);
+    expect((await call('/api/learn/merge', guest)).status).toBe(422);
   });
 
   it('shows on the profile, worked out at request time', async () => {

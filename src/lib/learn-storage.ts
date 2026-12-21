@@ -38,6 +38,8 @@ export interface LearnSave {
   version: 1;
   /** A guest's progress. Merged into the account on sign-in, then cleared. */
   guest: LearnState;
+  /** Sent with the guest's merge and kept until it's answered, so a retry isn't added twice. */
+  guestMergeId: string | null;
   /** The signed-in player's progress as last known, and their answers the server doesn't have yet. */
   account: (LearnState & { player: string; pending: LearnAnswer[] }) | null;
   session: LearnSession | null;
@@ -52,6 +54,7 @@ const HISTORY_KEEP = 12;
 const fresh = (): LearnSave => ({
   version: 1,
   guest: emptyState(),
+  guestMergeId: null,
   account: null,
   session: null,
   prefs: { region: 'world', mode: 'mix', hideTimer: false },

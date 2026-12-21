@@ -519,9 +519,10 @@ function checkRecord(r: unknown, now: number): r is LearnRecord {
 }
 
 /** A guest's saved progress, merged into an account on sign-in. */
-export function checkGuestState(body: unknown, now: number): Checked<LearnState> {
-  const b = body as { records?: unknown; days?: unknown } | null;
+export function checkGuestState(body: unknown, now: number): Checked<{ state: LearnState; mergeId: string }> {
+  const b = body as { records?: unknown; days?: unknown; mergeId?: unknown } | null;
   if (!b || typeof b.records !== 'object' || !b.records || typeof b.days !== 'object' || !b.days) return { ok: false, reason: 'shape' };
+  if (typeof b.mergeId !== 'string' || !/^[\w-]{8,64}$/.test(b.mergeId)) return { ok: false, reason: 'mergeId' };
   const records: LearnRecords = {};
   const recs = Object.entries(b.records as Record<string, unknown>);
   if (recs.length > POOL.length * SKILLS.length) return { ok: false, reason: 'records' };
@@ -540,7 +541,7 @@ export function checkGuestState(body: unknown, now: number): Checked<LearnState>
       return { ok: false, reason: `day ${date}` };
     days[date] = { date, rounds: x.rounds as number, correct: x.correct as number, newCountries: x.newCountries as number, activeMs: x.activeMs as number };
   }
-  return { ok: true, value: { records, days } };
+  return { ok: true, value: { state: { records, days }, mergeId: b.mergeId } };
 }
 
 // --- small things --------------------------------------------------------------------
