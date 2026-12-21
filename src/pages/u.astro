@@ -2,12 +2,13 @@
 // The one profile page: the Worker serves it for every /u/<username> (worker/index.ts),
 // and src/scripts/profile.ts reads the name from the address.
 import Base from '../layouts/Base.astro';
+import { profileSkeleton } from '../scripts/skeleton';
 ---
 
 <Base title="Player" noindex tabs={false} description="A globechan player's daily stats and blitz bests.">
   <main class="page profile">
     <div id="profile">
-      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i><i></i></div></section>
+      <Fragment set:html={profileSkeleton()} />
     </div>
   </main>
 </Base>
@@ -15,9 +16,6 @@ import Base from '../layouts/Base.astro';
 <style is:global>
   .profile {
     padding-bottom: 8px;
-  }
-  .profile .skel i:first-child {
-    height: 96px;
   }
 
   /* --- header --- */
@@ -286,10 +284,6 @@ import Base from '../layouts/Base.astro';
   }
   .sheet .skel {
     margin-top: 8px;
-  }
-  .sheet .skel i,
-  .sheet .skel i:first-child {
-    height: 40px;
   }
   .rounds {
     list-style: none;

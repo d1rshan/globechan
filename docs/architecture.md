@@ -36,7 +36,8 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/daily-game.ts`      | Daily controller: rounds, scoring, saving, cards                         |
 | `src/scripts/blitz-game.ts`      | Blitz controller                                                         |
 | `src/scripts/first-cards.ts`     | HTML of each mode's first card, rendered at build time, redrawn by controllers |
-| `src/scripts/ui.ts`              | Card helpers: render, shake, confetti, countUp, copyText…                |
+| `src/scripts/ui.ts`              | Card helpers: render, shake, confetti, countUp, copyText, gameButtons…   |
+| `src/scripts/skeleton.ts`        | Loading skeletons for the card pages, shaped like each page              |
 | `src/scripts/globe-boot.ts`      | Starts the globe, measures insets, phone keyboard, card fold             |
 | `src/scripts/globe-controls.ts`  | Globe tools: settings popover, sound, zoom/reset                         |
 | `src/scripts/account.ts`         | Header account button and menu, sign-in dialog, username picker, "Viewing as" bar (every page) |
@@ -57,7 +58,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/provider-logos.ts`      | Google, Discord and GitHub marks for the sign-in dialog and settings     |
 | `src/lib/geo.ts`                 | Distances, camera framing                                                |
 | `src/lib/changelog.ts`           | Fetches GitHub releases and parses their notes (build time only)         |
-| `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, `.search`, quiz chips, tiles, people rows, empty states) |
+| `src/styles/global.css`          | Design tokens, header, buttons, reading pages, shared card-page pieces (`.page`, `.box`, `.seg`, `.search`, quiz chips, tiles, people rows, empty states, skeletons) |
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
 | `worker/auth.ts`, `daily.ts`, `blitz.ts`, `friends.ts`, `profile.ts`, `admin.ts`, `game-data.ts` | Better Auth setup (with the admin plugin and roles); daily, blitz bests and ranking, friends and profile queries; the admin user list; deleting a player's game data |

@@ -18,7 +18,7 @@ export function dailyIntroHtml(heading: string): string {
       <li><span class="step-ic find">${icon('pin', 18)}</span><span><b>Find</b> 2 more</span></li>
       <li><span class="step-ic fast">${icon('bolt', 18)}</span><span><b>Be quick</b> for a bonus</span></li>
     </ul>
-    <div class="row"><button class="btn" id="start" disabled>Loading…</button></div>`;
+    <div class="row"><button class="btn" id="start" data-enter disabled>Loading…</button></div>`;
 }
 
 /** `best` is the player's best score line for a quiz ('' for none). */
@@ -40,5 +40,5 @@ export function blitzMenuHtml(selected: QuizId, best: (q: Quiz) => string = () =
       <a class="icon-btn" href="/how-to-play/#blitz" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
     </div>
     <div class="quiz-grid" role="group" aria-label="Pick a quiz">${QUIZZES.map((q) => quizTile(q, selected, best(q))).join('')}</div>
-    <div class="row"><button class="btn" id="go" disabled>Loading…</button></div>`;
+    <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;
 }

@@ -27,6 +27,7 @@ import { account } from './account';
 import { dailyChart, nearestDay, nearestRun, runChart } from './charts';
 import { bindFriendButtons, friendButtons } from './friend-ui';
 import { $, avatar, copyText, esc, fmt, profileUrl } from './ui';
+import { daySkeleton } from './skeleton';
 
 let prof: Profile;
 let seq = 0;
@@ -233,7 +234,7 @@ async function showDay(date: string): Promise<void> {
   const day = prof.daily.days[i];
   const head = stepper('day', i > 0, i < list.length - 1, `#${day.number} · ${shortDate(date, thisYear)}`, `${fmt(day.total)} / ${fmt(DAY_MAX)}`);
   const el = $('day-detail');
-  el.innerHTML = `<div class="sheet">${head}<div class="skel"><i></i><i></i><i></i></div></div>`;
+  el.innerHTML = `<div class="sheet">${head}${daySkeleton()}</div>`;
   let p = days.get(date);
   if (!p) {
     p = api.profileDay(prof.username, date);
@@ -275,10 +276,10 @@ function blitzSection(): string {
   }
   const chip = (id: QuizId) => {
     const q = getQuiz(id)!;
-    const inner = `<span class="quiz-chip-art">${regionIcon(id, 26)}</span><span>${q.name}</span>`;
+    const inner = `<span class="quiz-chip-art">${regionIcon(id, 26)}</span><span class="quiz-chip-name">${q.name}</span>`;
     const style = `style="--tile-bg:${REGION_COLORS[id].bg}"`;
     return played.has(id)
-      ? `<button type="button" role="radio" class="quiz-chip" data-quiz="${id}" aria-checked="${id === quiz}" ${style}>${inner}</button>`
+      ? `<button type="button" role="radio" class="quiz-chip" data-quiz="${id}" aria-checked="${id === quiz}" title="${q.name}" ${style}>${inner}</button>`
       : `<a class="quiz-chip unplayed" href="/blitz/?quiz=${id}" title="Not played yet: play ${q.name}" ${style}>${inner}</a>`;
   };
   const order = [...QUIZZES.filter((q) => played.has(q.id)), ...QUIZZES.filter((q) => !played.has(q.id))];

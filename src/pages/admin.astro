@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { icon } from '../lib/icons';
+import { adminSkeleton } from '../scripts/skeleton';
 ---
 
 <Base title="Admin" noindex tabs={false} description="globechan admin.">
@@ -9,7 +10,7 @@ import { icon } from '../lib/icons';
       <h1><span class="page-badge" set:html={icon('shield', 24)} /> Admin</h1>
     </div>
     <div id="admin-app">
-      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i><i></i></div></section>
+      <Fragment set:html={adminSkeleton()} />
     </div>
   </main>
 </Base>
@@ -19,9 +20,6 @@ import { icon } from '../lib/icons';
     --badge-fg: var(--primary-deep);
     --badge-bg: #e7f7f4;
     --badge-depth: #cdeee8;
-  }
-  .admin-page .skel i:first-child {
-    height: 52px;
   }
   .admin-page .search {
     margin-bottom: 12px;

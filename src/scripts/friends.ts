@@ -8,6 +8,7 @@ import { icon } from '../lib/icons';
 import { account } from './account';
 import { bindFriendButtons, friendButtons, type FriendButtonOpts } from './friend-ui';
 import { $, avatar, esc, profileUrl } from './ui';
+import { friendsListSkeleton } from './skeleton';
 
 let list: FriendsList | null = null;
 let results: UserSearch['users'] = [];
@@ -118,7 +119,7 @@ function signedIn(): void {
       <p class="search-note err" id="friends-err" role="alert"></p>
       <div id="search-results" aria-live="polite"></div>
     </section>
-    <div id="friends-lists"><section class="box"><div class="skel" aria-label="Loading"><i></i><i></i></div></section></div>`;
+    <div id="friends-lists">${friendsListSkeleton()}</div>`;
   const input = $<HTMLInputElement>('friend-q');
   let timer = 0;
   input.addEventListener('input', () => {

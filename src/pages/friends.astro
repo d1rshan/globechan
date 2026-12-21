@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { icon } from '../lib/icons';
+import { friendsSkeleton } from '../scripts/skeleton';
 ---
 
 <Base title="Friends" noindex tabs={false} description="Your globechan friends: find players, answer requests, compare blitz scores.">
@@ -9,7 +10,7 @@ import { icon } from '../lib/icons';
       <h1><span class="page-badge" set:html={icon('users', 24)} /> Friends</h1>
     </div>
     <div id="friends-app">
-      <section class="box"><div class="skel" aria-label="Loading"><i></i><i></i></div></section>
+      <Fragment set:html={friendsSkeleton()} />
     </div>
   </main>
 </Base>
@@ -19,9 +20,6 @@ import { icon } from '../lib/icons';
     --badge-fg: var(--lilac-deep);
     --badge-bg: #e6e9ff;
     --badge-depth: #d3d9fb;
-  }
-  .friends-page .skel i:first-child {
-    height: 52px;
   }
   .search-box #search-results:not(:empty) {
     margin-top: 10px;

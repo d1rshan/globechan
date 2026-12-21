@@ -8,6 +8,7 @@ import { api, ApiError } from '../lib/api';
 import { icon } from '../lib/icons';
 import { account } from './account';
 import { $, avatar, esc, fmt, profileUrl } from './ui';
+import { adminListSkeleton } from './skeleton';
 
 let query = '';
 let seq = 0;
@@ -238,7 +239,7 @@ function dashboard(): void {
           placeholder="Username or email" enterkeyhint="search" />
       </label>
       <p class="search-note err" id="admin-err" role="alert"></p>
-      <div id="admin-list" aria-live="polite"><div class="skel" aria-label="Loading"><i></i><i></i><i></i></div></div>
+      <div id="admin-list" aria-live="polite">${adminListSkeleton()}</div>
       <div class="admin-more" id="admin-more"></div>
     </section>`;
   const input = $<HTMLInputElement>('admin-q');

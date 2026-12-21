@@ -727,7 +727,8 @@ dialog.auth[open] .auth-card {
   font-size: 0.85rem;
 }
 
-/* Quiz picker: chips with the region's silhouette. Wraps on desktop, swipes on phones. */
+/* Quiz picker: round chips with the region's silhouette; the chosen one opens out to show its
+   name. Wraps on desktop, swipes on phones if it ever runs out of room. */
 .quiz-strip {
   display: flex;
   flex-wrap: wrap;
@@ -739,9 +740,8 @@ dialog.auth[open] .auth-card {
   border: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 46px;
-  padding: 4px 16px 4px 5px;
+  padding: 5px;
   border-radius: 999px;
   background: #fff;
   font: 600 0.95rem var(--font-fun);
@@ -753,6 +753,21 @@ dialog.auth[open] .auth-card {
     transform 0.15s var(--spring),
     box-shadow 0.15s,
     opacity 0.2s;
+}
+.quiz-chip-name {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.35s var(--spring),
+    margin 0.35s var(--spring),
+    opacity 0.2s;
+}
+.quiz-chip[aria-checked='true'] .quiz-chip-name {
+  max-width: 8em;
+  margin: 0 12px 0 8px;
+  opacity: 1;
 }
 .quiz-chip:hover {
   transform: translateY(-2px);
@@ -805,9 +820,45 @@ dialog.auth[open] .auth-card {
   .quiz-strip::-webkit-scrollbar {
     display: none;
   }
+  /* All seven fit on a phone: the closed chips share what the open one leaves, and a
+     two-word name goes on two lines. */
+  .quiz-strip {
+    gap: 5px;
+    justify-content: space-between;
+  }
   .quiz-chip {
-    flex: none;
+    flex: 1 1 0;
+    min-width: 30px;
+    max-width: 46px;
+    min-height: 0;
+    padding: 3px;
     scroll-snap-align: start;
+  }
+  .quiz-chip[aria-checked='true'] {
+    flex: none;
+    max-width: none;
+  }
+  .quiz-chip-art {
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .quiz-chip[aria-checked='true'] .quiz-chip-art {
+    width: 38px;
+  }
+  .quiz-chip-art svg {
+    width: 72%;
+    height: auto;
+  }
+  .quiz-chip-name {
+    white-space: normal;
+    font-size: 0.85rem;
+    line-height: 1.05;
+  }
+  .quiz-chip[aria-checked='true'] .quiz-chip-name {
+    max-width: 4.8em;
+    margin: 0 10px 0 6px;
   }
 }
 
@@ -999,22 +1050,145 @@ dialog.auth[open] .auth-card {
 .empty.small {
   padding: 18px 10px;
 }
+/* Loading skeletons (src/scripts/skeleton.ts): grey shapes in the layout of what's coming.
+   The shimmer is fixed to the viewport, so one soft sweep crosses every shape together. */
 .skel {
+  animation: sk-in 0.3s 0.12s both;
+}
+.sk {
+  display: block;
+  flex: none;
+  width: var(--w, 100%);
+  max-width: 100%;
+  height: var(--h, 14px);
+  border-radius: var(--r, 8px);
+  background: linear-gradient(100deg, #e9edf3 42%, #f6f8fa 50%, #e9edf3 58%) 0 0 / 200vw 100% fixed;
+  animation: shimmer 1.6s linear infinite;
+}
+.sk-row:nth-child(odd) .sk,
+.sk-pic .sk {
+  background-color: #e2e7ee;
+  background-image: linear-gradient(100deg, #e2e7ee 42%, #eff2f6 50%, #e2e7ee 58%);
+}
+.sk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 2px 16px;
+}
+.sk-flex {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sk-lines {
+  flex: 1;
+  min-width: 0;
   display: grid;
   gap: 8px;
 }
-.skel i {
-  height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(90deg, #f3f5f8 30%, #fafbfc 50%, #f3f5f8 70%) 0 0 / 300% 100%;
-  animation: shimmer 1.2s linear infinite;
+.sk-gap {
+  margin: 14px 0;
 }
-.skel i:first-child {
-  height: 150px;
+.sk-gap:last-child {
+  margin-bottom: 0;
+}
+.sk-label {
+  margin: 22px 2px 12px;
+}
+.sk-rows {
+  display: grid;
+  gap: 4px;
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border-radius: 16px;
+}
+.sk-row:nth-child(odd) {
+  background: #f8f9fb;
+}
+.sk-row.short {
+  min-height: 44px;
+}
+.sk-row.tall {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding: 10px;
+}
+.sk-end {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-end;
+}
+.sk-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+.sk-pic {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 6px 12px;
+  border-radius: var(--radius-sm);
+  background: #f8f9fb;
+}
+/* Five stat tiles, laid out like the profile's `.tiles.five`: 3 + 2 on phones, one row wider. */
+.sk-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.sk-tiles > .sk {
+  grid-column: span 2;
+}
+.sk-tiles > .sk:nth-child(n + 4) {
+  grid-column: span 3;
+}
+@media (min-width: 560px) {
+  .sk-tiles {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .sk-tiles > .sk,
+  .sk-tiles > .sk:nth-child(n + 4) {
+    grid-column: auto;
+  }
+}
+.sk-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 10px;
+  margin: 6px 0 18px;
+}
+.sk-podium > div {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 6px 12px;
+  border-radius: var(--radius-sm);
+  background: #f8f9fb;
+}
+.sk-podium > div:nth-child(2) {
+  padding-top: 26px;
+}
+.sk-podium .sk {
+  background-color: #e2e7ee;
+  background-image: linear-gradient(100deg, #e2e7ee 42%, #eff2f6 50%, #e2e7ee 58%);
+}
+@keyframes sk-in {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes shimmer {
   to {
-    background-position: -150% 0;
+    background-position: -200vw 0;
   }
 }
 @keyframes fade-up {
