@@ -10,7 +10,7 @@ describe('flags', () => {
   it('every pool country has an SVG and a sprite cell', () => {
     for (const c of pool) {
       expect(existsSync(`public${flagUrl(c.id)}`), c.id).toBe(true);
-      expect(sprite.codes, c.id).toContain(c.iso2.toLowerCase());
+      expect(sprite.codes, c.id).toContain(c.iso2?.toLowerCase());
     }
     expect(sprite.codes.length).toBe(pool.length);
     expect(sprite.cols * sprite.rows).toBeGreaterThanOrEqual(pool.length);
@@ -23,9 +23,9 @@ describe('flags', () => {
 
   it('places a cell by its row and column', () => {
     const first = sprite.codes[0];
-    const id = pool.find((c) => c.iso2.toLowerCase() === first)!.id;
+    const id = pool.find((c) => c.iso2?.toLowerCase() === first)!.id;
     expect(flagCell(id)).toContain(`${sprite.colour}) 0% 0%/${sprite.cols * 100}% ${sprite.rows * 100}%`);
-    const last = pool.find((c) => c.iso2.toLowerCase() === sprite.codes[sprite.cols - 1])!.id;
+    const last = pool.find((c) => c.iso2?.toLowerCase() === sprite.codes[sprite.cols - 1])!.id;
     expect(flagCell(last, true)).toContain(`${sprite.grey}) 100% 0%`);
   });
 });
