@@ -45,29 +45,20 @@
   <rect width="1200" height="630" fill="url(#bg-peach)"/>
   <rect width="1200" height="630" fill="url(#bg-lilac)"/>
 
-  <!-- ===== left: brand, tagline, address, button ===== -->
+  <!-- ===== left: brand, tagline, button ===== -->
   <g transform="translate(84 0)">
     <!-- wordmark: "globe" in ink, "chan" in teal, with the brand's soft drop -->
-    <text x="0" y="212" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
-    <text x="0" y="208" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#34405a">globe<tspan fill="#3fbfae">chan</tspan></text>
+    <text x="0" y="204" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
+    <text x="0" y="200" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#34405a">globe<tspan fill="#3fbfae">chan</tspan></text>
 
     <!-- tagline -->
-    <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
-      <tspan x="4" y="292">Stats, streaks</tspan>
+    <text font-family="Nunito" font-weight="800" font-size="50" fill="#34405a">
+      <tspan x="4" y="288">Stats, streaks</tspan>
       <tspan x="4" y="348">and bests</tspan>
     </text>
 
-    <!-- a chip and a note, like the status row on the game cards -->
-    <g transform="translate(4 384)">
-      <rect x="0" y="6" width="206" height="50" rx="16" fill="#e3e7ee"/>
-      <rect x="0" y="0" width="206" height="50" rx="16" fill="#ffffff"/>
-      
-      <text x="22" y="35" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">/u/your-name</text>
-      <text x="228" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">every player has one</text>
-    </g>
-
     <!-- "View profile" chip -->
-    <g transform="translate(4 470)">
+    <g transform="translate(4 420)">
       <rect x="6" y="22" width="380" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
       <rect x="0" y="8" width="380" height="82" rx="26" fill="#2c9d8f"/>
       <rect x="0" y="0" width="380" height="82" rx="26" fill="url(#btn)"/>
@@ -95,23 +86,17 @@
   </g>
   <circle cx="1044.0" cy="496.8" r="10" fill="#fff" stroke="#3fbfae" stroke-width="5"/>
   <!-- the avatar: a letter-avatar circle with a thick ring and the person icon -->
-  <circle cx="900.0" cy="181" r="68" fill="#c7cff9"/>
-  <circle cx="900.0" cy="176" r="68" fill="#e6e9ff"/>
-  <circle cx="900.0" cy="176" r="54" fill="url(#av)"/>
-  <g transform="translate(867.0 140) scale(2.75)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/></g>
-  <!-- the @username pill -->
-  <g transform="translate(782.0 262)">
-    <rect x="0" y="5" width="236" height="50" rx="25" fill="#2c9d8f"/>
-    <rect x="0" y="0" width="236" height="50" rx="25" fill="url(#btn)"/>
-    <text x="118" y="34" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="27" fill="#fff">@username</text>
-  </g>
-  <rect x="734.0" y="350" width="96" height="96" rx="24" fill="#f8dcc4"/>
-  <rect x="734.0" y="344" width="96" height="96" rx="24" fill="#fff1e4"/>
-  <g transform="translate(754.0 364.0) scale(2.35)" fill="#ff9a3d"><path d="M12 21.5c-3.8 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.4 3.6-7.6.5 1.6 1.4 2.6 2.4 3.1C11.6 7.4 12.6 5 15 2.5c.4 3.5 3.5 6.2 3.5 11.2 0 4.6-2.8 7.8-6.5 7.8z"/></g>
-  <rect x="852.0" y="350" width="96" height="96" rx="24" fill="#f6e3a8"/>
-  <rect x="852.0" y="344" width="96" height="96" rx="24" fill="#fdf3cf"/>
-  <g transform="translate(872.0 364.0) scale(2.35)" fill="none" stroke="#b98a00" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
-  <rect x="970.0" y="350" width="96" height="96" rx="24" fill="#c7cff9"/>
-  <rect x="970.0" y="344" width="96" height="96" rx="24" fill="#e6e9ff"/>
-  <g transform="translate(990.0 364.0) scale(2.35)" fill="none" stroke="#6276e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></g>
+  <circle cx="900.0" cy="208" r="86" fill="#c7cff9"/>
+  <circle cx="900.0" cy="202" r="86" fill="#e6e9ff"/>
+  <circle cx="900.0" cy="202" r="68" fill="url(#av)"/>
+  <g transform="translate(858.0 156) scale(3.5)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/></g>
+  <rect x="734.0" y="356" width="96" height="96" rx="24" fill="#f8dcc4"/>
+  <rect x="734.0" y="350" width="96" height="96" rx="24" fill="#fff1e4"/>
+  <g transform="translate(754.0 370.0) scale(2.35)" fill="#ff9a3d"><path d="M12 21.5c-3.8 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.4 3.6-7.6.5 1.6 1.4 2.6 2.4 3.1C11.6 7.4 12.6 5 15 2.5c.4 3.5 3.5 6.2 3.5 11.2 0 4.6-2.8 7.8-6.5 7.8z"/></g>
+  <rect x="852.0" y="356" width="96" height="96" rx="24" fill="#f6e3a8"/>
+  <rect x="852.0" y="350" width="96" height="96" rx="24" fill="#fdf3cf"/>
+  <g transform="translate(872.0 370.0) scale(2.35)" fill="none" stroke="#b98a00" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
+  <rect x="970.0" y="356" width="96" height="96" rx="24" fill="#c7cff9"/>
+  <rect x="970.0" y="350" width="96" height="96" rx="24" fill="#e6e9ff"/>
+  <g transform="translate(990.0 370.0) scale(2.35)" fill="none" stroke="#6276e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></g>
 </svg>

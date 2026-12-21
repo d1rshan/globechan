@@ -14,6 +14,6 @@ export const OG_CARDS = {
   },
   profile: {
     src: '/og-profile.png',
-    alt: 'globechan profiles: stats, streaks and bests. A player card with an avatar, an @username pill, streak, trophy and globe tiles, and a rising line.',
+    alt: 'globechan profiles: stats, streaks and bests. A player card with a big avatar, streak, trophy and globe tiles, and a rising line.',
   },
 } as const;
