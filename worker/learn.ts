@@ -69,31 +69,35 @@ export async function loadLearn(db: D1Database, userId: string): Promise<LearnSt
 /**
  * Writes absolute values worked out from what was read, so a retried sync (or the same
  * answers sent twice at once) writes the same rows again. An older write never replaces a
- * newer record.
+ * newer record. The rows go in as one JSON array per table, so a big sync is two queries,
+ * not hundreds (D1 caps queries per request). `WHERE true` is SQLite's way of letting an
+ * upsert follow a SELECT.
  */
-const UPSERT_RECORD = `INSERT INTO learn (user_id, country, skill, seen_at, last_at, attempts, correct, streak, recent, days, last_day, avg_ms, unlocked_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+const UPSERT_RECORDS = `INSERT INTO learn (user_id, country, skill, seen_at, last_at, attempts, correct, streak, recent, days, last_day, avg_ms, unlocked_at)
+  SELECT ?1, j.value ->> 0, j.value ->> 1, j.value ->> 2, j.value ->> 3, j.value ->> 4, j.value ->> 5, j.value ->> 6, j.value ->> 7,
+    j.value ->> 8, j.value ->> 9, j.value ->> 10, j.value ->> 11 FROM json_each(?2) j WHERE true
   ON CONFLICT (user_id, country, skill) DO UPDATE SET seen_at = excluded.seen_at, last_at = excluded.last_at, attempts = excluded.attempts,
     correct = excluded.correct, streak = excluded.streak, recent = excluded.recent, days = excluded.days, last_day = excluded.last_day,
     avg_ms = excluded.avg_ms, unlocked_at = excluded.unlocked_at
   WHERE excluded.last_at >= learn.last_at`;
-const UPSERT_DAY = `INSERT INTO learn_days (user_id, date, rounds, correct, new_countries, active_ms) VALUES (?, ?, ?, ?, ?, ?)
+const UPSERT_DAYS = `INSERT INTO learn_days (user_id, date, rounds, correct, new_countries, active_ms)
+  SELECT ?1, j.value ->> 0, j.value ->> 1, j.value ->> 2, j.value ->> 3, j.value ->> 4 FROM json_each(?2) j WHERE true
   ON CONFLICT (user_id, date) DO UPDATE SET rounds = excluded.rounds, correct = excluded.correct,
     new_countries = excluded.new_countries, active_ms = excluded.active_ms`;
 
 async function write(db: D1Database, userId: string, state: LearnState, keys: Set<string>, dates: Set<string>): Promise<void> {
-  const stmts: D1PreparedStatement[] = [];
-  for (const k of keys) {
+  const recs = [...keys].map((k) => {
     const r = state.records[k];
     const [country, skill] = k.split(':');
-    stmts.push(
-      db.prepare(UPSERT_RECORD).bind(userId, country, skill, r.seenAt, r.lastAt, r.attempts, r.correct, r.streak, r.recent, r.days, r.lastDay, r.avgMs, r.unlockedAt)
-    );
-  }
-  for (const date of dates) {
+    return [country, skill, r.seenAt, r.lastAt, r.attempts, r.correct, r.streak, r.recent, r.days, r.lastDay, r.avgMs, r.unlockedAt];
+  });
+  const days = [...dates].map((date) => {
     const d = state.days[date];
-    stmts.push(db.prepare(UPSERT_DAY).bind(userId, date, d.rounds, d.correct, d.newCountries, d.activeMs));
-  }
+    return [date, d.rounds, d.correct, d.newCountries, d.activeMs];
+  });
+  const stmts: D1PreparedStatement[] = [];
+  if (recs.length) stmts.push(db.prepare(UPSERT_RECORDS).bind(userId, JSON.stringify(recs)));
+  if (days.length) stmts.push(db.prepare(UPSERT_DAYS).bind(userId, JSON.stringify(days)));
   if (stmts.length) await db.batch(stmts);
 }
 

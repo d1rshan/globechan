@@ -50,8 +50,16 @@ function card(e: PassportEntry): string {
 }
 
 /** The grid for one region (or the world). */
-export function passportHtml(entries: PassportEntry[], region: QuizId): string {
-  return `<div class="pp-grid">${passportGrid(entries, region).map(card).join('')}</div>`;
+/**
+ * The grid for a region. With `limit`, only that many cards (the strongest) and a button to
+ * show the rest (`data-act="pp-all"`): the world's 195 flags would make a profile very long.
+ */
+export function passportHtml(entries: PassportEntry[], region: QuizId, limit = Infinity): string {
+  const all = passportGrid(entries, region);
+  const more = all.length - limit;
+  return `<div class="pp-grid">${all.slice(0, limit).map(card).join('')}</div>${
+    more > 0 ? `<p class="pp-more"><button type="button" class="btn secondary small" data-act="pp-all">Show all ${all.length}</button></p>` : ''
+  }`;
 }
 
 /** Region chips with a ring for the share unlocked; a region fully unlocked goes gold. */

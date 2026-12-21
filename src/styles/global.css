@@ -935,6 +935,10 @@ dialog.auth[open] .auth-card {
   min-width: 0;
 }
 
+.pp-more {
+  margin: 12px 0 0;
+  text-align: center;
+}
 .pp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));

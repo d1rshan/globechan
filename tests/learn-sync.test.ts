@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LearnData, Profile } from '../src/lib/api-types';
 import { applyAnswers, emptyState, type LearnAnswer } from '../src/lib/learn';
+import { POOL } from '../src/lib/countries';
 import * as sessions from '../worker/auth';
 import worker, { type Env } from '../worker/index';
 import { addUser, d1, migratedDb } from './helpers/d1';
@@ -51,6 +52,25 @@ describe('learn sync', () => {
     applyAnswers(local, answers);
     expect(data).toEqual(local);
     expect(db.prepare('SELECT COUNT(*) AS n FROM learn WHERE user_id = ?').get(alice)).toEqual({ n: 3 });
+  });
+
+  it('writes a big sync in full, and never lets an older record replace a newer one', async () => {
+    const { call, session, db, alice } = setup();
+    vi.spyOn(sessions, 'sessionUser').mockResolvedValue(session);
+    // 390 pairs: every pool country, both skills, all different rows.
+    const answers = POOL.flatMap((c, i) => [ans(c.id, 'name', true, now - 9000 + i), ans(c.id, 'find', i % 2 === 0, now - 8000 + i)]);
+    for (let i = 0; i < answers.length; i += 300) await call('/api/learn', { answers: answers.slice(i, i + 300) });
+    expect(db.prepare('SELECT COUNT(*) AS n FROM learn WHERE user_id = ?').get(alice)).toEqual({ n: POOL.length * 2 });
+    const data = (await (await call('/api/learn')).json()) as LearnData;
+    const local = emptyState();
+    applyAnswers(local, answers);
+    expect(data).toEqual(local);
+    // A stale merge (older lastAt) leaves the newer row alone.
+    const [k, newer] = Object.entries(local.records)[0];
+    db.prepare('UPDATE learn SET last_at = ? WHERE user_id = ? AND country = ? AND skill = ?').run(newer.lastAt + 50_000, alice, ...k.split(':'));
+    await call('/api/learn/merge', { guest: { records: { [k]: { ...newer, lastAt: newer.lastAt - 1 } }, days: {} } });
+    const row = db.prepare('SELECT last_at, attempts FROM learn WHERE user_id = ? AND country = ? AND skill = ?').get(alice, ...k.split(':'));
+    expect(row).toMatchObject({ last_at: newer.lastAt + 50_000 });
   });
 
   it('rejects bad answers', async () => {

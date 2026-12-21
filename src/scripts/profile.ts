@@ -49,6 +49,9 @@ let learnRange: ChartRange = 30;
 let lslots: LearnSlot[] = [];
 let learnSel: number | null = null;
 let ppRegion: QuizId = 'world';
+/** Cards shown before "Show all": four rows on a phone. */
+const PP_LIMIT = 12;
+let ppAll = false;
 
 // Blitz state.
 let quiz: QuizId | null = null;
@@ -194,7 +197,7 @@ function learnSection(): string {
     ${skill ? `<ul class="skill">${skill}</ul>` : ''}
     <h3 class="pp-title">${icon('passport', 20)} Passport</h3>
     <div class="quiz-strip" role="radiogroup" aria-label="Region" id="pp-chips">${regionChips(l.countries, ppRegion)}</div>
-    <div id="pp-grid">${passportHtml(l.countries, ppRegion)}</div>
+    <div id="pp-grid">${passportHtml(l.countries, ppRegion, ppAll ? Infinity : PP_LIMIT)}</div>
   </section>`;
 }
 
@@ -476,6 +479,12 @@ export function start(): void {
       sfx.tap();
       ppRegion = id;
       root.querySelectorAll('[data-region]').forEach((b) => b.setAttribute('aria-checked', String(b === regionChip)));
+      $('pp-grid').innerHTML = passportHtml(prof.learn.countries, ppRegion, ppAll ? Infinity : PP_LIMIT);
+      return;
+    }
+    if (t.closest('[data-act=pp-all]')) {
+      sfx.tap();
+      ppAll = true;
       $('pp-grid').innerHTML = passportHtml(prof.learn.countries, ppRegion);
       return;
     }
