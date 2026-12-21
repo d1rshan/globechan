@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 /**
- * Renders the social share image and the home-screen icon:
+ * Renders the social share images and the home-screen icon:
  *
  *   npm run build:og
  *
  * Outputs:
- *   public/og.png                1200x630, from scripts/og/og.svg plus a pastel globe drawn
- *                                from public/data/countries.topo.json (d3-geo orthographic)
+ *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg
+ *   public/og-blitz.png          1200x630, blitz: scripts/og/og-blitz.svg
+ *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
+ *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
  *   public/apple-touch-icon.png  180x180, public/favicon.svg on the off-white background
+ *
+ * A card with a globe has it drawn from public/data/countries.topo.json (d3-geo orthographic)
+ * into its SVG's <circle id="globe-ocean"> and the GLOBE_LAND / GLOBE_TARGET markers.
  *
  * Rendering uses sharp (installed with Astro; librsvg inside). librsvg finds fonts through
  * fontconfig, so this script points fontconfig at scripts/og/fonts only: the Fredoka and
@@ -50,9 +55,26 @@ const { feature, neighbors } = await import('topojson-client');
 const LAND = ['#cdeed5', '#e2edc8', '#e4e2f6', '#f1ebdc', '#d3ece9'];
 const TARGET = '#ff9a3d';
 const TARGET_DEEP = '#e57f22';
-const TARGET_ID = 'EGY';
-/** Globe view: centre longitude and latitude (Europe, Africa and the Middle East). */
-const VIEW = { lng: 18, lat: 22 };
+const CORRECT = '#3fcf8e';
+
+/**
+ * The cards. `view` is the globe's centre (cards without one have no globe); `target` is raised in tangerine, as in a daily
+ * round; `found` paints a blitz in progress: these countries in the correct green.
+ */
+const CARDS = [
+  { svg: 'og.svg', out: 'og.png', view: { lng: 18, lat: 22 }, target: 'EGY' },
+  {
+    svg: 'og-blitz.svg',
+    out: 'og-blitz.png',
+    view: { lng: 14, lat: 30 },
+    // A run well under way: most of Europe and North Africa, some of the Middle East.
+    found: new Set(
+      'PRT ESP FRA ITA DEU AUT CHE BEL NLD LUX GBR IRL ISL NOR SWE FIN DNK POL CZE SVK HUN SVN HRV BIH SRB MNE ALB MKD GRC BGR ROU UKR BLR LTU LVA EST MDA TUR MAR DZA TUN LBY EGY SDN NGA NER MLI MRT TCD SAU IRN IRQ SYR ISR JOR'.split(' ')
+    ),
+  },
+  { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
+  { svg: 'og-profile.svg', out: 'og-profile.png' },
+];
 
 /** Greedy map colouring, as in src/lib/globe.ts: neighbours differ, colours used evenly. */
 function colorMap(nb, k) {
@@ -70,13 +92,13 @@ function colorMap(nb, k) {
   return out;
 }
 
-function globeSvg(cx, cy, r) {
+function globeSvg(cx, cy, r, { view, target: targetId, found }) {
   const topo = JSON.parse(readFileSync(join(root, 'public/data/countries.topo.json'), 'utf8'));
   const obj = Object.values(topo.objects)[0];
   const features = feature(topo, obj).features;
   const colors = colorMap(neighbors(obj.geometries), LAND.length);
   const projection = geoOrthographic()
-    .rotate([-VIEW.lng, -VIEW.lat])
+    .rotate([-view.lng, -view.lat])
     .translate([cx, cy])
     .scale(r)
     .clipAngle(90)
@@ -90,14 +112,14 @@ function globeSvg(cx, cy, r) {
     const d = path(f);
     if (!d) return;
     const id = String(f.properties?.id ?? f.id);
-    if (id === TARGET_ID) {
+    if (id === targetId) {
       // The highlighted country sits a little raised, with its own soft shadow, like in the game.
       target =
         `<path d="${round(d)}" transform="translate(2 6)" fill="#3c5a84" opacity="0.28" filter="url(#lift-shadow)"/>` +
         `<path d="${round(d)}" transform="translate(0 3)" fill="${TARGET_DEEP}" stroke="${TARGET_DEEP}" stroke-width="2" stroke-linejoin="round"/>` +
         `<path d="${round(d)}" fill="${TARGET}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>`;
     }
-    land += `<path d="${round(d)}" fill="${LAND[colors[i]]}"/>`;
+    land += `<path d="${round(d)}" fill="${found?.has(id) ? CORRECT : LAND[colors[i]]}"/>`;
   });
   // One stroke pass for all borders keeps them even and thin.
   const borders = features
@@ -109,13 +131,15 @@ function globeSvg(cx, cy, r) {
   return { land, target };
 }
 
-async function buildOg() {
-  let svg = readFileSync(join(ogDir, 'og.svg'), 'utf8');
-  const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
-  if (!disc) throw new Error('og.svg: missing <circle id="globe-ocean" cx cy r>');
-  const { land, target } = globeSvg(+disc[1], +disc[2], +disc[3]);
-  svg = svg.replace('<!--GLOBE_LAND-->', land).replace('<!--GLOBE_TARGET-->', target);
-  const out = join(root, 'public/og.png');
+async function buildCard(card) {
+  let svg = readFileSync(join(ogDir, card.svg), 'utf8');
+  if (card.view) {
+    const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
+    if (!disc) throw new Error(`${card.svg}: missing <circle id="globe-ocean" cx cy r>`);
+    const { land, target } = globeSvg(+disc[1], +disc[2], +disc[3], card);
+    svg = svg.replace('<!--GLOBE_LAND-->', land).replace('<!--GLOBE_TARGET-->', target);
+  }
+  const out = join(root, 'public', card.out);
   await sharp(Buffer.from(svg)).flatten({ background: '#f7f5ef' }).png({ compressionLevel: 9 }).toFile(out);
   console.log('wrote', out);
 }
@@ -136,5 +160,5 @@ async function buildTouchIcon() {
   console.log('wrote', out);
 }
 
-await buildOg();
+for (const card of CARDS) await buildCard(card);
 await buildTouchIcon();

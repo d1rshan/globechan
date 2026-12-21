@@ -6,6 +6,7 @@ import fredokaUrl from '@fontsource-variable/fredoka/files/fredoka-latin-wght-no
 import nunitoUrl from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
 import GithubIcon from '../components/GithubIcon.astro';
 import { icon } from '../lib/icons';
+import { OG_CARDS } from '../lib/og';
 
 interface Props {
   title: string;
@@ -17,14 +18,15 @@ interface Props {
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
   noindex?: boolean;
+  /** The link preview card (scripts/build-og.mjs). */
+  og?: keyof typeof OG_CARDS;
 }
 
-const { title, description, app = false, jsonLd, tabs = true, noindex = false } = Astro.props;
+const { title, description, app = false, jsonLd, tabs = true, noindex = false, og = 'daily' } = Astro.props;
 const site = Astro.site ?? new URL('https://globechan.lol');
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL('/og.png', site).href;
-const ogImageAlt =
-  "globechan, a daily geography game on a 3D globe: a soft pastel globe with one country highlighted in orange, and a \"Play today's puzzle\" button.";
+const ogImage = new URL(OG_CARDS[og].src, site).href;
+const ogImageAlt = OG_CARDS[og].alt;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const TABS = [
   { href: '/', label: 'Daily', icon: 'calendar' },

@@ -29,6 +29,7 @@ import { board, saveRun } from './blitz';
 import { listDays, saveDay } from './daily';
 import { deleteGameData } from './game-data';
 import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers } from './friends';
+import { profileMeta, withMeta } from './og';
 import { HttpError, body, json, limit, type RateLimiter } from './http';
 import { profile, profileDay } from './profile';
 
@@ -353,9 +354,27 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   throw new HttpError(404, 'Not found');
 }
 
-/** Every /u/<username> is the same static page; the script reads the name from the address. */
-function profilePage(req: Request, env: Env): Promise<Response> {
-  return env.ASSETS.fetch(new Request(new URL('/u/', req.url), req));
+/**
+ * Every /u/<username> is the same static page; the script reads the name from the address.
+ * Its title and description are rewritten for the player, for link previews (worker/og.ts).
+ */
+async function profilePage(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  // Always the full template: a 304 from the static page's validator would skip the rewrite
+  // (say a client cached the plain page while the player didn't exist yet).
+  const asset = new Request(new URL('/u/', url), req);
+  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range']) asset.headers.delete(h);
+  const page = await env.ASSETS.fetch(asset);
+  const name = url.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})\/?$/)?.[1];
+  if (!name || !page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
+  try {
+    const meta = await profileMeta(env.DB, name, url.origin, Date.now());
+    return meta ? withMeta(page, meta) : page;
+  } catch (e) {
+    // The page works without them: a preview falls back to the generic tags.
+    console.error(e);
+    return page;
+  }
 }
 
 export default {

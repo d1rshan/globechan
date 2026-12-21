@@ -2,7 +2,7 @@
 
 Every player has a public page, `/u/<username>`, the same for everyone: daily stats with a score chart, and blitz bests with a run chart.
 
-**Files:** `src/pages/u.astro`, `src/scripts/profile.ts`, `src/scripts/charts.ts` (SVG charts), `src/lib/profile.ts` (stats, chart data, spoiler window; browser and Worker), `src/lib/stats.ts` (`computeStats`), `worker/profile.ts`, `tests/profile.test.ts`
+**Files:** `src/pages/u.astro`, `worker/og.ts` (link previews), `tests/og.test.ts`, `src/scripts/profile.ts`, `src/scripts/charts.ts` (SVG charts), `src/lib/profile.ts` (stats, chart data, spoiler window; browser and Worker), `src/lib/stats.ts` (`computeStats`), `worker/profile.ts`, `tests/profile.test.ts`
 
 ## Serving
 
@@ -32,6 +32,15 @@ The header has no Daily / Blitz / Leaderboard tabs here (`tabs={false}`), just t
 3. **Blitz** (finished runs): quiz chips, played first; unplayed ones are faded links to that quiz. Tiles: best score, found, time, global rank, runs. Chart: each run's score as a line (x = run 1…N, not time, so bursts of runs don't bunch up) with a soft fill in the region colour, the best so far as a dashed line (`runSeries`, starting from `pbBefore`), filled dots on new bests. The y-axis fits the scores with some room (`niceRange`) rather than starting at 0, so improvement shows. Tapping (snaps to the nearest run) shows the run's number, date, score, found and time.
 4. **Empty states:** your own profile invites you to play; visitors see "Hasn't played yet". Unknown name: a friendly not-found card.
 
+## Link previews (`profileMeta`, `withMeta` in `worker/og.ts`)
+
+The static page's title and description are generic, so `profilePage` rewrites them (with `HTMLRewriter`) for the player before sending it: `<title>`, `description`, `og:` and `twitter:` title and description, plus an `og:url` (the layout leaves it out on `noindex` pages). The image is the generic profile card (`og-profile.png`, [design.md](design.md#social-image)).
+
+- **Title:** `<username> | globechan`.
+- **Description:** `<username> on globechan.`, then daily puzzles played with the current streak (or the best one, once it's over), then one blitz best with its global rank: World if played, else the quiz they got furthest through. With no games: `<username> plays globechan, a daily geography game on a 3D globe.`
+- No such player, or a failed query: the page goes out unchanged. The template is fetched without conditional headers and a rewritten page drops the static ETag, so a 304 can neither skip the rewrite nor keep old stats.
+- `npm run dev` doesn't rewrite (the Vite middleware serves the static page); `npm run preview` does.
+
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
 
 A date may still be someone's today until it ends at UTC−12: noon UTC the next day. Until then `profileDay` sends `countryId` and `guessId` as null (`hidden: true`) unless the viewer is signed in and has a `daily` row for that date (the owner always has). Rounds show as "Round 1 · Name it" instead.
@@ -45,4 +54,4 @@ Dates are the owner's local dates and the server doesn't know their time zone. T
 - **Public, one page for all:** nothing private is on it, so no per-viewer variants beyond the friend button and spoilers.
 - **Hand-written SVG charts:** no chart library; drawn at the real pixel width, details in a card under the chart rather than tooltips, taps snap to the nearest bar or dot (≥ 40 px targets in effect).
 - **A day's rounds load on tap:** the summary stays small (dates and totals only).
-- **Not on profiles:** friends, heatmaps, maps of known countries, achievements, comparisons, per-profile OG images.
+- **Not on profiles:** friends, heatmaps, maps of known countries, achievements, comparisons, per-player OG images (previews get the player's text on the generic profile card).

@@ -63,7 +63,16 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 
 ## Social image
 
-`public/og.png` and `public/apple-touch-icon.png` come from `scripts/og/og.svg` (`npm run build:og`).
+Link preview cards (1200×630), drawn by `npm run build:og` from SVGs in `scripts/og/`, all in one frame: wordmark, a two-line tagline, a status row (the game cards only) and the teal button on the left; on the right a real pastel globe with a floating answer card, or a picture of the page (a podium under a trophy, a player card). Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
+
+| Card                   | From          | Used by                          |
+| ---------------------- | ------------- | -------------------------------- |
+| `public/og.png`        | `og.svg`      | Every page by default (daily)    |
+| `public/og-blitz.png`  | `og-blitz.svg`| Blitz                            |
+| `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
+| `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
+
+A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles also get the player's own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
 
 ## Never change
 

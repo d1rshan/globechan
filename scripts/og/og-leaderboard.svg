@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!--
+    globechan leaderboard share image (public/og-leaderboard.png). Rendered by scripts/build-og.mjs:
+      npm run build:og
+    Same frame as og.svg, with no globe, no players and no game mode: it has to fit every
+    quiz, and every mode to come. Text uses the Fredoka and Nunito fonts in scripts/og/fonts
+    (family names are aliased by the build script's fontconfig).
+    Keep important content inside the centred ~1100x580 safe area.
+  -->
+  <defs>
+    <!-- page background: off-white with soft mint, peach and lavender blobs (as in global.css) -->
+    <radialGradient id="bg-mint" cx="60" cy="0" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e6f4ea"/>
+      <stop offset="0.65" stop-color="#e6f4ea" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-peach" cx="1200" cy="90" r="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbefdf"/>
+      <stop offset="0.62" stop-color="#fbefdf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-lilac" cx="520" cy="740" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eceefa"/>
+      <stop offset="0.65" stop-color="#eceefa" stop-opacity="0"/>
+    </radialGradient>
+
+
+    <!-- chunky teal button -->
+    <linearGradient id="btn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fcfc2"/>
+      <stop offset="0.6" stop-color="#3fbfae"/>
+    </linearGradient>
+
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <!-- letter avatars, as in the app (.av-letter) -->
+    <linearGradient id="av" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9b6ff"/>
+      <stop offset="1" stop-color="#7f93ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="630" fill="#f7f5ef"/>
+  <rect width="1200" height="630" fill="url(#bg-mint)"/>
+  <rect width="1200" height="630" fill="url(#bg-peach)"/>
+  <rect width="1200" height="630" fill="url(#bg-lilac)"/>
+
+  <!-- ===== left: brand, tagline, button ===== -->
+  <g transform="translate(84 0)">
+    <!-- wordmark: "globe" in ink, "chan" in teal, with the brand's soft drop -->
+    <text x="0" y="204" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
+    <text x="0" y="200" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#34405a">globe<tspan fill="#3fbfae">chan</tspan></text>
+
+    <!-- tagline -->
+    <text font-family="Nunito" font-weight="800" font-size="50" fill="#34405a">
+      <tspan x="4" y="288">Climb the</tspan>
+      <tspan x="4" y="348">leaderboard</tspan>
+    </text>
+
+    <!-- "See the rankings" chip -->
+    <g transform="translate(4 420)">
+      <rect x="6" y="22" width="470" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
+      <rect x="0" y="8" width="470" height="82" rx="26" fill="#2c9d8f"/>
+      <rect x="0" y="0" width="470" height="82" rx="26" fill="url(#btn)"/>
+      <rect x="18" y="5" width="434" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
+      <g transform="translate(28 17) scale(1.95)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
+      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">See the rankings</text>
+      <path d="M422 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- ===== right: an empty podium, a trophy over first place ===== -->
+  <ellipse cx="905" cy="574" rx="290" ry="22" fill="#465a78" opacity="0.16" filter="url(#soft-shadow)"/>
+  <g>
+    <rect x="668.0" y="402" width="150" height="168" rx="24" fill="#d5dce8"/>
+    <rect x="668.0" y="392" width="150" height="168" rx="24" fill="#eef1f6"/>
+    <rect x="684.0" y="399" width="118" height="4" rx="2" fill="#fff" opacity="0.8"/>
+    <text x="743" y="478" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#d5dce8">2</text>
+    <text x="743" y="473" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#9aa6bb">2</text>
+  </g>
+  <g>
+    <rect x="830.0" y="334" width="150" height="236" rx="24" fill="#f6e3a8"/>
+    <rect x="830.0" y="324" width="150" height="236" rx="24" fill="#fdf3cf"/>
+    <rect x="846.0" y="331" width="118" height="4" rx="2" fill="#fff" opacity="0.8"/>
+    <text x="905" y="410" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#f6e3a8">1</text>
+    <text x="905" y="405" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#e9b93f">1</text>
+  </g>
+  <g>
+    <rect x="992.0" y="446" width="150" height="124" rx="24" fill="#f6c39a"/>
+    <rect x="992.0" y="436" width="150" height="124" rx="24" fill="#fde9d8"/>
+    <rect x="1008.0" y="443" width="118" height="4" rx="2" fill="#fff" opacity="0.8"/>
+    <text x="1067" y="522" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#f6c39a">3</text>
+    <text x="1067" y="517" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="#d98d52">3</text>
+  </g>
+  <!-- the trophy: a gold cup, chunky like the buttons -->
+  <g transform="translate(905 310)">
+    <ellipse cx="0" cy="4" rx="62" ry="10" fill="#b98a00" opacity="0.18"/>
+    <rect x="-56" y="-26" width="112" height="26" rx="10" fill="#e9b93f"/>
+    <rect x="-56" y="-32" width="112" height="24" rx="10" fill="#ffd66e"/>
+    <rect x="-16" y="-74" width="32" height="46" rx="6" fill="#e9b93f"/>
+    <path d="M-34 -78 q34 14 68 0 l-6 10 q-28 10 -56 0z" fill="#e9b93f"/>
+    <path d="M-92 -196 h-6 a38 38 0 0 0 44 58" fill="none" stroke="#e9b93f" stroke-width="15" stroke-linecap="round"/>
+    <path d="M92 -196 h6 a38 38 0 0 1 -44 58" fill="none" stroke="#e9b93f" stroke-width="15" stroke-linecap="round"/>
+    <path d="M-74 -212 h148 v38 a74 74 0 0 1 -148 0z" fill="#e9b93f" transform="translate(0 6)"/>
+    <path d="M-74 -212 h148 v38 a74 74 0 0 1 -148 0z" fill="#ffd66e"/>
+    <rect x="-74" y="-212" width="148" height="14" rx="7" fill="#ffe59a"/>
+    <path d="M-48 -186 v26 a40 40 0 0 0 18 32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
+    <path d="M0 -176 l9 18 20 3 -14.5 14 3.5 20 -18 -9.5 -18 9.5 3.5 -20 -14.5 -14 20 -3z" fill="#fff" opacity="0.9"/>
+  </g>
+  <rect x="704" y="145.5" width="22" height="9" rx="4.5" fill="#7f93ff" transform="rotate(-28 715 150)"/>
+  <circle cx="667" cy="230" r="8" fill="#3fbfae"/>
+  <path d="M755 80 Q755 96 771 96 Q755 96 755 112 Q755 96 739 96 Q755 96 755 80Z" fill="#ffd66e"/>
+  <rect x="1094" y="123.5" width="22" height="9" rx="4.5" fill="#3fbfae" transform="rotate(32 1105 128)"/>
+  <circle cx="1151" cy="214" r="8" fill="#ff9a3d"/>
+  <path d="M1055 65 Q1055 78 1068 78 Q1055 78 1055 91 Q1055 78 1042 78 Q1055 78 1055 65Z" fill="#7f93ff"/>
+  <circle cx="785" cy="238" r="6" fill="#ffd66e"/>
+  <rect x="1024" y="257.5" width="22" height="9" rx="4.5" fill="#ff9a3d" transform="rotate(-18 1035 262)"/>
+  <path d="M1157 289 Q1157 300 1168 300 Q1157 300 1157 311 Q1157 300 1146 300 Q1157 300 1157 289Z" fill="#3fbfae"/>
+  <rect x="632" y="313.5" width="22" height="9" rx="4.5" fill="#ffd66e" transform="rotate(22 643 318)"/>
+  <circle cx="945" cy="60" r="6" fill="#3fbfae"/>
+  <circle cx="845" cy="70" r="5" fill="#ff9a3d"/>
+</svg>
