@@ -281,6 +281,7 @@ function updateHud(): void {
   $('lr-total').textContent = String(total);
   $('lr-right').textContent = String(session?.correct ?? 0);
   $('lr-rounds').textContent = String(session?.rounds ?? 0);
+  $('lr-score').hidden = !session?.rounds;
   drawTimer();
 }
 
@@ -848,7 +849,9 @@ function openPassport(): void {
     globe?.setPaused(false);
     d.remove();
   });
-  globe?.setPaused(true);
+  // Only where the sheet covers the globe (phones): drawing it unseen costs every frame, but on
+  // desktop it shows beside the sheet and freezing it looks broken.
+  if (!matchMedia('(min-width: 900px)').matches) globe?.setPaused(true);
   d.showModal();
   // Focus the sheet itself, not its close button: no stray focus ring after a tap.
   d.querySelector<HTMLElement>('.pp-sheet')!.focus({ preventScroll: true });

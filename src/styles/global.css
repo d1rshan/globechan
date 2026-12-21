@@ -413,7 +413,6 @@ dialog.auth {
 }
 dialog.auth::backdrop {
   background: rgba(52, 64, 90, 0.32);
-  backdrop-filter: blur(4px);
 }
 dialog.auth[open] .auth-card {
   animation: menu-in 0.35s var(--spring);

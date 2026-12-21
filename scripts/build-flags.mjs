@@ -8,7 +8,7 @@
  *
  * Output (committed, so a build never needs the package):
  * - public/flags/<iso2>.svg (lowercase, 4:3): the big flags (a new country's card, the detail).
- * - public/flags/sprite-<hash>.webp and sprite-grey-<hash>.webp: every flag at 120×90 in a grid,
+ * - public/flags/sprite-<hash>.webp and sprite-grey-<hash>.webp: every flag at 156×117 in a grid,
  *   in colour and greyed. The passport grid, the big moments and the summary use these: one
  *   image decoded once, where 195 SVG <img>s each cost the main thread a whole SVG document
  *   (measured: over a second at 4× CPU throttling; see docs/learn.md#performance).
@@ -25,9 +25,9 @@ const src = join(root, 'node_modules/flag-icons/flags/4x3');
 const out = join(root, 'public/flags');
 const pool = JSON.parse(readFileSync(join(root, 'src/data/countries.json'), 'utf8')).filter((c) => c.inPool);
 
-/** One cell: 52 px cards at up to ~2.3× pixel density. */
-const W = 120;
-const H = 90;
+/** One cell: the 52 × 39 px grid flag at 3× pixel density, so it stays sharp on phones. */
+const W = 156;
+const H = 117;
 const COLS = 15;
 
 rmSync(out, { recursive: true, force: true });

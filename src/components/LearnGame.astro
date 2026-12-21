@@ -14,7 +14,7 @@ import { learnMenuHtml } from '../scripts/first-cards';
     <button class="lr-timer fun" id="lr-timer" type="button" aria-label="Time learning today. Tap to hide">
       <Fragment set:html={icon('clock', 16)} /><span id="lr-time">0:00</span>
     </button>
-    <span class="lr-score fun" aria-label="Right this session"><Fragment set:html={icon('check', 16)} /><b id="lr-right">0</b>/<span id="lr-rounds">0</span></span>
+    <span class="lr-score fun" id="lr-score" aria-label="Right this session" hidden><Fragment set:html={icon('check', 16)} /><b id="lr-right">0</b>/<span id="lr-rounds">0</span></span>
     <button class="lr-pass fun" id="lr-pass" type="button" aria-label="Passport">
       <Fragment set:html={icon('passport', 16)} /><span id="lr-unlocked">0</span>/<span id="lr-total">195</span>
     </button>
@@ -145,6 +145,10 @@ import { learnMenuHtml } from '../scripts/first-cards';
     gap: 3px;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
+  }
+  /* Hidden until the first answer: "0/0" says nothing. */
+  .lr-score[hidden] {
+    display: none;
   }
   .lr-score .ic {
     color: var(--mint-deep);

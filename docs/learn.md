@@ -65,7 +65,7 @@ The passport has 195 flags, and once made the whole site lag. Measured at 390 px
 
 - **Small flags come from a sprite sheet** (`flagCell`), never one SVG `<img>` each: Chromium builds a whole SVG document on the main thread per SVG image (~1.3 s for the grid). Greyed flags have their own grey sheet, so no CSS `filter` per card. Big single flags (a new country's card, the detail, a moment) stay SVG.
 - **The grid is built once** per opening, every country in it; region chips and Show all only toggle `hidden`. Cards are `content-visibility: auto`.
-- **The globe stops drawing while the passport sheet is open** (`GameGlobe.setPaused`), and passport dialogs have no `backdrop-filter`: a blurred backdrop over a spinning globe is redrawn every frame.
+- **On phones the globe stops drawing while the passport sheet is open** (`GameGlobe.setPaused`; on desktop it shows beside the sheet, so it keeps turning), and passport dialogs have no `backdrop-filter`: a blurred backdrop over a spinning globe is redrawn every frame.
 - The page's colour washes are a fixed layer (`body::before`), not `background-attachment: fixed`, which repaints the whole screen on every scrolled frame.
 - Level bars fill with a transform, not `width`.
 

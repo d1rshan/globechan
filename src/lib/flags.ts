@@ -2,7 +2,7 @@
  * Country flags (public/flags/, from flag-icons by scripts/build-flags.mjs): pool countries only.
  * Two ways to show one:
  * - `flagImg`: the flag's own SVG, sharp at any size. For one or two big flags at a time.
- * - `flagCell`: a cell of the sprite sheet (120×90). For many small flags at once (the passport
+ * - `flagCell`: a cell of the sprite sheet (156×117). For many small flags at once (the passport
  *   grid, the summary): every SVG <img> is a whole SVG document on the main thread, and 195 of
  *   them made the passport lag; the sheet is one image, decoded once.
  */
