@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import HINTS from '../src/data/hints.json';
 import { ALIAS_INDEX, POOL, normalizeName } from '../src/lib/countries';
-import { RESUME_MS, resumable, type LearnSave } from '../src/lib/learn-storage';
+import { RESUME_MS, guestMergeDone, nextGuestMerge, resumable, withProgress, type LearnAccount, type LearnSave } from '../src/lib/learn-storage';
 import {
   answerEvents,
   applyAnswer,
@@ -305,7 +305,7 @@ describe('merging a guest into an account', () => {
       [false, DAY + 1],
     ]);
     const m = mergeRecord(a, b);
-    expect(m).toMatchObject({ seenAt: T0, lastAt: b.lastAt, attempts: 3, correct: 1, streak: 0, recent: b.recent, unlockedAt: T0 });
+    expect(m).toMatchObject({ seenAt: T0, lastAt: b.lastAt, attempts: 3, correct: 1, streak: 0, recent: 0b100, unlockedAt: T0 });
     const into = emptyState();
     applyAnswers(into, [ans('PER', 'find', true, T0)]);
     const guest = emptyState();
@@ -314,6 +314,22 @@ describe('merging a guest into an account', () => {
     expect(into.records['PER:find'].attempts).toBe(2);
     expect(into.records['CHL:name']).toBeTruthy();
     expect(into.days[dayOf(T0)].rounds).toBe(3);
+  });
+});
+
+describe('merging histories', () => {
+  it('joins recent results and streaks as if played in order', () => {
+    // Eight right on the account, then one right as a guest: nine in a row, not a miss-filled history.
+    const acct = play(Array.from({ length: 8 }, (_, i) => [true, i] as [boolean, number]));
+    const guest = play([[true, 100]]);
+    const m = mergeRecord(acct, guest);
+    const all = play(Array.from({ length: 9 }, (_, i) => [true, i === 8 ? 100 : i] as [boolean, number]));
+    expect(m).toMatchObject({ attempts: 9, correct: 9, streak: 9, recent: 0xff });
+    expect(form(m)).toBe(1);
+    expect(confidence(m, T0 + 100)).toBeCloseTo(confidence(all, T0 + 100));
+    // Mixed: older right, wrong; newer right, right → bits newest first: 1, 1, 0, 1.
+    const m2 = mergeRecord(play([[true, 0], [false, 1]]), play([[true, 10], [true, 11]]));
+    expect(m2).toMatchObject({ recent: 0b1011, streak: 2 });
   });
 });
 
@@ -389,5 +405,41 @@ describe('resumable', () => {
     expect(resumable(save(session(null, T0)), 'ana', T0 + 1000)).not.toBeNull();
     expect(resumable(save(session('ana', T0)), 'bo', T0 + 1000)).toBeNull();
     expect(resumable(save(session('ana', T0)), null, T0 + 1000)).toBeNull();
+  });
+});
+
+describe('guest merges', () => {
+  const fresh = (): LearnSave => ({ version: 1, guest: emptyState(), guestMerge: null, account: null, session: null, prefs: { region: 'world', mode: 'mix', hideTimer: false } });
+  let n = 0;
+  const id = () => `merge-${++n}`;
+
+  it('retries an unanswered merge as sent, and merges later guest play under a new id', () => {
+    const d = fresh();
+    expect(nextGuestMerge(d, id)).toBeNull();
+    applyAnswers(d.guest, [ans('PER', 'find', true, T0)]);
+    const first = nextGuestMerge(d, id)!;
+    expect(Object.keys(first.state.records)).toEqual(['PER:find']);
+    expect(d.guest.records).toEqual({});
+    // Its answer never came; the player plays on as a guest.
+    applyAnswers(d.guest, [ans('CHL', 'name', true, T0 + 1)]);
+    const retry = nextGuestMerge(d, id)!;
+    expect(retry).toBe(first);
+    expect(Object.keys(retry.state.records)).toEqual(['PER:find']);
+    guestMergeDone(d, first.id);
+    const second = nextGuestMerge(d, id)!;
+    expect(second.id).not.toBe(first.id);
+    expect(Object.keys(second.state.records)).toEqual(['CHL:name']);
+    guestMergeDone(d, second.id);
+    expect(nextGuestMerge(d, id)).toBeNull();
+  });
+
+  it('keeps the account’s own pending queue when saving progress', () => {
+    const acc: LearnAccount = { player: 'ana', ...emptyState(), pending: [] };
+    const inPlay = { ...acc, pending: [ans('PER', 'find', true, T0)] }; // a stale copy, as the game holds it
+    acc.pending = [ans('CHL', 'name', true, T0 + 1)]; // a sync swapped the array since
+    applyAnswers(inPlay, [ans('BRA', 'find', true, T0 + 2)]);
+    const saved = withProgress(acc, inPlay, 'ana');
+    expect(saved.pending).toBe(acc.pending);
+    expect(saved.records).toBe(inPlay.records);
   });
 });

@@ -430,17 +430,25 @@ export function answerEvents(before: PassportEntry, after: PassportEntry, skill:
 
 // --- merging a guest's progress into an account --------------------------------------
 
-/** Two records of the same country and skill: counts add up, the more recent one's form wins. */
+/**
+ * Two records of the same country and skill: counts add up, and the histories join with the
+ * more recent one's answers last, as if they had been played in that order.
+ */
 export function mergeRecord(a: LearnRecord, b: LearnRecord): LearnRecord {
   const [older, newer] = a.lastAt >= b.lastAt ? [b, a] : [a, b];
   const unlocks = [a.unlockedAt, b.unlockedAt].filter((t): t is number => t !== null);
+  // `form` reads min(attempts, 8) bits, so the newer record's valid bits go on top of the
+  // older's: taking the newer's alone would read its unfilled bits as misses.
+  const n = Math.min(newer.attempts, RECENT_BITS);
+  const recent = ((older.recent << n) | (newer.recent & ((1 << n) - 1))) & 0xff;
   return {
     seenAt: Math.min(a.seenAt, b.seenAt),
     lastAt: newer.lastAt,
     attempts: a.attempts + b.attempts,
     correct: a.correct + b.correct,
-    streak: newer.streak,
-    recent: newer.recent,
+    // A newer record right every time carries on the older one's run.
+    streak: newer.streak === newer.attempts ? newer.streak + older.streak : newer.streak,
+    recent,
     days: Math.max(older.days, newer.days),
     lastDay: newer.lastDay,
     avgMs: newer.avgMs,

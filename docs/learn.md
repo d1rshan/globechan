@@ -55,7 +55,8 @@ Sorted strongest first (stamp, then summed confidence). Region chips show a prog
 
 - `globechan:learn` (`LearnSave`): the guest's state, the signed-in account's cached state with `pending` answers not yet on the server, the current session and prefs. Saved after every answer.
 - Signed in: pending answers go to `POST /api/learn` on Stop, when the page is hidden (keepalive, batches of 300 to stay under the 64 KB keepalive limit) and on the next visit. On load the server state is fetched and pending answers re-applied on top.
-- **Signing in with guest progress** sends it once to `POST /api/learn/merge` (`mergeState`: counts summed, the newer record's streak/form/speed, more `days`, earliest unlock; day rows summed), then clears the guest copy. It goes with a `mergeId` kept in `LearnSave.guestMergeId` until the response arrives; the server records it in `learn_merges` in the same transaction and skips an id it has seen, so a retry after a lost response isn't added twice.
+- **Signing in with guest progress** moves it out of `guest` into `LearnSave.guestMerge` (a snapshot plus a new `mergeId`) and sends that to `POST /api/learn/merge` (`mergeState`: counts summed, the two `recent` histories joined newer-last, a newer all-right record's streak extended by the older's, the newer speed, more `days`, earliest unlock; day rows summed). The snapshot stays until the server answers and a retry sends it unchanged; the server records the id in `learn_merges` in the same transaction and skips one it has seen, so a lost response can't add it twice. Guest play in the meantime stays in `guest` and is merged next under its own id (`nextGuestMerge`). A merge the server rejects (422) is dropped.
+- **Saving the account's cache** takes only records and days from the progress in play (`withProgress`): `pending` belongs to the cache, since a sync replaces that array.
 - Pending answers of a different player are dropped when someone else signs in.
 
 ## API

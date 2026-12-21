@@ -38,12 +38,22 @@ export interface LearnSave {
   version: 1;
   /** A guest's progress. Merged into the account on sign-in, then cleared. */
   guest: LearnState;
-  /** Sent with the guest's merge and kept until it's answered, so a retry isn't added twice. */
-  guestMergeId: string | null;
+  /**
+   * Guest progress sent to be merged into an account, kept as it was sent until the server
+   * answers. A retry sends the same snapshot and id (the server adds an id once); guest
+   * progress made meanwhile stays in `guest` and goes later under its own id.
+   */
+  guestMerge: GuestMerge | null;
   /** The signed-in player's progress as last known, and their answers the server doesn't have yet. */
-  account: (LearnState & { player: string; pending: LearnAnswer[] }) | null;
+  account: LearnAccount | null;
   session: LearnSession | null;
   prefs: { region: QuizId; mode: LearnMode; hideTimer: boolean };
+}
+
+export type LearnAccount = LearnState & { player: string; pending: LearnAnswer[] };
+export interface GuestMerge {
+  id: string;
+  state: LearnState;
 }
 
 /** A session with no activity for this long is over: the next visit starts from the menu. */
@@ -54,7 +64,7 @@ const HISTORY_KEEP = 12;
 const fresh = (): LearnSave => ({
   version: 1,
   guest: emptyState(),
-  guestMergeId: null,
+  guestMerge: null,
   account: null,
   session: null,
   prefs: { region: 'world', mode: 'mix', hideTimer: false },
@@ -87,4 +97,29 @@ export function resumable(d: LearnSave, player: string | null, now: number): Lea
   // A guest's session carries on into the account they just signed in to (signing in reloads
   // the page, and their answers were merged into it); another player's never does.
   return s && (s.player === player || s.player === null) && now - s.lastAt < RESUME_MS ? s : null;
+}
+
+/**
+ * The guest merge to send next: one already sent but not answered (as it was), else the
+ * guest's progress, moved out of `guest` into a new merge under `newId`. Null when none.
+ */
+export function nextGuestMerge(d: LearnSave, newId: () => string): GuestMerge | null {
+  if (d.guestMerge) return d.guestMerge;
+  if (!Object.keys(d.guest.records).length && !Object.keys(d.guest.days).length) return null;
+  d.guestMerge = { id: newId(), state: d.guest };
+  d.guest = emptyState();
+  return d.guestMerge;
+}
+
+/** The server has merge `id`: forget it. */
+export function guestMergeDone(d: LearnSave, id: string): void {
+  if (d.guestMerge?.id === id) d.guestMerge = null;
+}
+
+/**
+ * The account entry with the progress in play. Only records and days come from `progress`:
+ * `pending` belongs to the entry itself, since a sync swaps in a new (shorter) array.
+ */
+export function withProgress(acc: LearnAccount, progress: LearnState, player: string): LearnAccount {
+  return { ...acc, records: progress.records, days: progress.days, player };
 }

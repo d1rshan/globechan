@@ -41,7 +41,7 @@ import {
   type Pick,
   type Skill,
 } from '../lib/learn';
-import { loadLearn, resumable, saveLearn, RESUME_MS, type LearnSave, type LearnSession } from '../lib/learn-storage';
+import { guestMergeDone, loadLearn, nextGuestMerge, resumable, saveLearn, withProgress, RESUME_MS, type LearnSave, type LearnSession } from '../lib/learn-storage';
 import { formatKm } from '../lib/share';
 import { sfx } from '../lib/sound';
 import { account } from './account';
@@ -154,18 +154,20 @@ async function load(who: string | null): Promise<void> {
     if (save.account?.player !== who) save.account = { player: who, ...emptyState(), pending: [] };
     state = save.account;
     try {
-      const hasGuest = Object.keys(save.guest.records).length > 0;
-      if (hasGuest && !save.guestMergeId) {
-        save.guestMergeId = crypto.randomUUID();
+      // Guest progress goes in first: a merge sent before whose answer never came (as it was
+      // sent, same id), then anything played as a guest since, under a new id.
+      let fromServer: LearnState | null = null;
+      for (let m = nextGuestMerge(save, () => crypto.randomUUID()); m; m = nextGuestMerge(save, () => crypto.randomUUID())) {
+        saveLearn(save);
+        fromServer = await api.learnMerge(m.state, m.id);
+        if (id !== loadId) return;
+        save = loadLearn();
+        guestMergeDone(save, m.id);
         saveLearn(save);
       }
-      const fromServer = hasGuest ? await api.learnMerge(save.guest, save.guestMergeId!) : await api.learn();
+      fromServer ??= await api.learn();
       if (id !== loadId) return;
       save = loadLearn();
-      if (hasGuest) {
-        save.guest = emptyState();
-        save.guestMergeId = null;
-      }
       const pending = save.account?.player === who ? save.account.pending : [];
       // Answers the server doesn't have yet go on top (it skips any it does have).
       applyAnswers(fromServer, pending);
@@ -175,6 +177,11 @@ async function load(who: string | null): Promise<void> {
       void flush();
     } catch (e) {
       if (id !== loadId) return;
+      // Guest progress the server turns away for good would block every later merge: drop it.
+      if (e instanceof ApiError && e.status === 422 && save.guestMerge) {
+        guestMergeDone(save, save.guestMerge.id);
+        saveLearn(save);
+      }
       if (!(e instanceof ApiError && e.status === 401)) syncNote = 'Couldn’t reach your account: playing on this device for now.';
     }
   }
@@ -202,7 +209,7 @@ function persist(): void {
   if (session) {
     save.session = session;
   }
-  if (player && save.account) save.account = { ...save.account, ...state, player };
+  if (player && save.account) save.account = withProgress(save.account, state, player);
   else if (!player) save.guest = state;
   saveLearn(save);
 }
