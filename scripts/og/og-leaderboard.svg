@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!--
+    globechan leaderboard share image (public/og-leaderboard.png), used by the leaderboard.
+    Shares the daily card's frame (og.svg). Rendered by scripts/build-og.mjs:
+      npm run build:og
+    No globe on this one. Text uses the Fredoka and Nunito fonts
+    in scripts/og/fonts (family names are aliased by the build script's fontconfig).
+    Keep important content inside the centred ~1100x580 safe area.
+  -->
+  <defs>
+    <!-- page background: off-white with soft mint, peach and lavender blobs (as in global.css) -->
+    <radialGradient id="bg-mint" cx="60" cy="0" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e6f4ea"/>
+      <stop offset="0.65" stop-color="#e6f4ea" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-peach" cx="1200" cy="90" r="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbefdf"/>
+      <stop offset="0.62" stop-color="#fbefdf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-lilac" cx="520" cy="740" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eceefa"/>
+      <stop offset="0.65" stop-color="#eceefa" stop-opacity="0"/>
+    </radialGradient>
+
+
+    <!-- chunky teal button -->
+    <linearGradient id="btn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fcfc2"/>
+      <stop offset="0.6" stop-color="#3fbfae"/>
+    </linearGradient>
+
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <!-- letter avatars, as in the app (.av-letter) -->
+    <linearGradient id="av" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9b6ff"/>
+      <stop offset="1" stop-color="#7f93ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="630" fill="#f7f5ef"/>
+  <rect width="1200" height="630" fill="url(#bg-mint)"/>
+  <rect width="1200" height="630" fill="url(#bg-peach)"/>
+  <rect width="1200" height="630" fill="url(#bg-lilac)"/>
+
+  <!-- ===== left: brand, tagline, scope, button ===== -->
+  <g transform="translate(84 0)">
+    <!-- wordmark: "globe" in ink, "chan" in teal, with the brand's soft drop -->
+    <text x="0" y="212" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
+    <text x="0" y="208" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#34405a">globe<tspan fill="#3fbfae">chan</tspan></text>
+
+    <!-- tagline -->
+    <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
+      <tspan x="4" y="292">Who names the most</tspan>
+      <tspan x="4" y="348">countries fastest?</tspan>
+    </text>
+
+    <!-- the board's scope, like its toggles -->
+    <g transform="translate(4 384)">
+      <rect x="0" y="6" width="150" height="50" rx="16" fill="#e3e7ee"/>
+      <rect x="0" y="0" width="150" height="50" rx="16" fill="#ffffff"/>
+      <text x="75" y="35" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#34405a">Global</text>
+      <text x="174" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">or just friends</text>
+    </g>
+
+    <!-- "Start a blitz" chip -->
+    <g transform="translate(4 470)">
+      <rect x="6" y="22" width="380" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
+      <rect x="0" y="8" width="380" height="82" rx="26" fill="#2c9d8f"/>
+      <rect x="0" y="0" width="380" height="82" rx="26" fill="url(#btn)"/>
+      <rect x="18" y="5" width="344" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
+      <g transform="translate(30 19) scale(1.8)" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
+        <path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>
+      </g>
+      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Start a blitz</text>
+      <path d="M332 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- ===== right: the podium card ===== -->
+  <rect x="644" y="88" width="500" height="500" rx="30" fill="#465a78" opacity="0.18" filter="url(#soft-shadow)"/>
+  <rect x="640" y="71" width="500" height="500" rx="30" fill="#e3e7ee"/>
+  <rect x="640" y="64" width="500" height="500" rx="30" fill="#ffffff"/>
+  <g transform="translate(672 94)">
+    <rect x="0" y="4" width="56" height="56" rx="18" fill="#f6e3a8"/>
+    <rect x="0" y="0" width="56" height="56" rx="18" fill="#fdf3cf"/>
+    <g transform="translate(10 8) scale(1.5)" fill="none" stroke="#b98a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8v6a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.4M16 5.5h3.5a3 3 0 0 1-3.6 4.4M12 13.5v3.5M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/></g>
+    <text x="74" y="28" font-family="Fredoka" font-weight="600" font-size="32" fill="#34405a">World blitz</text>
+    <text x="75" y="54" font-family="Nunito" font-weight="800" font-size="18" fill="#7b8499">All time · 195 countries</text>
+  </g>
+  <g>
+    <rect x="674.0" y="434" width="132" height="96" rx="20" fill="#eef1f6"/>
+    <rect x="674.0" y="520" width="132" height="10" rx="5" fill="#465a78" opacity="0.06"/>
+    <text x="740.0" y="420" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#7b8499">10:58</text>
+    <text x="740.0" y="396" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="25" fill="#2c9d8f">195/195</text>
+    <text x="740.0" y="366" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">kiwi</text>
+    <circle cx="740.0" cy="298" r="44" fill="#d5dce8"/><circle cx="740.0" cy="298" r="38" fill="url(#av)"/><text x="740.0" y="311.7" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">K</text>
+    <circle cx="767.36" cy="325.36" r="17" fill="#fff"/>
+    <circle cx="767.36" cy="325.36" r="14" fill="#9aa6bb"/>
+    <text x="767.36" y="331.36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">2</text>
+  </g>
+  <g>
+    <rect x="824.0" y="390" width="132" height="140" rx="20" fill="#fdf3cf"/>
+    <rect x="824.0" y="520" width="132" height="10" rx="5" fill="#465a78" opacity="0.06"/>
+    <text x="890.0" y="376" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#7b8499">9:41</text>
+    <text x="890.0" y="352" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="25" fill="#2c9d8f">195/195</text>
+    <text x="890.0" y="322" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">mapnerd</text>
+    <circle cx="890.0" cy="244" r="54" fill="#ffd66e"/><circle cx="890.0" cy="244" r="48" fill="url(#av)"/><text x="890.0" y="261.3" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="50" fill="#fff">M</text>
+    <circle cx="924.56" cy="278.56" r="17" fill="#fff"/>
+    <circle cx="924.56" cy="278.56" r="14" fill="#e9b93f"/>
+    <text x="924.56" y="284.56" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">1</text>
+  </g>
+  <g>
+    <rect x="974.0" y="460" width="132" height="70" rx="20" fill="#fde9d8"/>
+    <rect x="974.0" y="520" width="132" height="10" rx="5" fill="#465a78" opacity="0.06"/>
+    <text x="1040.0" y="446" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#7b8499">14:20</text>
+    <text x="1040.0" y="422" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="25" fill="#2c9d8f">193/195</text>
+    <text x="1040.0" y="392" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#34405a">borderline</text>
+    <circle cx="1040.0" cy="324" r="44" fill="#f6c39a"/><circle cx="1040.0" cy="324" r="38" fill="url(#av)"/><text x="1040.0" y="337.7" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">B</text>
+    <circle cx="1067.36" cy="351.36" r="17" fill="#fff"/>
+    <circle cx="1067.36" cy="351.36" r="14" fill="#d98d52"/>
+    <text x="1067.36" y="357.36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">3</text>
+  </g>
+</svg>

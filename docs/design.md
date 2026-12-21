@@ -61,14 +61,16 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 
 ## Social image
 
-Link preview cards (1200×630), drawn by `npm run build:og` from SVGs in `scripts/og/` with a real pastel globe in the same frame: wordmark, a two-line tagline, a status row, the teal button, and a floating answer card on the globe.
+Link preview cards (1200×630), drawn by `npm run build:og` from SVGs in `scripts/og/`, all in one frame: wordmark, a two-line tagline, a status row and the teal button on the left; on the right a real pastel globe with a floating answer card, or a white card mocking up the page. Cards show no real player: profiles get one generic card.
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |
 | `public/og.png`        | `og.svg`      | Every page by default (daily)    |
-| `public/og-blitz.png`  | `og-blitz.svg`| Blitz, leaderboard               |
+| `public/og-blitz.png`  | `og-blitz.svg`| Blitz                            |
+| `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (a sample podium) |
+| `public/og-profile.png` | `og-profile.svg` | Every profile (sample tiles, score chart, blitz best) |
 
-A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles keep the default card but get their own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
+A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles also get the player's own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
 
 ## Never change
 

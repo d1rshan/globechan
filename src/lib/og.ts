@@ -8,4 +8,12 @@ export const OG_CARDS = {
     src: '/og-blitz.png',
     alt: 'globechan blitz: name every country against the clock. A pastel globe with most of Europe and North Africa named in green, a running clock, and a "Start a blitz" button.',
   },
+  leaderboard: {
+    src: '/og-leaderboard.png',
+    alt: 'globechan leaderboard: who names the most countries fastest? A podium of the top three World blitz players, and a "Start a blitz" button.',
+  },
+  profile: {
+    src: '/og-profile.png',
+    alt: 'A globechan player profile: daily stat tiles, a chart of daily scores and a World blitz best.',
+  },
 } as const;

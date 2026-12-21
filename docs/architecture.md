@@ -72,7 +72,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | --------------------- | ------------------------- | ------------------------------------------------------------------- |
 | `npm run build:data`  | `scripts/build-data.mjs`  | `src/data/countries.json`, `public/data/countries.topo.json` (see [countries.md](countries.md)) |
 | `npm run build:icons` | `scripts/build-icons.mjs` | `src/data/region-icons.json`: blitz region silhouettes              |
-| `npm run build:og`    | `scripts/build-og.mjs`    | `public/og.png`, `og-blitz.png`, `apple-touch-icon.png` from `scripts/og/*.svg` |
+| `npm run build:og`    | `scripts/build-og.mjs`    | `public/og*.png` (link preview cards), `apple-touch-icon.png`, from `scripts/og/*.svg` |
 
 All outputs are committed, so `npm run build` never needs the network.
 

@@ -34,7 +34,7 @@ The header has no Daily / Blitz / Leaderboard tabs here (`tabs={false}`), just t
 
 ## Link previews (`profileMeta`, `withMeta` in `worker/og.ts`)
 
-The static page's title and description are generic, so `profilePage` rewrites them (with `HTMLRewriter`) for the player before sending it: `<title>`, `description`, `og:` and `twitter:` title and description, plus an `og:url` (the layout leaves it out on `noindex` pages). The image stays the default card.
+The static page's title and description are generic, so `profilePage` rewrites them (with `HTMLRewriter`) for the player before sending it: `<title>`, `description`, `og:` and `twitter:` title and description, plus an `og:url` (the layout leaves it out on `noindex` pages). The image is the generic profile card (`og-profile.png`, [design.md](design.md#social-image)).
 
 - **Title:** `<username> | globechan`.
 - **Description:** `<username> on globechan.`, then daily puzzles played with the current streak (or the best one, once it's over), then one blitz best with its global rank: World if played, else the quiz they got furthest through. With no games: `<username> plays globechan, a daily geography game on a 3D globe.`
@@ -54,4 +54,4 @@ Dates are the owner's local dates and the server doesn't know their time zone. T
 - **Public, one page for all:** nothing private is on it, so no per-viewer variants beyond the friend button and spoilers.
 - **Hand-written SVG charts:** no chart library; drawn at the real pixel width, details in a card under the chart rather than tooltips, taps snap to the nearest bar or dot (≥ 40 px targets in effect).
 - **A day's rounds load on tap:** the summary stays small (dates and totals only).
-- **Not on profiles:** friends, heatmaps, maps of known countries, achievements, comparisons, per-profile OG images (previews get the player's text on the default card).
+- **Not on profiles:** friends, heatmaps, maps of known countries, achievements, comparisons, per-player OG images (previews get the player's text on the generic profile card).

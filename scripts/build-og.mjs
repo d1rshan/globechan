@@ -6,10 +6,12 @@
  *
  * Outputs:
  *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg
- *   public/og-blitz.png          1200x630, blitz and leaderboard: scripts/og/og-blitz.svg
+ *   public/og-blitz.png          1200x630, blitz: scripts/og/og-blitz.svg
+ *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
+ *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
  *   public/apple-touch-icon.png  180x180, public/favicon.svg on the off-white background
  *
- * Each card's globe is drawn from public/data/countries.topo.json (d3-geo orthographic)
+ * A card with a globe has it drawn from public/data/countries.topo.json (d3-geo orthographic)
  * into its SVG's <circle id="globe-ocean"> and the GLOBE_LAND / GLOBE_TARGET markers.
  *
  * Rendering uses sharp (installed with Astro; librsvg inside). librsvg finds fonts through
@@ -56,7 +58,7 @@ const TARGET_DEEP = '#e57f22';
 const CORRECT = '#3fcf8e';
 
 /**
- * The cards. `view` is the globe's centre; `target` is raised in tangerine, as in a daily
+ * The cards. `view` is the globe's centre (cards without one have no globe); `target` is raised in tangerine, as in a daily
  * round; `found` paints a blitz in progress: these countries in the correct green.
  */
 const CARDS = [
@@ -70,6 +72,8 @@ const CARDS = [
       'PRT ESP FRA ITA DEU AUT CHE BEL NLD LUX GBR IRL ISL NOR SWE FIN DNK POL CZE SVK HUN SVN HRV BIH SRB MNE ALB MKD GRC BGR ROU UKR BLR LTU LVA EST MDA TUR MAR DZA TUN LBY EGY SDN NGA NER MLI MRT TCD SAU IRN IRQ SYR ISR JOR'.split(' ')
     ),
   },
+  { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
+  { svg: 'og-profile.svg', out: 'og-profile.png' },
 ];
 
 /** Greedy map colouring, as in src/lib/globe.ts: neighbours differ, colours used evenly. */
@@ -129,10 +133,12 @@ function globeSvg(cx, cy, r, { view, target: targetId, found }) {
 
 async function buildCard(card) {
   let svg = readFileSync(join(ogDir, card.svg), 'utf8');
-  const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
-  if (!disc) throw new Error(`${card.svg}: missing <circle id="globe-ocean" cx cy r>`);
-  const { land, target } = globeSvg(+disc[1], +disc[2], +disc[3], card);
-  svg = svg.replace('<!--GLOBE_LAND-->', land).replace('<!--GLOBE_TARGET-->', target);
+  if (card.view) {
+    const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
+    if (!disc) throw new Error(`${card.svg}: missing <circle id="globe-ocean" cx cy r>`);
+    const { land, target } = globeSvg(+disc[1], +disc[2], +disc[3], card);
+    svg = svg.replace('<!--GLOBE_LAND-->', land).replace('<!--GLOBE_TARGET-->', target);
+  }
   const out = join(root, 'public', card.out);
   await sharp(Buffer.from(svg)).flatten({ background: '#f7f5ef' }).png({ compressionLevel: 9 }).toFile(out);
   console.log('wrote', out);
