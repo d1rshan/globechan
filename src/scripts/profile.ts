@@ -1,7 +1,8 @@
 /**
  * A player's public profile, /u/<username> (docs/profiles.md): header with the friend and
- * share buttons, daily stats with a score chart, and blitz bests with a run chart. Tapping
- * a bar or a dot opens that day or run in a card below the chart.
+ * share buttons, learn stats with an activity chart and the passport, daily stats with a
+ * score chart, and blitz bests with a run chart. Tapping a bar or a dot opens that day or run
+ * in a card below the chart; tapping a flag opens that country.
  */
 import type { FriendState, Profile, ProfileDayDetail, ProfileRound } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
@@ -9,23 +10,27 @@ import { QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/blitz';
 import { BY_ID } from '../lib/countries';
 import { localDateKey } from '../lib/daily';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
+import { formatDuration, passportEntry, type PassportEntry } from '../lib/learn';
 import {
   DAY_MAX,
   chartSlots,
   dailyTiles,
+  learnSlots,
   monthYear,
   runSeries,
   shortDate,
   type ChartRange,
   type ChartSlot,
+  type LearnSlot,
   type RunPoint,
 } from '../lib/profile';
 import { roundGrade } from '../lib/scoring';
 import { formatKm } from '../lib/share';
 import { sfx } from '../lib/sound';
 import { account } from './account';
-import { dailyChart, nearestDay, nearestRun, runChart } from './charts';
+import { dailyChart, learnChart, nearestDay, nearestLearnDay, nearestRun, runChart } from './charts';
 import { bindFriendButtons, friendButtons } from './friend-ui';
+import { openPassportDetail, passportHtml, regionChips, showRegion } from './passport';
 import { $, avatar, copyText, esc, fmt, profileUrl } from './ui';
 import { daySkeleton } from './skeleton';
 
@@ -38,6 +43,15 @@ let range: ChartRange = 30;
 let slots: ChartSlot[] = [];
 let dayDate: string | null = null;
 const days = new Map<string, Promise<ProfileDayDetail>>();
+
+// Learn state.
+let learnRange: ChartRange = 30;
+let lslots: LearnSlot[] = [];
+let learnSel: number | null = null;
+let ppRegion: QuizId = 'world';
+/** Cards shown before "Show all": four rows on a phone. */
+const PP_LIMIT = 12;
+let ppAll = false;
 
 // Blitz state.
 let quiz: QuizId | null = null;
@@ -93,6 +107,7 @@ async function load(): Promise<void> {
   days.clear();
   dayDate = null;
   runSel = null;
+  learnSel = null;
   // The address keeps the name's real capitals.
   if (name !== p.username) history.replaceState(history.state, '', profileUrl(p.username) + location.search);
   document.title = `${p.username} | globechan`;
@@ -100,7 +115,8 @@ async function load(): Promise<void> {
 }
 
 function render(): void {
-  $('profile').innerHTML = `${header()}${dailySection()}${blitzSection()}`;
+  $('profile').innerHTML = `${header()}${learnSection()}${dailySection()}${blitzSection()}`;
+  drawLearn();
   drawDaily();
   drawBlitz();
 }
@@ -140,6 +156,87 @@ async function share(btn: HTMLButtonElement): Promise<void> {
   await copyText(url, btn, $('ph-note'));
 }
 
+// --- learn ----------------------------------------------------------------------------
+
+function learnSection(): string {
+  const head = `<div class="box-head"><h2>${icon('book', 22)} Learn</h2></div>`;
+  const l = prof.learn;
+  if (!l.countries.length) {
+    return `<section class="box" id="learn">${head}${
+      isOwner()
+        ? emptyState(icon('passport', 40), 'Your passport is empty', 'Learn countries to fill it with flags.', `<a class="btn" href="/">${icon('book')} Start learning</a>`)
+        : emptyState(icon('passport', 40), 'Hasn’t started learning yet', '')
+    }</section>`;
+  }
+  const t = l.tiles;
+  const sk = l.skill;
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const skill = [
+    sk.name && `<li>${icon('eye', 18)}Name <b>${pct(sk.name.accuracy)}</b> right, <b>${(sk.name.avgMs / 1000).toFixed(1)} s</b></li>`,
+    sk.find && `<li>${icon('pin', 18)}Find <b>${pct(sk.find.accuracy)}</b> right, <b>${(sk.find.avgMs / 1000).toFixed(1)} s</b></li>`,
+  ]
+    .filter(Boolean)
+    .join('');
+  const seg = (r: ChartRange, label: string) =>
+    `<button type="button" role="radio" data-lrange="${r}" aria-checked="${learnRange === r}">${label}</button>`;
+  return `<section class="box" id="learn">
+    ${head}
+    <div class="tiles five">
+      <div><b>${t.unlocked}<small>/${QUIZZES[0].countries.length}</small></b><span>Unlocked</span></div>
+      <div><b>${t.stamped}</b><span>Stamped</span></div>
+      <div><b>${t.gold}${t.gold ? icon('star', 16) : ''}</b><span>Gold</span></div>
+      <div><b>${t.streak}${t.streak > 1 ? icon('flame', 16) : ''}</b><span>Streak · best ${t.bestStreak}</span></div>
+      <div><b>${formatDuration(t.activeMs)}</b><span>Learning</span></div>
+    </div>
+    <div class="chart-head">
+      <span class="legend"><i class="lg-bar" style="--c:#7fd8cb"></i>Minutes<i class="lg-line" style="--c:#6276e6"></i>Unlocked</span>
+      <div class="seg flat" role="radiogroup" aria-label="Range">${seg(30, '30 days')}${seg(90, '90 days')}${seg('all', 'All')}</div>
+    </div>
+    <div class="chart-wrap" id="learn-chart" tabindex="0" aria-describedby="learn-detail"></div>
+    <div id="learn-detail" aria-live="polite"></div>
+    ${skill ? `<ul class="skill">${skill}</ul>` : ''}
+    <h3 class="pp-title">${icon('passport', 20)} Passport</h3>
+    <div class="quiz-strip" role="radiogroup" aria-label="Region" id="pp-chips">${regionChips(l.countries, ppRegion)}</div>
+    <div id="pp-grid">${passportHtml(l.countries, ppRegion, ppAll ? Infinity : PP_LIMIT)}</div>
+  </section>`;
+}
+
+function drawLearn(): void {
+  const wrap = document.getElementById('learn-chart');
+  if (!wrap) return;
+  lslots = learnSlots(prof.learn.days, prof.learn.countries, learnRange, localDateKey());
+  if (learnSel !== null && learnSel >= lslots.length) learnSel = null;
+  wrap.innerHTML = learnChart(lslots, wrap.clientWidth, learnSel, thisYear);
+  showLearnDay(learnSel);
+}
+
+function showLearnDay(i: number | null): void {
+  learnSel = i;
+  const el = $('learn-detail');
+  const s = i === null ? null : lslots[i];
+  if (!s || s.minutes === null) {
+    el.innerHTML = `<p class="chart-hint">Tap a bar to see that day</p>`;
+    return;
+  }
+  el.innerHTML = `<div class="sheet">
+    <div class="sheet-head"><span></span><div class="sheet-title"><b>${shortDate(s.date, thisYear)}</b><span>${formatDuration(s.minutes * 60_000)} learning</span></div><span></span></div>
+    <div class="run-facts">
+      <span>${icon('check', 18)}<b>${s.correct}/${s.rounds}</b> right</span>
+      <span>${icon('sparkle', 18)}<b>${s.newCountries}</b> new</span>
+      <span>${icon('passport', 18)}<b>${s.unlocked}</b> unlocked by then</span>
+    </div>
+  </div>`;
+}
+
+function drawLearnAt(i: number): void {
+  learnSel = i;
+  drawLearn();
+}
+
+function learnEntry(id: string): PassportEntry {
+  return prof.learn.countries.find((c) => c.id === id) ?? passportEntry({}, id, Date.now());
+}
+
 // --- daily ----------------------------------------------------------------------------
 
 function emptyState(art: string, title: string, sub: string, cta = ''): string {
@@ -152,7 +249,7 @@ function dailySection(): string {
   if (!prof.daily.days.length) {
     return `<section class="box" id="daily">${head()}${
       isOwner()
-        ? emptyState(icon('calendar', 40), 'No daily games yet', 'Games you finish signed in show up here.', `<a class="btn" href="/">${icon('globe')} Play today’s puzzle</a>`)
+        ? emptyState(icon('calendar', 40), 'No daily games yet', 'Games you finish signed in show up here.', `<a class="btn" href="/daily/">${icon('globe')} Play today’s puzzle</a>`)
         : emptyState(icon('calendar', 40), 'Hasn’t played yet', '')
     }</section>`;
   }
@@ -365,6 +462,43 @@ export function start(): void {
       sfx.tap();
       return step(stepBtn.dataset.kind!, Number(stepBtn.dataset.step));
     }
+    const lrangeBtn = t.closest<HTMLElement>('[data-lrange]');
+    if (lrangeBtn) {
+      const r = lrangeBtn.dataset.lrange === 'all' ? 'all' : (Number(lrangeBtn.dataset.lrange) as ChartRange);
+      if (r === learnRange) return;
+      sfx.tap();
+      learnRange = r;
+      learnSel = null;
+      root.querySelectorAll('[data-lrange]').forEach((b) => b.setAttribute('aria-checked', String(b === lrangeBtn)));
+      return drawLearn();
+    }
+    const regionChip = t.closest<HTMLElement>('[data-region]');
+    if (regionChip) {
+      const id = regionChip.dataset.region as QuizId;
+      if (id === ppRegion) return;
+      sfx.tap();
+      ppRegion = id;
+      return showRegion($('pp-grid'), ppRegion, ppAll ? Infinity : PP_LIMIT);
+    }
+    if (t.closest('[data-act=pp-all]')) {
+      sfx.tap();
+      ppAll = true;
+      return showRegion($('pp-grid'), ppRegion);
+    }
+    const ppCard = t.closest<HTMLElement>('[data-country]');
+    if (ppCard) {
+      sfx.tap();
+      return openPassportDetail(learnEntry(ppCard.dataset.country!));
+    }
+    const learnChartEl = t.closest<HTMLElement>('#learn-chart');
+    if (learnChartEl) {
+      const i = nearestLearnDay(lslots, learnChartEl.clientWidth, (e as MouseEvent).clientX - learnChartEl.getBoundingClientRect().left);
+      if (i !== null && i !== learnSel) {
+        sfx.tap();
+        drawLearnAt(i);
+      }
+      return;
+    }
     const rangeBtn = t.closest<HTMLElement>('[data-range]');
     if (rangeBtn) {
       const r = rangeBtn.dataset.range === 'all' ? 'all' : (Number(rangeBtn.dataset.range) as ChartRange);
@@ -414,7 +548,12 @@ export function start(): void {
     if (!chart || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
     const by = e.key === 'ArrowLeft' ? -1 : 1;
-    if (chart.id === 'day-chart') {
+    if (chart.id === 'learn-chart') {
+      const played = lslots.map((x, i) => (x.minutes === null ? -1 : i)).filter((i) => i >= 0);
+      const at = learnSel === null ? -1 : played.indexOf(learnSel);
+      const next = learnSel === null ? played[played.length - 1] : played[at + by];
+      if (next !== undefined) drawLearnAt(next);
+    } else if (chart.id === 'day-chart') {
       if (dayDate) step('day', by);
       else {
         const last = playedDates().at(-1);
@@ -440,6 +579,7 @@ export function start(): void {
     const w = root.clientWidth;
     if (w === lastW) return;
     lastW = w;
+    drawLearn();
     drawDaily();
     drawRuns();
   }).observe(root);

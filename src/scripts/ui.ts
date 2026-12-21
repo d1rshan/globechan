@@ -52,31 +52,47 @@ export function replay(el: HTMLElement, cls: string): void {
 export const shake = (el: HTMLElement) => replay(el, 'shake');
 
 const CONFETTI = ['#3fbfae', '#7f93ff', '#3fcf8e', '#ffd66e', '#86c0e6', '#ff9a3d'];
-/** A burst of confetti from the top of `from` (the card). */
-export function confetti(from: HTMLElement, count = 36): void {
+/** Softer confetti for learn's moments: the palette's tints. */
+export const PASTEL = ['#7fd8cb', '#aab6ff', '#9fdcb8', '#ffd66e', '#bfe0f5', '#ffc59a', '#c9c1ff'];
+
+interface ConfettiOpts {
+  /** Burst out in every direction from the middle of `from` (default: a fountain from its top). */
+  burst?: boolean;
+  colors?: string[];
+}
+
+/** A burst of confetti from `from`. Only transform and opacity animate; none with reduced motion. */
+export function confetti(from: HTMLElement, count = 36, o: ConfettiOpts = {}): void {
   if (reducedMotion()) return;
   const layer = $('confetti');
   const r = from.getBoundingClientRect();
   const host = layer.getBoundingClientRect();
   const ox = r.left - host.left + r.width / 2;
-  const oy = r.top - host.top + 30;
+  const oy = r.top - host.top + (o.burst ? r.height / 2 : 30);
+  const colors = o.colors ?? CONFETTI;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('i');
-    p.style.background = pick(CONFETTI);
+    p.style.background = pick(colors);
     p.style.left = `${ox}px`;
     p.style.top = `${oy}px`;
     if (i % 3 === 0) p.style.borderRadius = '50%';
+    else if (o.burst && i % 3 === 1) p.className = 'sq';
     layer.appendChild(p);
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-    const v = 160 + Math.random() * 220;
+    const angle = o.burst ? (i / count) * Math.PI * 2 + Math.random() * 0.4 : -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+    const v = o.burst ? 110 + Math.random() * 150 : 160 + Math.random() * 220;
+    // A burst starts at the card's edge, not under it.
+    const start = o.burst ? Math.min(r.width, r.height) * 0.35 : 0;
+    const sx = Math.cos(angle) * start;
+    const sy = Math.sin(angle) * start;
     const dx = Math.cos(angle) * v;
     const dy = Math.sin(angle) * v;
     const spin = (Math.random() - 0.5) * 900;
+    const fall = o.burst ? 140 : 260;
     p.animate(
       [
-        { transform: 'translate(0,0) rotate(0) scale(0.6)', opacity: 1 },
-        { transform: `translate(${dx * 0.7}px, ${dy * 0.7}px) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${dx}px, ${dy + 260}px) rotate(${spin}deg) scale(0.8)`, opacity: 0 },
+        { transform: `translate(${sx}px, ${sy}px) rotate(0) scale(0.6)`, opacity: 1 },
+        { transform: `translate(${sx + dx * 0.7}px, ${sy + dy * 0.7}px) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${sx + dx}px, ${sy + dy + fall}px) rotate(${spin}deg) scale(0.8)`, opacity: 0 },
       ],
       { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }
     ).onfinish = () => p.remove();
@@ -84,16 +100,16 @@ export function confetti(from: HTMLElement, count = 36): void {
 }
 
 /** Rolls a number up smoothly. */
-export function countUp(el: HTMLElement, from: number, to: number, ms = 700): void {
+export function countUp(el: HTMLElement, from: number, to: number, ms = 700, suffix = ''): void {
   if (reducedMotion() || from === to) {
-    el.textContent = fmt(to);
+    el.textContent = fmt(to) + suffix;
     return;
   }
   const t0 = performance.now();
   const step = (now: number) => {
     const t = Math.min(1, (now - t0) / ms);
     const e = 1 - Math.pow(1 - t, 3);
-    el.textContent = fmt(Math.round(from + (to - from) * e));
+    el.textContent = fmt(Math.round(from + (to - from) * e)) + suffix;
     if (t < 1 && el.isConnected) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

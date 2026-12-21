@@ -536,7 +536,7 @@ export class GameGlobe {
     this.raf = requestAnimationFrame(this.loop);
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
-    if (document.hidden) return;
+    if (document.hidden || this.paused) return;
     this.time += dt;
     let active = false;
 
@@ -825,6 +825,16 @@ export class GameGlobe {
     this.flyTo(lat, lng, this.overviewAltitude(), ms, false);
     this.home = { lat, lng, altitude: NaN };
   }
+
+  /**
+   * Stops drawing while something covers the globe (the passport sheet): an idle spin under a
+   * dialog redraws the globe, and re-blurs it, every frame for nothing.
+   */
+  setPaused(on: boolean): void {
+    this.paused = on;
+    this.dirty = true;
+  }
+  private paused = false;
 
   /** The game says whether it is between rounds (the globe may idle-spin) or in one (never spins). */
   setIdle(on: boolean): void {

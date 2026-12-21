@@ -59,7 +59,7 @@ export async function profileMeta(db: D1Database, username: string, origin: stri
 
   return {
     title: `${user.username} | globechan`,
-    description: parts.length ? `${user.username} on globechan. ${parts.join(' ')}` : `${user.username} plays globechan, a daily geography game on a 3D globe.`,
+    description: parts.length ? `${user.username} on globechan. ${parts.join(' ')}` : `${user.username} plays globechan, a geography game on a 3D globe.`,
     url: `${origin}/u/${encodeURIComponent(user.username)}`,
   };
 }

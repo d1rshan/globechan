@@ -7,6 +7,7 @@ import type {
   FriendAction,
   FriendState,
   FriendsList,
+  LearnData,
   Me,
   Profile,
   ProfileDayDetail,
@@ -15,6 +16,7 @@ import type {
   UserSearch,
 } from './api-types';
 import type { QuizId, RunAnswer } from './blitz';
+import type { LearnAnswer, LearnState } from './learn';
 import type { DayRecord, RoundResult } from './scoring';
 
 export class ApiError extends Error {
@@ -26,7 +28,8 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, body?: unknown, timeoutMs = 10000): Promise<T> {
+/** `keepalive`: the request outlives the page (a save as it's hidden or closed). */
+async function call<T>(path: string, body?: unknown, timeoutMs = 10000, keepalive = false): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api/${path}`, {
@@ -34,7 +37,9 @@ async function call<T>(path: string, body?: unknown, timeoutMs = 10000): Promise
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'same-origin',
-      signal: AbortSignal.timeout(timeoutMs),
+      keepalive,
+      // A keepalive request is meant to finish after the page is gone: no timeout on it.
+      signal: keepalive ? undefined : AbortSignal.timeout(timeoutMs),
     });
   } catch {
     throw new ApiError(0, 'Can’t reach the server. Check your connection?');
@@ -77,6 +82,11 @@ export const api = {
   dailyDays: () => call<DailyDays>('daily'),
   /** Returns the stored day, which is an earlier one if this date was already saved (first save wins). */
   saveDaily: (date: string, rounds: RoundResult[]) => call<DayRecord>('daily', { date, rounds }),
+  learn: () => call<LearnData>('learn'),
+  /** Answers played since the last sync. The server skips any it already has. */
+  learnSync: (answers: LearnAnswer[], keepalive = false) => call<{ applied: number }>('learn', { answers }, 10000, keepalive),
+  /** A guest's progress, added to the account just signed in to; returns the merged data. */
+  learnMerge: (guest: LearnState, mergeId: string) => call<LearnData>('learn/merge', { ...guest, mergeId }),
   /** `cursor`: the previous page's `next` (global only). */
   leaderboard: (quiz: QuizId, scope: Scope, cursor?: string) =>
     call<Board>(`leaderboard?quiz=${quiz}&scope=${scope}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`),

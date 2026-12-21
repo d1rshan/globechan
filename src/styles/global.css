@@ -57,12 +57,21 @@ body {
 }
 body {
   min-height: 100dvh;
+  background: var(--sky-a);
+}
+/* The soft colour washes stay put as the page scrolls. A fixed layer of its own rather than
+   background-attachment: fixed, which makes the browser repaint the whole screen on every
+   scrolled frame (and every flag and card with it). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(60vw 50vh at 5% 0%, #e6f4ea 0%, transparent 65%),
     radial-gradient(60vw 60vh at 100% 15%, #fbefdf 0%, transparent 60%),
-    radial-gradient(70vw 60vh at 50% 115%, #eceefa 0%, transparent 60%),
-    var(--sky-a);
-  background-attachment: fixed;
+    radial-gradient(70vw 60vh at 50% 115%, #eceefa 0%, transparent 60%);
 }
 
 a {
@@ -404,7 +413,6 @@ dialog.auth {
 }
 dialog.auth::backdrop {
   background: rgba(52, 64, 90, 0.32);
-  backdrop-filter: blur(4px);
 }
 dialog.auth[open] .auth-card {
   animation: menu-in 0.35s var(--spring);
@@ -894,6 +902,415 @@ dialog.auth[open] .auth-card {
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--ink-soft);
+}
+
+/* --- learn: level bars and the passport (src/scripts/passport.ts) --- */
+/* A skill's level as a colour: grey (not tried), coral, butter, teal, gold. */
+.lv-new {
+  --lv: #d5dae3;
+}
+.lv-learning {
+  --lv: var(--coral);
+}
+.lv-shaky {
+  --lv: var(--butter);
+}
+.lv-known {
+  --lv: var(--primary);
+}
+.lv-mastered {
+  --lv: #e9b93f;
+}
+.lv-bar {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: #eef1f5;
+  overflow: hidden;
+}
+.lv-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lv);
+  /* Filled by sliding a full-width bar in from the left: a transform, so it never costs a layout. */
+  transform: translateX(max(calc(var(--p) - 100%), calc(9px - 100%)));
+  transition:
+    transform 0.9s var(--spring),
+    background-color 0.4s;
+}
+.lv-new.lv-bar i {
+  transform: translateX(calc(var(--p) - 100%));
+}
+
+.pp-more {
+  margin: 12px 0 0;
+  text-align: center;
+}
+.pp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.pp-card {
+  /* Off-screen cards skip layout and paint until they scroll near. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 86px;
+  appearance: none;
+  border: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 40px;
+  padding: 8px 4px 7px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow:
+    0 3px 0 var(--card-depth),
+    inset 0 0 0 2px var(--line);
+  transition: transform 0.15s var(--spring);
+}
+.pp-card:hover {
+  transform: translateY(-2px);
+}
+.pp-card:active {
+  transform: translateY(2px);
+}
+.pp-flag {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+/* A flag from the sprite sheet (flagCell in src/lib/flags.ts): sized here, placed inline. */
+.fl {
+  display: block;
+  background-repeat: no-repeat;
+}
+.pp-flag .fl {
+  width: 52px;
+  height: 39px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1.5px var(--line);
+}
+.pp-name {
+  max-width: 100%;
+  font: 600 0.78rem/1.15 var(--font-fun);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pp-dots {
+  display: flex;
+  gap: 4px;
+}
+.pp-dots .lv {
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lv);
+}
+/* Not met: a faded grey flag. Met but not unlocked yet: grey, but clearer. */
+.pp-card.s-none,
+.pp-card.s-met {
+  background: #f6f7fa;
+  box-shadow: 0 3px 0 var(--card-depth);
+}
+/* The grey flags are already grey in their own sheet: opacity only, no filter per card. */
+.s-none .pp-flag .fl {
+  opacity: 0.45;
+}
+.s-met .pp-flag .fl {
+  opacity: 0.85;
+}
+.pp-card.s-none .pp-name {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.pp-card.s-stamped {
+  box-shadow:
+    0 3px 0 var(--primary-deep),
+    inset 0 0 0 2px var(--primary);
+}
+.pp-card.s-gold {
+  background: linear-gradient(180deg, #fffaf0, #fff3cf);
+  box-shadow:
+    0 3px 0 #e2b23a,
+    inset 0 0 0 2px var(--butter);
+}
+/* The stamp: a round ink mark over the flag's corner, gold for Mastered. */
+.pp-stamp {
+  position: absolute;
+  right: -8px;
+  top: -7px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--primary);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 2px 0 2px var(--primary-deep);
+  transform: rotate(-12deg);
+}
+.s-gold .pp-stamp,
+.pp-stamp.gold {
+  background: #f2c04a;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 2px 0 2px #d29c1d;
+}
+.pp-stamp.big {
+  width: 34px;
+  height: 34px;
+  top: auto;
+  right: -10px;
+  bottom: -8px;
+}
+/* Region chips: a ring around the silhouette for the share unlocked; gold when they all are. */
+.pp-chip .quiz-chip-art {
+  background:
+    radial-gradient(closest-side, var(--tile-bg) calc(100% - 3.5px), transparent calc(100% - 3px)),
+    conic-gradient(var(--ring) var(--p), #e6e9ef 0);
+}
+.pp-chip.done .quiz-chip-art {
+  background:
+    radial-gradient(closest-side, #fff3cf calc(100% - 3.5px), transparent calc(100% - 3px)),
+    conic-gradient(#e9b93f 100%, #e9b93f 0);
+}
+.pp-chip small {
+  font: 700 0.74rem var(--font-body);
+  color: var(--ink-soft);
+}
+.pp-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 12px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+/* One country, opened from the grid. */
+.pp-detail {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.pp-big-flag {
+  position: relative;
+  line-height: 0;
+}
+.pp-big-flag .flag {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow:
+    0 4px 0 var(--card-depth),
+    0 0 0 2px var(--line);
+}
+.pp-detail.s-none .flag {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.pp-detail.s-met .flag {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.pp-detail h2 {
+  margin: 6px 0 0;
+}
+.pp-when {
+  margin: 0;
+  font-size: 0.88rem;
+}
+.pp-hint {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff8e6;
+  color: #7a5a00;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+}
+.pp-hint .ic {
+  flex: none;
+  color: #d9a520;
+}
+.pp-skills {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.pp-skills li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  text-align: left;
+}
+.pp-skills .lv-bar {
+  grid-column: 2;
+}
+.pp-skill-ic {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: var(--lilac-deep);
+  background: #eef0ff;
+}
+.pp-skill-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.pp-skill-main span {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+/* The learn page's passport: a big sheet over the game. */
+dialog.passport-dlg {
+  border: 0;
+  padding: 0;
+  width: min(760px, calc(100% - 20px));
+  max-height: calc(100dvh - 24px);
+  border-radius: var(--radius);
+  background: var(--sky-a);
+  color: var(--ink);
+  box-shadow:
+    0 7px 0 var(--card-depth),
+    0 24px 50px rgba(70, 90, 120, 0.25);
+}
+/* A plain tint, no blur: blurring the live globe behind costs every frame it moves. */
+dialog.passport-dlg::backdrop,
+dialog.pp-dlg::backdrop {
+  background: rgba(52, 64, 90, 0.4);
+  backdrop-filter: none;
+}
+.pp-sheet:focus,
+.pp-dlg .auth-card:focus {
+  outline: none;
+}
+.pp-card[hidden],
+.pp-more[hidden] {
+  display: none;
+}
+dialog.passport-dlg[open] {
+  animation: menu-in 0.35s var(--spring);
+}
+.pp-sheet {
+  padding: 0 16px 20px;
+}
+.pp-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 12px 10px 8px 18px;
+  background: var(--sky-a);
+}
+.pp-sheet-head h2 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.3rem;
+}
+.pp-sheet-head h2 .ic {
+  color: var(--lilac-deep);
+}
+/* The sheet's summary: unlocked of all, a meter, then stamped and gold. */
+.pp-sum {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 2px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--card-depth);
+}
+.pp-sum-main {
+  margin: 0;
+  font: 600 0.95rem var(--font-fun);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.pp-sum-main b {
+  font-size: 1.5rem;
+  color: var(--lilac-deep);
+}
+.pp-meter {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: #eef0ff;
+  overflow: hidden;
+}
+.pp-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lilac), var(--lilac-deep));
+  transform: translateX(max(calc(var(--p) - 100%), calc(10px - 100%)));
+}
+.pp-tags {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+.pp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 3px 7px;
+  border-radius: 999px;
+  font: 600 0.82rem var(--font-fun);
+}
+.pp-tag.stamped {
+  color: var(--primary-deep);
+  background: #e4f7f3;
+}
+.pp-tag.gold {
+  color: #a37800;
+  background: #fff3cf;
+}
+.pp-sheet .pp-note {
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--card-depth);
+}
+.pp-sheet .pp-note span {
+  flex: 1;
+}
+.pp-sheet .pp-note .btn {
+  margin: 0;
 }
 
 /* People: avatar, name, then actions on the right. */

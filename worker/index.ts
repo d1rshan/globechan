@@ -5,7 +5,7 @@
  *
  *   GET  /api/me                   player + personal bests + waiting friend requests; username is null until picked; null if signed out
  *   POST /api/username             { username }  the one-time username pick after the first sign-in
- *   POST /api/delete-data          { confirm: username }  deletes the player's daily games, blitz runs and bests
+ *   POST /api/delete-data          { confirm: username }  deletes the player's daily games, blitz runs, bests and learn progress
  *   /api/auth/*                    Better Auth: sign-in/social, social callbacks, sign-out, admin ban/unban/impersonate (AUTH_ROUTES)
  *   GET  /api/admin/users?q=&offset=   owners and admins: every account, 50 a page (docs/admin.md)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
@@ -14,19 +14,24 @@
  *   GET  /api/leaderboard?quiz=europe&scope=global|friends&cursor=   (cursor: the previous page's `next`)
  *   GET  /api/daily                the signed-in player's finished daily games
  *   POST /api/daily                { date, rounds }  one finished daily game; the first save of a date wins
+ *   GET  /api/learn                the signed-in player's learn records and day rows
+ *   POST /api/learn                { answers }  learn answers since the last sync; ones already applied are skipped
+ *   POST /api/learn/merge          { records, days, mergeId }  a guest's learn progress, added to the account once
  *   GET  /api/friends              friends, incoming and outgoing requests
  *   GET  /api/friends/search?q=    players by username prefix, with how each relates to you
  *   POST /api/friends/:action      { username }  request | cancel | accept | decline | remove
- *   GET  /api/profile/:username    a public profile: daily days and skill, blitz bests, runs and ranks
+ *   GET  /api/profile/:username    a public profile: learn passport and stats, daily days and skill, blitz bests, runs and ranks
  *   GET  /api/profile/:username/day/:date   one daily game's rounds (spoilers held back while it's live)
  */
-import type { DailyDays, FinishedRun, FriendAction, Me, Scope } from '../src/lib/api-types';
+import type { DailyDays, FinishedRun, FriendAction, LearnData, Me, Scope } from '../src/lib/api-types';
 import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
 import { checkDay } from '../src/lib/daily-check';
+import { checkAnswers, checkGuestState } from '../src/lib/learn';
 import { listUsers } from './admin';
 import { USERNAME_RE, authRequest, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
 import { board, saveRun } from './blitz';
 import { listDays, saveDay } from './daily';
+import { loadLearn, mergeGuest, saveAnswers } from './learn';
 import { deleteGameData } from './game-data';
 import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers } from './friends';
 import { profileMeta, withMeta } from './og';
@@ -314,6 +319,25 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       const check = checkDay(await body<unknown>(req));
       if (!check.ok) throw new HttpError(422, `Game rejected: ${check.reason}`);
       return json(await saveDay(env.DB, user.id, check.day, Date.now()));
+    }
+  }
+
+  if (path === '/api/learn' || path === '/api/learn/merge') {
+    const user = await currentUser(env, req);
+    if (!user) throw new HttpError(401, 'Sign in first');
+    if (path === '/api/learn' && method === 'GET') return json((await loadLearn(env.DB, user.id)) satisfies LearnData);
+    if (method === 'POST') {
+      await limit(env.RUN_LIMITER, req, 'learn');
+      const now = Date.now();
+      if (path === '/api/learn') {
+        // Light checks only, like the daily game: answers are checked in the browser (docs/learn.md).
+        const check = checkAnswers(await body<unknown>(req), now);
+        if (!check.ok) throw new HttpError(422, `Answers rejected: ${check.reason}`);
+        return json({ applied: await saveAnswers(env.DB, user.id, check.value) });
+      }
+      const check = checkGuestState(await body<unknown>(req), now);
+      if (!check.ok) throw new HttpError(422, `Progress rejected: ${check.reason}`);
+      return json((await mergeGuest(env.DB, user.id, check.value.state, check.value.mergeId)) satisfies LearnData);
     }
   }
 

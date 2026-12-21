@@ -1,6 +1,6 @@
 # Daily game
 
-Five rounds a day, the same for everyone. The puzzle is computed in the browser. Guests' results are saved in localStorage; signed-in players' finished days are saved on the server, so any device shows today as done.
+At `/daily/` (`src/pages/daily.astro`; the home page is [Learn](learn.md)): five rounds a day, the same for everyone. The puzzle is computed in the browser. Guests' results are saved in localStorage; signed-in players' finished days are saved on the server, so any device shows today as done.
 
 **Files:** `src/lib/daily.ts` (which countries), `src/lib/scoring.ts` (points, `DayRecord`, `roundGrade`), `src/lib/storage.ts` (saves), `src/lib/stats.ts` (`computeStats`), `src/lib/daily-check.ts` (`checkDay`, server-side checks), `src/lib/share.ts` (share text), `src/scripts/daily-game.ts` (controller), `src/components/DailyGame.astro`, `worker/daily.ts` (`daily` table)
 
@@ -51,7 +51,7 @@ Share squares (`roundGrade`, `roundEmoji`): name 🟩 first try, 🟨 later try,
   🟩🟨🟥🟩🟨
   📍 bullseye · 📍 1,234 km
   🔥 3-day streak        (only if > 1)
-  https://globechan.lol/
+  https://globechan.lol/daily/
   ```
 - **Countdown** to local midnight. When the date rolls over, it becomes a "New puzzle ready" link.
 - Opening the page after finishing shows the results again.

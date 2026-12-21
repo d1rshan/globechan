@@ -25,17 +25,31 @@ Globe state colours are in [globe.md](globe.md). Each blitz region has its own c
 ## Layout (mobile first: most players are on phones)
 
 - **Same elements on every screen size;** desktop is just roomier. The breakpoint is 900 px.
-- **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (round pips / blitz clock, score).
+- **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (learn timer and passport count / round pips / blitz clock, score).
 - **The whole globe always fits** above the card when zoomed out. Phones can fold the card to its status bar with the handle.
 - **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once. Daily and blitz buttons never take focus from a click or tap (no leftover focus ring, the keyboard stays up); Enter presses the card's main button (`data-enter`), via `gameButtons` in `src/scripts/ui.ts`.
-- **Header:** logo, Daily / Blitz / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right. Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
+- **Header:** logo, Learn / Daily / Blitz / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right. Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
 - **Card pages** (leaderboard, profile, friends, admin) share the pieces in global.css: `.page`, `.page-head`, `.box` cards, `.seg` toggles, `.search` fields, quiz chips, `.tiles`, `.people` rows, `.empty` states, `.btn.small`.
 - **Quiz chips** (leaderboard, profile) show only the region's silhouette; the chosen one opens out to show its name. On phones the closed chips share the row, so all seven fit without scrolling, and a two-word name wraps.
 - **Loading:** each card page shows a skeleton shaped like its content (`src/scripts/skeleton.ts`): grey shapes under one shimmer, faded in after a beat so fast loads don't flash.
-- **Charts** are hand-written SVG (`src/scripts/charts.ts`), sharing one frame (light gridlines, a few labelled values): daily bars in the share-square colours with a lilac average line; blitz runs as a line with a soft area fill in the region colour, a dashed best-so-far line and filled dots on new bests, on a y-axis fitted to the data. Details go in a card under the chart; taps snap to the nearest mark.
+- **Charts** are hand-written SVG (`src/scripts/charts.ts`), sharing one frame (light gridlines, a few labelled values): daily bars in the share-square colours with a lilac average line; blitz runs as a line with a soft area fill in the region colour, a dashed best-so-far line and filled dots on new bests, on a y-axis fitted to the data. Details go in a card under the chart; taps snap to the nearest mark. The learn chart has teal minute bars with an indigo unlocked line.
 - **Phones have no zoom buttons:** pinch to zoom; reset and sound are in the settings popover.
 - **Inputs ≥ 16 px** (stops iOS zooming). **Tap targets ≥ 40 px.**
 - **No page zoom or long-press selection** on the game.
+
+## Learn and the passport
+
+- **Levels** are coloured on a bar (`.lv-*` in global.css): Learning coral, Shaky yellow, Known teal, Mastered gold.
+- **Flags** are flag-icons SVGs in a rounded card with a soft shadow. Not yet unlocked: greyed and faded. Stamped cards get a stamp badge, gold ones a gold rim.
+- **Big moments** (unlocked, stamped, gold) are a flag card in the middle of the globe's space, not a toast: a springy pop, the hit (colour in / stamp thump), pastel confetti, then it flies into the passport button. Level ups stay small: a chip on the card. A new country's card has an orange _New country_ badge.
+- **Pastel confetti** (`PASTEL` in ui.ts: the palette's tints) for learn; the games keep the brighter set.
+
+## Motion
+
+- Animate only `transform` and `opacity` (Web Animations or CSS), never sizes or positions: no layout per frame. Bars fill with a transform.
+- No `backdrop-filter` or CSS `filter` on things over the live globe or repeated many times.
+- Springy entrances (`--spring`), quick exits. Moments and chips never hold up play: they go on a tap or the next round.
+- `prefers-reduced-motion`: fades only, no confetti.
 
 ## Icons
 
@@ -58,6 +72,11 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 | `ding(combo)`    | Blitz answer; climbs a scale with the combo          |
 | `nope`           | Blitz: already named or not in the quiz              |
 | `count`, `go`    | Blitz countdown: three beeps on one note, then a higher, longer Go |
+| `correct(streak)` | Learn: the right-answer arpeggio, a pentatonic step higher per right answer in a row (up to six) |
+| `levelUp`        | Learn: a skill goes up a level (a glide into two bells) |
+| `swell`          | Learn: a big moment's card pops in (the build-up)    |
+| `unlock`, `stamp`, `gold` | Learn's big moments, at the hit: a soft pop and a rising sparkle; a papery thump (filtered noise) and a warm chord; the thump, a two-octave shimmer and a wobbly held chord |
+| `collect`        | Learn: a moment's card lands in the passport button  |
 | `tick`           | Blitz last 10 s                                      |
 | `fanfare`        | Results                                              |
 

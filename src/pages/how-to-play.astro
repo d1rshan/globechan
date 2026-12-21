@@ -2,16 +2,17 @@
 import Base from '../layouts/Base.astro';
 import { MAX_ROUND_POINTS, NAME_ATTEMPTS, SPEED_BONUS_MAX, SPEED_WINDOW_S } from '../lib/scoring';
 import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/blitz';
+import { POOL } from '../lib/countries';
 import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
-<Base title="How to play" tabs={false} description="Rules and scoring for globechan, the daily geography puzzle: name highlighted countries, find countries on a 3D globe, earn speed bonuses and keep your streak.">
+<Base title="How to play" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, or race the clock in Blitz.">
   <main class="prose">
     <h1>How to play</h1>
     <p>
-      One puzzle a day, five rounds, and everyone gets the same ones. A perfect game scores{' '}
-      {max.toLocaleString('en-US')} points.
+      Three ways to play: <a href="#learn">Learn</a> every country at your own pace, play <a href="#daily">the daily
+      puzzle</a>, or race the clock in <a href="#blitz">Blitz</a>.
     </p>
 
     <h2>The globe</h2>
@@ -22,6 +23,43 @@ const max = MAX_ROUND_POINTS * 5;
         settings (the <span class="inline-ic" set:html={icon('settings', 18)} /> button by the globe). Either way, tapping near a tiny country picks it, no need to zoom all the way in.
       </li>
     </ul>
+
+    <h2 id="learn">Learn</h2>
+    <p>
+      Learn all {POOL.length} countries two ways: naming one when it lights up, and finding it on the globe. Pick
+      the world or a region, and <strong>Name</strong>, <strong>Find</strong> or <strong>Mix</strong>, then keep
+      going for as long as you like. <strong>Stop for today</strong> ends the session.
+    </p>
+    <ul>
+      <li>
+        A new country is shown first, with its flag and a short hint to help it stick. After that it comes back as
+        a question. The <span class="inline-ic" set:html={icon('bulb', 18)} /> button shows the hint again at any
+        time, but an answer after peeking doesn’t count as right.
+      </li>
+      <li>
+        The game asks about what you know least, so a country you miss comes back soon and one you know well comes
+        back after days. New countries come in, easiest first, while you’re getting most of them right.
+      </li>
+      <li>
+        Each country has a level for naming and one for finding: <em>Learning</em>, <em>Shaky</em>,{' '}
+        <em>Known</em>, then <em>Mastered</em>. Getting it right on different days raises it, and answering fast
+        helps. Levels drop slowly when you don’t practise.
+      </li>
+      <li>
+        Your <strong>Passport</strong> collects the flags: a country is unlocked once either skill reaches Shaky,
+        stamped when both are Known and gold when both are Mastered. Unlocking is for keeps.
+      </li>
+      <li>
+        The clock only counts time you’re actually playing. Played as a guest, progress stays in this browser;
+        sign in and it moves to your account and shows on your profile.
+      </li>
+    </ul>
+
+    <h2 id="daily">The daily puzzle</h2>
+    <p>
+      One puzzle a day, five rounds, and everyone gets the same ones. A perfect game scores{' '}
+      {max.toLocaleString('en-US')} points.
+    </p>
 
     <h2>Rounds 1–3: name it</h2>
     <p>
@@ -92,7 +130,8 @@ const max = MAX_ROUND_POINTS * 5;
       and want to keep a great run? Sign in right after, and it’s saved.
     </p>
     <p class="cta-row">
-      <a class="btn" href="/"><Fragment set:html={icon('calendar')} /> Today’s puzzle</a>
+      <a class="btn" href="/"><Fragment set:html={icon('book')} /> Learn</a>
+      <a class="btn" href="/daily/"><Fragment set:html={icon('calendar')} /> Today’s puzzle</a>
       <a class="btn lilac" href="/blitz/"><Fragment set:html={icon('bolt')} /> Blitz</a>
     </p>
   </main>

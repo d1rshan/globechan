@@ -578,7 +578,7 @@ function showFinal(rec: DayRecord, celebrate = false): void {
     total: rec.total,
     rounds: rec.rounds,
     streak: stats.currentStreak,
-    url: location.origin + '/',
+    url: location.origin + '/daily/',
   });
   $('share').addEventListener('click', () => copyText(text, $('share'), $('toast')));
   runCountdown();
@@ -595,7 +595,7 @@ function runCountdown(): void {
       clearInterval(id);
       const box = $('next-puzzle');
       box.classList.add('ready');
-      box.innerHTML = `<a href="/">New puzzle ready ${icon('arrow', 18)}</a>`;
+      box.innerHTML = `<a href="/daily/">New puzzle ready ${icon('arrow', 18)}</a>`;
       return;
     }
     const h = Math.floor(ms / 3.6e6);

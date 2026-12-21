@@ -1,15 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import DailyGame from '../components/DailyGame.astro';
+import LearnGame from '../components/LearnGame.astro';
 
 const description =
-  'A free daily geography game on a 3D globe. Name three highlighted countries, then find two more. Same five rounds for everyone, every day.';
+  'Learn every country in the world on a 3D globe: name them, find them, and fill your passport with flags. Free, at your own pace.';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'globechan',
-  applicationCategory: 'GameApplication',
-  genre: 'Geography quiz',
+  applicationCategory: 'EducationalApplication',
+  genre: 'Geography',
   operatingSystem: 'Any',
   browserRequirements: 'Requires JavaScript and WebGL',
   description,
@@ -19,7 +19,7 @@ const jsonLd = {
 
 <Base title="globechan" description={description} jsonLd={jsonLd} app>
   <main>
-    <h1 class="visually-hidden">globechan: a daily geography game on a 3D globe</h1>
-    <DailyGame />
+    <h1 class="visually-hidden">globechan: learn every country on a 3D globe</h1>
+    <LearnGame />
   </main>
 </Base>

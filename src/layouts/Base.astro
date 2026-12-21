@@ -14,7 +14,7 @@ interface Props {
   /** Hide the footer and use the full viewport (game page). */
   app?: boolean;
   jsonLd?: Record<string, unknown>;
-  /** Show the Daily / Blitz / Leaderboard switcher (off on reading pages: the brand shows instead). */
+  /** Show the Learn / Daily / Blitz / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
   noindex?: boolean;
@@ -29,11 +29,12 @@ const ogImage = new URL(OG_CARDS[og].src, site).href;
 const ogImageAlt = OG_CARDS[og].alt;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const TABS = [
-  { href: '/', label: 'Daily', icon: 'calendar' },
+  { href: '/', label: 'Learn', icon: 'book' },
+  { href: '/daily/', label: 'Daily', icon: 'calendar' },
   { href: '/blitz/', label: 'Blitz', icon: 'bolt' },
   { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
 ] as const;
-const fullTitle = title === 'globechan' ? 'globechan: a daily geography game on a 3D globe' : `${title} | globechan`;
+const fullTitle = title === 'globechan' ? 'globechan: learn every country on a 3D globe' : `${title} | globechan`;
 ---
 
 <!doctype html>
