@@ -2,6 +2,7 @@
 export const games = [
   {
     id: 'name-it',
+    mode: 'name',
     title: 'Name It',
     description: 'Name as many countries as you can before time runs out.',
     art: '/name-it.svg',
@@ -9,6 +10,7 @@ export const games = [
   },
   {
     id: 'find-it',
+    mode: 'find',
     title: 'Find It',
     description: 'Find each country on the globe before time runs out.',
     art: '/find-it.svg',

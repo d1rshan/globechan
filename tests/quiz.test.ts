@@ -194,6 +194,43 @@ describe('Find It', () => {
     expect(quiz.countries).toEqual(original);
   });
 
+  it('keeps mistakes with skipped targets and ignores sea and collected countries', () => {
+    const q = getQuiz('find-south-america')!;
+    const queue = new FindQueue(q);
+    const first = queue.target!;
+    queue.pick(null);
+    queue.pick('FRA');
+    queue.skip();
+    expect(queue.targetMistakes).toBe(0);
+    const second = queue.target!;
+    queue.pick(second.id);
+    queue.pick(second.id);
+    for (let i = 2; i < q.countries.length; i++) queue.skip();
+    expect(queue.target).toBe(first);
+    expect(queue.targetMistakes).toBe(1);
+    expect(queue.mistakes).toBe(1);
+  });
+
+  it('deducts 20 per wrong country up to the base value and preserves pace and clear bonuses', () => {
+    const q = getQuiz('find-south-america')!;
+    const clean = q.countries.map(({ id }, i) => ({ id, t: (i + 1) * 500 }));
+    const run = clean.map((a, i) => ({ ...a, mistakes: i === 0 ? 1 : i === 1 ? 8 : 0 }));
+    const full = scoreRun(q, clean);
+    const checked = checkRun(q, run, 6000, 6000);
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.score).toEqual({ ...full, penalty: 120, score: full.score - 120 });
+    expect(scoreRun(q, checked.answers)).toEqual(checked.score);
+  });
+
+  it('rejects invalid mistake counts and leaves Name It scoring alone', () => {
+    const q = getQuiz('find-europe')!;
+    for (const mistakes of [-1, 0.5, '2', null, Infinity, NaN]) {
+      expect(checkRun(q, [{ id: 'FRA', t: 1000, mistakes }], 1000, 1000).ok).toBe(false);
+    }
+    expect(checkRun(europe, [{ id: 'FRA', t: 1000, mistakes: 2 }], 1000, 1000).ok).toBe(false);
+  });
+
   it('checks tap speed independently of spelling and rejects duplicates and other regions', () => {
     const quiz = getQuiz('find-europe')!;
     const tap = { id: 'FRA', t: MIN_GAP_MS };

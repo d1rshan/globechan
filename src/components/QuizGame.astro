@@ -209,23 +209,70 @@ const find = mode === 'find';
     transform-origin: left;
     transition: transform 0.5s var(--spring);
   }
-  .sr-find {
-    margin-top: 12px;
+  .sr-question {
+    text-align: center;
+    padding: 14px 0 16px;
+  }
+  .sr-instruction {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--ink-soft);
+    font-weight: 800;
+    font-size: .86rem;
+  }
+  .sr-instruction .ic { color: var(--accent-deep) }
+  .sr-question h2 {
+    margin: 3px 0 0;
+    color: var(--ink);
+    font-size: clamp(1.5rem, 6vw, 1.9rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .sr-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
-  .sr-find h2 {
-    margin: 0;
+  .sr-controls .btn { min-width: 72px; min-height: 40px }
+  .sr-controls kbd { font: 700 1rem var(--font-body) }
+  @media (pointer: coarse) { .sr-controls kbd { display: none } }
+  #sr-value {
+    font-size: .84rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
-  .sr-find button {
-    flex: none;
+  #sr-value.reduced { color: #b8434d }
+  .globe-float.miss span, .globe-float.neutral span {
+    -webkit-text-stroke: 0;
+    background: #fff;
+    color: #c43749;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px #34405a26;
+    animation: sr-lift var(--ms) ease-out both;
   }
-  .sr-recent .miss {
-    color: #b8434d;
-    background: #ffeaea;
+  .globe-float.neutral span {
+    font-size: .9rem;
+    color: var(--ink-soft);
   }
+  @keyframes sr-lift {
+    from { transform: translate(-50%, -110%) }
+    65% { opacity: 1 }
+    to { transform: translate(-50%, -220%); opacity: 0 }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .globe-float.miss span, .globe-float.neutral span {
+      animation: none;
+      transform: translate(-50%, -140%);
+    }
+  }
+  .stats.sr-find-stats { grid-template-columns: repeat(3, 1fr) }
+  .split.sr-split { flex-wrap: wrap }
+  .sr-find-stats + .sr-split span { flex-basis: 42% }
   .sr-answer input {
     padding-right: 14px;
   }

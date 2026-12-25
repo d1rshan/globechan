@@ -27,13 +27,13 @@ Name It (`/name-it/`) keeps the ids below. Find It (`/find-it/`) shares the same
 2. **Countdown:** three race lights, each with a beep on one note (`sfx.count`), then a higher, longer "Go!" (`sfx.go`). The clock starts on Go.
 3. **Play:** type names or tap the requested countries (below). The status bar shows the clock (red with ticks in the last 10 s), score, found/total and combo. World also shows per-region counts.
 4. **End:** time runs out, every country is answered, or "End" is tapped twice (the first tap arms it for 2.5 s). Leaving the page mid-run asks for confirmation.
-5. **Results:** title by share found, score split (countries / pace / clear), found, time, per minute, best combo. Missed countries turn red and are listed; tapping one flies to it. Then the run is submitted (below).
+5. **Results:** title by share found, score split (countries, deductions, pace, clear), Find It accuracy and mistakes, found, time, per minute, best combo. Missed countries turn red and are listed; tapping one flies to it. Then the run is submitted (below).
 
 ## Find It
 
-- At Go, `FindQueue` shuffles the region’s countries. One name appears at a time. Tap it on the globe to score and advance immediately. The globe stays where the player moved it. Tiny countries use the same enlarged tap areas as Daily and Learn.
-- A miss flashes a red ripple and keeps the same prompt. No names are revealed. Retry immediately, or use Skip to send the target to the back of the queue. Skip is disabled for the last remaining target.
-- Only hits score. Misses and skips cost elapsed time, reducing the pace bonus. The minimum answer gap for taps is 200 ms regardless of spelling.
+- At the start of a run, `FindQueue` shuffles the region’s countries. One name appears at a time. Tap it on the globe to score and advance immediately. The globe stays where the player moved it. Tiny countries use the same enlarged tap areas as Daily and Learn.
+- Wrong taps show a floating deduction and update the remaining base points. Retry immediately, or use Skip or Enter to send the target to the back of the queue. Skip is disabled for the last remaining target.
+- A wrong country resets the combo. Water, previously found countries and skips are free. Accuracy is hits divided by hits plus all wrong country taps, including on unfinished targets. The minimum answer gap for taps is 200 ms regardless of spelling.
 
 ## Name It auto-enter (`matchTyped`)
 
@@ -49,6 +49,7 @@ There is no Enter key: a name is accepted the moment it matches, using the same 
 | Part        | Rule                                                                          |
 | ----------- | ----------------------------------------------------------------------------- |
 | Base        | 100 per country                                                               |
+| Find It penalty | Deduct 20 per wrong country from the target’s base when found, up to 100. Skipping keeps that target’s mistakes. |
 | Pace        | `round(50 × e^(−gap/8 s))` per answer; gap = time since the previous answer (or since Go) |
 | Clear       | Only for completing the quiz: `round(n × 50 × (0.5 + 0.5 × timeLeft))`, `timeLeft` as a 0–1 fraction at the last answer |
 
@@ -81,5 +82,5 @@ The score only goes up during a run, so stopping early never costs points.
 
 ## Never change
 
-- Quiz ids, time limits, regions (`regionOf`) and the scoring constants (`POINTS_PER_COUNTRY`, `PACE_MAX`, `PACE_TAU_S`, `CLEAR_PER_COUNTRY`): leaderboard scores stop being comparable.
+- Quiz ids, time limits, regions (`regionOf`) and the scoring constants (`MISS_COST`, `POINTS_PER_COUNTRY`, `PACE_MAX`, `PACE_TAU_S`, `CLEAR_PER_COUNTRY`): leaderboard scores stop being comparable.
 - The storage key `globechan:blitz` (renamed from `speedrun` before launch).

@@ -11,7 +11,7 @@ Runs are started and finished on the Worker, which re-checks and scores them, th
 | Route                          | Body                      | Returns          | Notes                                                    |
 | ------------------------------ | ------------------------- | ---------------- | -------------------------------------------------------- |
 | `POST /api/runs`               | `{ quiz }`                | `{ runId }` 201  | Guests too. `RUN_LIMITER`: 30/min per IP                 |
-| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | `answers` = `[{ id, t }]`, `t` = ms since Go             |
+| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | `answers` = `[{ id, t, mistakes? }]`, `t` = ms since Go             |
 | `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player          |
 | `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400 |
 
@@ -35,7 +35,7 @@ Run ids are 18 random bytes, base64url; they're secret and never shown.
 | `finished_at` | Server time of finish; NULL while unfinished               |
 | `total`       | Countries in the quiz                                      |
 | `found`, `duration_ms`, `score` | Set on finish, computed by the server    |
-| `answers`     | JSON of the validated `[{ id, t }]`                        |
+| `answers`     | JSON of the validated `[{ id, t, mistakes? }]`                        |
 
 Indexes: `blitz_user (user_id, quiz)`, `blitz_started (started_at)`. (`blitz_board` went in 0005: only the old window-function rankings used it.)
 
@@ -59,6 +59,7 @@ Each player's best finished run per quiz, one row per `(user_id, quiz)` (PK). `b
 2. `checkRun` checks the submitted answers against the stored quiz. Any failure is a 422:
    - `answers` is a list, no longer than the quiz.
    - Each id is in this quiz, appears once, and `t` is a finite number ≥ 0, in order.
+   - Find It accepts an optional nonnegative integer `mistakes` per correct answer. The Worker computes the capped penalty from this client-reported count. Omitted counts default to zero.
    - Minimum gap between correct answers is 200 ms for Find It. Name It also requires 45 ms per character of the shortest accepted name.
    - `t` ≤ limit + `CLOCK_SLACK_MS` (2.5 s).
    - `durationMs` is clamped to [last answer, limit] and must be ≤ the server's real elapsed time + 2.5 s.
@@ -85,7 +86,7 @@ Everything reads `blitz_best` (`worker/leaderboard.ts`), so the board, a run's r
 
 ## Leaderboard page
 
-Name It / Find It switch, quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Global shows 50 at a time; "Show more" (`loadMore`) appends the next page (a retry if it fails) and goes away on the last page. Switching quiz or scope starts over; the page isn't in the URL. While you're below everything loaded, your own row is appended after a "···" gap, with the scope's rank; once the list reaches you, your row in it is highlighted instead. The friends view has the whole circle and no "Show more". Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
+Game dropdown populated from the home catalogue, quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Global shows 50 at a time; "Show more" (`loadMore`) appends the next page (a retry if it fails) and goes away on the last page. Switching quiz or scope starts over; the page isn't in the URL. While you're below everything loaded, your own row is appended after a "···" gap, with the scope's rank; once the list reaches you, your row in it is highlighted instead. The friends view has the whole circle and no "Show more". Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
 
 ## Cleanup cron
 

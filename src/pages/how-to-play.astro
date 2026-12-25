@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { MAX_ROUND_POINTS, NAME_ATTEMPTS, SPEED_BONUS_MAX, SPEED_WINDOW_S } from '../lib/scoring';
-import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/quiz';
+import { CLEAR_PER_COUNTRY, MISS_COST, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/quiz';
 import { POOL } from '../lib/countries';
 import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
@@ -106,7 +106,8 @@ const max = MAX_ROUND_POINTS * 5;
       (<em>Niger</em> → <em>Nigeria</em>, <em>UK</em> → <em>Ukraine</em>), the game gives you a blink to keep typing.
     </p>
     <p>
-      In <strong>Find It</strong>, tap the country shown in the prompt. If you miss, try again or skip it and come back later.
+      In <strong>Find It</strong>, tap the country shown in the prompt. Tap <strong>Skip</strong> or press <kbd>Enter</kbd>
+      to move it to the back of the queue. Skipping is free and keeps any mistakes for that country.
       You can end either game whenever you like.
     </p>
     <ul class="quiz-list">
@@ -123,7 +124,11 @@ const max = MAX_ROUND_POINTS * 5;
     </ul>
     <p>Scoring, so every run counts, however long it is:</p>
     <ul>
-      <li>{POINTS_PER_COUNTRY} points for every correct answer.</li>
+      <li>Each country starts at {POINTS_PER_COUNTRY} points.</li>
+      <li>
+        In Find It, a wrong country breaks your combo and costs {MISS_COST} points from the current country, down to zero.
+        Water and countries you’ve already found don’t count as mistakes. Accuracy is the percentage of counted taps that were correct.
+      </li>
       <li>
         A pace bonus of up to +{PACE_MAX} on each one, for answering soon after the last. Keep a quick streak going for a
         combo.

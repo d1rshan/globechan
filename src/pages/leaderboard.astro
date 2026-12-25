@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { games } from '../lib/games';
 import { QUIZZES } from '../lib/quiz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 ---
@@ -8,16 +9,21 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
   <main class="page lb">
     <div class="page-head">
       <h1><span class="page-badge" set:html={icon('trophy', 24)} /> Leaderboard</h1>
+    </div>
+    <div class="lb-filters">
+      <label class="lb-game">
+        <img id="lb-art" src={games[0].art} alt="" width="44" height="36" />
+        <select id="lb-mode" aria-label="Game">
+          {games.map(game => <option value={game.mode} data-art={game.art}>{game.title}</option>)}
+        </select>
+        <Fragment set:html={icon('chevron-down', 18)} />
+      </label>
       <div class="seg" role="radiogroup" aria-label="Players">
         <button type="button" role="radio" data-scope="global" aria-checked="true">Global</button>
         <button type="button" role="radio" data-scope="friends" aria-checked="false">Friends</button>
       </div>
     </div>
 
-    <div class="seg" id="lb-mode" role="radiogroup" aria-label="Game">
-      <button type="button" role="radio" data-mode="name" aria-checked="true">Name It</button>
-      <button type="button" role="radio" data-mode="find" aria-checked="false">Find It</button>
-    </div>
     <div class="quiz-strip" role="radiogroup" aria-label="Quiz">
       {
         QUIZZES.map((q) => (
@@ -38,7 +44,43 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 </Base>
 
 <style is:global>
-  #lb-mode { margin-bottom: 12px }
+  .lb-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .lb-game {
+    display: flex;
+    align-items: center;
+    position: relative;
+    min-width: 0;
+    width: min(230px, 50%);
+  }
+  .lb-game img, .lb-game .ic { position: absolute; pointer-events: none }
+  .lb-game img { left: 6px }
+  .lb-game .ic { right: 12px; color: var(--ink-soft) }
+  #lb-mode {
+    width: 100%;
+    height: 48px;
+    padding: 0 34px 0 54px;
+    border: none;
+    appearance: none;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px var(--card-depth);
+    font: 600 1.15rem var(--font-fun);
+    color: var(--ink);
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 420px) {
+    .lb-filters .seg button { padding: 0 10px }
+    #lb-mode { padding-left: 42px; padding-right: 25px; font-size: 1rem }
+    .lb-game img { width: 33px }
+    .lb-game .ic { right: 5px }
+  }
   .lb-card {
     min-height: 320px;
   }

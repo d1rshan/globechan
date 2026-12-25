@@ -14,6 +14,8 @@ import { api, ApiError } from '../lib/api';
 import {
   FIND_QUIZZES,
   FindQueue,
+  POINTS_PER_COUNTRY,
+  findPenalty,
   QUIZZES,
   answerPoints,
   continuesName,
@@ -65,6 +67,7 @@ let t0 = 0;
 let timer = 0;
 let combo = 0;
 let bestCombo = 0;
+let findQueue: FindQueue | null = null;
 let shownScore = 0;
 let runStart: Promise<string | null> = Promise.resolve(null);
 let pending: { timer: number; text: string } | null = null;
@@ -287,6 +290,7 @@ function begin(): void {
   if (!globe) return;
   phase = 'countdown';
   named = new Set();
+  findQueue = quiz.mode === 'find' ? new FindQueue(quiz) : null;
   answers = [];
   combo = bestCombo = 0;
   shownScore = 0;
@@ -379,8 +383,15 @@ function renderPlay(): void {
   const find = quiz.mode === 'find';
   const prompt = find ? `
     <div class="sr-find">
-      <h2 id="prompt">Get ready…</h2>
-      <button class="btn secondary small" id="skip" type="button" disabled>Skip</button>
+      <div class="sr-question">
+        <span class="sr-instruction">${icon('pin', 16)} Find on the globe</span>
+        <h2 class="target-name" id="prompt" aria-live="polite">Get ready…</h2>
+      </div>
+      <div class="sr-controls">
+        <button class="btn secondary small" id="end" type="button">End</button>
+        <span id="sr-value" aria-live="polite"></span>
+        <button class="btn lilac small" id="skip" type="button" data-enter aria-keyshortcuts="Enter" disabled>Skip <kbd>↵</kbd></button>
+      </div>
     </div>` : `
     <form class="answer sr-answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
@@ -391,11 +402,11 @@ function renderPlay(): void {
   render(`
     <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>
     ${prompt}
-    <div class="foot">
+    ${find ? '' : `<div class="foot">
       <div class="sr-recent" id="sr-recent" aria-label="Recent answers"
-        data-hint="${find ? 'Tap a country on the globe' : 'Just type: no Enter needed'}"></div>
+        data-hint="Just type: no Enter needed"></div>
       <button class="btn secondary small" id="end" type="button">End</button>
-    </div>
+    </div>`}
     ${regions}`);
 
   if (!find) bindTyping();
@@ -422,14 +433,19 @@ function renderPlay(): void {
 }
 
 function startFinding(): void {
-  const queue = new FindQueue(quiz);
+  const queue = findQueue!;
   const skip = $<HTMLButtonElement>('skip');
-  const prompt = $('prompt');
+  const value = $('sr-value');
+  const updateValue = () => {
+    const penalty = findPenalty(queue.targetMistakes);
+    value.textContent = `${POINTS_PER_COUNTRY - penalty} pts + speed`;
+    value.classList.toggle('reduced', penalty > 0);
+  };
   const next = () => {
     if (!queue.target) return;
-    prompt.innerHTML = `Find <span class="target-name">${esc(queue.target.name)}</span>`;
+    $('prompt').textContent = queue.target.name;
     skip.disabled = !queue.canSkip;
-    document.querySelector('#sr-recent .miss')?.remove();
+    updateValue();
   };
   next();
   skip.addEventListener('click', () => {
@@ -438,23 +454,25 @@ function startFinding(): void {
   });
   globe!.setPicking(true, ({ id, lat, lng }) => {
     if (phase !== 'play') return;
+    if (now() >= quiz.limitS * 1000) return finish('time');
+    const before = queue.targetMistakes;
     const hit = queue.pick(id);
     if (hit) {
       next();
-      accept(hit);
+      accept(hit, before);
       return;
     }
-    // Give feedback at the tap, without labelling the other countries.
+    if (before === queue.targetMistakes) {
+      globe!.floatText(lat, lng, id ? 'Already found' : 'Open sea', 'neutral', 850);
+      return;
+    }
+    // Combo counts links between consecutive hits. The next hit starts at ×1.
+    combo = -1;
+    $('sr-combo').hidden = true;
+    const cost = findPenalty(queue.targetMistakes) - findPenalty(before);
     sfx.nope();
-    globe!.burst(lat, lng, '#f0646e', 1);
-    shake(prompt);
-    const recent = $('sr-recent');
-    recent.querySelector('.miss')?.remove();
-    const miss = document.createElement('span');
-    miss.className = 'miss';
-    miss.textContent = !id ? 'Open sea' : named.has(id) ? 'Already found' : 'Try again';
-    recent.prepend(miss);
-    setTimeout(() => miss.remove(), 1200);
+    globe!.floatText(lat, lng, cost ? `−${cost}` : 'Try again', 'miss', 950);
+    updateValue();
   });
 }
 
@@ -563,17 +581,17 @@ function act(m: TypedMatch, typed: string, settled: boolean): void {
   }
 }
 
-function accept(c: CountryMeta): void {
+function accept(c: CountryMeta, mistakes = 0): void {
   const elapsed = now();
   if (elapsed >= quiz.limitS * 1000) return finish('time');
   const g = globe!;
   const prev = answers.at(-1)?.t ?? 0;
   // The server rejects inhumanly quick pairs; a paste could produce one, so space them out.
   const t = Math.max(Math.round(elapsed), prev + minGapMs(c.id, quiz.mode) + 1);
-  const points = answerPoints(t, prev);
+  const points = answerPoints(t, prev, mistakes);
   combo = answers.length && t - prev < COMBO_GAP_MS ? combo + 1 : 0;
   bestCombo = Math.max(bestCombo, combo);
-  answers.push({ id: c.id, t });
+  answers.push(mistakes ? { id: c.id, t, mistakes } : { id: c.id, t });
   named.add(c.id);
 
   // Globe: it turns green, pops up, ripples, and a "+points" floats off it.
@@ -610,12 +628,14 @@ function updateProgress(c: CountryMeta): void {
   $('sr-bar').style.transform = `scaleX(${named.size / total})`;
   replay($('sr-found'), 'bump');
 
-  const recent = $('sr-recent');
-  const chip = document.createElement('span');
-  chip.dataset.id = c.id;
-  chip.textContent = c.name;
-  recent.prepend(chip);
-  while (recent.children.length > 14) recent.lastElementChild!.remove();
+  if (!findQueue) {
+    const recent = $('sr-recent');
+    const chip = document.createElement('span');
+    chip.dataset.id = c.id;
+    chip.textContent = c.name;
+    recent.prepend(chip);
+    while (recent.children.length > 14) recent.lastElementChild!.remove();
+  }
 
   if (quiz.region === 'world') {
     const r = regionOf(c);
@@ -629,8 +649,8 @@ function updateProgress(c: CountryMeta): void {
   }
 
   // The HUD shows points earned so far; a clear bonus is added on the results card.
-  const { base, pace } = scoreRun(quiz, answers);
-  const score = base + pace;
+  const { base, penalty, pace } = scoreRun(quiz, answers);
+  const score = base - penalty + pace;
   countUp($('hud-score'), shownScore, score, 400);
   shownScore = score;
   replay($('hud-score').parentElement!, 'bump');
@@ -691,6 +711,9 @@ function finish(reason: EndReason): void {
             ? 'Nice start!'
             : 'Next time!';
   const kicker = reason === 'clear' ? 'All found' : reason === 'time' ? 'Time’s up' : 'Run ended';
+  const mistakes = findQueue?.mistakes ?? 0;
+  const attempts = s.found + mistakes;
+  const accuracy = attempts ? Math.round(100 * s.found / attempts) + '%' : '—';
   const pace = durationMs > 0 ? (s.found / (durationMs / 60000)).toFixed(1) : '0';
 
   render(`
@@ -699,14 +722,17 @@ function finish(reason: EndReason): void {
       <h2>${title}</h2>
       <div class="big-score"><span id="final-score">0</span></div>
     </div>
-    <div class="stats">
+    <div class="stats${findQueue ? ' sr-find-stats' : ''}">
+      ${findQueue ? `<div><b>${accuracy}</b><span>Accuracy</span></div>
+      <div><b>${mistakes}</b><span>Mistakes</span></div>` : ''}
       <div><b>${s.found}<small>/${s.total}</small></b><span>Found</span></div>
       <div><b>${formatClock(durationMs)}</b><span>Time</span></div>
       <div><b>${pace}</b><span>Per min</span></div>
       <div><b>×${bestCombo + 1}</b><span>Best combo</span></div>
     </div>
-    <div class="split">
+    <div class="split sr-split">
       <span>Countries <b>${fmt(s.base)}</b></span>
+      ${s.penalty ? `<span>Misses <b>−${fmt(s.penalty)}</b></span>` : ''}
       <span>Pace <b>+${fmt(s.pace)}</b></span>
       ${s.clear ? `<span>Clear <b>+${fmt(s.clear)}</b></span>` : ''}
     </div>

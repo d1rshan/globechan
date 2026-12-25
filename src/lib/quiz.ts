@@ -77,6 +77,13 @@ export function getQuiz(id: string): Quiz | null {
 /** Shuffled once per run. Skips go to the back so the player can still clear the quiz. */
 export class FindQueue {
   private readonly remaining: CountryMeta[];
+  private readonly found = new Set<string>();
+  private readonly misses = new Map<string, number>();
+  mistakes = 0;
+
+  get targetMistakes(): number {
+    return this.target ? this.misses.get(this.target.id) ?? 0 : 0;
+  }
 
   constructor(quiz: Quiz, random = Math.random) {
     const a = [...quiz.countries];
@@ -100,17 +107,20 @@ export class FindQueue {
   }
 
   pick(id: string | null): CountryMeta | undefined {
-    if (id && this.target?.id === id) return this.remaining.shift();
+    if (!id || !this.target || this.found.has(id)) return;
+    if (id === this.target.id) {
+      this.found.add(id);
+      return this.remaining.shift();
+    }
+    this.misses.set(this.target.id, this.targetMistakes + 1);
+    this.mistakes++;
   }
 }
 
 // --- scoring -------------------------------------------------------------------------
 //
-// Every country answered is worth the same base points, plus a pace bonus that shrinks with
-// the time since the previous answer. So the score only ever goes UP while you play:
-// stopping early never costs points already earned, and someone who gets 10 countries
-// gets a real score for those 10, while more answers always beat fewer at a
-// similar pace. Clearing a whole quiz adds a bonus that is bigger the more time is left.
+// Each answer earns its remaining base and a pace bonus. Find It mistakes reduce
+// only the current target’s base. Clearing the quiz adds a time-dependent bonus.
 
 export const POINTS_PER_COUNTRY = 100;
 /** Pace bonus for an answer given instantly after the previous one. */
@@ -120,7 +130,15 @@ export const PACE_TAU_S = 8;
 /** Clear bonus per country: half of it for clearing at all, the other half scaled by time left. */
 export const CLEAR_PER_COUNTRY = 50;
 
+export const MISS_COST = 20;
+
+export function findPenalty(mistakes: number): number {
+  return Math.min(POINTS_PER_COUNTRY, mistakes * MISS_COST);
+}
+
 export interface RunAnswer {
+  /** Wrong country taps for this target, including before skips. */
+  mistakes?: number;
   /** Country id. */
   id: string;
   /** Milliseconds since the run started. */
@@ -131,6 +149,7 @@ export interface RunScore {
   found: number;
   total: number;
   base: number;
+  penalty: number;
   pace: number;
   clear: number;
   score: number;
@@ -141,8 +160,8 @@ export function paceBonus(gapMs: number): number {
 }
 
 /** Points for one answer, given the time of the answer before it (0 for the first). */
-export function answerPoints(t: number, prevT: number): number {
-  return POINTS_PER_COUNTRY + paceBonus(t - prevT);
+export function answerPoints(t: number, prevT: number, mistakes = 0): number {
+  return POINTS_PER_COUNTRY - findPenalty(mistakes) + paceBonus(t - prevT);
 }
 
 export function clearBonus(total: number, lastT: number, limitS: number): number {
@@ -153,8 +172,10 @@ export function clearBonus(total: number, lastT: number, limitS: number): number
 /** Answers must already be validated (unique, in order, all in the quiz). */
 export function scoreRun(quiz: Quiz, answers: RunAnswer[]): RunScore {
   let pace = 0;
+  let penalty = 0;
   let prev = 0;
   for (const a of answers) {
+    if (quiz.mode === 'find') penalty += findPenalty(a.mistakes ?? 0);
     pace += paceBonus(a.t - prev);
     prev = a.t;
   }
@@ -162,7 +183,7 @@ export function scoreRun(quiz: Quiz, answers: RunAnswer[]): RunScore {
   const found = answers.length;
   const base = found * POINTS_PER_COUNTRY;
   const clear = found === total ? clearBonus(total, prev, quiz.limitS) : 0;
-  return { found, total, base, pace, clear, score: base + pace + clear };
+  return { found, total, base, penalty, pace, clear, score: base - penalty + pace + clear };
 }
 
 // --- validation (used by the API) ------------------------------------------------------
@@ -210,7 +231,11 @@ export function checkRun(quiz: Quiz, raw: unknown, durationRaw: unknown, serverE
     if (t - prev < minGapMs(id, quiz.mode)) return { ok: false, reason: 'too fast' };
     if (t > limitMs + CLOCK_SLACK_MS) return { ok: false, reason: 'after the time limit' };
     seen.add(id);
-    answers.push({ id, t: Math.round(t) });
+    const mistakes = (a as RunAnswer).mistakes;
+    if (mistakes !== undefined && (quiz.mode !== 'find' || !Number.isSafeInteger(mistakes) || mistakes < 0)) {
+      return { ok: false, reason: 'bad mistake count' };
+    }
+    answers.push(mistakes ? { id, t: Math.round(t), mistakes } : { id, t: Math.round(t) });
     prev = t;
   }
   const d = typeof durationRaw === 'number' && Number.isFinite(durationRaw) ? durationRaw : prev;

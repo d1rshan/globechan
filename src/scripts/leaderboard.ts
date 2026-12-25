@@ -4,8 +4,9 @@
  * the player's own global rank (or a way in). Every player links to their profile.
  */
 import type { Board, BoardEntry, Scope } from '../lib/api-types';
+import { games } from '../lib/games';
 import { api, ApiError } from '../lib/api';
-import { formatClock, getQuiz, type QuizId, type RegionQuizId } from '../lib/quiz';
+import { ALL_QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/quiz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import { sfx } from '../lib/sound';
 import { account } from './account';
@@ -28,21 +29,22 @@ export function start(): void {
   const strip = document.querySelector<HTMLElement>('.quiz-strip')!;
   strip.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-quiz]');
-    const region = b?.dataset.quiz as RegionQuizId | undefined;
-    const id = region && (getQuiz(quiz)!.mode === 'find' ? `find-${region}` as const : region);
+    const mode = getQuiz(quiz)!.mode;
+    const id = ALL_QUIZZES.find((q) => q.mode === mode && q.region === b?.dataset.quiz)?.id;
     if (!b || !id || id === quiz) return;
     quiz = id;
     b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     void load();
   });
-  document.getElementById('lb-mode')!.addEventListener('click', (e) => {
-    const mode = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]')?.dataset.mode;
-    const q = getQuiz(quiz)!;
-    if (!mode || mode === q.mode) return;
-    quiz = mode === 'find' ? `find-${q.region}` : q.region;
+  const picker = document.querySelector<HTMLSelectElement>('#lb-mode')!;
+  picker.addEventListener('change', () => {
+    const { region } = getQuiz(quiz)!;
+    const selected = ALL_QUIZZES.find((q) => q.mode === picker.value && q.region === region);
+    if (!selected) return;
+    quiz = selected.id;
     void load();
   });
-  document.querySelector('.page-head .seg')!.addEventListener('click', (e) => {
+  document.querySelector('.lb-filters .seg')!.addEventListener('click', (e) => {
     const sc = (e.target as HTMLElement).closest<HTMLElement>('[data-scope]')?.dataset.scope as Scope | undefined;
     if (sc && sc !== scope) {
       scope = sc;
@@ -95,7 +97,9 @@ async function load(): Promise<void> {
   document
     .querySelectorAll<HTMLElement>('[data-quiz]')
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.quiz === q.region)));
-  document.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === q.mode)));
+  const picker = document.querySelector<HTMLSelectElement>('#lb-mode')!;
+  picker.value = q.mode;
+  document.querySelector<HTMLImageElement>('#lb-art')!.src = picker.selectedOptions[0].dataset.art!;
   document
     .querySelectorAll<HTMLElement>('[data-scope]')
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.scope === scope)));
@@ -247,7 +251,8 @@ async function loadMore(): Promise<void> {
 function renderMe(me: Board['me']): void {
   const bar = document.getElementById('lb-me')!;
   const q = getQuiz(quiz)!;
-  const play = `<a class="btn" href="/${q.mode}-it/?quiz=${q.region}">${icon('bolt')}<span class="lbl">Play</span></a>`;
+  const game = games.find((g) => g.mode === q.mode)!;
+  const play = `<a class="btn" href="/${game.id}/?quiz=${q.region}">${icon('bolt')}<span class="lbl">Play</span></a>`;
   if (account.me) {
     // Always the global rank, in the friends view too.
     bar.innerHTML = `<div class="me-bar">
