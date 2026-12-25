@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <!--
-    globechan explore share image (public/og-explore.png), for the list and every country, so it names none.
+    globechan explore share image (public/og-explore.png), for the list and country pages. The art features India, the first playable world.
     Rendered by scripts/build-og.mjs:
-      npm run build:og
-    Same frame as og.svg. The island is public/explore.svg, inserted where the ART marker is. Text uses the
+      bun run build:og
+    Same frame as og.svg. The island art is public/explore-india.webp, rendered from the game models. Text uses the
     Fredoka and Nunito fonts in scripts/og/fonts (family names are aliased by the build script's fontconfig).
     Keep important content inside the centred ~1100x580 safe area.
   -->
@@ -46,9 +46,7 @@
 
   <!-- ===== right: the island (first, so its glow stays behind the wordmark) ===== -->
   <ellipse cx="850" cy="320" rx="360" ry="290" fill="url(#glow)"/>
-  <svg x="566" y="142" width="588" height="363" viewBox="0 0 340 210">
-    <!--ART-->
-  </svg>
+  <image x="548" y="135" width="620" height="368" xlink:href="{{art}}"/>
 
   <!-- ===== left: brand, tagline, button ===== -->
   <g transform="translate(84 0)">
@@ -58,8 +56,8 @@
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="50" fill="#34405a">
-      <tspan x="4" y="288">Walk around a</tspan>
-      <tspan x="4" y="348">little 3D country</tspan>
+      <tspan x="4" y="288">Explore India</tspan>
+      <tspan x="4" y="348">in a little 3D world</tspan>
     </text>
 
     <!-- "Start exploring" chip -->

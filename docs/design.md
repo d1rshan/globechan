@@ -96,7 +96,7 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
-| `public/og-explore.png` | `og-explore.svg` | Explore, the list and every country (names none; the island is `public/explore.svg`, also on the page) |
+| `public/og-explore.png` | `og-explore.svg` | Explore, the list and every country (the featured India scene is `public/explore-india.webp`, also on the list page) |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
 
 **Adding a route?** If people would share it, it needs all of these in the same change:

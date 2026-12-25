@@ -22,7 +22,7 @@ export const OG_CARDS = {
   },
   explore: {
     src: '/og-explore.png',
-    alt: 'globechan explore: walk around a little 3D country. A small globe with a backpack on a pastel island with a palace, trees and a tiger, and a "Start exploring" button.',
+    alt: 'Explore India in globechan: the globe mascot on a pastel island with the Taj Mahal, Hawa Mahal, a peacock and an elephant.',
   },
   profile: {
     src: '/og-profile.png',

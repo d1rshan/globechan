@@ -8,7 +8,7 @@ A little 3D world per country to walk and ride around, with its places, food, pe
 
 `/explore/` (`src/pages/explore/index.astro`) has every country with a world, big and playable, and under them "Coming soon": grey flags with names, nothing to press. Those are the ids in `src/explore/coming-soon.ts`, in that order. A country that gets a world leaves it by itself. The page loads no three.js, and the flags come from the passport's grey sheet ([learn.md](learn.md#performance)).
 
-Link previews: both pages use Explore's own card ([design.md](design.md#social-image)), and a country's text comes from its name and `tagline`.
+The Explore index header and the shared [social card](design.md#social-image) show the traveller with India’s Taj Mahal, Hawa Mahal, peacock and elephant, rendered from the Explore models. Each country route’s preview title and description use its own name and `tagline`.
 
 ## How it's split
 
