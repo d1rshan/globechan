@@ -15,7 +15,7 @@ const { world } = Astro.props;
 const { name } = getCountry(world.id);
 ---
 
-<Base title={`Explore ${name} in 3D`} og="explore" description={`Walk and ride around a little 3D ${name}. ${world.tagline}`} app globe={false} noindex>
+<Base title={`Explore ${name} in 3D`} og="explore" description={`Walk and ride around a little 3D ${name}. ${world.tagline}`} app globe={false}>
   <main>
     <ExploreGame world={world} />
   </main>

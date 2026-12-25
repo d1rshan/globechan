@@ -17,7 +17,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `learn.astro` | Learn, full-screen ([learn.md](learn.md))             |
 | `daily.astro`            | The daily game, full-screen, at `/daily/`                    |
 | `blitz.astro`            | Blitz, full-screen                                           |
-| `explore/index.astro`, `explore/[country].astro` | Explore (prototype): what's there and what's coming, and a country's world ([explore.md](explore.md)) |
+| `explore/index.astro`, `explore/[country].astro` | Explore: what's there and what's coming, and a country's world ([explore.md](explore.md)) |
 | `leaderboard.astro`      | Leaderboard (`src/scripts/leaderboard.ts`)                   |
 | `u.astro`                | Profile, served for every `/u/<username>` (`src/scripts/profile.ts`) |
 | `friends.astro`          | Friends (`src/scripts/friends.ts`)                           |

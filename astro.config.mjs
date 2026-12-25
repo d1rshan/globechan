@@ -29,9 +29,9 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'ignore',
-  // Profiles, the friends page and the admin dashboard are per player, and explore is a prototype: not in the sitemap.
+  // Profiles, the friends page and the admin dashboard are per player: not in the sitemap.
   integrations: [
-    sitemap({ filter: (page) => !/\/(u|friends|admin|settings|explore(\/[^/]+)?)\/$/.test(new URL(page).pathname) }),
+    sitemap({ filter: (page) => !/\/(u|friends|admin|settings)\/$/.test(new URL(page).pathname) }),
     modelPreview(),
   ],
   vite: {
