@@ -14,6 +14,8 @@ interface Props {
   description: string;
   /** Hide the footer and use the full viewport (game page). */
   app?: boolean;
+  /** The page shows the globe: fetch its map early (every `app` page but explore). */
+  globe?: boolean;
   /** Show the Games / Daily / Learn / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
