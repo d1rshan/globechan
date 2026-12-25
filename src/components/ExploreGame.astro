@@ -65,7 +65,7 @@ const { name } = getCountry(world.id);
               <span class="xp-name">{e.title}</span>
               <span class="xp-tick" set:html={icon('check', 18)} />
             </summary>
-            <div class="xp-story" set:html={exhibitCard(e, world.slug, false)} />
+            <div class="xp-story" set:html={exhibitCard(e, false)} />
           </details>
         ))
       }
@@ -364,6 +364,10 @@ const { name } = getCountry(world.id);
     color: inherit;
     font-weight: inherit;
     text-decoration-thickness: 1px;
+  }
+  /* The licence's name stays in one piece. */
+  .xp-photo figcaption a:last-child {
+    white-space: nowrap;
   }
   .xp-intro .flag {
     width: 56px;

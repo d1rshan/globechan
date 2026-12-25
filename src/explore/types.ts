@@ -18,9 +18,11 @@ export interface Placement {
   scale?: number;
 }
 
-/** A real picture of an exhibit. The file is public/explore/<slug>/<exhibit id>.webp. */
+/** A real picture of an exhibit, shown straight from Wikimedia: we never host one. */
 export interface Photo {
-  /** The file's size in pixels, so the card can keep its place while it loads. */
+  /** The scaled image, from Wikimedia's API. */
+  src: string;
+  /** That image's size in pixels, so the card can keep its place while it loads. */
   width: number;
   height: number;
   /** What it shows, for those who can't see it. */
@@ -28,7 +30,7 @@ export interface Photo {
   author: string;
   /** Public domain, CC0, CC BY or CC BY-SA. */
   licence: { name: string; url: string };
-  /** The file's own page, e.g. on Wikimedia Commons. */
+  /** The file's own page on Wikimedia Commons. */
   source: string;
 }
 

@@ -79,7 +79,7 @@ function open(e: Exhibit): void {
   const isNew = !found.has(e.id);
   pause(true);
   card.hidden = false;
-  render(card, `${exhibitCard(e, game!.world.slug, isNew)}<div class="xp-foot"><button class="btn" type="button" data-close>${isNew ? 'Keep exploring' : 'Close'}</button></div>`);
+  render(card, `${exhibitCard(e, isNew)}<div class="xp-foot"><button class="btn" type="button" data-close>${isNew ? 'Keep exploring' : 'Close'}</button></div>`);
   card.scrollTop = 0;
   // The card itself, not its button: no stray focus ring.
   card.focus({ preventScroll: true });

@@ -1,5 +1,3 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import sharp from 'sharp';
 import { Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadCountry } from '../src/explore/countries';
@@ -320,25 +318,10 @@ describe('model files', () => {
   });
 });
 
-interface PhotoFile {
-  format?: string;
-  width?: number;
-  height?: number;
-  bytes: number;
-}
-
-const PHOTOS = 'public/explore';
-const names = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((f) => f !== '.DS_Store') : []);
-
-/** What's in a country's photo folder. Something sharp can't read has no format. */
-async function photoFiles(slug: string): Promise<Map<string, PhotoFile>> {
-  const dir = `${PHOTOS}/${slug}`;
-  const read = async (name: string): Promise<[string, PhotoFile]> => {
-    const { format, width, height } = await sharp(`${dir}/${name}`).metadata().catch(() => ({ format: undefined, width: undefined, height: undefined }));
-    return [name, { format, width, height, bytes: statSync(`${dir}/${name}`).size }];
-  };
-  return new Map(await Promise.all(names(dir).map(read)));
-}
+/** Where photos may come from: Wikimedia's servers for thumbnails (older links are on `upload`). */
+const PHOTO_HOSTS = ['thumb.wikimedia.org', 'upload.wikimedia.org'];
+/** Of the widths Wikimedia serves to other sites, the ones that suit a card: wide photos, and upright ones. */
+const PHOTO_WIDTHS = [960, 500];
 
 /** Public domain, CC0, CC BY or CC BY-SA, with a Creative Commons link to that same licence. NC and ND are refused. */
 function licenceOk({ name, url }: Photo['licence']): boolean {
@@ -348,34 +331,31 @@ function licenceOk({ name, url }: Photo['licence']): boolean {
   return !!kind && url.startsWith(`https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/`);
 }
 
-/** Everything wrong with a country's photos: see "Photos" in docs/explore-countries.md. */
-function photoProblems(exhibits: readonly Pick<Exhibit, 'id' | 'photo'>[], files: ReadonlyMap<string, PhotoFile>): string[] {
+/** Everything wrong with a country's photos: see "Photos" in docs/explore-countries.md. Never asks the network. */
+function photoProblems(exhibits: readonly Pick<Exhibit, 'id' | 'photo'>[]): string[] {
   const wrong: string[] = [];
-  const wanted = new Set<string>();
   for (const { id, photo } of exhibits) {
     if (!photo) continue;
-    wanted.add(`${id}.webp`);
     const check = (ok: boolean, problem: string) => ok || wrong.push(`${id}: ${problem}`);
+    const src = URL.parse(photo.src);
+    check(src?.protocol === 'https:' && PHOTO_HOSTS.includes(src.host), 'the image is not on an allowed host');
+    // The width is in the file's name, so a wrong one shows. Full-size originals have none.
+    check(PHOTO_WIDTHS.includes(photo.width) && !!src?.pathname.includes(`/${photo.width}px-`), 'not a thumbnail of an allowed width');
+    check(!src?.search, 'the image link has a query');
+    check(Number.isInteger(photo.height) && photo.height >= photo.width / 2 && photo.height <= photo.width * 1.5, 'an odd height');
+    check(photo.source.startsWith('https://commons.wikimedia.org/wiki/File:'), 'the source is not a file page on Commons');
     check(!!photo.alt.trim(), 'no alt');
     check(!!photo.author.trim(), 'no author');
-    check([photo.source, photo.licence.url].every((u) => u.startsWith('https://')), 'a link is not https');
+    check(photo.licence.url.startsWith('https://'), 'the licence link is not https');
     check(licenceOk(photo.licence), 'licence not allowed');
-    const file = files.get(`${id}.webp`);
-    if (!file) {
-      check(false, 'no file');
-      continue;
-    }
-    check(file.format === 'webp', 'not a webp');
-    check(file.width === photo.width && file.height === photo.height, `the file is ${file.width}×${file.height}`);
-    check((file.width ?? 0) <= 960, 'wider than 960 px');
-    check(file.bytes <= 130 * 1024, 'over 130 KB');
   }
-  for (const name of files.keys()) if (!wanted.has(name)) wrong.push(`${name}: no exhibit has this photo`);
   return wrong;
 }
 
 describe('photos', () => {
+  const thumb = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Fort.jpg';
   const photo: Photo = {
+    src: `${thumb}/960px-Fort.jpg`,
     width: 960,
     height: 640,
     alt: 'A fort on a hill',
@@ -383,26 +363,38 @@ describe('photos', () => {
     licence: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
     source: 'https://commons.wikimedia.org/wiki/File:Fort.jpg',
   };
-  const file: PhotoFile = { format: 'webp', width: 960, height: 640, bytes: 100_000 };
-  const check = (p: Partial<Photo>, f: Partial<PhotoFile> = {}) => photoProblems([{ id: 'fort', photo: { ...photo, ...p } }], new Map([['fort.webp', { ...file, ...f }]]));
+  const check = (p: Partial<Photo>) => photoProblems([{ id: 'fort', photo: { ...photo, ...p } }]);
   const cc = (name: string, path: string) => check({ licence: { name, url: `https://creativecommons.org/${path}/` } });
 
   it('may be left out', () => {
     expect(check({})).toEqual([]);
-    expect(photoProblems([{ id: 'fort' }], new Map())).toEqual([]);
+    expect(photoProblems([{ id: 'fort' }])).toEqual([]);
   });
 
-  it('need their credit, and a file that fits', () => {
+  it('come from Wikimedia, never from us', () => {
+    expect(check({ src: photo.src.replace('thumb.', 'upload.') })).toEqual([]);
+    const refused = ['fort: the image is not on an allowed host'];
+    expect(check({ src: '/explore/india/960px-fort.webp' })).toContain(refused[0]);
+    expect(check({ src: photo.src.replace('https', 'http') })).toEqual(refused);
+    expect(check({ src: photo.src.replace('wikimedia.org', 'wikimedia.org.example.com') })).toEqual(refused);
+  });
+
+  it('are thumbnails of a size that suits a card', () => {
+    expect(check({ src: `${thumb}/500px-Fort.jpg`, width: 500, height: 667 })).toEqual([]);
+    const refused = ['fort: not a thumbnail of an allowed width'];
+    expect(check({ src: `${thumb}/1280px-Fort.jpg`, width: 1280, height: 853 })).toEqual(refused);
+    expect(check({ src: `${thumb}/500px-Fort.jpg` })).toEqual(refused);
+    expect(check({ src: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Fort.jpg' })).toEqual(refused);
+    expect(check({ src: `${photo.src}?utm_source=x` })).toEqual(['fort: the image link has a query']);
+    for (const height of [0, 300, 2000, 640.5]) expect(check({ height })).toEqual(['fort: an odd height']);
+  });
+
+  it('need their credit', () => {
     expect(check({ alt: ' ' })).toEqual(['fort: no alt']);
     expect(check({ author: '' })).toEqual(['fort: no author']);
-    expect(check({ source: 'http://example.com' })).toEqual(['fort: a link is not https']);
-    expect(check({ licence: { name: 'Public domain', url: 'http://example.com' } })).toEqual(['fort: a link is not https']);
-    expect(check({}, { format: 'jpeg' })).toEqual(['fort: not a webp']);
-    expect(check({}, { height: 700 })).toEqual(['fort: the file is 960×700']);
-    expect(check({ width: 1200 }, { width: 1200 })).toEqual(['fort: wider than 960 px']);
-    expect(check({}, { bytes: 140_000 })).toEqual(['fort: over 130 KB']);
-    expect(photoProblems([{ id: 'fort', photo }], new Map())).toEqual(['fort: no file']);
-    expect(photoProblems([{ id: 'fort' }], new Map([['fort.webp', file]]))).toEqual(['fort.webp: no exhibit has this photo']);
+    for (const source of ['http://commons.wikimedia.org/wiki/File:Fort.jpg', 'https://example.com/fort', photo.src])
+      expect(check({ source })).toEqual(['fort: the source is not a file page on Commons']);
+    expect(check({ licence: { name: 'Public domain', url: 'http://example.com' } })).toEqual(['fort: the licence link is not https']);
   });
 
   it('have a licence that lets us use them', () => {
@@ -416,10 +408,6 @@ describe('photos', () => {
     expect(cc('CC BY-NC-SA 4.0', 'licenses/by-nc-sa/4.0')).toEqual(refused);
     expect(cc('CC BY 4.0', 'licenses/by-nc/4.0')).toEqual(refused);
     expect(cc('Fair use', 'licenses/by/4.0')).toEqual(refused);
-  });
-
-  it('are in a folder named after a country with a world', () => {
-    expect(names(PHOTOS).filter((slug) => !folders.includes(slug))).toEqual([]);
   });
 });
 
@@ -459,8 +447,8 @@ for (const folder of folders) {
       }
     });
 
-    it('has photos we may use, that fit', async () => {
-      expect(photoProblems(world.exhibits, await photoFiles(folder))).toEqual([]);
+    it('has photos we may use, that fit', () => {
+      expect(photoProblems(world.exhibits)).toEqual([]);
     });
 
     it('starts you, and parks the rides, on open ground', () => {
