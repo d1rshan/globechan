@@ -29,10 +29,11 @@ const description =
     <h2><Fragment set:html={icon('games', 30)} /> Game modes</h2>
     <div class="catalogue">
       {games.map(game => (
-        <a class="game" href={`/${game.id}/`} style={{ '--tint': game.tint }}>
+        <a class="game" href={`/${game.id}/`} style={{'--tint':game.tint}}>
           <img src={game.art} alt="" width="340" height="210" />
-          <span>{game.title}</span>
-          <span class="game-arrow"><Fragment set:html={icon('arrow', 20)} /></span>
+          <h3>{game.title}</h3>
+          <p>{game.description}</p>
+          <strong class="btn">Play <Fragment set:html={icon('arrow', 20)} /></strong>
         </a>
       ))}
     </div>
@@ -77,11 +78,14 @@ const description =
     width: min(960px, 94%);
     margin: clamp(18px, 4vh, 48px) auto 0;
   }
-  .sky {
+  .sky, .game {
     border: 5px solid var(--card);
     border-radius: var(--radius);
     box-shadow: 0 6px var(--card-depth), 0 16px 36px rgba(70, 90, 120, .12);
     overflow: hidden;
+    position: relative;
+  }
+  .sky {
     display: flex;
     flex-direction: row-reverse;
     justify-content: center;
@@ -104,35 +108,33 @@ const description =
   .features strong, h2 { display: flex; align-items: center; gap: 8px }
   .features strong { font: 600 1.25rem var(--font-fun) }
   small { display: block; font: 750 .85rem var(--font-body); letter-spacing: normal }
-  .features small { color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink)) }
+  .features small, p { color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink)) }
   h2 { margin: 30px 0 12px 8px; font-size: 1.65rem }
   h2 :global(svg) { color: var(--lilac) }
-  .catalogue { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .catalogue { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)) }
   .game {
-    display: flex;
-    align-items: center;
-    gap: clamp(8px, 2vw, 18px);
-    min-height: 74px;
-    padding: 8px clamp(8px, 2vw, 18px);
-    border: 3px solid var(--card);
-    border-radius: var(--radius-sm);
-    background: linear-gradient(105deg, color-mix(in srgb, var(--tint) 22%, white), var(--card));
-    box-shadow: 0 4px var(--card-depth), 0 9px 22px rgba(70, 90, 120, .10);
+    padding: 24px 5% 30px;
     color: var(--ink);
-    font: 600 clamp(1.2rem, 3vw, 1.65rem) var(--font-fun);
     text-decoration: none;
+    container-type: inline-size;
+    background: linear-gradient(105deg, var(--card) 28%, color-mix(in srgb, var(--tint) 24%, white));
     transition: transform .2s var(--spring);
   }
-  .game img { flex: none; width: clamp(45px, 13vw, 86px); height: auto }
-  .game-arrow {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 36px;
-    aspect-ratio: 1;
-    margin-left: auto;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--tint) 21%, white);
+  .game img {
+    position: absolute;
+    right: 2%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 43%;
+    height: 96%;
+    object-fit: contain;
+  }
+  h3 { margin: 0; font-size: 2.25rem; line-height: 1.1 }
+  p { margin: 6px 0; max-width: min(54%, 32ch); font-weight: 700 }
+  .game .btn { margin-top: 12px; min-width: 120px }
+  @container (max-width: 440px) {
+    .game p { font-size: .89rem }
+    .game h3 { font-size: 2.1rem }
   }
   @media (max-width: 680px) {
     .sky { flex-direction: column; padding: 0 4% 20px; background: linear-gradient(#dff2fc, #effbf7 60%, white) }
@@ -141,21 +143,11 @@ const description =
     h1 { font-size: clamp(2.7rem, 13vw, 3.5rem); margin-top: -.15em }
     .features a { padding: 9px 0 }
     .features { gap: 10px }
+    .game { padding-block: 17px 24px }
     h2 { margin: 20px 0 8px 6px; font-size: 1.4rem }
   }
-  @media (max-width: 420px) {
-    .catalogue { gap: 10px }
-    .game { gap: 6px }
-    .game img { width: 42px }
-    .game-arrow { width: 24px }
-    .game-arrow :global(svg) { width: 16px; height: 16px }
-  }
-  @media (max-width: 360px) {
-    .catalogue { grid-template-columns: 1fr }
-    .game { min-height: 58px }
-  }
   @media (prefers-reduced-motion: no-preference) {
-    .game:hover { transform: translateY(-2px) }
+     .game:hover { transform: translateY(-2px) }
     .game:active { transform: translateY(2px) }
     .sky img { animation: bob 4s ease-in-out infinite }
     @keyframes bob { 50% { transform: translateY(-5px) rotate(2deg) } }
