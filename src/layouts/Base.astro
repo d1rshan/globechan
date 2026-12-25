@@ -30,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(OG_CARDS[og].src, site).href;
 const ogImageAlt = OG_CARDS[og].alt;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const inGame = games.some(game => path === `/${game.id}/`);
+const inGame = games.some(game => path.startsWith(`/${game.id}/`));
 const TABS = [
   { href: '/', label: 'Games', icon: 'games' },
   { href: '/daily/', label: 'Daily', icon: 'calendar' },

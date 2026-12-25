@@ -13,7 +13,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 | Page                     | What it is                                                   |
 | ------------------------ | ------------------------------------------------------------ |
-| `index.astro`            | Home with Daily and Learn shortcuts and a game grid from `src/lib/games.ts` |
+| `index.astro`            | Home with Daily and Learn shortcuts and a game grid (Blitz, Explore) from `src/lib/games.ts` |
 | `learn.astro` | Learn, full-screen ([learn.md](learn.md))             |
 | `daily.astro`            | The daily game, full-screen, at `/daily/`                    |
 | `blitz.astro`            | Blitz, full-screen                                           |
