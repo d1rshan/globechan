@@ -49,7 +49,7 @@ import { learnMenuHtml } from './first-cards';
 import { bootGlobe } from './globe-boot';
 import { hurryMoments, showMoment } from './learn-moments';
 import { levelBar, openPassportDetail, passportHtml, regionChips, showRegion } from './passport';
-import { $, PASTEL, confetti as burstConfetti, countUp, esc, gameButtons, pick as pickOne, render as renderCard, replay, shake, verdict } from './ui';
+import { $, PASTEL, confetti as burstConfetti, countUp, esc, gameButtons, pick as pickOne, render as renderCard, shake, verdict } from './ui';
 
 /** Camera flight before a round. */
 const FLY_MS = 1000;
@@ -93,7 +93,7 @@ export function start(): void {
   gameButtons($('game'));
   panel.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest('button');
-    if (b && !b.disabled && !b.classList.contains('quiz-tile')) sfx.tap();
+    if (b && !b.disabled) sfx.tap();
   });
   save = loadLearn();
   globeReady = bootGlobe().then((g) => (globe = g));
@@ -333,25 +333,20 @@ function showMenu(animate = true): void {
   const quiz = getQuiz(save.prefs.region) ?? QUIZZES[0];
   if (globe) flyToRegion(quiz.region, 1200);
 
-  panel.querySelectorAll<HTMLButtonElement>('.quiz-tile').forEach((tile) =>
-    tile.addEventListener('click', () => {
-      const id = tile.dataset.quiz as RegionQuizId;
-      save.prefs.region = id;
+  const region = $<HTMLSelectElement>('lr-region');
+  region.addEventListener('change', () => {
+    const id = region.value as RegionQuizId;
+    save.prefs.region = id;
+    persist();
+    $('lr-region-progress').textContent = region.selectedOptions[0].dataset.progress ?? '';
+    sfx.tap();
+    if (globe) flyToRegion(id, 900);
+  });
+  panel.querySelectorAll<HTMLInputElement>('[name="learn-mode"]').forEach((mode) =>
+    mode.addEventListener('change', () => {
+      save.prefs.mode = mode.value as LearnMode;
       persist();
-      panel.querySelectorAll('.quiz-tile').forEach((t) => {
-        t.classList.toggle('on', t === tile);
-        t.setAttribute('aria-pressed', String(t === tile));
-      });
-      replay(tile, 'picked');
       sfx.tap();
-      if (globe) flyToRegion(id, 900);
-    })
-  );
-  panel.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
-    b.addEventListener('click', () => {
-      save.prefs.mode = b.dataset.mode as LearnMode;
-      persist();
-      panel.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
     })
   );
   $('lr-passport').addEventListener('click', () => openPassport());
@@ -469,8 +464,8 @@ function meet(p: Pick): void {
       <p class="muted">${esc(c.subregion)}</p>
     </div>
     <p class="lr-hint">${icon('bulb', 18)}<span>${esc(hintFor(c.id))}</span></p>
-    <div class="row"><button class="btn" id="quiz-me" data-enter>Quiz me ${icon('arrow')}</button></div>
-    ${stopButton()}`);
+    <div class="row lr-round-cta"><button class="btn" id="quiz-me" data-enter>Quiz me ${icon('arrow')}</button></div>
+    ${roundActions()}`);
   $('quiz-me').addEventListener('click', () => {
     resetGlobe();
     ask(p);
@@ -478,8 +473,11 @@ function meet(p: Pick): void {
   bindStop();
 }
 
-const stopButton = () =>
-  `<div class="lr-acts"><span></span><button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button></div>`;
+const roundActions = (canSkip = false) => `
+  <div class="lr-acts">
+    ${canSkip ? '<button class="lr-skip" type="button" id="skip">I don’t know</button>' : ''}
+    <button class="lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
+  </div>`;
 function bindStop(): void {
   document.getElementById('stop')?.addEventListener('click', stopForToday);
 }
@@ -536,10 +534,7 @@ function nameRound(p: Pick): void {
       <button class="btn enter" type="submit">Enter</button>
     </form>
     ${hintHtml(c.id)}
-    <div class="lr-acts">
-      <button class="btn secondary small" type="button" id="skip">I don’t know</button>
-      <button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
-    </div>`);
+    ${roundActions(true)}`);
   const input = $<HTMLInputElement>('answer');
   const form = $('answer-form');
   // Inside the tap that started the round, so the phone keyboard opens.
@@ -586,13 +581,10 @@ function findRound(p: Pick): void {
   render(`
     ${roundHead(p)}
     <h2>Find <span class="target-name">${esc(c.name)}</span></h2>
-    <div class="row lr-lock"><button class="btn lilac" id="confirm" disabled>${icon('pin', 18)} Tap the globe</button></div>
+    <div class="row lr-round-cta"><button class="btn lilac" id="confirm" disabled>${icon('pin', 18)} Tap the globe</button></div>
     <p class="muted feedback" id="feedback" aria-live="polite"></p>
     ${hintHtml(c.id)}
-    <div class="lr-acts">
-      <button class="btn secondary small" type="button" id="skip">I don’t know</button>
-      <button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
-    </div>`);
+    ${roundActions(true)}`);
   let hit: CountryHit | null = null;
   const confirm = $<HTMLButtonElement>('confirm');
   g.setPicking(true, (h) => {
@@ -703,8 +695,8 @@ function showResult(p: Pick, out: Outcome, right: boolean, title: string, sub: s
     <div class="verdict-wrap">${verdict(kind, badge, title, sub)}</div>
     <div class="lr-conf" id="result-conf"><span class="lr-lv-name lv-${is?.level ?? 'new'}">${is ? LEVEL_NAMES[is.level] : ''}</span>${levelBar(was)}${chips}</div>
     ${right ? '' : `<p class="lr-hint">${icon('bulb', 18)}<span>${esc(hintFor(p.country.id))}</span></p>`}
-    <div class="row"><button class="btn" id="next" data-enter>Next ${icon('arrow')}</button></div>
-    ${stopButton()}`);
+    <div class="row lr-round-cta"><button class="btn" id="next" data-enter>Next ${icon('arrow')}</button></div>
+    ${roundActions()}`);
   // The bar fills from where it was to where it is now.
   const bar = document.querySelector<HTMLElement>('#result-conf .lv-bar');
   if (bar && is) {
@@ -783,7 +775,7 @@ function summary(s: LearnSession): void {
   const drops = [...new Map(s.drops.map((d) => [d.id, d])).values()].filter((d) => !s.ups.some((u) => u.id === d.id && u.skill === d.skill));
   render(`
     <div class="final-head"><h2>${s.rounds ? pickOne(['Nice session!', 'Good work today!', 'See you tomorrow!']) : 'See you soon!'}</h2></div>
-    <div class="stats">
+    <div class="stats lr-summary-stats">
       <div><b>${formatDuration(s.activeMs)}</b><span>Time</span></div>
       <div><b data-count="${s.rounds}">0</b><span>Rounds</span></div>
       <div><b data-count="${acc}" data-suffix="%">0%</b><span>Right</span></div>

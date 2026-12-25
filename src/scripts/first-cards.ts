@@ -6,7 +6,7 @@
  */
 import { FIND_QUIZZES, QUIZZES, formatClock, type Quiz, type QuizMode, type RegionQuizId } from '../lib/quiz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
-import type { LearnMode } from '../lib/learn';
+import { LEARN_MODES, type LearnMode } from '../lib/learn';
 
 export function dailyIntroHtml(heading: string): string {
   return `
@@ -45,23 +45,12 @@ export function quizMenuHtml(mode: QuizMode, selected: RegionQuizId, best: (q: Q
     <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;
 }
 
-/** The learn menu's quiz tile: `meta` is the unlocked count once known, else the country count. */
-function learnTile(q: Quiz, selected: RegionQuizId, meta: string): string {
-  return `
-    <button class="quiz-tile${q.region === selected ? ' on' : ''}${q.region === 'world' ? ' wide' : ''}" type="button"
-      data-quiz="${q.region}" aria-pressed="${q.region === selected}" style="--tile-bg:${REGION_COLORS[q.region].bg}">
-      <span class="qt-art">${regionIcon(q.region, 32)}</span>
-      <span class="qt-name">${q.name}</span>
-      <span class="qt-meta">${meta}</span>
-    </button>`;
-}
-
 const MODE_LABEL: Record<LearnMode, string> = { mix: 'Mix', name: 'Name', find: 'Find' };
 const MODE_ICON = { mix: 'sparkle', name: 'eye', find: 'pin' } as const;
+const MODE_DETAIL: Record<LearnMode, string> = { mix: 'Both skills', name: 'Type names', find: 'Tap the globe' };
 
 /**
- * The learn menu: progress (opens the passport), the region tiles, Name / Find / Mix, Start.
- * `progress` is the passport's count once known; `meta` each tile's line; `streak` the days in a row.
+ * `progress` is the passport's count once known; `meta` describes progress in a region.
  */
 export function learnMenuHtml(
   region: RegionQuizId,
@@ -70,17 +59,43 @@ export function learnMenuHtml(
   meta: (q: Quiz) => string = (q) => `${q.countries.length} countries`,
   streak = 0
 ): string {
-  const seg = (m: LearnMode) =>
-    `<button type="button" role="radio" data-mode="${m}" aria-checked="${m === mode}">${icon(MODE_ICON[m], 16)}${MODE_LABEL[m]}</button>`;
+  const options = QUIZZES.map((q) => `<option value="${q.region}" data-progress="${meta(q)}"${q.region === region ? ' selected' : ''}>${q.name}</option>`).join('');
+  const regionQuiz = QUIZZES.find((q) => q.region === region) ?? QUIZZES[0];
+  const modes = LEARN_MODES.map((m) => `
+    <label class="lr-mode-option" data-mode="${m}">
+      <input class="visually-hidden" type="radio" name="learn-mode" value="${m}" aria-labelledby="lr-mode-name-${m}" aria-describedby="lr-mode-detail-${m}"${m === mode ? ' checked' : ''} />
+      <span class="lr-mode-face">
+        ${icon(MODE_ICON[m], 18)}<span id="lr-mode-name-${m}">${MODE_LABEL[m]}</span><small id="lr-mode-detail-${m}">${MODE_DETAIL[m]}</small>
+      </span>
+    </label>`).join('');
   return `
-    <div class="head-row">
-      <h2>Learn every country</h2>
-      <a class="icon-btn" href="/how-to-play/#learn" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
-    </div>
-    <button class="lr-progress" type="button" id="lr-passport" ${progress ? '' : 'disabled'}>${icon('passport', 22)}<span class="lp-label">Your passport${
-      streak ? `<small>${icon('flame', 14)} ${streak}-day streak</small>` : ''
-    }</span><span class="lp-count" id="lr-progress">${progress}</span>${icon('chevron-right', 18)}</button>
-    <div class="quiz-grid" role="group" aria-label="Pick a region">${QUIZZES.map((q) => learnTile(q, region, meta(q))).join('')}</div>
-    <div class="lr-mode"><div class="seg flat" role="radiogroup" aria-label="What to practise">${(['mix', 'name', 'find'] as LearnMode[]).map(seg).join('')}</div></div>
-    <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;
+    <div class="lr-menu">
+      <div class="head-row lr-menu-head">
+        <h2>Learn every country</h2>
+        <a class="icon-btn" href="/how-to-play/#learn" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
+      </div>
+      <div>
+        <div class="lr-field-head">
+          <label for="lr-region">Region</label>
+          <span id="lr-region-progress">${meta(regionQuiz)}</span>
+        </div>
+        <div class="lr-region">
+          ${icon('globe', 19)}
+          <select id="lr-region" aria-describedby="lr-region-progress">${options}</select>
+          ${icon('chevron-down', 17)}
+        </div>
+      </div>
+      <fieldset class="lr-mode">
+        <legend>Practice</legend>
+        <div class="lr-mode-grid">${modes}</div>
+      </fieldset>
+      <button class="btn" id="go" data-enter disabled>Loading…</button>
+      <button class="lr-progress" type="button" id="lr-passport" ${progress ? '' : 'disabled'}>
+        <span class="lp-icon">${icon('passport', 20)}</span>
+        <span class="lp-label">Your passport${
+          streak ? `<small>${icon('flame', 14)} ${streak}-day streak</small>` : ''
+        }</span>
+        <span class="lp-count">${progress}</span>${icon('chevron-right', 18)}
+      </button>
+    </div>`;
 }

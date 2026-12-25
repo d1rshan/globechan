@@ -6,11 +6,11 @@ At `/learn/`: learn every country's name and place, at your own pace, and collec
 
 ## Sessions and rounds
 
-- The menu picks a region (World or one of the six [quiz regions](quiz.md)) and a mode: **Mix**, **Name** or **Find**. Both are remembered (`prefs`).
+- The menu uses a region picker (World or one of the six [quiz regions](quiz.md)) and three practice choices: **Mix** for both skills, **Name** to type countries, and **Find** to tap the globe. Both preferences are remembered (`prefs`). The passport shortcut below **Start learning** opens progress.
 - Rounds go on until **Stop for today**, which shows a summary: time, rounds, % right, new countries, unlocks, stamps, gold, level ups and drops.
 - **Name:** the country is orange; type its name, exact match through `resolveAnswer` ([countries.md](countries.md)). One try: any other country is a miss. A name the game doesn't know is shaken off and costs nothing.
 - **Find:** tap the country on the globe, then **Lock it in** (full width, where a Name round's input is). Tapping another country is a miss.
-- Both kinds end with the same row: **I don't know** on the left, **Stop for today** on the right.
+- Both kinds use a secondary action row under the main control: **I don't know** on the left and **Stop for today** on the right. Stop appears in the same place when meeting a country and after an answer.
 - **I don't know** is a miss. **Next** is always pressed by hand (keeps the phone keyboard steady).
 - **Meeting a country:** its first round shows a card first: _New country_ badge, flag, name, subregion, hint, the globe flying to it. **Quiz me** starts the round. In Mix, a new country's first skill is random.
 - **Hint** (a labelled bulb pill in the round's top row, next to the pair's level so far) shows the hint on any round. An answer after opening it is recorded as a miss (ok = 0) but gets no wrong-answer feedback.
