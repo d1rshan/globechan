@@ -2,7 +2,7 @@
 export const OG_CARDS = {
   home: {
     src: '/og-home.png',
-    alt: 'globechan: a little world to play in. The waving globe mascot with a scarf and sprout, beside flag and map pin stickers.',
+    alt: 'globechan. Play geography on a 3D globe with daily puzzles, country practice, timed quizzes, and 3D worlds.',
   },
   learn: {
     src: '/og-learn.png',

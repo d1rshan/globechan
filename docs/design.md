@@ -92,7 +92,7 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |
-| `public/og-home.png` | `og-home.svg`, `traveller.png` (a render of the Explore traveller) | Homepage |
+| `public/og-home.png` | `og-home.svg`, `mascot.png` (the globe character’s face and sprout), `public/favicon.svg` | Homepage |
 | `public/og.png`        | `og.svg`      | Daily                            |
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
