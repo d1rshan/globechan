@@ -5,7 +5,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 ## Request flow
 
 - **Static:** everything outside `/api/*` and `/u/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*", "/u/*"]`). The Worker code never runs for it.
-- **Profiles:** `/u/<username>` runs the Worker, which serves the one static page `dist/u/index.html` ([profiles.md](profiles.md)). `bun run dev` does the same with a Vite middleware in `astro.config.mjs`.
+- **Profiles:** `/u/<username>` runs the Worker, which serves `dist/u/index.html`. See [how profiles are served](profiles.md#serving).
 - **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [learn.md](learn.md) (learn), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile), [admin.md](admin.md) (admin) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
 - **Shared code:** `src/lib/learn.ts`, `quiz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
@@ -24,6 +24,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `settings.astro`         | Settings: picture, sign-in methods, delete game data (`src/scripts/settings.ts`, [auth.md](auth.md#settings)) |
 | `admin.astro`            | Admin dashboard, owners and admins only (`src/scripts/admin.ts`, [admin.md](admin.md)) |
 | `how-to-play.astro`      | Rules                                                        |
+| `countries.astro`        | Country study guide ([countries.md](countries.md#study-guide)) |
 | `about.astro`            | About, credits, author                                       |
 | `changelog.astro`        | Changelog from GitHub releases, fetched at build ([deploy.md](deploy.md#changelog)) |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
@@ -85,9 +86,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `bun run build:og`    | `scripts/build-og.mjs`    | `public/og*.png` (link preview cards), `apple-touch-icon.png`, from `scripts/og/*.svg` |
 | `bun run build:flags` | `scripts/build-flags.mjs` | `public/flags/*.svg`: the pool's flags from the `flag-icons` package (MIT); `public/flags/sprite-*.webp` (colour and grey sheets) and `src/data/flag-sprite.json` |
 
-All outputs are committed, so `bun run build` never needs the network.
-
-`scripts/release.mjs` (`bun run release`) isn't a build step: it cuts a GitHub release, which deploys ([deploy.md](deploy.md)).
+These generated assets are committed. The site build fetches [release notes](deploy.md#changelog) from GitHub.
 
 ## Browser storage
 
@@ -100,7 +99,7 @@ All outputs are committed, so `bun run build` never needs the network.
 | `globechan:settings`   | localStorage    | Globe settings                                       | [globe.md](globe.md)   |
 | `globechan:muted`      | localStorage    | Sound mute                                           | [design.md](design.md) |
 | `globechan:claim`      | sessionStorage  | A guest run waiting to be claimed after sign-in      | [quiz.md](quiz.md)   |
-| `globechan:auth-return`| sessionStorage  | Set before the Google redirect                       | [auth.md](auth.md)     |
+| `globechan:auth-return`| sessionStorage  | Marks a return from social sign-in                    | [auth.md](auth.md)     |
 | `globechan-globe`      | Cache Storage   | Built land mesh                                      | [globe.md](globe.md)   |
 
 ## D1 tables
@@ -113,11 +112,6 @@ All outputs are committed, so `bun run build` never needs the network.
 | `learn`, `learn_days`, `learn_merges`         | Learn records per country and skill; per-day activity; guest merges applied | [learn.md](learn.md)  |
 | `daily`                                       | Signed-in players' finished daily games | [daily.md](daily.md)               |
 | `friends`                                     | Friend requests and friendships         | [friends.md](friends.md)           |
-
-## Decisions
-
-- **Worker with static assets, not Pages:** one deploy serves the site and the API from the same origin.
-- **Static first:** learn and the daily game work with no server at all; guests' progress is saved in the browser.
 
 ## Never change
 

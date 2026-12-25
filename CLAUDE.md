@@ -1,47 +1,12 @@
 # globechan
 
-A free geography game on a 3D globe: a game hub, a Learn feature with a passport of flags, a daily puzzle, and two timed games with accounts and a leaderboard. Astro + TypeScript + three.js static site, served by a Cloudflare Worker that also runs a small API (`/api/*`) on D1.
+A free geography game built with Astro, TypeScript and three.js. A Cloudflare Worker serves the site and API, backed by D1. See [architecture](docs/architecture.md) for the code map.
 
-Live repo: github.com/d1rshan/globechan · Author: d1rshan
-
-**The specs are in [docs/](docs/README.md).** Read the doc for the feature you're touching, and update it in the same change.
-
-## Features
-
-- **Learn:** at `/learn/`. Learn every country's name and place, by region, in endless rounds until "Stop for today"; spaced repetition per country and skill, hints, a Passport of flags (unlocked, stamped, gold) shown on profiles. Guests' progress is kept in the browser and merged into the account on sign-in. → [docs/learn.md](docs/learn.md)
-- **Daily:** at `/daily/`, five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
-- **Name It and Find It:** type countries or locate them on the globe against the clock. Guests can play and claim the run later. → [docs/quiz.md](docs/quiz.md)
-- **Explore:** a little 3D world per country to walk and ride around, at `/explore/`. A country is a data folder; the engine and models are shared. → [docs/explore.md](docs/explore.md)
-  - **Asked to add a country to explore** ("add usa in explore")? Follow [docs/explore-countries.md](docs/explore-countries.md) from start to PR, subagents included, without stopping to ask.
-- **Leaderboard:** each player's best timed run per quiz, of all time, globally or among friends. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
-- **Profiles:** a public page per player, `/u/<username>`: learn stats and passport, daily stats with a score chart, quiz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
-- **Friends:** mutual friends with requests, found by username; a friends leaderboard. → [docs/friends.md](docs/friends.md)
-- **Accounts:** Google sign-in through Better Auth, with a compulsory, permanent username. → [docs/auth.md](docs/auth.md)
-- **Admin:** `/admin/`, a list of every account for owners and admins (roles set by hand in D1); owners can ban and impersonate. Stores each player's country at last sign-in. → [docs/admin.md](docs/admin.md)
-- **Answer checking:** exact match against curated names, no fuzzy matching. → [docs/countries.md](docs/countries.md)
-- **Globe:** hand-written three.js, one land mesh built in a worker and cached. → [docs/globe.md](docs/globe.md)
-- **Changelog:** `/changelog`, built from the GitHub release notes at deploy time. → [docs/deploy.md](docs/deploy.md#changelog)
-- **Design:** soft pastel, mobile first, icons not emoji, synthesized sounds. → [docs/design.md](docs/design.md)
-- How it fits together: [docs/architecture.md](docs/architecture.md). Dev setup and deploys: [docs/deploy.md](docs/deploy.md).
+Read the relevant [feature spec](docs/README.md) before changing a feature, and update it in the same change. When asked to add an Explore country, follow the [country playbook](docs/explore-countries.md) from start to PR, including its subagents.
 
 ## Commands
 
-Node 22.12+ and [Bun 1.5.0](https://bun.sh/docs/installation). (On the author's machine Node is only on the fish shell's PATH: `fish -c 'bun run test'`.)
-
-```sh
-bun run dev        # http://localhost:4321 (proxies /api to :8787)
-bun run dev:api    # the Worker + local D1 on :8787 (run db:migrate:local once first; needs .dev.vars)
-bun run preview    # build, then serve everything through the Worker on :4321 (not at the same time as dev)
-bun run test           # vitest (tests/*.test.ts)
-bun run check      # astro check + tsc for the Worker
-bun run build      # static site in dist/
-bun run db:migrate:local / db:migrate   # apply migrations/ to the local / production D1
-bun run deploy     # build, migrate production D1, wrangler deploy (by hand; normally a release deploys)
-bun run release patch|minor|major   # cut a GitHub release; publishing it deploys to production
-bun run build:og / build:icons / build:data / build:flags   # regenerate generated files (see docs/architecture.md)
-```
-
-Run `test`, `check` and `build` before calling work done.
+Run `bun run test`, `bun run check` and `bun run build` before calling work done. See the [dev and deploy guide](docs/deploy.md) for setup and releases, and the [build scripts](docs/architecture.md#build-scripts) for regenerating assets.
 
 ## Never change (it would break live data)
 
@@ -56,19 +21,14 @@ Don't change these silently, even inside a refactor. They aren't sacred, though:
 
 ## Refactoring
 
-The structure isn't fixed. When a feature is added or removed, or the code would be cleaner, more reusable or less repetitive, refactor: move, rename, split, merge or delete files and modules as needed. Don't bolt new code onto a shape that no longer fits.
-
-- Respect "Never change": a refactor that would touch one of those is flagged with a migration plan, not done quietly.
-- Keep behaviour the same unless the change is meant to alter it; `test`, `check` and `build` must pass.
-- Update the docs in the same change: the code map in [docs/architecture.md](docs/architecture.md) and any doc that names a moved file or function.
+Refactor as needed and preserve behaviour unless the task changes it. Update the [code map](docs/architecture.md#code-map) and any docs that reference moved files or functions.
 
 ## Conventions
 
-- **Commits:** short lowercase informal/casual one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
-- **Pull requests:** Merge PRs only via **Squash and merge**. Write the PR title like a commit subject because it becomes the commit message on `master`. Keep the body to a short bullet summary.
-- **UI proof:** use judgment to include the smallest amount of evidence a reviewer needs for a player-visible change. One representative screenshot usually suffices. For a trivial copy change, a brief verification note can be enough. Add a before view, another viewport or another state only when it shows a meaningful difference. Use a short recording only when motion or timing matters and a still cannot explain it. Skip redundant captures. Still test affected layouts and interactions. Capture from a local build with local or mocked data, never production. Push the files to the shared `ui-proof` branch (orphan, no code, never merged) in a folder named after the PR's branch, and link them from the body: images as `https://raw.githubusercontent.com/d1rshan/globechan/ui-proof/<branch>/<file>`, videos as a link to the file on GitHub. Don't delete `ui-proof` or a folder an open or merged PR links to. The [PR template](.github/pull_request_template.md) includes examples.
-- **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging; release notes group by it ([docs/deploy.md](docs/deploy.md)). Dependabot and `skip-changelog` PRs are left out.
-- **Dependabot** PRs (`chore: bump …`) are squash-merged like any PR.
+- **Commits:** for direct commits to `master`, use a short, lowercase subject on one line, like `globe settings`.
+- **Pull requests:** keep titles short, lowercase and friendly. Say what changed in plain words so the title makes sense on its own, like `see your best quiz runs on your profile`. The PR title becomes the squash commit subject on `master` and the entry in GitHub's release notes and the site's changelog. Keep the body to a short bullet summary.
+- **Merging pull requests:** use **Squash and merge**. When asked to merge a PR, delete its remote source branch after the merge succeeds.
+- **UI proof:** test affected layouts and interactions. One representative screenshot usually covers a player-visible change. A brief verification note can cover a small copy edit. Add views or a short recording when they show a meaningful difference. Capture from a local build with local or mocked data. Push captures to the dedicated, orphan `ui-proof` branch in a folder named after the PR's branch and link them using the [PR template](.github/pull_request_template.md). Keep `ui-proof` out of merges and retain folders linked by open or merged PRs.
+- **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging. [Release notes group by label.](docs/deploy.md#ci-and-deploys-ciyml-deployyml)
 - **Comments:** explain _why_, briefly.
-- **New routes:** one people would share needs its own Open Graph image, title and description. → [docs/design.md](docs/design.md#social-image)
-- **Docs:** concise specs, one fact in one place (see [docs/README.md](docs/README.md)).
+- **New routes:** give shareable routes their own Open Graph image, title and description. See [social images](docs/design.md#social-image).

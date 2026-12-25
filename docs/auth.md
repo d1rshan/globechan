@@ -23,7 +23,7 @@ Signed in, the button opens a small menu: the player, "Your profile" (`/u/<usern
 | `GET /api/me`                  | `null` signed out; `{ username, avatar, bests, requests, role, impersonating }` (username null until picked; `requests` = waiting friend requests; `role` = your own `owner`/`admin` or null). Passes on session-refresh cookies |
 | `GET /api/avatar-options` | Private linked provider IDs, their available pictures and the selected provider |
 | `POST /api/avatar` | Publish a linked picture by `avatarProvider` or reset with null |
-| `POST /api/delete-data` | `{ confirm }` = the player's exact username, else 400. Deletes their `daily`, `blitz` and `blitz_best` rows in one batch. 401 signed out, 403 while impersonating; `AUTH_LIMITER` |
+| `POST /api/delete-data` | `{ confirm }` = the player's exact username, else 400. Deletes their game data in one batch (see [Settings](#settings)). 401 signed out, 403 while impersonating. Uses `AUTH_LIMITER` |
 | `POST /api/username`           | `{ username, avatarProvider? }`. 401 not signed in, 400 bad name, 409 taken or already set          |
 | `POST /api/auth/sign-in/social`| Better Auth                                                                        |
 | `GET /api/auth/callback/google`| Better Auth. Also `/discord` and `/github` under the same callback prefix  |

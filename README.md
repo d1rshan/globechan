@@ -51,18 +51,7 @@ Each game has its own leaderboard for each region. Sign in to save a score.
 
 ## 🛠️ Run it locally
 
-Needs Node 22.12+ and [Bun 1.5.0](https://bun.sh/docs/installation).
-
-```sh
-bun install
-bun run db:migrate:local   # once: local database for the API
-bun run dev:api            # the API (Cloudflare Worker) on :8787
-bun run dev                # → http://localhost:4321, /api proxied to the Worker
-bun run test
-bun run build              # static site in dist/
-```
-
-Want to work on the code? Everything about how globechan works is in **[CLAUDE.md](CLAUDE.md)**, including the few things that must never change.
+Follow the [local setup guide](docs/deploy.md#local-dev) to run the game and API. See the [feature specs](docs/README.md) and [contributor conventions](CLAUDE.md) when working on the code.
 
 ## 💌 Credits
 

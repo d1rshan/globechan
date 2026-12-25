@@ -6,17 +6,14 @@ A Cloudflare **Worker** with static assets (not Pages): it serves `dist/` and th
 
 ## Local dev
 
-Node 22+ (`.nvmrc`).
+Use Node 22.12+ and [Bun](https://bun.sh/docs/installation) at the version in `package.json`.
 
-1. `cp .dev.vars.example .dev.vars` and fill in `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), the client IDs and secrets listed in `.dev.vars.example`. `BETTER_AUTH_URL=http://localhost:4321`.
-2. `bun run db:migrate:local` once.
-3. `bun run dev:api` (Worker + local D1 on :8787) and `bun run dev` (Astro on :4321, proxies `/api` to :8787).
-
-`bun run dev` serves `/u/<name>` with the profile page through a small Vite middleware (`astro.config.mjs`), as the Worker does.
+1. Run `bun install`.
+2. Copy `.dev.vars.example` to `.dev.vars` and fill in the values. See [social sign-in setup](#social-provider-setup) for callback URLs.
+3. Run `bun run db:migrate:local` to set up local D1 and again when new migrations are added.
+4. Run `bun run dev:api` (Worker on port 8787) and `bun run dev` (Astro on port 4321) in separate terminals. Open `http://localhost:4321`, where Astro proxies `/api` to the Worker.
 
 Or `bun run preview`: builds, then serves everything through the Worker on :4321. Same origin as dev, so social sign-in works in both. Don't run both at once.
-
-Before calling work done: `bun run test`, `bun run check`, `bun run build`.
 
 ## Config (`wrangler.jsonc`)
 
@@ -29,33 +26,34 @@ Before calling work done: `bun run test`, `bun run check`, `bun run build`.
 | `BETTER_AUTH_URL`  | `https://globechan.lol` (overridden in `.dev.vars`)                   |
 | Cron               | `17 4 * * *` daily cleanup (see [leaderboard.md](leaderboard.md))     |
 
-**Secrets** (never in the repo): `BETTER_AUTH_SECRET` (32+ chars), the client IDs and secrets listed in `.dev.vars.example`. `wrangler secret put` in production, `.dev.vars` locally.
+Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. Keep it and the provider credentials listed in `.dev.vars.example` in `.dev.vars` locally and set them with `bun run wrangler secret put` in production. Worker secrets survive deploys.
 
 ## Social provider setup
 
-Set `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` alongside the existing Google credentials before deploying. Use Discord OAuth2 and a GitHub OAuth App. Configure each callback under its corresponding app.
+Use a Google OAuth web client, a Discord OAuth2 app and a GitHub OAuth App. Register these callbacks and use separate GitHub OAuth Apps for local and production.
 
 | Provider | Production | Development |
 | --- | --- | --- |
+| Google | `https://globechan.lol/api/auth/callback/google` | `http://localhost:4321/api/auth/callback/google` |
 | Discord | `https://globechan.lol/api/auth/callback/discord` | `http://localhost:4321/api/auth/callback/discord` |
 | GitHub | `https://globechan.lol/api/auth/callback/github` | `http://localhost:4321/api/auth/callback/github` |
 
-Use separate GitHub OAuth Apps for local and production callbacks. Apply migration 0007 before switching the Worker. Smoke-test a new account with its picture unchecked, another provider with the same verified email, and changing the picture on /settings.
+After changing sign-in setup, try signing in with two providers that share a verified email. Check that a new account starts with its picture unchecked and that the picture can be changed in `/settings`.
 
 ## One-time setup
 
 1. `bun run wrangler d1 create <name>`; put its name and `database_id` in the `DB` entry.
 2. `bun run db:migrate` to create the tables.
 3. A Cloudflare API token from the "Edit Cloudflare Workers" template plus **D1 → Edit**. Add it and the account id as GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Worker secrets via `bun run wrangler secret put …`, from the Google Cloud OAuth client "globechan web" (Web application). Authorized redirect URIs: `https://globechan.lol/api/auth/callback/google` and `http://localhost:4321/api/auth/callback/google`. Worker secrets live on Cloudflare and survive deploys.
+4. Set the Worker secrets and register the callbacks above.
 5. Point the custom domain at the Worker and set `BETTER_AUTH_URL` to it.
 
 ## CI and deploys (`ci.yml`, `deploy.yml`)
 
 - **Every PR and push to `master`** (`ci.yml`): `check`, `test`, `build`, then apply the migrations to a throwaway local D1 (production migrations run unattended, so they're tried first). Nothing deploys.
 - **Publishing a GitHub release** (`deploy.yml`): checks out the tag, re-runs `check` and `test`, builds with `SITE_URL=https://globechan.lol`, migrates the production D1, runs `wrangler deploy`. Deploys never cancel each other halfway.
-- **Cut a release:** `bun run release patch|minor|major` (`scripts/release.mjs`). Needs a clean `master` in sync with origin and `gh` logged in. Bumps the latest `vX.Y.Z` tag (the first was `v0.1.0`; with no tags yet, `patch` gives `v0.0.1`), creates the release with generated notes. `--dry` only prints the version. The tag is the version; `package.json` isn't bumped.
-- **Release notes** are grouped by PR label: `feat`, `fix`, `impr`, `chore`; unlabelled go to "Other changes". Label the PR before merging (also in CLAUDE.md, so agents do it). Config in `.github/release.yml`; Dependabot and `skip-changelog` PRs are left out.
+- **Cut a release:** run `bun run release` with `patch`, `minor` or `major` from a clean `master` in sync with origin and with `gh` logged in. The script bumps the latest `vX.Y.Z` tag and creates a GitHub release with generated notes. `--dry` only prints the version. The tag is the release version.
+- **Release notes:** `.github/release.yml` groups PRs by label. Unlabelled PRs appear under "Other changes". Dependabot, `dependencies` and `skip-changelog` PRs are excluded.
 - **Old notes** can be edited by hand on GitHub in the same `### Features` / `### Improvements` / `### Fixes` / `### Nerd stuff` shape; the next build shows the edit.
 - **Rollback / redeploy:** run `deploy` from the Actions tab with an old tag. Migrations are not undone, so keep them backward-compatible.
 - Cloudflare's own Workers Builds is not used: it can't wait for CI.
@@ -72,7 +70,7 @@ Use separate GitHub OAuth Apps for local and production callbacks. Apply migrati
 
 ## Search and launch checks
 
-`npm run build` runs `scripts/check-seo.mjs` on the generated HTML, robots file and sitemap. Keep private pages and the 404 out of the sitemap and mark them noindex. Static assets also receive browser security headers through `public/_headers`, including a same-origin framing policy.
+`bun run build` runs `scripts/check-seo.mjs` on the generated HTML, robots file and sitemap. Keep private pages and the 404 out of the sitemap and mark them noindex. Static assets also receive browser security headers through `public/_headers`, including a same-origin framing policy.
 
 After deploying, verify the production property in Google Search Console and submit `/sitemap-index.xml`. Inspect the home page, Daily, Name It, Find It and the country guide for indexing and canonical selection. Track impressions, clicks and mobile Core Web Vitals after Google recrawls.
 
@@ -81,8 +79,3 @@ After deploying, verify the production property in Google Search Console and sub
 - `public/_headers`: `/_astro/*` immutable for a year; `/data/*` and `/flags/*` one day, stale-while-revalidate a week.
 - API responses are `no-store`.
 - `SITE_URL` sets canonical URLs, OG tags, robots.txt and the sitemap; it falls back to `https://globechan.lol`.
-
-## Never change
-
-- Applied D1 migrations: add a new numbered file instead.
-- `BETTER_AUTH_SECRET`: rotating it logs everyone out.

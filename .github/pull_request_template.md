@@ -1,4 +1,4 @@
-<!-- Title: short, lowercase, casual (it becomes the squash commit on master). Label: feat, impr, fix or chore. -->
+<!-- Keep the title short, lowercase and friendly. Say what changed so it makes sense on its own in the changelog. Label: feat, impr, fix or chore. -->
 
 - 
 
