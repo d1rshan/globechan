@@ -4,16 +4,19 @@ import { icon } from '../lib/icons';
 
 const pages = [
   { href: '/how-to-play/', label: 'How to play', symbol: 'help' },
-  { href: '/countries/', label: 'Countries and flags', symbol: 'flag' },
   { href: '/about/', label: 'About', symbol: 'info' },
   { href: '/changelog/', label: 'Changelog', symbol: 'notes' },
+  { href: '/countries/', label: 'Countries and flags', symbol: 'flag' },
 ] as const;
 ---
 
 <footer class="site-footer">
   <div class="footer-top">
     <div class="footer-brand">
-      <a class="wordmark" href="/" aria-label="globechan home">globe<b>chan</b></a>
+      <a class="footer-home" href="/" aria-label="globechan home">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <span class="wordmark">globe<b>chan</b></span>
+      </a>
       <p>Made by <a href="https://github.com/d1rshan">d1rshan</a></p>
     </div>
     <div class="footer-actions">
@@ -47,8 +50,10 @@ const pages = [
     justify-content: space-between;
     gap: 10px;
   }
-  .footer-brand .wordmark {
-    display: inline-block;
+  .footer-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 1.55rem;
     line-height: 1.15;
     text-decoration: none;
@@ -58,7 +63,11 @@ const pages = [
     font-size: .85rem;
     color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink));
   }
-  .footer-brand p a { color: var(--ink) }
+  .footer-brand p a {
+    color: var(--ink);
+    font-weight: 800;
+    text-decoration: none;
+  }
   .footer-action, .footer-nav a {
     display: inline-flex;
     align-items: center;
@@ -82,7 +91,7 @@ const pages = [
     background: #fff0c6;
     box-shadow: inset 0 -2px #f3dfa4;
   }
-  .footer-action:hover, .footer-nav a:hover, .footer-brand .wordmark:hover { text-decoration: underline }
+  .footer-action:hover, .footer-nav a:hover, .footer-home:hover .wordmark { text-decoration: underline }
   .footer-nav {
     display: flex;
     flex-wrap: wrap;
