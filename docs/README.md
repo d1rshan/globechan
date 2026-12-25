@@ -8,6 +8,8 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [learn.md](learn.md)                 | Learn: rounds, hints, confidence maths, picker, passport, sync |
 | [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, streaks, sync      |
 | [blitz.md](blitz.md)                 | Blitz: quizzes, auto-enter, scoring, guest runs and claiming           |
+| [explore.md](explore.md)             | Explore (prototype): country worlds, adding a country, engine, kit     |
+| [explore-countries.md](explore-countries.md) | The playbook for "add usa in explore": research, photos, models, checking, the PR |
 | [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` and `blitz_best` tables, rankings (global, friends), paging, cleanup |
 | [profiles.md](profiles.md)           | Public profiles `/u/<name>`: learn, daily and blitz stats, charts, spoilers |
 | [friends.md](friends.md)             | Friend requests, the `friends` table, friends page and button          |

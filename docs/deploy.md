@@ -72,7 +72,7 @@ Use separate GitHub OAuth Apps for local and production callbacks. Apply migrati
 
 ## Caching
 
-- `public/_headers`: `/_astro/*` immutable for a year; `/data/*` one day, stale-while-revalidate a week.
+- `public/_headers`: `/_astro/*` immutable for a year; `/data/*`, `/flags/*` and explore's photos (`/explore/*.webp`, so not the pages beside them) one day, stale-while-revalidate a week.
 - API responses are `no-store`.
 - `SITE_URL` sets canonical URLs, OG tags, robots.txt and the sitemap; it falls back to `https://globechan.lol`.
 
