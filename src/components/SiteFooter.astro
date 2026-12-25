@@ -95,8 +95,8 @@ const pages = [
   .footer-nav {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0 20px;
-    border-top: 1px solid var(--card-depth);
     margin-top: 12px;
     padding-top: 3px;
   }
@@ -106,9 +106,11 @@ const pages = [
     .footer-nav {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, max-content));
-      justify-content: center;
       column-gap: clamp(8px, 4vw, 16px);
     }
-    .footer-nav a { font-size: .85rem }
+    .footer-nav a {
+      justify-content: center;
+      font-size: .85rem;
+    }
   }
 </style>
