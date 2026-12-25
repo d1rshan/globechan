@@ -121,20 +121,6 @@ const { label } = Astro.props;
 </script>
 
 <style is:global>
-  /* The game page is one fixed screen. Its height follows the visual viewport (see
-     globe-boot.ts), so on phones it shrinks above the keyboard instead of scrolling. */
-  body.app {
-    position: fixed;
-    inset: 0;
-    height: var(--app-h, 100dvh);
-    transform: translateY(var(--app-top, 0));
-    overflow: hidden;
-  }
-  body.app .site-header {
-    position: absolute;
-    inset: 0 0 auto;
-    transition: transform 0.3s var(--spring);
-  }
   /* Phone keyboard open: the header steps aside to give the globe that room. */
   body.app.kb .site-header {
     transform: translateY(-110%);
@@ -1257,26 +1243,6 @@ const { label } = Astro.props;
       opacity: 0;
       transform: scale(0.6);
     }
-  }
-
-  /* confetti */
-  .confetti {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 5;
-  }
-  .confetti i {
-    position: absolute;
-    width: 10px;
-    height: 14px;
-    border-radius: 4px;
-  }
-  .confetti i.sq {
-    width: 9px;
-    height: 9px;
-    border-radius: 2px;
   }
 
   /* --- desktop: the card on the left, vertically centred --- */

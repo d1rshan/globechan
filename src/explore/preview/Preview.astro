@@ -1,0 +1,183 @@
+---
+/** The model previewer's page. Dev only: integration.mjs adds its route, and keeps it out of builds. */
+import '@fontsource-variable/nunito';
+import '@fontsource-variable/fredoka';
+import '../../styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Model previewer</title>
+  </head>
+  <body>
+    <main id="preview"><p>Drawing…</p></main>
+    <script>
+      // Imported here, so a kit file that doesn't load is reported too, and never leaves an agent waiting.
+      try {
+        await import('./preview');
+      } catch (err) {
+        console.error(err);
+        const p = document.createElement('p');
+        p.className = 'pv-problem';
+        p.textContent = `Couldn’t draw this: ${err}. The console may say more.`;
+        document.getElementById('preview')!.replaceChildren(p);
+      }
+      await document.fonts.ready;
+      document.documentElement.dataset.ready = 'true';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* They would sit on the pictures. */
+  astro-dev-toolbar,
+  .pv-fine vite-error-overlay {
+    display: none;
+  }
+  #preview {
+    padding: 14px 16px;
+  }
+  .pv-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px 14px;
+    min-height: 44px;
+  }
+  .pv-bar h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .pv-facts {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .pv-facts li {
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--card);
+  }
+  .pv-facts .warn {
+    background: var(--butter);
+  }
+  .pv-tools {
+    display: flex;
+    gap: 8px;
+  }
+  .pv-tools [aria-pressed='false'] {
+    color: var(--ink-soft);
+  }
+
+  .pv-views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pv-views figure {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+    aspect-ratio: 1.15;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+  }
+  .pv-views canvas {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+  .pv-views figcaption {
+    padding: 2px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  /* One screen, no scrolling, wherever there's room for three across. */
+  @media (min-width: 900px) and (min-height: 560px) {
+    .pv-one #preview {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 12px;
+    }
+    .pv-one .pv-views {
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .pv-one .pv-views figure {
+      aspect-ratio: auto;
+    }
+  }
+  @media (max-width: 899px) {
+    .pv-bar {
+      flex-wrap: wrap;
+    }
+    .pv-facts {
+      flex-basis: 100%;
+      order: 1;
+    }
+    .pv-views {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      margin-top: 12px;
+    }
+  }
+
+  #preview h2 {
+    margin: 14px 0 8px;
+    font-size: 1.15rem;
+  }
+  .pv-all {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 10px;
+  }
+  .pv-all a {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.88rem;
+    text-align: center;
+    text-decoration: none;
+  }
+  .pv-all canvas,
+  .pv-broken {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.2;
+    overflow: hidden;
+    color: var(--accent-deep);
+  }
+  .pv-all a > span:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .pv-problem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--butter);
+    font-weight: 700;
+  }
+  .pv-problem svg {
+    flex: none;
+  }
+</style>

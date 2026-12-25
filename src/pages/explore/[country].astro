@@ -1,0 +1,22 @@
+---
+import ExploreGame from '../../components/ExploreGame.astro';
+import { allWorlds } from '../../explore/countries';
+import type { CountryWorld } from '../../explore/types';
+import Base from '../../layouts/Base.astro';
+import { getCountry } from '../../lib/countries';
+
+export async function getStaticPaths() {
+  return (await allWorlds()).map((world) => ({ params: { country: world.slug }, props: { world } }));
+}
+interface Props {
+  world: CountryWorld;
+}
+const { world } = Astro.props;
+const { name } = getCountry(world.id);
+---
+
+<Base title={`Explore ${name}`} description={`Walk and ride around a little 3D ${name}. ${world.tagline}`} app globe={false} noindex>
+  <main>
+    <ExploreGame world={world} />
+  </main>
+</Base>

@@ -4,6 +4,8 @@
  * Muting is remembered in localStorage and toggled from the header button.
  */
 const KEY = 'globechan:muted';
+/** Everything goes through this. */
+const VOLUME = 0.5;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 
@@ -21,7 +23,33 @@ export function setMuted(m: boolean): void {
   } catch {
     /* private mode: just don't remember */
   }
+  if (ctx && master) {
+    // What is still ringing goes quiet too, without a click.
+    const { gain } = master;
+    gain.cancelScheduledValues(ctx.currentTime);
+    if (m) gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+    else gain.setValueAtTime(VOLUME, ctx.currentTime);
+  }
   window.dispatchEvent(new Event('globechan-sound'));
+}
+
+/**
+ * For longer sounds than these (a world's): where to play them, or null while there should be
+ * none. Never makes the audio context: the first effect after a click does, as browsers ask.
+ */
+export function soundOutput(): { ac: AudioContext; out: AudioNode } | null {
+  return ctx?.state === 'running' && master && !isMuted() ? { ac: ctx, out: master } : null;
+}
+
+let sleep = 0;
+/** Stops the audio clock once everything has faded: for a hidden tab. */
+export function sleepSound(): void {
+  clearTimeout(sleep);
+  sleep = window.setTimeout(() => void ctx?.suspend(), 250);
+}
+export function wakeSound(): void {
+  clearTimeout(sleep);
+  if (ctx && !isMuted()) void ctx.resume();
 }
 
 function audio(): AudioContext | null {
@@ -32,7 +60,7 @@ function audio(): AudioContext | null {
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.5;
+      master.gain.value = VOLUME;
       master.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') void ctx.resume();
@@ -203,6 +231,27 @@ export const sfx = {
   collect: () => {
     tone(880, 0, 0.1, { to: 1320, vol: 0.05 });
     bell(1760, 0.06, 0.18, 0.03);
+  },
+  /** Explore: something new is in reach. Two tiny notes. */
+  near: () => {
+    bell(783.99, 0, 0.22, 0.02);
+    bell(1174.66, 0.09, 0.3, 0.022);
+  },
+  /** Explore: a card opens, or closes. A page turned, up or down. */
+  cardOpen: () => {
+    noise(0, 0.09, 0.03, 1600);
+    tone(392, 0, 0.16, { to: 587.33, vol: 0.05, attack: 0.03, type: 'triangle', lp: 1800 });
+  },
+  cardClose: () => {
+    noise(0, 0.07, 0.022, 1300);
+    tone(523.25, 0, 0.14, { to: 349.23, vol: 0.045, attack: 0.02, type: 'triangle', lp: 1600 });
+  },
+  /** Explore: everything in a country found. A thump, a long climb, and a warm chord that stays. */
+  allFound: () => {
+    thump(160, 0.13, 0.06);
+    PENTA.forEach((_, i) => bell(up(523.25, i), 0.08 + i * 0.065, 0.45, 0.034));
+    [261.63, 392, 523.25, 659.25, 783.99].forEach((f) => tone(f, 0.82, 1.9, { vol: 0.04, type: 'triangle', attack: 0.05, hold: 0.25 }));
+    [1567.98, 2093].forEach((f, i) => bell(f, 1.05 + i * 0.16, 0.9, 0.028));
   },
   /** End of the game. */
   fanfare: () => {

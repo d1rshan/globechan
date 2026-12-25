@@ -1,0 +1,519 @@
+---
+/** One country's world, full-screen: the 3D view, its buttons, the first card and the list of things to find. */
+import type { CountryWorld } from '../explore/types';
+import { getCountry } from '../lib/countries';
+import { flagImg } from '../lib/flags';
+import { icon } from '../lib/icons';
+import { KINDS, exhibitCard } from '../scripts/exhibit-card';
+
+interface Props {
+  world: CountryWorld;
+}
+const { world } = Astro.props;
+const { name } = getCountry(world.id);
+---
+
+<section class="explore" id="explore" data-country={world.slug} aria-label={`Explore ${name}`}>
+  <div class="xp-view" id="xp-view"></div>
+
+  <div class="xp-top">
+    <a class="xp-btn" href="/explore/" aria-label="All countries" title="All countries" set:html={icon('back', 21)} />
+    <button class="xp-found" id="xp-found" type="button" aria-label="Things to find">
+      <Fragment set:html={flagImg(world.id, 'flag', false)} />
+      <span id="xp-count">0/{world.exhibits.length}</span>
+    </button>
+  </div>
+  <div class="xp-side">
+    <canvas class="xp-map" id="xp-map" width="256" height="256" aria-hidden="true"></canvas>
+    <button class="xp-btn" id="xp-sound" type="button" aria-label="Sound" title="Sound"></button>
+  </div>
+
+  <div class="xp-pad" id="xp-pad" aria-hidden="true"><i></i></div>
+  <button class="xp-hop" id="xp-hop" type="button" aria-label="Hop"></button>
+  <button class="btn xp-action" id="xp-action" type="button" hidden></button>
+
+  <div class="xp-card" id="xp-card" role="dialog" aria-label="Story" tabindex="-1" hidden></div>
+
+  <div class="xp-card xp-intro" id="xp-intro">
+    <Fragment set:html={flagImg(world.id, 'flag', false)} />
+    <h1>Explore {name}</h1>
+    <p>{world.tagline}</p>
+    <ul class="xp-keys">
+      <li class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</li>
+      <li class="keys"><kbd>Shift</kbd> Run</li>
+      <li class="keys"><kbd>Space</kbd> Hop, or honk on a ride</li>
+      <li class="keys"><kbd>Mouse</kbd> Look around</li>
+      <li class="keys"><kbd>E</kbd> Look closer, or ride</li>
+      <li class="keys"><kbd>Esc</kbd> Get the mouse back</li>
+      <li class="touch">Left thumb to move, all the way to run</li>
+      <li class="touch">Drag anywhere else to look around</li>
+    </ul>
+    <button class="btn" id="xp-start" type="button" disabled>Loading…</button>
+  </div>
+
+  <dialog class="xp-list" id="xp-list" aria-label="Things to find">
+    <div class="xp-list-in" tabindex="-1">
+      <div class="xp-list-head">
+        <h2>Things to find</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close" set:html={icon('close', 22)} />
+      </div>
+      {
+        world.exhibits.map((e) => (
+          <details data-exhibit={e.id}>
+            <summary>
+              <span class={`xp-ic k-${e.kind}`} set:html={icon(KINDS[e.kind].icon, 18)} />
+              <span class="xp-name">{e.title}</span>
+              <span class="xp-tick" set:html={icon('check', 18)} />
+            </summary>
+            <div class="xp-story" set:html={exhibitCard(e, world.slug, false)} />
+          </details>
+        ))
+      }
+    </div>
+  </dialog>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</section>
+
+<script>
+  import '../scripts/explore-game';
+</script>
+
+<style is:global>
+  .explore {
+    position: relative;
+    height: var(--app-h, 100dvh);
+    overflow: clip;
+    isolation: isolate;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .explore [hidden] {
+    display: none;
+  }
+  .xp-view {
+    position: absolute;
+    inset: 0;
+  }
+  .xp-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    animation: xp-fade 0.6s ease-out both;
+  }
+  .xp-canvas:active {
+    cursor: grabbing;
+  }
+  @keyframes xp-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .xp-top,
+  .xp-side {
+    position: absolute;
+    top: calc(var(--header-h) + env(safe-area-inset-top) + 10px);
+    display: flex;
+    gap: 10px;
+  }
+  .xp-top {
+    left: max(14px, env(safe-area-inset-left));
+  }
+  .xp-side {
+    right: max(14px, env(safe-area-inset-right));
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .xp-btn,
+  .xp-found {
+    appearance: none;
+    border: 0;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: var(--ink);
+    background: #fff;
+    cursor: pointer;
+    box-shadow:
+      0 4px 0 var(--card-depth),
+      0 10px 20px rgba(70, 90, 120, 0.12);
+    transition: transform 0.14s var(--spring);
+  }
+  .xp-btn:active,
+  .xp-found:active {
+    transform: translateY(2px);
+  }
+  .xp-found {
+    padding: 0 14px 0 10px;
+    font: 600 1.05rem var(--font-fun);
+  }
+  .explore .flag {
+    width: 32px;
+    height: 24px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(52, 64, 90, 0.1);
+  }
+  .xp-map {
+    width: 96px;
+    height: 96px;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 0 rgba(90, 110, 140, 0.22));
+  }
+
+  /* The thumb stick: phones and tablets only. */
+  .xp-pad {
+    display: none;
+    position: absolute;
+    left: max(22px, env(safe-area-inset-left));
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75);
+    place-items: center;
+    touch-action: none;
+  }
+  .xp-pad i {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 5px 0 var(--card-depth);
+  }
+  @media (pointer: coarse) {
+    .started .xp-pad {
+      display: grid;
+    }
+  }
+
+  /* Hop, or a ride's horn: phones and tablets only, above the action button. */
+  .xp-hop {
+    display: none;
+    position: absolute;
+    right: max(22px, env(safe-area-inset-right));
+    bottom: calc(132px + env(safe-area-inset-bottom));
+    width: 60px;
+    height: 60px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 5px 0 var(--card-depth);
+    place-items: center;
+    touch-action: none;
+    transition: transform 0.14s var(--spring);
+  }
+  .xp-hop:active {
+    transform: translateY(3px) scale(0.94);
+  }
+  /* The arrow icon points right. */
+  .xp-hop.up .ic {
+    rotate: -90deg;
+  }
+  @media (pointer: coarse) {
+    .started .xp-hop {
+      display: grid;
+    }
+  }
+
+  .xp-action {
+    position: absolute;
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .xp-action.pop,
+  .xp-found.pop {
+    animation: xp-pop 0.4s var(--spring);
+  }
+  @keyframes xp-pop {
+    from {
+      transform: scale(0.8);
+    }
+  }
+  .explore kbd {
+    font: 700 0.8rem var(--font-body);
+    padding: 2px 8px;
+    border-radius: 8px;
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 2px 0 var(--card-depth), 0 0 0 1px var(--line);
+  }
+  /* Nothing to press until you've started, or while a card is up. */
+  .explore:not(.started) .xp-action,
+  .busy .xp-action,
+  .busy .xp-hop,
+  .busy .xp-pad {
+    visibility: hidden;
+  }
+  @media (pointer: coarse) {
+    .xp-action {
+      left: auto;
+      right: max(18px, env(safe-area-inset-right));
+      translate: none;
+      bottom: calc(62px + env(safe-area-inset-bottom));
+      max-width: calc(100% - 190px);
+      padding-inline: 16px;
+      white-space: normal;
+      line-height: 1.15;
+      text-align: left;
+    }
+    .xp-action .ic {
+      flex: none;
+    }
+  }
+
+  /* Cards sit at the bottom on phones and on the left on desktop, like the games'. */
+  .xp-card {
+    position: absolute;
+    z-index: 3;
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    max-height: 62%;
+    overflow-y: auto;
+    touch-action: pan-y;
+    padding: 20px 20px 24px;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow:
+      0 6px 0 var(--card-depth),
+      0 18px 40px rgba(70, 90, 120, 0.2);
+  }
+  @media (min-width: 900px) {
+    .xp-card {
+      right: auto;
+      left: 28px;
+      bottom: auto;
+      top: 50%;
+      translate: 0 -50%;
+      width: 380px;
+      padding: 24px;
+    }
+  }
+  .explore h1,
+  .explore h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .xp-card p {
+    margin: 8px 0 0;
+  }
+  .xp-card .btn {
+    width: 100%;
+    margin-top: 16px;
+  }
+  /* A photo needs a taller card on phones, with its button always in reach. */
+  .xp-card:has(.xp-photo) {
+    max-height: 78%;
+    scroll-padding-bottom: 96px;
+  }
+  .xp-card:has(.xp-photo) .xp-foot {
+    position: sticky;
+    /* Sticks inside the card's padding, which it covers. */
+    bottom: -24px;
+    margin: 0 -20px -24px;
+    padding: 0 20px 24px;
+    background: linear-gradient(transparent, var(--card) 14px);
+  }
+  @media (min-width: 900px) {
+    .xp-card:has(.xp-photo) .xp-foot {
+      margin-inline: -24px;
+      padding-inline: 24px;
+    }
+  }
+  /* Wide photos fill the width; upright ones are shown whole, on a band of the kind's colour. */
+  .xp-photo {
+    --photo-h: min(270px, 34dvh);
+    margin: 0 0 14px;
+  }
+  .xp-photo div {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--kb);
+  }
+  .xp-photo img {
+    display: block;
+    width: min(100%, var(--photo-h) * var(--ratio));
+    height: auto;
+    aspect-ratio: var(--ratio);
+    margin-inline: auto;
+  }
+  .xp-photo figcaption {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    color: var(--ink-soft);
+  }
+  .xp-photo figcaption a {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration-thickness: 1px;
+  }
+  .xp-intro .flag {
+    width: 56px;
+    height: 42px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .xp-keys {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .xp-keys li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .xp-keys kbd:last-of-type {
+    margin-right: 6px;
+  }
+  .xp-keys .touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .xp-keys .keys {
+      display: none;
+    }
+    .xp-keys .touch {
+      display: flex;
+    }
+  }
+
+  .k-place { --k: var(--lilac-deep); --kb: #e9ecff; }
+  .k-food { --k: #c96a16; --kb: #ffeedd; }
+  .k-person { --k: #a87d10; --kb: #fdf3cf; }
+  .k-nature { --k: #23875f; --kb: #dcf4e6; }
+  .k-culture { --k: #21796e; --kb: #d8f3ef; }
+  .explore .xp-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 3px 11px 3px 8px;
+    border-radius: 999px;
+    font: 600 0.88rem var(--font-fun);
+    color: var(--k);
+    background: var(--kb);
+  }
+  .xp-kind b {
+    margin-left: 4px;
+    color: var(--accent-deep);
+  }
+  .explore .xp-place {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .xp-source {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .xp-list {
+    border: 0;
+    padding: 0;
+    width: min(440px, calc(100% - 24px));
+    max-height: min(640px, calc(100dvh - 40px));
+    border-radius: var(--radius);
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 6px 0 var(--card-depth), 0 24px 60px rgba(70, 90, 120, 0.3);
+    touch-action: pan-y;
+  }
+  .xp-list::backdrop {
+    background: rgba(70, 85, 115, 0.35);
+  }
+  .xp-card:focus,
+  .xp-list-in:focus {
+    outline: none;
+  }
+  .xp-list-in {
+    padding: 18px;
+  }
+  .xp-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .xp-list summary {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 50px;
+    list-style: none;
+    font: 600 1.02rem var(--font-fun);
+    color: var(--ink-soft);
+  }
+  .xp-list summary::-webkit-details-marker {
+    display: none;
+  }
+  .xp-ic {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    color: #a3abbc;
+    background: #f1f3f7;
+  }
+  .xp-tick {
+    margin-left: auto;
+    color: var(--mint-deep);
+    visibility: hidden;
+  }
+  /* A story opens once it's been found (all of them when the 3D world can't load). */
+  .xp-list details:not(.found) summary {
+    pointer-events: none;
+  }
+  .xp-list details.found summary,
+  .xp-list.all details summary {
+    pointer-events: auto;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .xp-list details.found .xp-ic,
+  .xp-list.all .xp-ic {
+    color: var(--k);
+    background: var(--kb);
+  }
+  .found .xp-tick {
+    visibility: visible;
+  }
+  .xp-story {
+    padding: 2px 4px 14px 47px;
+  }
+  .xp-story p {
+    margin: 6px 0 0;
+  }
+  /* The row already says these. */
+  .xp-story h2,
+  .xp-story .xp-kind {
+    display: none;
+  }
+</style>

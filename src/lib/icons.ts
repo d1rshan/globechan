@@ -65,6 +65,10 @@ const PATHS = {
   moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
   stamp: '<path d="M9.5 10.5V7a2.5 2.5 0 0 1 5 0v3.5l1.5 2.5h3v4h-14v-4h3zM6 20.5h12"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',
+  landmark: '<path d="M4 20.5h16M5.5 17.5h13M7 17.5v-7M12 17.5v-7M17 17.5v-7M4.5 10.5h15L12 4z"/>',
+  food: '<path d="M7.5 3.5v17M4.5 3.5v4.5a3 3 0 0 0 6 0V3.5M17 20.5v-7M17 13.5c-2 0-3-1.8-3-5s1.3-5 3-5z"/>',
+  leaf: '<path d="M5 19C4 10 9 4.5 19.5 4.5 20 15 14 20 7 17.5M5 20.5c1-5 4-8.5 8.5-10.5"/>',
+  car: '<path d="M4 16.5v-4l2-6h12l2 6v4zM4 12.5h16"/><circle cx="8" cy="17.5" r="2"/><circle cx="16" cy="17.5" r="2"/>',
 } as const;
 
 export type IconName = keyof typeof PATHS;
