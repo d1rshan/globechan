@@ -5,7 +5,7 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | Doc                                  | Covers                                                                  |
 | ------------------------------------ | ----------------------------------------------------------------------- |
 | [architecture.md](architecture.md)   | How the pieces fit: pages, Worker, code map, build scripts             |
-| [learn.md](learn.md)                 | Learn (the home page): rounds, hints, confidence maths, picker, passport, sync |
+| [learn.md](learn.md)                 | Learn: rounds, hints, confidence maths, picker, passport, sync |
 | [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, streaks, sync      |
 | [blitz.md](blitz.md)                 | Blitz: quizzes, auto-enter, scoring, guest runs and claiming           |
 | [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` and `blitz_best` tables, rankings (global, friends), paging, cleanup |

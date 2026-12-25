@@ -172,7 +172,7 @@ export function openAuth(error = ''): Promise<Me | null> {
       d.innerHTML = `
         <div class="auth-card">
           ${close}
-          <p class="auth-brand"><img class="auth-art" src="/favicon.svg" alt="" width="52" height="52" /><span>globe<b>chan</b></span></p>
+          <p class="auth-brand"><img class="auth-art" src="/favicon.svg" alt="" width="52" height="52" /><span class="wordmark">globe<b>chan</b></span></p>
           ${(Object.keys(providerNames) as Provider[]).map((id, i) => `
             <button class="btn secondary social" type="button" data-act="${id}"${i ? '' : ' autofocus'}>${providerLogo(id)}<span>Continue with ${providerNames[id]}</span></button>`).join('')}
           <p class="auth-err" role="alert">${esc(error)}</p>

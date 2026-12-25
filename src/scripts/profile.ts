@@ -164,7 +164,7 @@ function learnSection(): string {
   if (!l.countries.length) {
     return `<section class="box" id="learn">${head}${
       isOwner()
-        ? emptyState(icon('passport', 40), 'Your passport is empty', 'Learn countries to fill it with flags.', `<a class="btn" href="/">${icon('book')} Start learning</a>`)
+        ? emptyState(icon('passport', 40), 'Your passport is empty', 'Learn countries to fill it with flags.', `<a class="btn" href="/learn/">${icon('book')} Start learning</a>`)
         : emptyState(icon('passport', 40), 'Hasn’t started learning yet', '')
     }</section>`;
   }

@@ -1,8 +1,8 @@
 # Learn
 
-The home page (`/`): learn every country's name and place, at your own pace, and collect them in a **Passport**. Daily and blitz games don't count towards it.
+At `/learn/`: learn every country's name and place, at your own pace, and collect them in a **Passport**. Daily and blitz games don't count towards it.
 
-**Files:** `src/pages/index.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/scripts/learn-moments.ts` (big moments), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`, `migrations/0009_learn_merges.sql`.
+**Files:** `src/pages/learn.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/scripts/learn-moments.ts` (big moments), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`, `migrations/0009_learn_merges.sql`.
 
 ## Sessions and rounds
 
