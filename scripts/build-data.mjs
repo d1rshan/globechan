@@ -8,7 +8,7 @@
  *   public/data/countries.topo.json   simplified borders (TopoJSON, ~200 KB)
  *   src/data/countries.json           metadata: names, aliases, tiers, label points
  *
- * Both outputs are committed so that `npm run build` never needs the network.
+ * Both outputs are committed so that `bun run build` never needs the network.
  * IMPORTANT: the daily puzzle is derived from the order and tiers in
  * src/data/countries.json. Regenerating it can change past and future puzzles,
  * so only regenerate deliberately (see README).

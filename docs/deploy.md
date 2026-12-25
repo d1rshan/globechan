@@ -9,14 +9,14 @@ A Cloudflare **Worker** with static assets (not Pages): it serves `dist/` and th
 Node 22+ (`.nvmrc`).
 
 1. `cp .dev.vars.example .dev.vars` and fill in `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), the client IDs and secrets listed in `.dev.vars.example`. `BETTER_AUTH_URL=http://localhost:4321`.
-2. `npm run db:migrate:local` once.
-3. `npm run dev:api` (Worker + local D1 on :8787) and `npm run dev` (Astro on :4321, proxies `/api` to :8787).
+2. `bun run db:migrate:local` once.
+3. `bun run dev:api` (Worker + local D1 on :8787) and `bun run dev` (Astro on :4321, proxies `/api` to :8787).
 
-`npm run dev` serves `/u/<name>` with the profile page through a small Vite middleware (`astro.config.mjs`), as the Worker does.
+`bun run dev` serves `/u/<name>` with the profile page through a small Vite middleware (`astro.config.mjs`), as the Worker does.
 
-Or `npm run preview`: builds, then serves everything through the Worker on :4321. Same origin as dev, so social sign-in works in both. Don't run both at once.
+Or `bun run preview`: builds, then serves everything through the Worker on :4321. Same origin as dev, so social sign-in works in both. Don't run both at once.
 
-Before calling work done: `npm test`, `npm run check`, `npm run build`.
+Before calling work done: `bun run test`, `bun run check`, `bun run build`.
 
 ## Config (`wrangler.jsonc`)
 
@@ -44,23 +44,23 @@ Use separate GitHub OAuth Apps for local and production callbacks. Apply migrati
 
 ## One-time setup
 
-1. `npx wrangler d1 create <name>`; put its name and `database_id` in the `DB` entry.
-2. `npm run db:migrate` to create the tables.
+1. `bun run wrangler d1 create <name>`; put its name and `database_id` in the `DB` entry.
+2. `bun run db:migrate` to create the tables.
 3. A Cloudflare API token from the "Edit Cloudflare Workers" template plus **D1 → Edit**. Add it and the account id as GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Worker secrets via `npx wrangler secret put …`, from the Google Cloud OAuth client "globechan web" (Web application). Authorized redirect URIs: `https://globechan.lol/api/auth/callback/google` and `http://localhost:4321/api/auth/callback/google`. Worker secrets live on Cloudflare and survive deploys.
+4. Worker secrets via `bun run wrangler secret put …`, from the Google Cloud OAuth client "globechan web" (Web application). Authorized redirect URIs: `https://globechan.lol/api/auth/callback/google` and `http://localhost:4321/api/auth/callback/google`. Worker secrets live on Cloudflare and survive deploys.
 5. Point the custom domain at the Worker and set `BETTER_AUTH_URL` to it.
 
 ## CI and deploys (`ci.yml`, `deploy.yml`)
 
 - **Every PR and push to `master`** (`ci.yml`): `check`, `test`, `build`, then apply the migrations to a throwaway local D1 (production migrations run unattended, so they're tried first). Nothing deploys.
 - **Publishing a GitHub release** (`deploy.yml`): checks out the tag, re-runs `check` and `test`, builds with `SITE_URL=https://globechan.lol`, migrates the production D1, runs `wrangler deploy`. Deploys never cancel each other halfway.
-- **Cut a release:** `npm run release -- patch|minor|major` (`scripts/release.mjs`). Needs a clean `master` in sync with origin and `gh` logged in. Bumps the latest `vX.Y.Z` tag (the first was `v0.1.0`; with no tags yet, `patch` gives `v0.0.1`), creates the release with generated notes. `--dry` only prints the version. The tag is the version; `package.json` isn't bumped.
+- **Cut a release:** `bun run release patch|minor|major` (`scripts/release.mjs`). Needs a clean `master` in sync with origin and `gh` logged in. Bumps the latest `vX.Y.Z` tag (the first was `v0.1.0`; with no tags yet, `patch` gives `v0.0.1`), creates the release with generated notes. `--dry` only prints the version. The tag is the version; `package.json` isn't bumped.
 - **Release notes** are grouped by PR label: `feat`, `fix`, `impr`, `chore`; unlabelled go to "Other changes". Label the PR before merging (also in CLAUDE.md, so agents do it). Config in `.github/release.yml`; Dependabot and `skip-changelog` PRs are left out.
 - **Old notes** can be edited by hand on GitHub in the same `### Features` / `### Improvements` / `### Fixes` / `### Nerd stuff` shape; the next build shows the edit.
 - **Rollback / redeploy:** run `deploy` from the Actions tab with an old tag. Migrations are not undone, so keep them backward-compatible.
 - Cloudflare's own Workers Builds is not used: it can't wait for CI.
-- **Manual:** `npm run deploy` (build, migrate production, deploy).
-- **Dependabot:** one grouped PR a week for npm and one for GitHub Actions, titled `chore: bump …`.
+- **Manual:** `bun run deploy` (build, migrate production, deploy).
+- **Dependabot:** one grouped PR a week for Bun and one for GitHub Actions, titled `chore: bump …`.
 
 ## Changelog
 
@@ -68,7 +68,7 @@ Use separate GitHub OAuth Apps for local and production callbacks. Apply migrati
 
 - **Fetched at build time** from the GitHub API, not in the browser: no loading state, no per-visitor rate limit. A release triggers the deploy that builds it, so each deploy lists itself.
 - **Parsing** (`parseNotes`): each `###` heading is a section (icon per label title); bullets `* <title> by @user in <PR url>` show as the title and a `#<n>` link. Bullets before any heading go under "Changes"; "New Contributors" is skipped. All sections are shown, Nerd stuff included.
-- **Token:** `ci.yml` and `deploy.yml` pass `GITHUB_TOKEN` to `npm run build`. With a token a failed fetch fails the build (no empty changelog in production); without one (local builds) it warns and the page says "No releases yet".
+- **Token:** `ci.yml` and `deploy.yml` pass `GITHUB_TOKEN` to `bun run build`. With a token a failed fetch fails the build (no empty changelog in production); without one (local builds) it warns and the page says "No releases yet".
 
 ## Caching
 

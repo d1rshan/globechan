@@ -19,5 +19,5 @@
 
 ## Checks
 
-- [ ] `npm test`, `npm run check`, `npm run build` pass
+- [ ] `bun run test`, `bun run check`, `bun run build` pass
 - [ ] Docs updated in the same change

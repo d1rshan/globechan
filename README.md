@@ -51,15 +51,15 @@ get on the leaderboard.
 
 ## 🛠️ Run it locally
 
-Needs Node 22+.
+Needs Node 22.12+ and [Bun 1.5.0](https://bun.sh/docs/installation).
 
 ```sh
-npm install
-npm run db:migrate:local   # once: local database for the API
-npm run dev:api            # the API (Cloudflare Worker) on :8787
-npm run dev                # → http://localhost:4321, /api proxied to the Worker
-npm test
-npm run build              # static site in dist/
+bun install
+bun run db:migrate:local   # once: local database for the API
+bun run dev:api            # the API (Cloudflare Worker) on :8787
+bun run dev                # → http://localhost:4321, /api proxied to the Worker
+bun run test
+bun run build              # static site in dist/
 ```
 
 Want to work on the code? Everything about how globechan works is in **[CLAUDE.md](CLAUDE.md)**, including the few things that must never change.

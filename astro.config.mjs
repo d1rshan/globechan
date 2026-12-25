@@ -32,7 +32,7 @@ export default defineConfig({
   integrations: [sitemap({ filter: (page) => !/\/(u|friends|admin|settings)\/$/.test(new URL(page).pathname) })],
   vite: {
     build: { chunkSizeWarningLimit: 800 },
-    // `npm run dev` serves pages; the API comes from the Worker (`npm run dev:api`).
+    // `bun run dev` serves pages; the API comes from the Worker (`bun run dev:api`).
     server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
     plugins: [profilePages()],
   },

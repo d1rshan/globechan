@@ -18,7 +18,7 @@
 - **Roles are set by hand in D1 only**; no route can change one. To make someone owner (or `admin`, or back to `user`):
 
 ```sh
-npx wrangler d1 execute DB --remote --command "UPDATE users SET role = 'owner' WHERE username = 'their_name'"
+bun run wrangler d1 execute DB --remote --command "UPDATE users SET role = 'owner' WHERE username = 'their_name'"
 ```
 
 (`--local` for the dev database.) It takes effect on their next request.

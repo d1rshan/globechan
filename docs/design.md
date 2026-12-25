@@ -82,7 +82,7 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 
 ## Social image
 
-Link preview cards (1200×630), drawn by `npm run build:og` from SVGs in `scripts/og/`, all in one frame: wordmark, a two-line tagline, a status row (the game cards only) and the teal button on the left; on the right a real pastel globe with a floating answer card, or a picture of the page (a podium under a trophy, a player card). Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
+Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, all in one frame: wordmark, a two-line tagline, a status row (the game cards only) and the teal button on the left; on the right a real pastel globe with a floating answer card, or a picture of the page (a podium under a trophy, a player card). Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |

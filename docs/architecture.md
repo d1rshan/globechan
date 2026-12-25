@@ -5,7 +5,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 ## Request flow
 
 - **Static:** everything outside `/api/*` and `/u/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*", "/u/*"]`). The Worker code never runs for it.
-- **Profiles:** `/u/<username>` runs the Worker, which serves the one static page `dist/u/index.html` ([profiles.md](profiles.md)). `npm run dev` does the same with a Vite middleware in `astro.config.mjs`.
+- **Profiles:** `/u/<username>` runs the Worker, which serves the one static page `dist/u/index.html` ([profiles.md](profiles.md)). `bun run dev` does the same with a Vite middleware in `astro.config.mjs`.
 - **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [learn.md](learn.md) (learn), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile), [admin.md](admin.md) (admin) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
 - **Shared code:** `src/lib/learn.ts`, `blitz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
@@ -77,14 +77,14 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 | Command               | Script                    | Output                                                              |
 | --------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `npm run build:data`  | `scripts/build-data.mjs`  | `src/data/countries.json`, `public/data/countries.topo.json` (see [countries.md](countries.md)) |
-| `npm run build:icons` | `scripts/build-icons.mjs` | `src/data/region-icons.json`: blitz region silhouettes              |
-| `npm run build:og`    | `scripts/build-og.mjs`    | `public/og*.png` (link preview cards), `apple-touch-icon.png`, from `scripts/og/*.svg` |
-| `npm run build:flags` | `scripts/build-flags.mjs` | `public/flags/*.svg`: the pool's flags from the `flag-icons` package (MIT); `public/flags/sprite-*.webp` (colour and grey sheets) and `src/data/flag-sprite.json` |
+| `bun run build:data`  | `scripts/build-data.mjs`  | `src/data/countries.json`, `public/data/countries.topo.json` (see [countries.md](countries.md)) |
+| `bun run build:icons` | `scripts/build-icons.mjs` | `src/data/region-icons.json`: blitz region silhouettes              |
+| `bun run build:og`    | `scripts/build-og.mjs`    | `public/og*.png` (link preview cards), `apple-touch-icon.png`, from `scripts/og/*.svg` |
+| `bun run build:flags` | `scripts/build-flags.mjs` | `public/flags/*.svg`: the pool's flags from the `flag-icons` package (MIT); `public/flags/sprite-*.webp` (colour and grey sheets) and `src/data/flag-sprite.json` |
 
-All outputs are committed, so `npm run build` never needs the network.
+All outputs are committed, so `bun run build` never needs the network.
 
-`scripts/release.mjs` (`npm run release`) isn't a build step: it cuts a GitHub release, which deploys ([deploy.md](deploy.md)).
+`scripts/release.mjs` (`bun run release`) isn't a build step: it cuts a GitHub release, which deploys ([deploy.md](deploy.md)).
 
 ## Browser storage
 
