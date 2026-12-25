@@ -161,5 +161,8 @@ export function layOut(world: CountryWorld, own: CountryModels): Layout {
       }
     }
   });
+  // Scattered models are drawn to try them; one that never found room isn't in the world.
+  const used = new Set(placed.map((p) => p.model));
+  for (const name of geometries.keys()) if (!used.has(name)) geometries.delete(name);
   return { coast, geometries, placed, solids, exhibits, rides: parked };
 }

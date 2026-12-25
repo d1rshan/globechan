@@ -318,6 +318,29 @@ describe('model files', () => {
   });
 });
 
+describe('layout', () => {
+  it('has no geometry for a scattered model that found no room', () => {
+    const world: CountryWorld = {
+      id: 'IND',
+      slug: 'nowhere',
+      tagline: '',
+      outline: field,
+      ground: { base: '#fff', patches: [], rivers: [], roads: [] },
+      spawn: { at: [0, 0], facing: 0 },
+      exhibits: [],
+      rides: [],
+      props: [{ model: 'tree', at: [20, 20] }],
+      scatter: [{ models: ['giant'], at: [0, 0], radius: 40, count: 5 }],
+    };
+    // Tall enough for world.ts to look at what hangs over its first copy; too wide for the island.
+    const giant: Model = { draw: (b) => PROPS.tree.draw(b), solid: { r: 90 } };
+    const { geometries, placed } = layOut(world, { models: { giant } });
+    expect(geometries.get('tree')!.boundingBox!.max.y).toBeGreaterThan(3);
+    expect(placed.map((p) => p.model)).toEqual(['tree']);
+    expect([...geometries.keys()]).toEqual(['tree']);
+  });
+});
+
 /** Where photos may come from: Wikimedia's servers for thumbnails (older links are on `upload`). */
 const PHOTO_HOSTS = ['thumb.wikimedia.org', 'upload.wikimedia.org'];
 /** Of the widths Wikimedia serves to other sites, the ones that suit a card: wide photos, and upright ones. */
