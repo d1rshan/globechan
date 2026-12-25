@@ -13,6 +13,8 @@ const sitemap = locations('sitemap-index.xml').flatMap((url) => {
   return locations(new URL(url).pathname);
 });
 const excluded = new Set(['/404.html', '/u/', '/friends/', '/settings/', '/admin/']);
+// Explore, every country of it, stays out while it's a prototype.
+const isExcluded = (path) => excluded.has(path) || path.startsWith('/explore/');
 const pages = [];
 const titles = new Set();
 const descriptions = new Set();
@@ -21,8 +23,8 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => f.ends
   const html = read(file);
   const head = html.split('</head>')[0];
   const canonical = head.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-  assert.equal(head.includes('name="robots" content="noindex"'), excluded.has(path), path);
-  if (excluded.has(path)) {
+  assert.equal(head.includes('name="robots" content="noindex"'), isExcluded(path), path);
+  if (isExcluded(path)) {
     assert.equal(canonical, undefined, path);
     continue;
   }

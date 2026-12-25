@@ -14,6 +14,8 @@ interface Props {
   description: string;
   /** Hide the footer and use the full viewport (game page). */
   app?: boolean;
+  /** The page shows the globe: fetch its map early (every `app` page but explore). */
+  globe?: boolean;
   /** Show the Games / Daily / Learn / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
@@ -22,7 +24,7 @@ interface Props {
   og?: keyof typeof OG_CARDS;
 }
 
-const { title, description, app = false, tabs = true, noindex = false, og = 'learn' } = Astro.props;
+const { title, description, app = false, globe = app, tabs = true, noindex = false, og = 'learn' } = Astro.props;
 const site = Astro.site ?? new URL('https://globechan.lol');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(OG_CARDS[og].src, site).href;
@@ -78,7 +80,7 @@ const schema = path === '/' ? {
     {
       /* Game pages: the map data as soon as the HTML arrives, not after the scripts run.
          Same URL, mode and credentials as the fetch in src/lib/globe-data.ts, so it's reused. */
-      app && <link rel="preload" href="/data/countries.topo.json" as="fetch" crossorigin />
+      globe && <link rel="preload" href="/data/countries.topo.json" as="fetch" crossorigin />
     }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
