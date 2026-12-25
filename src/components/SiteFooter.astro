@@ -24,12 +24,12 @@ const pages = [
     </div>
   </div>
   <div class="footer-bottom">
-    <p class="footer-credit">Made with ❤️ by <a href="https://github.com/d1rshan">d1rshan</a></p>
     <nav class="footer-nav" aria-label="Footer">
       {pages.map(({ href, label, symbol }) => (
         <a href={href}><Fragment set:html={icon(symbol, 17)} /> <span>{label}</span></a>
       ))}
     </nav>
+    <p class="footer-credit">Made with ❤️ by <a href="https://github.com/d1rshan">d1rshan</a></p>
   </div>
 </footer>
 
@@ -97,7 +97,6 @@ const pages = [
   .footer-nav {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
     gap: 0 20px;
   }
   .footer-nav :global(svg) { color: var(--primary-deep); flex-shrink: 0 }
