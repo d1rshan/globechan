@@ -39,8 +39,7 @@ flags in your **Passport**: unlocked, stamped, then gold.
 ### ⏱ Blitz
 
 Pick the world or a region and name as many countries as you can before time runs out. No Enter key: names go in as you
-type them, and the globe celebrates each one. End whenever you like. Make an account (just a username and password) to
-get on the leaderboard.
+type them, and the globe celebrates each one. End whenever you like. Sign in to put your run on the leaderboard.
 
 ## 🌱 What makes it nice
 
@@ -51,18 +50,7 @@ get on the leaderboard.
 
 ## 🛠️ Run it locally
 
-Needs Node 22.12+ and [Bun 1.5.0](https://bun.sh/docs/installation).
-
-```sh
-bun install
-bun run db:migrate:local   # once: local database for the API
-bun run dev:api            # the API (Cloudflare Worker) on :8787
-bun run dev                # → http://localhost:4321, /api proxied to the Worker
-bun run test
-bun run build              # static site in dist/
-```
-
-Want to work on the code? Everything about how globechan works is in **[CLAUDE.md](CLAUDE.md)**, including the few things that must never change.
+Follow the [local setup guide](docs/deploy.md#local-dev) to run the game and API. See the [feature specs](docs/README.md) and [contributor conventions](CLAUDE.md) when working on the code.
 
 ## 💌 Credits
 
