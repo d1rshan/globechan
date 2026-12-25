@@ -13,7 +13,8 @@ const { world } = Astro.props;
 const { name } = getCountry(world.id);
 ---
 
-<section class="explore" id="explore" data-country={world.slug} aria-label={`Explore ${name}`}>
+<section class="explore" id="explore" data-country={world.slug} aria-labelledby="xp-heading">
+  <h1 id="xp-heading" class="visually-hidden">Explore {name}</h1>
   <div class="xp-view" id="xp-view"></div>
 
   <div class="xp-top">
@@ -35,16 +36,13 @@ const { name } = getCountry(world.id);
   <div class="xp-card" id="xp-card" role="dialog" aria-label="Story" tabindex="-1" hidden></div>
 
   <div class="xp-card xp-intro" id="xp-intro">
-    <Fragment set:html={flagImg(world.id, 'flag', false)} />
-    <h1>Explore {name}</h1>
-    <p>{world.tagline}</p>
-    <ul class="xp-keys">
-      <li class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</li>
-      <li class="keys"><kbd>Shift</kbd> Run</li>
-      <li class="keys"><kbd>Space</kbd> Hop, or honk on a ride</li>
-      <li class="keys"><kbd>Mouse</kbd> Look around</li>
-      <li class="keys"><kbd>E</kbd> Look closer, or ride</li>
-      <li class="keys"><kbd>Esc</kbd> Get the mouse back</li>
+    <ul class="xp-keys" aria-label="Explore controls">
+      <li class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Move</li>
+      <li class="keys"><span><kbd>Shift</kbd></span> Run</li>
+      <li class="keys"><span><kbd>Space</kbd></span> Hop, or honk on a ride</li>
+      <li class="keys"><span><kbd>Mouse</kbd></span> Look around</li>
+      <li class="keys"><span><kbd>E</kbd></span> Look closer, or ride</li>
+      <li class="keys"><span><kbd>Esc</kbd></span> Get the mouse back</li>
       <li class="touch">Left thumb to move, all the way to run</li>
       <li class="touch">Drag anywhere else to look around</li>
     </ul>
@@ -304,7 +302,6 @@ const { name } = getCountry(world.id);
       padding: 24px;
     }
   }
-  .explore h1,
   .explore h2 {
     margin: 0;
     font-size: 1.5rem;
@@ -369,38 +366,55 @@ const { name } = getCountry(world.id);
   .xp-photo figcaption a:last-child {
     white-space: nowrap;
   }
-  .xp-intro .flag {
-    width: 56px;
-    height: 42px;
-    border-radius: 10px;
-    margin-bottom: 8px;
+  .xp-card.xp-intro {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(360px, calc(100% - 28px));
+    max-height: calc(100% - 2 * (var(--header-h) + env(safe-area-inset-top) + 12px));
+    padding: 16px 20px 20px;
+  }
+  .xp-intro .btn {
+    margin-top: 12px;
   }
   .xp-keys {
     list-style: none;
-    margin: 14px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: 4px;
     color: var(--ink-soft);
+    font-size: 0.9rem;
     font-weight: 700;
   }
-  .xp-keys li {
-    display: flex;
+  .xp-keys .keys {
+    display: grid;
+    grid-template-columns: 116px 1fr;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
+    padding: 4px 0;
   }
-  .xp-keys kbd:last-of-type {
-    margin-right: 6px;
+  .xp-keys .keys > span {
+    display: flex;
+    gap: 4px;
+  }
+  .xp-keys kbd {
+    padding-inline: 6px;
+    background: #f4f5fb;
   }
   .xp-keys .touch {
     display: none;
+    padding: 5px 0;
+    text-align: center;
   }
   @media (pointer: coarse) {
     .xp-keys .keys {
       display: none;
     }
     .xp-keys .touch {
-      display: flex;
+      display: block;
     }
   }
 
