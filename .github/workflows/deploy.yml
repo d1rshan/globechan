@@ -1,6 +1,6 @@
 name: deploy
 
-# Publishing a GitHub release deploys that tag. Cut one with `npm run release`.
+# Publishing a GitHub release deploys that tag. Cut one with `bun run release`.
 on:
   release:
     types: [published]
@@ -30,15 +30,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run build
         env:
           SITE_URL: https://globechan.lol
           # The changelog page fetches the releases while building.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Migrations are unattended and can't be rolled back: ci.yml already tried them on a local D1.
-      - run: npx wrangler d1 migrations apply DB --remote
-      - run: npx wrangler deploy
+      - run: bun run wrangler d1 migrations apply DB --remote
+      - run: bun run wrangler deploy

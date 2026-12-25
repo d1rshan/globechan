@@ -103,7 +103,7 @@ The Learn section of [profiles.md](profiles.md); levels are worked out on the se
 ## Decisions
 
 - Typing only on Name rounds, exact match: the same rules as the daily game.
-- Flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), copied to `public/flags/` by `npm run build:flags`, which also draws the two sprite sheets (file names hashed, so a rebuild never serves a stale sheet). Shown in our card style. Locked flags are grey, not hidden.
+- Flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), copied to `public/flags/` by `bun run build:flags`, which also draws the two sprite sheets (file names hashed, so a rebuild never serves a stale sheet). Shown in our card style. Locked flags are grey, not hidden.
 - Daily and blitz stay separate: their rounds aren't spaced repetition.
 
 ## Never change

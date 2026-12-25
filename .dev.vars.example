@@ -1,6 +1,6 @@
-# Copy to .dev.vars (git-ignored) for `npm run dev:api` / `npm run preview`.
-# The origin the browser uses: http://localhost:4321 for both `npm run dev` and
-# `npm run preview`. Register /api/auth/callback/{google,discord,github} on that origin.
+# Copy to .dev.vars (git-ignored) for `bun run dev:api` / `bun run preview`.
+# The origin the browser uses: http://localhost:4321 for both `bun run dev` and
+# `bun run preview`. Register /api/auth/callback/{google,discord,github} on that origin.
 BETTER_AUTH_URL=http://localhost:4321
 # 32+ random characters: openssl rand -base64 32
 BETTER_AUTH_SECRET=

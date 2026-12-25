@@ -2,7 +2,7 @@
 /**
  * Renders the social share images and the home-screen icon:
  *
- *   npm run build:og
+ *   bun run build:og
  *
  * Outputs:
  *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg

@@ -24,19 +24,19 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
 ## Commands
 
-Node 22+. (On the author's machine Node is only on the fish shell's PATH: `fish -c 'npm test'`.)
+Node 22.12+ and [Bun 1.5.0](https://bun.sh/docs/installation). (On the author's machine Node is only on the fish shell's PATH: `fish -c 'bun run test'`.)
 
 ```sh
-npm run dev        # http://localhost:4321 (proxies /api to :8787)
-npm run dev:api    # the Worker + local D1 on :8787 (run db:migrate:local once first; needs .dev.vars)
-npm run preview    # build, then serve everything through the Worker on :4321 (not at the same time as dev)
-npm test           # vitest (tests/*.test.ts)
-npm run check      # astro check + tsc for the Worker
-npm run build      # static site in dist/
-npm run db:migrate:local / db:migrate   # apply migrations/ to the local / production D1
-npm run deploy     # build, migrate production D1, wrangler deploy (by hand; normally a release deploys)
-npm run release -- patch|minor|major   # cut a GitHub release; publishing it deploys to production
-npm run build:og / build:icons / build:data / build:flags   # regenerate generated files (see docs/architecture.md)
+bun run dev        # http://localhost:4321 (proxies /api to :8787)
+bun run dev:api    # the Worker + local D1 on :8787 (run db:migrate:local once first; needs .dev.vars)
+bun run preview    # build, then serve everything through the Worker on :4321 (not at the same time as dev)
+bun run test           # vitest (tests/*.test.ts)
+bun run check      # astro check + tsc for the Worker
+bun run build      # static site in dist/
+bun run db:migrate:local / db:migrate   # apply migrations/ to the local / production D1
+bun run deploy     # build, migrate production D1, wrangler deploy (by hand; normally a release deploys)
+bun run release patch|minor|major   # cut a GitHub release; publishing it deploys to production
+bun run build:og / build:icons / build:data / build:flags   # regenerate generated files (see docs/architecture.md)
 ```
 
 Run `test`, `check` and `build` before calling work done.

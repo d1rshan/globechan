@@ -1,5 +1,6 @@
 {
   "name": "globechan",
+  "packageManager": "bun@1.5.0",
   "version": "0.1.0",
   "scripts": {
     "dev": "astro dev",

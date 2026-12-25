@@ -2,7 +2,7 @@
 /**
  * Draws a small silhouette icon for each blitz region from the real country shapes:
  *
- *   npm run build:icons
+ *   bun run build:icons
  *
  * Output: src/data/region-icons.json, { [regionId]: "<svg path d>" } in a 48x48 box.
  * Each region is its countries merged into one outline, seen from straight above its

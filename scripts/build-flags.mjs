@@ -4,7 +4,7 @@
  * package (MIT, https://github.com/lipis/flag-icons) into public/flags/, and draws them all
  * into two sprite sheets:
  *
- *   npm run build:flags
+ *   bun run build:flags
  *
  * Output (committed, so a build never needs the package):
  * - public/flags/<iso2>.svg (lowercase, 4:3): the big flags (a new country's card, the detail).

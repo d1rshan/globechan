@@ -1,11 +1,11 @@
-// Cut a GitHub release: `npm run release -- patch|minor|major [--dry]`.
+// Cut a GitHub release: `bun run release patch|minor|major [--dry]`.
 // Publishing it triggers .github/workflows/deploy.yml, which deploys that tag.
 // The tag is the version; package.json isn't bumped.
 import { execFileSync } from 'node:child_process';
 
 const [kind, flag] = process.argv.slice(2);
 if (!['patch', 'minor', 'major'].includes(kind)) {
-  console.error('usage: npm run release -- patch|minor|major [--dry]');
+  console.error('usage: bun run release patch|minor|major [--dry]');
   process.exit(1);
 }
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' }).trim();

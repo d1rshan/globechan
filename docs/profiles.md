@@ -7,7 +7,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: learn st
 ## Serving
 
 - One static page, `dist/u/index.html`. `/u/*` is in `run_worker_first` (`wrangler.jsonc`) and the Worker answers it with that page (`profilePage`); the script reads the name from the address and fixes its capitals.
-- `npm run dev`: a Vite middleware in `astro.config.mjs` (`profilePages`) does the same rewrite.
+- `bun run dev`: a Vite middleware in `astro.config.mjs` (`profilePages`) does the same rewrite.
 - Profiles and `/friends/` are `noindex` (no canonical URL) and left out of the sitemap.
 
 ## API
@@ -44,7 +44,7 @@ The static page's title and description are generic, so `profilePage` rewrites t
 - **Title:** `<username> | globechan`.
 - **Description:** `<username> on globechan.`, then daily puzzles played with the current streak (or the best one, once it's over), then one blitz best with its global rank: World if played, else the quiz they got furthest through. With no games: `<username> plays globechan, a geography game on a 3D globe.`
 - No such player, or a failed query: the page goes out unchanged. The template is fetched without conditional headers and a rewritten page drops the static ETag, so a 304 can neither skip the rewrite nor keep old stats.
-- `npm run dev` doesn't rewrite (the Vite middleware serves the static page); `npm run preview` does.
+- `bun run dev` doesn't rewrite (the Vite middleware serves the static page); `bun run preview` does.
 
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
 

@@ -4,7 +4,7 @@ The country data every mode uses, and how typed answers are checked: JetPunk/Spo
 
 **Files:** `scripts/build-data.mjs`, `src/data/countries.json`, `public/data/countries.topo.json`, `src/lib/countries.ts`, `src/lib/blitz.ts` (`regionOf`)
 
-## Data (`npm run build:data`)
+## Data (`bun run build:data`)
 
 Built from Natural Earth 1:50m admin-0 countries (downloaded into `.cache/` if no path is given). Both outputs are committed.
 
