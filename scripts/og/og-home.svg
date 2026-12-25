@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="home-sky" x2="1" y2=".85">
+      <stop stop-color="#fff7ea"/>
+      <stop offset=".47" stop-color="#f5f8f1"/>
+      <stop offset="1" stop-color="#d6edf8"/>
+    </linearGradient>
+    <radialGradient id="home-glow">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="home-spark" d="M0-13Q2-2 13 0Q2 2 0 13Q-2 2-13 0Q-2-2 0-13Z"/>
+  </defs>
+  <rect width="1200" height="630" fill="url(#home-sky)"/>
+  <circle cx="924" cy="320" r="300" fill="url(#home-glow)" opacity=".88"/>
+  <rect x="29" y="29" width="1142" height="572" rx="44" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/>
+  <path d="M680 378C644 283 781 172 937 169c98-2 168 25 174 81 9 81-113 169-251 190-71 11-145 5-179-24" fill="none" stroke="#9bcbbd" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>
+  <g fill="#fff">
+    <use href="#home-spark" x="752" y="171"/>
+    <use href="#home-spark" x="1082" y="357" transform="translate(-171 -54) scale(1.16)"/>
+    <use href="#home-spark" x="999" y="472"/>
+    <circle cx="732" cy="346" r="5"/>
+    <circle cx="1009" cy="143" r="6"/>
+  </g>
+  <ellipse cx="897" cy="502" rx="130" ry="22" fill="#94c7bd" opacity=".26"/>
+  <image x="679" y="89" width="426" height="426" xlink:href="{{mascot}}"/>
+  <g transform="translate(690 389) rotate(-13)">
+    <rect width="81" height="81" y="6" rx="23" fill="#c0b4e5"/>
+    <rect width="81" height="81" rx="23" fill="#f2eafa" stroke="#fff" stroke-width="4"/>
+    <path d="M23 61V23m1 4q9-8 18-2 7 5 16-2v24q-9 7-16 2-9-6-18 2" fill="none" stroke="#846eb7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(1032 180) rotate(13)">
+    <rect width="79" height="79" y="6" rx="22" fill="#efbb7c"/>
+    <rect width="79" height="79" rx="22" fill="#ffeacc" stroke="#fff" stroke-width="4"/>
+    <path d="M39 60C32 50 21 42 21 32a18 18 0 0 1 36 0c0 10-11 18-18 28Z" fill="none" stroke="#b66d35" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="39" cy="32" r="5.8" fill="#b66d35"/>
+  </g>
+  <g transform="translate(88 0)">
+    <text y="244" font-family="Fredoka" font-weight="600" font-size="126" fill="#dce6e8">globe<tspan fill="#b0d9ce">chan</tspan></text>
+    <text y="239" font-family="Fredoka" font-weight="600" font-size="126" fill="#34405a">globe<tspan fill="#2c9d8f">chan</tspan></text>
+    <text font-family="Fredoka" font-weight="500" font-size="56" fill="#34405a">
+      <tspan x="5" y="326">A little world</tspan>
+      <tspan x="5" y="386">to play in</tspan>
+    </text>
+    <text x="6" y="467" font-family="Nunito" font-weight="800" font-size="29" fill="#4e6074">Free geography games on a 3D globe</text>
+  </g>
+</svg>
