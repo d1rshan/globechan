@@ -21,7 +21,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: learn st
 
 ## Sections
 
-The header has no Games / Daily / Learn / Leaderboard tabs here (`tabs={false}`), just the logo and account button.
+The header has no Games / Daily / Learn / Explore / Leaderboard tabs here (`tabs={false}`), just the logo and account button.
 
 1. **Header:** avatar (initial fallback), username, "Playing since Mon YYYY", the friend button for signed-in visitors ([friends.md](friends.md)), Share (`navigator.share`, else copy the link).
 2. **Learn** (the `learn` and `learn_days` tables: signed-in progress, merged from the guest's on sign-in; [learn.md](learn.md)):

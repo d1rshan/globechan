@@ -11,7 +11,7 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 - **Learn:** at `/learn/`. Learn every country's name and place, by region, in endless rounds until "Stop for today"; spaced repetition per country and skill, hints, a Passport of flags (unlocked, stamped, gold) shown on profiles. Guests' progress is kept in the browser and merged into the account on sign-in. → [docs/learn.md](docs/learn.md)
 - **Daily:** at `/daily/`, five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
 - **Name It and Find It:** type countries or locate them on the globe against the clock. Guests can play and claim the run later. → [docs/quiz.md](docs/quiz.md)
-- **Explore (prototype):** a little 3D world per country to walk and ride around, at `/explore/`. A country is a data folder; the engine and models are shared. → [docs/explore.md](docs/explore.md)
+- **Explore:** a little 3D world per country to walk and ride around, at `/explore/`. A country is a data folder; the engine and models are shared. → [docs/explore.md](docs/explore.md)
   - **Asked to add a country to explore** ("add usa in explore")? Follow [docs/explore-countries.md](docs/explore-countries.md) from start to PR, subagents included, without stopping to ask.
 - **Leaderboard:** each player's best timed run per quiz, of all time, globally or among friends. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
 - **Profiles:** a public page per player, `/u/<username>`: learn stats and passport, daily stats with a score chart, quiz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
@@ -70,4 +70,5 @@ The structure isn't fixed. When a feature is added or removed, or the code would
 - **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging; release notes group by it ([docs/deploy.md](docs/deploy.md)). Dependabot and `skip-changelog` PRs are left out.
 - **Dependabot** PRs (`chore: bump …`) are squash-merged like any PR.
 - **Comments:** explain _why_, briefly.
+- **New routes:** one people would share needs its own Open Graph image, title and description. → [docs/design.md](docs/design.md#social-image)
 - **Docs:** concise specs, one fact in one place (see [docs/README.md](docs/README.md)).

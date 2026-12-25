@@ -16,7 +16,7 @@ interface Props {
   app?: boolean;
   /** The page shows the globe: fetch its map early (every `app` page but explore). */
   globe?: boolean;
-  /** Show the Games / Daily / Learn / Leaderboard switcher (off on reading pages: the brand shows instead). */
+  /** Show the Games / Daily / Learn / Explore / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
   noindex?: boolean;
@@ -35,8 +35,11 @@ const TABS = [
   { href: '/', label: 'Games', icon: 'games' },
   { href: '/daily/', label: 'Daily', icon: 'calendar' },
   { href: '/learn/', label: 'Learn', icon: 'book' },
+  { href: '/explore/', label: 'Explore', icon: 'compass' },
   { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
 ] as const;
+/** The tab a page is inside of: Games for a game, Explore for a country. */
+const isInside = (href: string) => (href === '/' ? inGame : path.startsWith(href));
 const fullTitle = `${title} | globechan`;
 const game = TABS.find((tab) => tab.href === path)?.label ?? games.find((item) => path === `/${item.id}/`)?.title;
 const schema = path === '/' ? {
@@ -114,7 +117,7 @@ const schema = path === '/' ? {
         tabs && (
           <nav class="tabs" aria-label="Main">
             {TABS.map((t) => (
-              <a class="tab" href={t.href} aria-current={path === t.href ? 'page' : inGame && t.href === '/' ? 'location' : undefined} title={t.label}>
+              <a class="tab" href={t.href} aria-current={path === t.href ? 'page' : isInside(t.href) ? 'location' : undefined} title={t.label}>
                 <Fragment set:html={icon(t.icon, 18)} />
                 <span>{t.label}</span>
               </a>
