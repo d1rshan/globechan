@@ -2,11 +2,11 @@
 
 What to do when the author says "add usa in explore" (or "for explore", "to explore mode"…). How explore works, and the file conventions, are in [explore.md](explore.md); this is the process.
 
-**Run it start to finish without stopping to ask.** Make the call and list it in the PR. Asking for a country is the author's OK to use the subagents below, download the photos, push the country's branch and `ui-proof` files, and open the PR. It is never an OK to merge, release or push to `master`.
+**Run it start to finish without stopping to ask.** Make the call and list it in the PR. Asking for a country is the author's OK to use the subagents below, push the country's branch and `ui-proof` files, and open the PR. It is never an OK to merge, release or push to `master`.
 
 ## Ground rules
 
-- **A country only adds things:** its folder in `src/explore/countries/`, its photos, and models or rides in `kit/` that other countries will reuse. If it seems to need an engine change, work around it and say so in the PR.
+- **A country only adds things:** its folder in `src/explore/countries/`, and models or rides in `kit/` that other countries will reuse. If it seems to need an engine change, work around it and say so in the PR.
 - **One landmass:** the engine has one coastline per country. Use the mainland (USA: no Alaska or Hawaii) or the main island (Japan: Honshu), and pick only exhibits that are on it.
 - **India is the bar** for detail, density and tone.
 - **Already there?** Improve it instead of starting over. Never rename its exhibit `id`s.
@@ -52,13 +52,19 @@ The brief is the only check on the facts, so it has to be solid. It lives in the
 
 Every exhibit has one real photo, shown on its story card, so players see the real thing after finding the little one.
 
-- **Licence:** public domain, CC0, CC BY or CC BY-SA only, normally from Wikimedia Commons. Read the licence on the file's own page. No fair use, "free for personal use" or unclear ones. If none exists, leave the photo out and say so in the PR.
+- **Licence:** public domain, CC0, CC BY or CC BY-SA only, from Wikimedia Commons. Read the licence on the file's own page. No fair use, "free for personal use", GODL-India or unclear ones, and no agency's or company's picture that someone else uploaded as their own. If none exists, leave the photo out and say so in the PR.
 - **Pick:** the subject is clear at phone size, in daylight, landscape if possible, with no watermark and no recognisable bystanders up close. Food as it's really served; a person in a well-known portrait. It must show the same thing the story and the model do.
-- **File:** hosted by us, never hotlinked: `public/explore/<slug>/<exhibit-id>.webp`, at most 960 px wide and about 120 KB, made with `sharp` (already installed). Resize or crop only.
-- **Data:** the exhibit's `photo`: `width` and `height` (the file's, in pixels), `alt` (what it shows), `author`, `licence` (name and link) and `source` (the file's page). Links are https.
+- **Linked, never hosted:** the card loads the picture from Wikimedia. Don't download one or put one in the repo; look at candidates in the browser.
+- **Size:** Wikimedia only serves other sites [certain widths](https://www.mediawiki.org/wiki/Common_thumbnail_sizes). Use 960 px, or 500 px for an upright picture. Never the original: it can be many megabytes.
+- **Get it from the API**, don't put the link together yourself: `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=960&titles=File:…`. Send a plain User-Agent with no name, email or project in it, and go slowly: it answers 429 when rushed, and its search is often busy (categories and Wikipedia articles list files too).
+- **Data:** the exhibit's `photo`:
+  - `src`: the API's `thumburl`, without its `?utm_…` part. It's on `thumb.wikimedia.org`; `upload.wikimedia.org` works too.
+  - `width`, `height`: its `thumbwidth` and `thumbheight`.
+  - `alt`: what it shows. Say so if it's a model or a replica.
+  - `author`, `licence` (name and link): from `extmetadata`, checked on the file's page. Some authors say there how they want to be credited; the card adds "via Wikimedia Commons".
+  - `source`: the file's page (`descriptionurl`).
 - **Licence names:** `Public domain`, `CC0`, `CC BY 4.0`, `CC BY-SA 3.0 DE`…: with the version, linking to that licence on creativecommons.org. Public domain can link to any page that explains it.
-- **The tests** check the data, the licence and the file, and fail for a file no exhibit uses. How the card shows it is in [explore.md](explore.md).
-- Downloading: send no name, email or project details in the request or its User-Agent.
+- **The tests** check the data, the host, the width and the licence, but never the network: open every card to see that its photo loads. How the card shows it is in [explore.md](explore.md).
 
 ## 3. Models
 

@@ -78,7 +78,7 @@ After deploying, verify the production property in Google Search Console and sub
 
 ## Caching
 
-- `public/_headers`: `/_astro/*` immutable for a year; `/data/*`, `/flags/*` and explore's photos (`/explore/*.webp`, so not the pages beside them) one day, stale-while-revalidate a week.
+- `public/_headers`: `/_astro/*` immutable for a year; `/data/*` and `/flags/*` one day, stale-while-revalidate a week.
 - API responses are `no-store`.
 - `SITE_URL` sets canonical URLs, OG tags, robots.txt and the sitemap; it falls back to `https://globechan.lol`.
 

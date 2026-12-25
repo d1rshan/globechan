@@ -33,10 +33,11 @@ They are found only in `kit/props/` and a country's `models/` (models), and `kit
 
 **Exhibits:** two or three short sentences (≤ 260 characters) and a source that says so. Where sources disagree, leave the number out. People are historical figures, shown as painted figurines on a plinth (`statue()`), told apart by dress, hair and what they hold.
 
-**Photos:** an exhibit's optional `photo` puts a real picture and its credit at the top of the card. The file is always `public/explore/<slug>/<exhibit-id>.webp`; which photos, and what the data says, are in [explore-countries.md](explore-countries.md#photos).
+**Photos:** an exhibit's optional `photo` puts a real picture and its credit at the top of the card. It loads straight from Wikimedia Commons; we host none. Which photos, and what the data says, are in [explore-countries.md](explore-countries.md#photos).
 
-- **Shape:** the data has the file's size, so its space is kept while it loads. Wide photos fill the card; upright ones are shown whole, on a band of the kind's colour.
+- **Shape:** the data has the image's size, so its space is kept while it loads. Wide photos fill the card; upright ones are shown whole, on a band of the kind's colour.
 - **Loading:** only when its card, or its found row in the list, is opened. A photo that can't load goes, credit included.
+- **Privacy:** loading one shows Wikimedia the player's IP address (the about page says so), but not the page they're on (`referrerpolicy="no-referrer"`).
 - **On phones** a card with a photo can be taller, and its button stays in sight while the story scrolls.
 
 ## Playing
