@@ -1,12 +1,7 @@
 ---
-import { allWorlds } from '../explore/countries';
 import Base from '../layouts/Base.astro';
 import { games } from '../lib/games';
 import { icon } from '../lib/icons';
-
-// A list of one is a pointless stop: Explore opens its only country until there are more.
-const worlds = await allWorlds();
-const exploreHref = worlds.length === 1 ? `/explore/${worlds[0].slug}/` : '/explore/';
 
 const description =
   'Play the daily geography challenge, learn countries at your own pace or race the clock in Blitz on a 3D globe.';
@@ -34,7 +29,7 @@ const description =
     <h2><Fragment set:html={icon('games', 30)} /> Game modes</h2>
     <div class="catalogue">
       {games.map(game => (
-        <a class="game" href={game.id === 'explore' ? exploreHref : `/${game.id}/`} style={{'--tint':game.tint}}>
+        <a class="game" href={`/${game.id}/`} style={{'--tint':game.tint}}>
           <img src={game.art} alt="" width="340" height="210" />
           <h3>{game.title}</h3>
           <p>{game.description}</p>
@@ -121,9 +116,6 @@ const description =
   h2 :global(svg) { color: var(--lilac) }
   .catalogue { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)) }
   .game {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
     padding: 24px 5% 30px;
     color: var(--ink);
     text-decoration: none;
@@ -142,9 +134,7 @@ const description =
   }
   h3 { margin: 0; font-size: 2.25rem; line-height: 1.1 }
   p { margin: 6px 0; max-width: min(54%, 32ch); font-weight: 700 }
-  .game small { margin-bottom: 12px }
-  /* Level with its neighbour's, however long the descriptions are. */
-  .game .btn { margin-top: auto; min-width: 120px }
+  .game .btn { margin-top: 12px; min-width: 120px }
   @container (max-width: 440px) {
     .game p { font-size: .89rem }
     .game h3 { font-size: 2.1rem }

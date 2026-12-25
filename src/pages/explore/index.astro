@@ -1,57 +1,140 @@
 ---
+import { comingSoon } from '../../explore/coming-soon';
 import { allWorlds } from '../../explore/countries';
 import Base from '../../layouts/Base.astro';
 import { getCountry } from '../../lib/countries';
-import { flagImg } from '../../lib/flags';
+import { flagCell, flagImg } from '../../lib/flags';
+import { icon } from '../../lib/icons';
 
 const worlds = (await allWorlds()).map((w) => ({ ...w, name: getCountry(w.id).name })).sort((a, b) => a.name.localeCompare(b.name));
+const soon = comingSoon(worlds);
 ---
 
-<Base title="Explore" description="Pick a country and walk around a little 3D world of its places, food, people and stories." noindex>
+<Base
+  title="Explore Countries in 3D"
+  og="explore"
+  description="Walk and ride around a little 3D country, and find its places, food, people and animals."
+  noindex
+>
   <main class="page">
-    <h1>Explore</h1>
-    <p class="muted">Pick a country and have a wander. More are on the way.</p>
-    <div class="xp-countries">
-      {
-        worlds.map((w) => (
-          <a class="box" href={`/explore/${w.slug}/`}>
-            <Fragment set:html={flagImg(w.id, 'flag', false)} />
-            <span>
-              <b>{w.name}</b>
-              <span>{w.tagline}</span>
-            </span>
-          </a>
-        ))
-      }
-    </div>
+    <section class="hero">
+      <div class="intro">
+        <h1>Explore</h1>
+        <p>Walk around a little 3D country and find its places, food, people and animals.</p>
+      </div>
+      <img class="island" src="/explore.svg" alt="" width="340" height="210" />
+      <div class="worlds">
+        {
+          worlds.map((w) => (
+            <a class="world" href={`/explore/${w.slug}/`}>
+              <Fragment set:html={flagImg(w.id, 'flag', false)} />
+              <span class="about">
+                <b>{w.name}</b>
+                <span>{w.tagline}</span>
+              </span>
+              <strong class="btn">Explore <Fragment set:html={icon('arrow', 20)} /></strong>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      soon.length > 0 && (
+        <section aria-labelledby="soon">
+          <h2 id="soon">Coming soon</h2>
+          <ul class="soon">
+            {soon.map((c) => (
+              <li>
+                <Fragment set:html={flagCell(c.id, true)} />
+                {c.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </main>
 </Base>
 
-<style is:global>
-  .xp-countries {
+<style>
+  .hero {
     display: grid;
-    gap: 14px;
-    margin-top: 18px;
+    grid-template-columns: 1fr 46%;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 8px;
+    padding: 18px;
+    border: 5px solid var(--card);
+    border-radius: var(--radius);
+    background: linear-gradient(120deg, var(--card) 15%, #ddf1fb 75%, #dff5ee);
+    box-shadow: 0 6px var(--card-depth), 0 16px 36px rgba(70, 90, 120, 0.12);
   }
-  .xp-countries a {
+  .intro { padding-left: 10px }
+  h1 { margin: 0; font-size: clamp(2.3rem, 7vw, 3.2rem); line-height: 1.1 }
+  .intro p { margin: 8px 0 0; font-weight: 700; color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink)) }
+  .island { width: 100%; height: auto }
+  .worlds { grid-column: 1 / -1; display: grid; gap: 14px }
+  .world {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: 0 5px var(--card-depth), 0 12px 26px rgba(70, 90, 120, 0.12);
     color: var(--ink);
     text-decoration: none;
+    transition: transform 0.2s var(--spring);
   }
-  .xp-countries .flag {
-    width: 72px;
-    height: 54px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(70, 90, 120, 0.18);
+  .world :global(.flag) {
+    flex: none;
+    width: 104px;
+    height: 78px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(70, 90, 120, 0.2);
   }
-  .xp-countries b {
-    display: block;
-    font: 600 1.25rem var(--font-fun);
+  .about { flex: 1; font-weight: 700; color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink)) }
+  .about b { display: block; font: 600 1.8rem/1.15 var(--font-fun); color: var(--ink) }
+
+  h2 { margin: 30px 0 12px 8px; font-size: 1.5rem }
+  .soon {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .xp-countries a span span {
-    font-weight: 600;
-    color: var(--ink-soft);
+  /* Like the passport's locked flags, but flat: nothing here to press. */
+  .soon li {
+    /* Rows out of sight wait, the sheet of flags with them. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 84px;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    padding: 10px 4px 9px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--card) 60%, transparent);
+    font: 500 0.82rem/1.15 var(--font-fun);
+    text-align: center;
+    color: color-mix(in srgb, var(--ink-soft) 70%, var(--ink));
+  }
+  .soon :global(.fl) { width: 56px; height: 42px; border-radius: 8px; opacity: 0.6; box-shadow: 0 0 0 1.5px var(--line) }
+
+  @media (max-width: 560px) {
+    .hero { grid-template-columns: 1fr; padding: 14px 10px 10px; text-align: center; background: linear-gradient(var(--card), #ddf1fb 45%, #dff5ee) }
+    .intro { padding: 0 6px }
+    .island { width: min(100%, 280px); margin: 0 auto }
+    .world { flex-wrap: wrap; gap: 14px; padding: 14px; text-align: left }
+    .world :global(.flag) { width: 80px; height: 60px }
+    .about b { font-size: 1.5rem }
+    .world .btn { width: 100% }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .world:hover { transform: translateY(-2px) }
+    .world:active { transform: translateY(2px) }
   }
 </style>

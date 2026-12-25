@@ -174,8 +174,13 @@ h3,
   box-shadow: inset 0 -3px 0 var(--primary-deep);
 }
 
-/* Phones: the logo alone on the left, icon-only tabs in the true centre, account on the
-   right. Pages without tabs (how to play, about) keep the full wordmark. */
+/* No room for the wordmark beside five tabs. Pages without tabs (how to play, about) keep it. */
+@media (max-width: 900px) {
+  .site-header:not(.no-tabs) .brand span {
+    display: none;
+  }
+}
+/* Phones: the logo alone on the left, icon-only tabs in the true centre, account on the right. */
 @media (max-width: 760px) {
   .site-header {
     padding: 0 10px;
@@ -203,8 +208,14 @@ h3,
     width: 38px;
     height: 38px;
   }
-  .site-header:not(.no-tabs) .brand span {
-    display: none;
+}
+/* The smallest phones: five tabs only just fit. */
+@media (max-width: 359px) {
+  .tabs {
+    gap: 0;
+  }
+  .tab {
+    width: 40px;
   }
 }
 

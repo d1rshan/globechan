@@ -27,7 +27,7 @@ No other subagents: no fact-checker, code reviewer or second checker. Subagents 
 
 ## 1. Set up
 
-Make `src/explore/countries/<slug>/` (the folder is named after the slug) with a copy of India's `own.ts` and a small `world.ts` that is valid but empty: id, slug, tagline, a rough coast, ground and spawn, and empty lists. The previewer and the tests only know a country once it has both, so the model subagents need them first.
+Make `src/explore/countries/<slug>/` (the folder is named after the slug) with a copy of India's `own.ts` and a small `world.ts` that is valid but empty: id, slug, tagline, a rough coast, ground and spawn, and empty lists. The list, "coming soon" and link previews need nothing else: they show the name and tagline, so that must read well alone. The previewer and the tests only know a country once it has both, so the model subagents need them first.
 
 ## 2. Research
 

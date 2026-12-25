@@ -70,4 +70,5 @@ The structure isn't fixed. When a feature is added or removed, or the code would
 - **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging; release notes group by it ([docs/deploy.md](docs/deploy.md)). Dependabot and `skip-changelog` PRs are left out.
 - **Dependabot** PRs (`chore: bump …`) are squash-merged like any PR.
 - **Comments:** explain _why_, briefly.
+- **New routes:** one people would share needs its own Open Graph image, title and description. → [docs/design.md](docs/design.md#social-image)
 - **Docs:** concise specs, one fact in one place (see [docs/README.md](docs/README.md)).

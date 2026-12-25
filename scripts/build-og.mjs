@@ -8,6 +8,7 @@
  *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg
  *   public/og-blitz.png          1200x630, blitz: scripts/og/og-blitz.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
+ *   public/og-explore.png        1200x630, explore: scripts/og/og-explore.svg, with public/explore.svg in it
  *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
  *   public/apple-touch-icon.png  180x180, public/favicon.svg on the off-white background
  *
@@ -46,6 +47,8 @@ writeFileSync(
 `
 );
 process.env.FONTCONFIG_FILE = fontsConf;
+// On macOS, text drawing skips fontconfig (and our fonts) for the system's unless told otherwise.
+process.env.PANGOCAIRO_BACKEND = 'fc';
 
 const { default: sharp } = await import('sharp');
 const { geoOrthographic, geoPath } = await import('d3-geo');
@@ -59,7 +62,8 @@ const CORRECT = '#3fcf8e';
 
 /**
  * The cards. `view` is the globe's centre (cards without one have no globe); `target` is raised in tangerine, as in a daily
- * round; `found` paints a blitz in progress: these countries in the correct green.
+ * round; `found` paints a blitz in progress: these countries in the correct green. `art` is a drawing from public/,
+ * put where the ART marker is.
  */
 const CARDS = [
   {
@@ -80,6 +84,7 @@ const CARDS = [
     ),
   },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
+  { svg: 'og-explore.svg', out: 'og-explore.png', art: 'explore.svg' },
   { svg: 'og-profile.svg', out: 'og-profile.png' },
 ];
 
@@ -141,6 +146,11 @@ function globeSvg(cx, cy, r, { view, target: targetId, found }) {
 async function buildCard(card) {
   let svg = readFileSync(join(ogDir, card.svg), 'utf8');
   for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
+  if (card.art) {
+    // Without its own <svg> tag: the card's marker sits in one of the right size.
+    const art = readFileSync(join(root, 'public', card.art), 'utf8').replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '');
+    svg = svg.replace('<!--ART-->', art);
+  }
   if (card.view) {
     const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
     if (!disc) throw new Error(`${card.svg}: missing <circle id="globe-ocean" cx cy r>`);

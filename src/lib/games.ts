@@ -7,11 +7,4 @@ export const games = [
     art: '/blitz.svg',
     tint: 'var(--lilac)',
   },
-  {
-    id: 'explore',
-    title: 'Explore',
-    description: 'Walk around a little 3D country and find its places, food, people and animals.',
-    art: '/explore.svg',
-    tint: 'var(--primary)',
-  },
 ];
