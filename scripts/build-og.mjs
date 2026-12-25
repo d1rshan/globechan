@@ -8,7 +8,8 @@
  *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg
  *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
- *   public/og-explore.png        1200x630, explore: scripts/og/og-explore.svg, with public/explore-india.webp in it
+ *   public/og-explore.png        1200x630, Explore catalogue: scripts/og/og-explore.svg
+ *   public/og-explore-india.png  1200x630, India world: scripts/og/og-explore-india.svg
  *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
  *   public/apple-touch-icon.png  180x180, public/favicon.svg on the off-white background
  *
@@ -85,7 +86,8 @@ const CARDS = [
     ),
   })),
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
-  { svg: 'og-explore.svg', out: 'og-explore.png', art: 'explore-india.webp' },
+  { svg: 'og-explore.svg', out: 'og-explore.png', art: 'planet.svg' },
+  { svg: 'og-explore-india.svg', out: 'og-explore-india.png', art: 'explore-india.webp' },
   { svg: 'og-profile.svg', out: 'og-profile.png' },
 ];
 
@@ -149,7 +151,7 @@ async function buildCard(card) {
   if (card.verb) svg = svg.replaceAll('{{verb}}', card.verb);
   for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
   if (card.art) {
-    // librsvg decodes embedded PNG, while the page serves the smaller WebP.
+    // Render the page artwork to an embeddable PNG for librsvg.
     const art = await sharp(join(root, 'public', card.art)).png().toBuffer();
     svg = svg.replace('{{art}}', `data:image/png;base64,${art.toString('base64')}`);
   }

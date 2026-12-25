@@ -22,6 +22,10 @@ export const OG_CARDS = {
   },
   explore: {
     src: '/og-explore.png',
+    alt: 'globechan Explore. Explore countries in 3D and discover landmarks, food, people, and wildlife.',
+  },
+  'explore-india': {
+    src: '/og-explore-india.png',
     alt: 'Explore India in globechan: the globe mascot on a pastel island with the Taj Mahal, Hawa Mahal, a peacock and an elephant.',
   },
   profile: {

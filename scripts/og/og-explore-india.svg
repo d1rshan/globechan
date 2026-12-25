@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <!--
+    globechan Explore India share image (public/og-explore-india.png), for the India world.
+    Rendered by scripts/build-og.mjs:
+      bun run build:og
+    Same frame as og.svg. The island art is public/explore-india.webp, rendered from the game models. Text uses the
+    Fredoka and Nunito fonts in scripts/og/fonts (family names are aliased by the build script's fontconfig).
+    Keep important content inside the centred ~1100x580 safe area.
+  -->
+  <defs>
+    <!-- page background: off-white with soft mint, peach and lavender blobs (as in global.css) -->
+    <radialGradient id="bg-mint" cx="60" cy="0" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e6f4ea"/>
+      <stop offset="0.65" stop-color="#e6f4ea" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-peach" cx="1200" cy="90" r="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbefdf"/>
+      <stop offset="0.62" stop-color="#fbefdf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-lilac" cx="520" cy="740" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eceefa"/>
+      <stop offset="0.65" stop-color="#eceefa" stop-opacity="0"/>
+    </radialGradient>
+
+
+    <!-- chunky teal button -->
+    <linearGradient id="btn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fcfc2"/>
+      <stop offset="0.6" stop-color="#3fbfae"/>
+    </linearGradient>
+
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.5" stop-color="#d4ebf8"/>
+      <stop offset="1" stop-color="#d4ebf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="630" fill="#f7f5ef"/>
+  <rect width="1200" height="630" fill="url(#bg-mint)"/>
+  <rect width="1200" height="630" fill="url(#bg-peach)"/>
+  <rect width="1200" height="630" fill="url(#bg-lilac)"/>
+
+  <!-- ===== right: the island (first, so its glow stays behind the wordmark) ===== -->
+  <ellipse cx="850" cy="320" rx="360" ry="290" fill="url(#glow)"/>
+  <image x="548" y="135" width="620" height="368" xlink:href="{{art}}"/>
+
+  <!-- ===== left: brand, tagline, button ===== -->
+  <g transform="translate(84 0)">
+    <!-- wordmark: "globe" in ink, "chan" in teal, with the brand's soft drop -->
+    <text x="0" y="204" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#e3e7ee">globe<tspan fill="#2c9d8f" fill-opacity="0.35">chan</tspan></text>
+    <text x="0" y="200" font-family="Fredoka" font-weight="600" font-size="112" letter-spacing="1" fill="#34405a">globe<tspan fill="#3fbfae">chan</tspan></text>
+
+    <!-- tagline -->
+    <text font-family="Nunito" font-weight="800" font-size="50" fill="#34405a">
+      <tspan x="4" y="288">Explore India</tspan>
+      <tspan x="4" y="348">in a little 3D world</tspan>
+    </text>
+
+    <!-- "Start exploring" chip -->
+    <g transform="translate(4 420)">
+      <rect x="6" y="22" width="436" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
+      <rect x="0" y="8" width="436" height="82" rx="26" fill="#2c9d8f"/>
+      <rect x="0" y="0" width="436" height="82" rx="26" fill="url(#btn)"/>
+      <rect x="18" y="5" width="400" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
+      <g transform="translate(26 17) scale(1.95)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z" fill="#fff" stroke-width="1.4"/></g>
+      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Start exploring</text>
+      <path d="M388 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+</svg>
