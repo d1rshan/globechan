@@ -6,7 +6,7 @@ What to do when the author says "add usa in explore" (or "for explore", "to expl
 
 ## Ground rules
 
-- **A country only adds things:** its folder in `src/explore/countries/`, and models or rides in `kit/` that other countries will reuse. If it seems to need an engine change, work around it and say so in the PR.
+- **A country only adds things:** its folder in `src/explore/countries/`, models or rides in `kit/` that other countries will reuse, and [what it taught us](#7-improve-this-playbook) here. If it seems to need an engine change, work around it and say so in the PR.
 - **One landmass:** the engine has one coastline per country. Use the mainland (USA: no Alaska or Hawaii) or the main island (Japan: Honshu), and pick only exhibits that are on it.
 - **India is the bar** for detail, density and tone: nothing should look worse than it, side by side. Spend the effort on what players see, not on checking the same thing twice.
 - **Already there?** Improve it instead of starting over. Never rename its exhibit `id`s.
@@ -21,6 +21,7 @@ What to do when the author says "add usa in explore" (or "for explore", "to expl
 | 4. Build the world | Main agent | `world.ts`, tests passing |
 | 5. Check | 1 fresh subagent | What's broken, and the five weakest-looking things |
 | 6. Redo and finish | Main agent, and whoever drew the weak ones | The PR |
+| 7. Improve this playbook | Main agent | A few edits here, in the same PR |
 
 No other subagents: no fact-checker, code reviewer or second checker. Subagents start with no context: give each the links to this doc and explore.md, its part of the brief, the files it owns, its triangle budget, and what to hand back, the weakest thing left included. They share one checkout and dev server, each in its own browser tab. They never commit, and never edit another's files. Screenshots stay with the subagent that took them; only a short report comes back.
 
@@ -140,4 +141,19 @@ Then `test`, `check` and `build` pass, and open the PR (label `feat`, convention
 
 Codex reviews the PR by itself, and that is the code review: check each comment against the code, and fix the real ones with a test.
 
-The author plays it and merges. When they name something weak, redo only that.
+The author plays it and merges. When they name something weak, redo only that, and see step 7.
+
+## 7. Improve this playbook
+
+Every country should make the next one better or cheaper. Before opening the PR, and again when the author has played it, look back: what came out weak, what had to be redone, what took a lot of tokens and changed nothing? Then edit this doc in the country's PR.
+
+- **Only what happened in this run,** never a guess. What the author says counts most.
+- **At most three edits.** Sharpen, replace or delete a line before adding one. The doc stays under 2,600 words: at the limit, something goes for each thing that comes in.
+- **Write it for any country,** not about this one.
+- **Cut what doesn't earn its place:** a check that found nothing in two countries running gets smaller or goes.
+- **Ask first** (propose it in the PR, don't edit) to add or drop a step or a subagent, change the number of rounds, or touch the ground rules, facts, licences or budget.
+- **List the edits in the PR** with the reason for each, and add a row here. Tokens are the subagents' total, if known.
+
+| Country | Subagents | Tokens | Weakest, and what the author said | Changed here |
+| --- | --- | --- | --- | --- |
+| India | Before this playbook, two full rounds | – | Dosa, house backs, empty meadows, blocked views. "Awesome, I like it" | The design tips, the budget, one redo instead of a second round |
