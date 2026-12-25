@@ -37,12 +37,12 @@ const { name } = getCountry(world.id);
 
   <div class="xp-card xp-intro" id="xp-intro">
     <ul class="xp-keys" aria-label="Explore controls">
-      <li class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Move</li>
-      <li class="keys"><span><kbd>Shift</kbd></span> Run</li>
-      <li class="keys"><span><kbd>Space</kbd></span> Hop, or honk on a ride</li>
-      <li class="keys"><span><kbd>Mouse</kbd></span> Look around</li>
-      <li class="keys"><span><kbd>E</kbd></span> Look closer, or ride</li>
-      <li class="keys"><span><kbd>Esc</kbd></span> Get the mouse back</li>
+      <li class="keys"><span class="keycaps"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move</span></li>
+      <li class="keys"><span class="keycaps"><kbd>Shift</kbd></span><span>Run</span></li>
+      <li class="keys"><span class="keycaps"><kbd>Space</kbd></span><span>Hop, or honk on a ride</span></li>
+      <li class="keys"><span class="keycaps"><kbd>Mouse</kbd></span><span>Look around</span></li>
+      <li class="keys"><span class="keycaps"><kbd>E</kbd></span><span>Look closer, or ride</span></li>
+      <li class="keys"><span class="keycaps"><kbd>Esc</kbd></span><span>Get the mouse back</span></li>
       <li class="touch">Left thumb to move, all the way to run</li>
       <li class="touch">Drag anywhere else to look around</li>
     </ul>
@@ -384,28 +384,33 @@ const { name } = getCountry(world.id);
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 4px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 14px;
     color: var(--ink-soft);
     font-size: 0.9rem;
     font-weight: 700;
   }
   .xp-keys .keys {
     display: grid;
-    grid-template-columns: 116px 1fr;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 8px;
     padding: 4px 0;
   }
-  .xp-keys .keys > span {
+  .xp-keys .keycaps {
     display: flex;
+    justify-content: flex-end;
     gap: 4px;
   }
   .xp-keys kbd {
+    min-width: 26px;
     padding-inline: 6px;
     background: #f4f5fb;
+    text-align: center;
   }
   .xp-keys .touch {
     display: none;
+    grid-column: 1 / -1;
     padding: 5px 0;
     text-align: center;
   }
