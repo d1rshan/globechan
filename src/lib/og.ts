@@ -8,9 +8,13 @@ export const OG_CARDS = {
     src: '/og.png',
     alt: 'globechan, a daily geography game on a 3D globe: a soft pastel globe with one country highlighted in orange, and a "Play today\'s puzzle" button.',
   },
-  blitz: {
-    src: '/og-blitz.png',
-    alt: 'globechan blitz: name every country against the clock. A pastel globe with most of Europe and North Africa named in green, a running clock, and a "Start a blitz" button.',
+  'name-it': {
+    src: '/og-name-it.png',
+    alt: 'globechan Name It. Name every country against the clock.',
+  },
+  'find-it': {
+    src: '/og-find-it.png',
+    alt: 'globechan Find It. Find every country against the clock.',
   },
   leaderboard: {
     src: '/og-leaderboard.png',

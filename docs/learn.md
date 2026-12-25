@@ -1,12 +1,12 @@
 # Learn
 
-At `/learn/`: learn every country's name and place, at your own pace, and collect them in a **Passport**. Daily and blitz games don't count towards it.
+At `/learn/`: learn every country's name and place, at your own pace, and collect them in a **Passport**. Daily and timed games don't count towards it.
 
 **Files:** `src/pages/learn.astro` → `src/components/LearnGame.astro` + `src/scripts/learn-game.ts` (the game), `src/lib/learn.ts` (maths, picker, passport, merge, input checks; shared with the Worker), `src/lib/learn-storage.ts` (`globechan:learn`), `src/data/hints.json`, `src/scripts/passport.ts` (grid, chips, detail dialog), `src/scripts/learn-moments.ts` (big moments), `src/lib/flags.ts`, `worker/learn.ts`, `migrations/0008_learn.sql`, `migrations/0009_learn_merges.sql`.
 
 ## Sessions and rounds
 
-- The menu picks a region (World or one of the six [blitz regions](blitz.md)) and a mode: **Mix**, **Name** or **Find**. Both are remembered (`prefs`).
+- The menu picks a region (World or one of the six [quiz regions](quiz.md)) and a mode: **Mix**, **Name** or **Find**. Both are remembered (`prefs`).
 - Rounds go on until **Stop for today**, which shows a summary: time, rounds, % right, new countries, unlocks, stamps, gold, level ups and drops.
 - **Name:** the country is orange; type its name, exact match through `resolveAnswer` ([countries.md](countries.md)). One try: any other country is a miss. A name the game doesn't know is shaken off and costs nothing.
 - **Find:** tap the country on the globe, then **Lock it in** (full width, where a Name round's input is). Tapping another country is a miss.
@@ -104,7 +104,7 @@ The Learn section of [profiles.md](profiles.md); levels are worked out on the se
 
 - Typing only on Name rounds, exact match: the same rules as the daily game.
 - Flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), copied to `public/flags/` by `bun run build:flags`, which also draws the two sprite sheets (file names hashed, so a rebuild never serves a stale sheet). Shown in our card style. Locked flags are grey, not hidden.
-- Daily and blitz stay separate: their rounds aren't spaced repetition.
+- Daily and timed quizzes stay separate: their rounds aren't spaced repetition.
 
 ## Never change
 

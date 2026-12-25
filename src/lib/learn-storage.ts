@@ -3,7 +3,7 @@
  * progress, a signed-in player's cached progress and the answers not yet sent to the
  * server, the session in play, and the menu's choices.
  */
-import type { QuizId } from './blitz';
+import type { RegionQuizId } from './quiz';
 import { emptyState, type LearnAnswer, type LearnMode, type LearnState, type Turn } from './learn';
 
 const KEY = 'globechan:learn';
@@ -12,7 +12,7 @@ const KEY = 'globechan:learn';
 export interface LearnSession {
   /** Whose session (null = guest). */
   player: string | null;
-  region: QuizId;
+  region: RegionQuizId;
   mode: LearnMode;
   startedAt: number;
   /** Last activity, ms since epoch: after RESUME_MS without any, the session is over. */
@@ -47,7 +47,7 @@ export interface LearnSave {
   /** The signed-in player's progress as last known, and their answers the server doesn't have yet. */
   account: LearnAccount | null;
   session: LearnSession | null;
-  prefs: { region: QuizId; mode: LearnMode; hideTimer: boolean };
+  prefs: { region: RegionQuizId; mode: LearnMode; hideTimer: boolean };
 }
 
 export type LearnAccount = LearnState & { player: string; pending: LearnAnswer[] };

@@ -5,7 +5,7 @@
  *
  *   GET  /api/me                   player + personal bests + waiting friend requests; username is null until picked; null if signed out
  *   POST /api/username             { username }  the one-time username pick after the first sign-in
- *   POST /api/delete-data          { confirm: username }  deletes the player's daily games, blitz runs, bests and learn progress
+ *   POST /api/delete-data          { confirm: username }  deletes the player's daily games, timed runs, bests and learn progress
  *   /api/auth/*                    Better Auth: sign-in/social, social callbacks, sign-out, admin ban/unban/impersonate (AUTH_ROUTES)
  *   GET  /api/admin/users?q=&offset=   owners and admins: every account, 50 a page (docs/admin.md)
  *   POST /api/runs                 { quiz }                → { runId }   (guests too)
@@ -20,16 +20,16 @@
  *   GET  /api/friends              friends, incoming and outgoing requests
  *   GET  /api/friends/search?q=    players by username prefix, with how each relates to you
  *   POST /api/friends/:action      { username }  request | cancel | accept | decline | remove
- *   GET  /api/profile/:username    a public profile: learn passport and stats, daily days and skill, blitz bests, runs and ranks
+ *   GET  /api/profile/:username    a public profile: learn passport and stats, daily days and skill, personal bests, runs and ranks
  *   GET  /api/profile/:username/day/:date   one daily game's rounds (spoilers held back while it's live)
  */
 import type { DailyDays, FinishedRun, FriendAction, LearnData, Me, Scope } from '../src/lib/api-types';
-import { QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/blitz';
+import { ALL_QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/quiz';
 import { checkDay } from '../src/lib/daily-check';
 import { checkAnswers, checkGuestState } from '../src/lib/learn';
 import { listUsers } from './admin';
 import { USERNAME_RE, authRequest, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
-import { board, saveRun } from './blitz';
+import { board, saveRun } from './leaderboard';
 import { listDays, saveDay } from './daily';
 import { loadLearn, mergeGuest, saveAnswers } from './learn';
 import { deleteGameData } from './game-data';
@@ -423,7 +423,7 @@ export default {
   async scheduled(_event, env): Promise<void> {
     const now = Date.now();
     const iso = (t: number) => new Date(t).toISOString();
-    const longest = Math.max(...QUIZZES.map((q) => q.limitS)) * 1000 + FINISH_GRACE_MS;
+    const longest = Math.max(...ALL_QUIZZES.map((q) => q.limitS)) * 1000 + FINISH_GRACE_MS;
     await env.DB.batch([
       env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(iso(now)),
       env.DB.prepare('DELETE FROM verifications WHERE expires_at < ?').bind(iso(now)),

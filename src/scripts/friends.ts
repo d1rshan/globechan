@@ -100,7 +100,7 @@ function signedOut(): void {
   $('friends-app').innerHTML = `<section class="box"><div class="empty">
     <span class="art">${icon('users', 40)}</span>
     <h2>Play with friends</h2>
-    <p>Sign in to add friends and compare blitz scores.</p>
+    <p>Sign in to add friends and compare scores.</p>
     <button class="btn" type="button" id="friends-in">${icon('user')} Sign in</button>
   </div></section>`;
   $('friends-in').addEventListener('click', () => void account.openAuth());

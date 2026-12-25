@@ -6,7 +6,7 @@
  *
  * Outputs:
  *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg
- *   public/og-blitz.png          1200x630, blitz: scripts/og/og-blitz.svg
+ *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
  *   public/og-explore.png        1200x630, explore: scripts/og/og-explore.svg, with public/explore.svg in it
  *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
@@ -62,7 +62,7 @@ const CORRECT = '#3fcf8e';
 
 /**
  * The cards. `view` is the globe's centre (cards without one have no globe); `target` is raised in tangerine, as in a daily
- * round; `found` paints a blitz in progress: these countries in the correct green. `art` is a drawing from public/,
+ * round; `found` paints a run in progress: these countries in the correct green. `art` is a drawing from public/,
  * put where the ART marker is.
  */
 const CARDS = [
@@ -74,15 +74,16 @@ const CARDS = [
     svg: 'og.svg', out: 'og-learn.png', view: { lng: 18, lat: 22 }, target: 'EGY',
     labels: { headline: 'Learn every country', status: 'At your own pace', action: 'Start practising' },
   },
-  {
-    svg: 'og-blitz.svg',
-    out: 'og-blitz.png',
+  ...['Name', 'Find'].map((verb) => ({
+    verb,
+    svg: 'og-quiz.svg',
+    out: `og-${verb.toLowerCase()}-it.png`,
     view: { lng: 14, lat: 30 },
     // A run well under way: most of Europe and North Africa, some of the Middle East.
     found: new Set(
       'PRT ESP FRA ITA DEU AUT CHE BEL NLD LUX GBR IRL ISL NOR SWE FIN DNK POL CZE SVK HUN SVN HRV BIH SRB MNE ALB MKD GRC BGR ROU UKR BLR LTU LVA EST MDA TUR MAR DZA TUN LBY EGY SDN NGA NER MLI MRT TCD SAU IRN IRQ SYR ISR JOR'.split(' ')
     ),
-  },
+  })),
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
   { svg: 'og-explore.svg', out: 'og-explore.png', art: 'explore.svg' },
   { svg: 'og-profile.svg', out: 'og-profile.png' },
@@ -145,6 +146,7 @@ function globeSvg(cx, cy, r, { view, target: targetId, found }) {
 
 async function buildCard(card) {
   let svg = readFileSync(join(ogDir, card.svg), 'utf8');
+  if (card.verb) svg = svg.replaceAll('{{verb}}', card.verb);
   for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
   if (card.art) {
     // Without its own <svg> tag: the card's marker sits in one of the right size.

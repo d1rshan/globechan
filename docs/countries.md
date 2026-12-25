@@ -2,7 +2,7 @@
 
 The country data every mode uses, and how typed answers are checked: JetPunk/Sporcle style, exact match only, against curated accepted names.
 
-**Files:** `scripts/build-data.mjs`, `src/data/countries.json`, `public/data/countries.topo.json`, `src/lib/countries.ts`, `src/lib/blitz.ts` (`regionOf`)
+**Files:** `scripts/build-data.mjs`, `src/data/countries.json`, `public/data/countries.topo.json`, `src/lib/countries.ts`, `src/lib/quiz.ts` (`regionOf`)
 
 ## Data (`bun run build:data`)
 
@@ -38,13 +38,13 @@ Result: Europe 45, Asia 47, Africa 54, North America 23, South America 12, Ocean
 
 - **No fuzzy matching:** no typo correction and no completing partial names. This is deliberate; don't add it back.
 - **Aliases are real alternative names and abbreviations only** ("czech", "ksa", "viet nam"), never misspellings.
-- **Unknown names never cost a try** (daily) or anything (blitz).
+- **Unknown names never cost a try** (daily) or anything (Name It).
 - **One alias, one country**, enforced at load time.
 
 ## Never change
 
 - **Regenerating `countries.json` / `countries.topo.json`** can change tiers, and with them every daily puzzle. Only regenerate deliberately. Adding aliases (in countries.ts) is safe.
-- **Regions** (`regionOf`): blitz leaderboard scores depend on them.
+- **Regions** (`regionOf`): quiz leaderboard scores depend on them.
 
 ## Study guide
 

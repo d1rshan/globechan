@@ -7,11 +7,11 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [architecture.md](architecture.md)   | How the pieces fit: pages, Worker, code map, build scripts             |
 | [learn.md](learn.md)                 | Learn: rounds, hints, confidence maths, picker, passport, sync |
 | [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, streaks, sync      |
-| [blitz.md](blitz.md)                 | Blitz: quizzes, auto-enter, scoring, guest runs and claiming           |
+| [quiz.md](quiz.md)                 | Name It and Find It: quizzes, auto-enter, scoring, guest runs and claiming |
 | [explore.md](explore.md)             | Explore: country worlds, adding a country, engine, kit     |
 | [explore-countries.md](explore-countries.md) | The playbook for "add usa in explore": research, photos, models, checking, the PR |
 | [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` and `blitz_best` tables, rankings (global, friends), paging, cleanup |
-| [profiles.md](profiles.md)           | Public profiles `/u/<name>`: learn, daily and blitz stats, charts, spoilers |
+| [profiles.md](profiles.md)           | Public profiles `/u/<name>`: learn, daily and timed quiz stats, charts, spoilers |
 | [friends.md](friends.md)             | Friend requests, the `friends` table, friends page and button          |
 | [auth.md](auth.md)                   | Google sign-in, usernames, sessions, CSRF, auth tables, account UI     |
 | [admin.md](admin.md)                 | Admin dashboard: roles, bans, impersonation, stored country            |

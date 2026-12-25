@@ -4,8 +4,9 @@
  * the player's own global rank (or a way in). Every player links to their profile.
  */
 import type { Board, BoardEntry, Scope } from '../lib/api-types';
+import { games } from '../lib/games';
 import { api, ApiError } from '../lib/api';
-import { formatClock, getQuiz, type QuizId } from '../lib/blitz';
+import { ALL_QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/quiz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import { sfx } from '../lib/sound';
 import { account } from './account';
@@ -28,13 +29,22 @@ export function start(): void {
   const strip = document.querySelector<HTMLElement>('.quiz-strip')!;
   strip.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-quiz]');
-    const id = b?.dataset.quiz as QuizId | undefined;
+    const mode = getQuiz(quiz)!.mode;
+    const id = ALL_QUIZZES.find((q) => q.mode === mode && q.region === b?.dataset.quiz)?.id;
     if (!b || !id || id === quiz) return;
     quiz = id;
     b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     void load();
   });
-  document.querySelector('.seg')!.addEventListener('click', (e) => {
+  const picker = document.querySelector<HTMLSelectElement>('#lb-mode')!;
+  picker.addEventListener('change', () => {
+    const { region } = getQuiz(quiz)!;
+    const selected = ALL_QUIZZES.find((q) => q.mode === picker.value && q.region === region);
+    if (!selected) return;
+    quiz = selected.id;
+    void load();
+  });
+  document.querySelector('.lb-filters .seg')!.addEventListener('click', (e) => {
     const sc = (e.target as HTMLElement).closest<HTMLElement>('[data-scope]')?.dataset.scope as Scope | undefined;
     if (sc && sc !== scope) {
       scope = sc;
@@ -43,7 +53,7 @@ export function start(): void {
   });
   window.addEventListener('globechan-account', () => void load());
   // Phones: the chosen quiz may be off to the side of the swipeable row.
-  const on = strip.querySelector<HTMLElement>(`[data-quiz="${quiz}"]`);
+  const on = strip.querySelector<HTMLElement>(`[data-quiz="${getQuiz(quiz)!.region}"]`);
   if (on) strip.scrollLeft = on.offsetLeft - 14;
   void load();
 }
@@ -86,7 +96,10 @@ async function load(): Promise<void> {
   history.replaceState(null, '', `?quiz=${quiz}${scope === 'friends' ? '&scope=friends' : ''}`);
   document
     .querySelectorAll<HTMLElement>('[data-quiz]')
-    .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.quiz === quiz)));
+    .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.quiz === q.region)));
+  const picker = document.querySelector<HTMLSelectElement>('#lb-mode')!;
+  picker.value = q.mode;
+  document.querySelector<HTMLImageElement>('#lb-art')!.src = picker.selectedOptions[0].dataset.art!;
   document
     .querySelectorAll<HTMLElement>('[data-scope]')
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.scope === scope)));
@@ -134,8 +147,8 @@ async function load(): Promise<void> {
   const friends = board.scope === 'friends';
   const findFriends = `<a href="/friends/">Find friends</a>`;
   if (!board.entries.length) {
-    el.innerHTML = `<div class="empty" style="--tile-bg:${REGION_COLORS[quiz].bg}">
-      <span class="art">${regionIcon(quiz, 52)}</span>
+    el.innerHTML = `<div class="empty" style="--tile-bg:${REGION_COLORS[q.region].bg}">
+      <span class="art">${regionIcon(q.region, 52)}</span>
       <h2>No ${esc(q.name)} runs ${friends ? 'from your friends' : 'yet'}</h2>
       <p>${friends ? `Play one, or ${findFriends.replace('Find', 'find')}.` : 'The top spot is yours for the taking.'}</p>
     </div>`;
@@ -238,7 +251,8 @@ async function loadMore(): Promise<void> {
 function renderMe(me: Board['me']): void {
   const bar = document.getElementById('lb-me')!;
   const q = getQuiz(quiz)!;
-  const play = `<a class="btn" href="/blitz/?quiz=${quiz}">${icon('bolt')}<span class="lbl">Play</span></a>`;
+  const game = games.find((g) => g.mode === q.mode)!;
+  const play = `<a class="btn" href="/${game.id}/?quiz=${q.region}">${icon('bolt')}<span class="lbl">Play</span></a>`;
   if (account.me) {
     // Always the global rank, in the friends view too.
     bar.innerHTML = `<div class="me-bar">

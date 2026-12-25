@@ -1,6 +1,6 @@
 # globechan
 
-A free geography game on a 3D globe: a game hub, a Learn feature with a passport of flags, a daily puzzle, and a blitz mode with accounts and a leaderboard. Astro + TypeScript + three.js static site, served by a Cloudflare Worker that also runs a small API (`/api/*`) on D1.
+A free geography game on a 3D globe: a game hub, a Learn feature with a passport of flags, a daily puzzle, and two timed games with accounts and a leaderboard. Astro + TypeScript + three.js static site, served by a Cloudflare Worker that also runs a small API (`/api/*`) on D1.
 
 Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
@@ -10,11 +10,11 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
 - **Learn:** at `/learn/`. Learn every country's name and place, by region, in endless rounds until "Stop for today"; spaced repetition per country and skill, hints, a Passport of flags (unlocked, stamped, gold) shown on profiles. Guests' progress is kept in the browser and merged into the account on sign-in. → [docs/learn.md](docs/learn.md)
 - **Daily:** at `/daily/`, five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
-- **Blitz:** name every country of the world or a region against the clock. Names go in by themselves as you type. Guests can play and claim the run later. → [docs/blitz.md](docs/blitz.md)
+- **Name It and Find It:** type countries or locate them on the globe against the clock. Guests can play and claim the run later. → [docs/quiz.md](docs/quiz.md)
 - **Explore:** a little 3D world per country to walk and ride around, at `/explore/`. A country is a data folder; the engine and models are shared. → [docs/explore.md](docs/explore.md)
   - **Asked to add a country to explore** ("add usa in explore")? Follow [docs/explore-countries.md](docs/explore-countries.md) from start to PR, subagents included, without stopping to ask.
-- **Leaderboard:** each player's best blitz run per quiz, of all time, globally or among friends. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
-- **Profiles:** a public page per player, `/u/<username>`: learn stats and passport, daily stats with a score chart, blitz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
+- **Leaderboard:** each player's best timed run per quiz, of all time, globally or among friends. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
+- **Profiles:** a public page per player, `/u/<username>`: learn stats and passport, daily stats with a score chart, quiz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
 - **Friends:** mutual friends with requests, found by username; a friends leaderboard. → [docs/friends.md](docs/friends.md)
 - **Accounts:** Google sign-in through Better Auth, with a compulsory, permanent username. → [docs/auth.md](docs/auth.md)
 - **Admin:** `/admin/`, a list of every account for owners and admins (roles set by hand in D1); owners can ban and impersonate. Stores each player's country at last sign-in. → [docs/admin.md](docs/admin.md)
@@ -49,7 +49,7 @@ Don't change these silently, even inside a refactor. They aren't sacred, though:
 
 - `EPOCH`, `ROUNDS`, the tier lists or the shuffle seed in `daily.ts`: every puzzle changes. ([daily.md](docs/daily.md))
 - Regenerating `countries.json` / `countries.topo.json`: can change tiers and puzzles. Adding aliases is safe. ([countries.md](docs/countries.md))
-- Blitz quiz ids, time limits, regions and scoring constants: leaderboard scores stop being comparable. ([blitz.md](docs/blitz.md))
+- Timed quiz ids, time limits, regions and scoring constants: leaderboard scores stop being comparable. ([quiz.md](docs/quiz.md))
 - localStorage keys `globechan:learn`, `globechan:v1`, `globechan:settings`, `globechan:muted`, `globechan:blitz`, `globechan:explore`: players lose progress, streaks and settings. ([architecture.md](docs/architecture.md))
 - Applied D1 migrations: add a new numbered file instead.
 - The session cookie name `globechan_session`, `BETTER_AUTH_SECRET`, and the snake_case field names in `authOptions`. ([auth.md](docs/auth.md))

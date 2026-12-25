@@ -1,12 +1,12 @@
 /**
  * A player's public profile, /u/<username> (docs/profiles.md): header with the friend and
  * share buttons, learn stats with an activity chart and the passport, daily stats with a
- * score chart, and blitz bests with a run chart. Tapping a bar or a dot opens that day or run
+ * score chart, and game bests with a run chart. Tapping a bar or a dot opens that day or run
  * in a card below the chart; tapping a flag opens that country.
  */
 import type { FriendState, Profile, ProfileDayDetail, ProfileRound } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
-import { QUIZZES, formatClock, getQuiz, type QuizId } from '../lib/blitz';
+import { FIND_QUIZZES, QUIZZES, type QuizMode, type RegionQuizId, formatClock, getQuiz, type QuizId } from '../lib/quiz';
 import { BY_ID } from '../lib/countries';
 import { localDateKey } from '../lib/daily';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
@@ -48,12 +48,12 @@ const days = new Map<string, Promise<ProfileDayDetail>>();
 let learnRange: ChartRange = 30;
 let lslots: LearnSlot[] = [];
 let learnSel: number | null = null;
-let ppRegion: QuizId = 'world';
+let ppRegion: RegionQuizId = 'world';
 /** Cards shown before "Show all": four rows on a phone. */
 const PP_LIMIT = 12;
 let ppAll = false;
 
-// Blitz state.
+// Quiz state.
 let quiz: QuizId | null = null;
 let points: RunPoint[] = [];
 let runSel: number | null = null;
@@ -115,10 +115,10 @@ async function load(): Promise<void> {
 }
 
 function render(): void {
-  $('profile').innerHTML = `${header()}${learnSection()}${dailySection()}${blitzSection()}`;
+  $('profile').innerHTML = `${header()}${learnSection()}${dailySection()}${quizSection()}`;
   drawLearn();
   drawDaily();
-  drawBlitz();
+  drawQuiz();
 }
 
 // --- header ---------------------------------------------------------------------------
@@ -355,43 +355,48 @@ async function showDay(date: string): Promise<void> {
   </div>`;
 }
 
-// --- blitz ----------------------------------------------------------------------------
+// --- games ----------------------------------------------------------------------------
 
-function blitzSection(): string {
-  const head = `<div class="box-head"><h2>${icon('bolt', 22)} Blitz</h2></div>`;
-  if (!prof.blitz.length) {
-    return `<section class="box" id="blitz">${head}${
+function quizSection(mode?: QuizMode): string {
+  const recent = [...prof.quizzes].sort((a, b) => b.runs[b.runs.length - 1].at - a.runs[a.runs.length - 1].at);
+  mode ??= getQuiz(quiz ?? recent[0]?.quiz ?? 'world')!.mode;
+  const quizzes = mode === 'find' ? FIND_QUIZZES : QUIZZES;
+  const played = new Set(recent.filter((b) => getQuiz(b.quiz)!.mode === mode).map((b) => b.quiz));
+  if (!quiz || !played.has(quiz)) quiz = played.values().next().value ?? null;
+  const title = mode === 'find' ? 'Find It' : 'Name It';
+  const head = `<div class="box-head"><h2>${icon('games', 22)} Games</h2>
+    <div class="seg flat" role="radiogroup" aria-label="Game">
+      <button type="button" role="radio" data-game="name" aria-checked="${mode === 'name'}">Name It</button>
+      <button type="button" role="radio" data-game="find" aria-checked="${mode === 'find'}">Find It</button>
+    </div></div>`;
+  if (!quiz) {
+    return `<section class="box" id="games">${head}${
       isOwner()
-        ? emptyState(icon('bolt', 40), 'No blitz runs yet', 'Name every country you can against the clock.', `<a class="btn" href="/blitz/">${icon('bolt')} Play blitz</a>`)
-        : emptyState(icon('bolt', 40), 'Hasn’t played yet', '')
+        ? emptyState(icon('games', 40), `No ${title} runs yet`, '', `<a class="btn" href="/${mode}-it/">Play ${title}</a>`)
+        : emptyState(icon('games', 40), 'Hasn’t played yet', '')
     }</section>`;
-  }
-  const played = new Set(prof.blitz.map((b) => b.quiz));
-  if (!quiz || !played.has(quiz)) {
-    // Start on the quiz they played last.
-    quiz = [...prof.blitz].sort((a, b) => b.runs[b.runs.length - 1].at - a.runs[a.runs.length - 1].at)[0].quiz;
   }
   const chip = (id: QuizId) => {
     const q = getQuiz(id)!;
-    const inner = `<span class="quiz-chip-art">${regionIcon(id, 26)}</span><span class="quiz-chip-name">${q.name}</span>`;
-    const style = `style="--tile-bg:${REGION_COLORS[id].bg}"`;
+    const inner = `<span class="quiz-chip-art">${regionIcon(q.region, 26)}</span><span class="quiz-chip-name">${q.name}</span>`;
+    const style = `style="--tile-bg:${REGION_COLORS[q.region].bg}"`;
     return played.has(id)
       ? `<button type="button" role="radio" class="quiz-chip" data-quiz="${id}" aria-checked="${id === quiz}" title="${q.name}" ${style}>${inner}</button>`
-      : `<a class="quiz-chip unplayed" href="/blitz/?quiz=${id}" title="Not played yet: play ${q.name}" ${style}>${inner}</a>`;
+      : `<a class="quiz-chip unplayed" href="/${q.mode}-it/?quiz=${q.region}" title="Not played yet: play ${q.name}" ${style}>${inner}</a>`;
   };
-  const order = [...QUIZZES.filter((q) => played.has(q.id)), ...QUIZZES.filter((q) => !played.has(q.id))];
-  return `<section class="box" id="blitz">
+  const order = [...quizzes.filter((q) => played.has(q.id)), ...quizzes.filter((q) => !played.has(q.id))];
+  return `<section class="box" id="games">
     ${head}
     <div class="quiz-strip" role="radiogroup" aria-label="Quiz">${order.map((q) => chip(q.id)).join('')}</div>
     <div id="quiz-stats"></div>
   </section>`;
 }
 
-function drawBlitz(): void {
+function drawQuiz(): void {
   const el = document.getElementById('quiz-stats');
   if (!el || !quiz) return;
-  const b = prof.blitz.find((x) => x.quiz === quiz)!;
-  const color = REGION_COLORS[b.quiz].fg;
+  const b = prof.quizzes.find((x) => x.quiz === quiz)!;
+  const color = REGION_COLORS[getQuiz(b.quiz)!.region].fg;
   el.innerHTML = `
     <div class="tiles five">
       <div><b>${fmt(b.best.score)}</b><span>Best score</span></div>
@@ -412,12 +417,12 @@ function drawBlitz(): void {
 }
 
 /** The number of the first run on the chart: only the latest PROFILE_RUNS are sent. */
-const firstRun = () => (prof.blitz.find((b) => b.quiz === quiz)?.runCount ?? points.length) - points.length + 1;
+const firstRun = () => (prof.quizzes.find((b) => b.quiz === quiz)?.runCount ?? points.length) - points.length + 1;
 
 function drawRuns(): void {
   const wrap = document.getElementById('run-chart');
   if (!wrap || !quiz) return;
-  wrap.innerHTML = runChart(points, wrap.clientWidth, runSel, REGION_COLORS[quiz].fg, firstRun());
+  wrap.innerHTML = runChart(points, wrap.clientWidth, runSel, REGION_COLORS[getQuiz(quiz)!.region].fg, firstRun());
 }
 
 function showRun(i: number | null): void {
@@ -474,7 +479,7 @@ export function start(): void {
     }
     const regionChip = t.closest<HTMLElement>('[data-region]');
     if (regionChip) {
-      const id = regionChip.dataset.region as QuizId;
+      const id = regionChip.dataset.region as RegionQuizId;
       if (id === ppRegion) return;
       sfx.tap();
       ppRegion = id;
@@ -508,6 +513,15 @@ export function start(): void {
       root.querySelectorAll('[data-range]').forEach((b) => b.setAttribute('aria-checked', String(b === rangeBtn)));
       return drawDaily();
     }
+    const game = t.closest<HTMLElement>('[data-game]');
+    if (game) {
+      if (game.getAttribute('aria-checked') === 'true') return;
+      sfx.tap();
+      runSel = null;
+      $('games').outerHTML = quizSection(game.dataset.game as QuizMode);
+      root.querySelector<HTMLButtonElement>('[data-game][aria-checked="true"]')?.focus({ preventScroll: true });
+      return drawQuiz();
+    }
     const chip = t.closest<HTMLElement>('button[data-quiz]');
     if (chip) {
       const id = chip.dataset.quiz as QuizId;
@@ -516,7 +530,7 @@ export function start(): void {
       quiz = id;
       runSel = null;
       root.querySelectorAll('button[data-quiz]').forEach((b) => b.setAttribute('aria-checked', String(b === chip)));
-      return drawBlitz();
+      return drawQuiz();
     }
     const dayChart = t.closest<HTMLElement>('#day-chart');
     if (dayChart) {

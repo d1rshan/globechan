@@ -3,7 +3,7 @@
  * region chips that filter it and a detail card for one country. HTML strings, shared by the
  * learn page's passport dialog and the profile's Learn section. Styles: `.pp-*` in global.css.
  */
-import { QUIZZES, type QuizId } from '../lib/blitz';
+import { QUIZZES, type RegionQuizId } from '../lib/quiz';
 import { BY_ID } from '../lib/countries';
 import { flagCell, flagImg } from '../lib/flags';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
@@ -57,7 +57,7 @@ function card(e: PassportEntry, hidden: boolean): string {
  * `passportGrid`). With `limit`, only that many cards show (the strongest), with a button to
  * show the rest (`data-act="pp-all"`): 195 flags would make a profile very long.
  */
-export function passportHtml(entries: PassportEntry[], region: QuizId, limit = Infinity): string {
+export function passportHtml(entries: PassportEntry[], region: RegionQuizId, limit = Infinity): string {
   const all = passportGrid(entries, 'world');
   const inside = regionIds(region);
   let shown = 0;
@@ -65,12 +65,12 @@ export function passportHtml(entries: PassportEntry[], region: QuizId, limit = I
   return `<div class="pp-grid">${cards}</div>${moreButton(inside.size, limit)}`;
 }
 
-const regionIds = (region: QuizId) => new Set(regionPool(region).map((c) => c.id));
+const regionIds = (region: RegionQuizId) => new Set(regionPool(region).map((c) => c.id));
 const moreButton = (total: number, limit: number) =>
   `<p class="pp-more"${total > limit ? '' : ' hidden'}><button type="button" class="btn secondary small" data-act="pp-all">Show all ${total}</button></p>`;
 
 /** Shows one region's cards in a grid made by `passportHtml` (and its "Show all" button, if limited). */
-export function showRegion(root: HTMLElement, region: QuizId, limit = Infinity): void {
+export function showRegion(root: HTMLElement, region: RegionQuizId, limit = Infinity): void {
   const inside = regionIds(region);
   let shown = 0;
   root.querySelectorAll<HTMLElement>('.pp-card').forEach((c) => {
@@ -85,7 +85,7 @@ export function showRegion(root: HTMLElement, region: QuizId, limit = Infinity):
 }
 
 /** Region chips with a ring for the share unlocked; a region fully unlocked goes gold. */
-export function regionChips(entries: PassportEntry[], selected: QuizId): string {
+export function regionChips(entries: PassportEntry[], selected: RegionQuizId): string {
   return QUIZZES.map((q) => {
     const { unlocked, total } = regionProgress(entries, q.id);
     const done = unlocked === total;

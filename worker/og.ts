@@ -4,9 +4,9 @@
  * them per player, so a shared profile link shows the player's name and a few stats.
  */
 import type { ProfileDay } from '../src/lib/api-types';
-import { formatClock, getQuiz } from '../src/lib/blitz';
+import { formatClock, getQuiz } from '../src/lib/quiz';
 import { dailyTiles } from '../src/lib/profile';
-import { rankStatement, type RankRow } from './blitz';
+import { rankStatement, type RankRow } from './leaderboard';
 
 export interface PageMeta {
   title: string;
@@ -47,11 +47,12 @@ export async function profileMeta(db: D1Database, username: string, origin: stri
   // World if they've played it, else the quiz they got furthest through.
   const best = (bests.results as BestRow[])
     .filter((b) => getQuiz(b.quiz))
-    .sort((a, b) => +(b.quiz === 'world') - +(a.quiz === 'world') || b.found / b.total - a.found / a.total || b.score - a.score)[0];
+    .sort((a, b) => +(getQuiz(b.quiz)!.region === 'world') - +(getQuiz(a.quiz)!.region === 'world') || b.found / b.total - a.found / a.total || b.score - a.score)[0];
   if (best) {
     const r = await rankStatement(db, best.quiz, user.id).first<RankRow>();
     if (r) {
-      let line = `${getQuiz(best.quiz)!.name} blitz best: ${r.found}/${r.total} in ${formatClock(r.duration_ms)}`;
+      const quiz = getQuiz(best.quiz)!;
+      let line = `${quiz.name} ${quiz.mode === 'find' ? 'Find It' : 'Name It'} best: ${r.found}/${r.total} in ${formatClock(r.duration_ms)}`;
       if (r.players > 1) line += `, #${r.rank} of ${r.players.toLocaleString('en-US')}`;
       parts.push(`${line}.`);
     }

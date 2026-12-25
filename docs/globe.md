@@ -19,7 +19,7 @@ Building the mesh is the slow step (~0.7 s on a laptop, more on phones).
 1. Game pages preload `/data/countries.topo.json` (Base.astro with `app`; `TOPO_URL` must match the preload).
 2. `globe-boot.ts` calls `loadLand()` **before** importing the globe chunk, so the map download and mesh build overlap three.js loading. The mesh is built in a Web Worker, or on the main thread if workers fail.
 3. The built mesh is kept in Cache Storage `globechan-globe` (~5 MB), keyed by a hash of the map file + the worker's content-hashed URL. Repeat visits skip the build; new map data or new mesh code rebuild it. The worker only starts on a cache miss (its code is fetched early to warm the HTTP cache).
-4. Each mode's first card is server-rendered (`first-cards.ts`), with tiny inline scripts (in `DailyGame.astro`, `BlitzGame.astro`, `GameShell.astro`) that fill in today's number / greeting / last quiz and measure the card before first paint, so the loader is centred in the globe's free space from the start and never jumps.
+4. Each mode's first card is server-rendered (`first-cards.ts`), with tiny inline scripts (in `DailyGame.astro`, `QuizGame.astro`, `GameShell.astro`) that fill in today's number / greeting / last quiz and measure the card before first paint, so the loader is centred in the globe's free space from the start and never jumps.
 
 ## States
 
@@ -29,7 +29,7 @@ Building the mesh is the slow step (~0.7 s on a laptop, more on phones).
 | `selected` | Periwinkle `#7f93ff`                 | The tapped country in a find round        |
 | `correct`  | Green `#3fcf8e`                      | Right answers                             |
 | `wrong`    | Red `#f0646e`                        | Wrong guesses, missed countries           |
-| `muted`    | Grey `#e9eaee`                       | Outside a blitz quiz's region             |
+| `muted`    | Grey `#e9eaee`                       | Outside a timed quiz's region             |
 
 Small targets also get pulsing rings (`setRings`). Find results use `setMarkers` (pins) and `setArcs` (an arc from the pick to the answer).
 
@@ -37,7 +37,7 @@ Small targets also get pulsing rings (`setRings`). Find results use `setMarkers`
 
 - `pop(id)`: flash and jump.
 - `burst(lat, lng, color, scale)`: one-off ripple.
-- `floatText(lat, lng, html, className)`: a rising HTML label (blitz `+points`).
+- `floatText(lat, lng, html, className)`: a rising HTML label (quiz `+points`).
 
 ## Picking
 

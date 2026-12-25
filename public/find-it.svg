@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 210">
+  <defs>
+    <radialGradient id="pin" cx=".3" cy=".17" r=".85">
+      <stop stop-color="#ffe08b"/><stop offset=".62" stop-color="#ff9a3d"/><stop offset="1" stop-color="#f47147"/>
+    </radialGradient>
+    <linearGradient id="map" x2=".25" y2="1">
+      <stop stop-color="#cdf4ff"/><stop offset="1" stop-color="#87d3f9"/>
+    </linearGradient>
+    <path id="spark" d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="white"/>
+    <path id="sheet" d="M25 167 79 83 147 98 223 78 276 89 319 176 235 161 133 193Z"/>
+    <clipPath id="edge"><use href="#sheet"/></clipPath>
+  </defs>
+  <ellipse cx="172" cy="194" rx="110" ry="9" fill="#e58d44" opacity=".15"/>
+  <g stroke-linejoin="round">
+    <use href="#sheet" y="6" stroke="#65baba" stroke-width="9"/>
+    <use href="#sheet" fill="url(#map)" stroke="white" stroke-width="10"/>
+    <g clip-path="url(#edge)">
+      <path fill="#89deb5" d="M14 86H110L93 122 120 144 66 150 55 179H5ZM214 55H337V127L278 143 226 116ZM171 183 205 145 252 141 283 184Z"/>
+      <path d="M147 98 223 78 235 161 133 193Z" fill="#376296" opacity=".12"/>
+      <path d="M77 145Q100 119 131 137T178 145" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 14" fill="none"/>
+    </g>
+    <ellipse cx="183" cy="145" rx="26" ry="10" fill="#5583ac" opacity=".45"/>
+    <path d="M183 145Q124 98 124 66A59 59 0 1 1 242 66Q242 98 183 145Z" fill="url(#pin)" stroke="white" stroke-width="7"/>
+    <circle cx="183" cy="68" r="25" fill="#df7142"/>
+    <circle cx="183" cy="64" r="24" fill="#fff"/>
+  </g>
+  <use href="#spark" x="83" y="49"/><use href="#spark" x="277" y="59"/>
+</svg>

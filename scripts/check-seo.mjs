@@ -38,7 +38,7 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => f.ends
   const image = new URL(head.match(/property="og:image" content="([^"]+)"/)?.[1]);
   assert.equal(image.origin, site.origin);
   assert.ok(existsSync('dist' + image.pathname), image.href);
-  if (['/', '/learn/', '/daily/', '/blitz/'].includes(path)) {
+  if (['/', '/learn/', '/daily/', '/name-it/', '/find-it/'].includes(path)) {
     const app = JSON.parse(head.match(/type="application\/ld\+json">([^<]+)/)?.[1]);
     assert.equal(app.url, canonical);
     assert.equal(app.image, image.href);

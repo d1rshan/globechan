@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import type { BoardEntry } from '../src/lib/api-types';
-import { QUIZ_BY_ID } from '../src/lib/blitz';
-import { board, encodeCursor, parseCursor, rankStatement, saveRun } from '../worker/blitz';
+import { QUIZ_BY_ID } from '../src/lib/quiz';
+import { board, encodeCursor, parseCursor, rankStatement, saveRun } from '../worker/leaderboard';
 import { friendAction } from '../worker/friends';
 import { addRun, addUser, d1, migrateFrom, migratedDb } from './helpers/d1';
 
@@ -41,6 +41,21 @@ async function claim(raw: DatabaseSync, userId: string, score: number, durationM
 }
 
 describe('blitz_best', () => {
+  it('keeps Find It claims and Name It runs on separate boards for the same region', async () => {
+    const raw = migratedDb();
+    const ana = addUser(raw, 'ana');
+    const bo = addUser(raw, 'bo');
+    await finish(raw, ana, 1200, 30_000, 1000);
+    await finish(raw, bo, 1300, 30_000, 2000);
+    await claim(raw, ana, 1400, 30_000, 3000, 'find-europe');
+
+    const db = d1(raw);
+    const find = QUIZ_BY_ID.get('find-europe')!;
+    expect(await board(db, europe, 'global', ana)).toMatchObject({ players: 2, me: { score: 1200, rank: 2 } });
+    expect(await board(db, find, 'global', ana)).toMatchObject({ players: 1, me: { score: 1400, rank: 1 } });
+    expect((await board(db, find, 'global', bo)).me).toBeNull();
+  });
+
   it('always matches each player’s best run, through finishes and claims with ties', async () => {
     const raw = migratedDb();
     const [ana, bo] = ['ana', 'bo'].map((u) => addUser(raw, u));
