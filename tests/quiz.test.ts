@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { POOL } from '../src/lib/countries';
 import {
+  FIND_QUIZZES,
+  FindQueue,
   MIN_GAP_MS,
   minGapMs,
   QUIZZES,
@@ -13,13 +15,13 @@ import {
   paceBonus,
   regionOf,
   scoreRun,
-} from '../src/lib/blitz';
+} from '../src/lib/quiz';
 
 const world = getQuiz('world')!;
 const europe = getQuiz('europe')!;
 const ids = (q = world) => new Set(q.countries.map((c) => c.id));
 
-describe('blitz quizzes', () => {
+describe('timed quizzes', () => {
   it('splits all 195 countries into regions, each in exactly one', () => {
     const regions = QUIZZES.filter((q) => q.id !== 'world');
     expect(regions.reduce((n, q) => n + q.countries.length, 0)).toBe(195);
@@ -46,7 +48,7 @@ describe('blitz quizzes', () => {
   });
 });
 
-describe('blitz scoring', () => {
+describe('quiz scoring', () => {
   it('rewards pace per answer and never takes points away', () => {
     expect(paceBonus(0)).toBe(50);
     expect(paceBonus(8000)).toBe(18);
@@ -151,8 +153,54 @@ describe('auto-enter', () => {
 
 describe('swallowed letters', () => {
   it('knows when text starts some country name', async () => {
-    const { startsAnyName } = await import('../src/lib/blitz');
+    const { startsAnyName } = await import('../src/lib/quiz');
     expect(startsAnyName('ar')).toBe(true);
     expect(startsAnyName(' of great britain and northern irelandp')).toBe(false);
+  });
+});
+
+describe('Find It', () => {
+  it('shares the region, countries and clock but uses separate boards', () => {
+    expect(FIND_QUIZZES).toHaveLength(QUIZZES.length);
+    for (const q of QUIZZES) {
+      expect(getQuiz(`find-${q.id}`)).toEqual({ ...q, id: `find-${q.id}`, mode: 'find' });
+    }
+  });
+
+  it('keeps the target on misses, cycles skips and consumes each country once', () => {
+    const quiz = getQuiz('find-europe')!;
+    const original = [...quiz.countries];
+    const queue = new FindQueue(quiz, () => 0);
+    const first = queue.target!;
+    expect(first).not.toEqual(original[0]);
+    expect(queue.pick(null)).toBeUndefined();
+    expect(queue.pick('JPN')).toBeUndefined();
+    expect(queue.pick(original[0].id)).toBeUndefined();
+    expect(queue.target).toBe(first);
+    queue.skip();
+    expect(queue.target).not.toBe(first);
+    const answers = [];
+    for (let i = 1; i < original.length; i++) {
+      const target = queue.target!;
+      answers.push(queue.pick(target.id));
+      expect(queue.pick(target.id)).toBeUndefined();
+    }
+    expect(queue.canSkip).toBe(false);
+    queue.skip();
+    expect(queue.target).toBe(first);
+    answers.push(queue.pick(first.id));
+    expect(queue.target).toBeUndefined();
+    expect(new Set(answers)).toEqual(new Set(original));
+    expect(quiz.countries).toEqual(original);
+  });
+
+  it('checks tap speed independently of spelling and rejects duplicates and other regions', () => {
+    const quiz = getQuiz('find-europe')!;
+    const tap = { id: 'FRA', t: MIN_GAP_MS };
+    expect(checkRun(quiz, [tap], 1000, 1000).ok).toBe(true);
+    expect(checkRun(europe, [tap], 1000, 1000).ok).toBe(false);
+    expect(checkRun(quiz, [{ ...tap, t: MIN_GAP_MS - 1 }], 1000, 1000).ok).toBe(false);
+    expect(checkRun(quiz, [tap, { ...tap, t: 900 }], 1000, 1000).ok).toBe(false);
+    expect(checkRun(quiz, [{ ...tap, id: 'JPN' }], 1000, 1000).ok).toBe(false);
   });
 });

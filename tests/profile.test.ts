@@ -160,18 +160,20 @@ describe('profile api', () => {
     addRun(raw, ana, 'asia', 500, 60_000, 30);
     addRun(raw, bo, 'europe', 5000, 60_000, 40);
 
+    addRun(raw, ana, 'find-europe', 6000, 90_000, 50);
     const p = await profile(db, 'ANA', null);
+    expect(p.quizzes.find((b) => b.quiz === 'find-europe')).toMatchObject({ rank: 1, players: 1, runCount: 1, best: { score: 6000 } });
     expect(p).toMatchObject({ username: 'ana', since: Date.parse('2026-12-16T10:00:00.000Z'), relation: null });
     expect(p.daily.days).toEqual([
       { date: '2027-01-09', number: 26, total: 5700 },
       { date: '2027-01-10', number: 27, total: 5700 },
     ]);
     expect(p.daily.skill).toEqual({ firstTryRate: 1, medianKm: 120, avgSeconds: 4.8 });
-    const europe = p.blitz.find((b) => b.quiz === 'europe')!;
+    const europe = p.quizzes.find((b) => b.quiz === 'europe')!;
     expect(europe).toMatchObject({ rank: 2, players: 2, runCount: 2, best: { score: 3000, at: 20 } });
     expect(europe.runs.map((r) => r.score)).toEqual([1000, 3000]);
     expect(europe.pbBefore).toBeNull();
-    expect(p.blitz.find((b) => b.quiz === 'asia')).toMatchObject({ rank: 1, players: 1 });
+    expect(p.quizzes.find((b) => b.quiz === 'asia')).toMatchObject({ rank: 1, players: 1 });
 
     expect((await profile(db, 'ana', ana)).relation).toBe('self');
     expect((await profile(db, 'ana', bo)).relation).toBe('none');
@@ -183,7 +185,7 @@ describe('profile api', () => {
     addRun(raw, ana, 'europe', 4000, 90_000, 1);
     addRun(raw, ana, 'europe', 4500, 90_000, 2);
     for (let i = 0; i < PROFILE_RUNS; i++) addRun(raw, ana, 'europe', 1000, 90_000, 10 + i);
-    const europe = (await profile(db, 'ana', null)).blitz[0];
+    const europe = (await profile(db, 'ana', null)).quizzes[0];
     expect(europe).toMatchObject({ runCount: PROFILE_RUNS + 2, pbBefore: 4500, best: { score: 4500 } });
     expect(europe.runs).toHaveLength(PROFILE_RUNS);
   });

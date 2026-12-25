@@ -1,7 +1,6 @@
 /**
- * Blitz controller: pick a quiz, 3-2-1, then name as many countries as you can before
- * the clock runs out. Names go in by themselves the moment they match (no Enter), and
- * the run can be ended at any time.
+ * Name It and Find It share the countdown, scoring, results and guest claims.
+ * The active page determines which quiz ids to use, even for a bookmarked region.
  *
  * Runs are started on the server (when it can be reached) so a finished run can be scored
  * and ranked there. Guests play exactly the same game; they can sign in afterwards to save
@@ -13,6 +12,8 @@ import type { FinishedRun } from '../lib/api-types';
 import type { GameGlobe, HighlightState } from '../lib/globe';
 import { api, ApiError } from '../lib/api';
 import {
+  FIND_QUIZZES,
+  FindQueue,
   QUIZZES,
   answerPoints,
   continuesName,
@@ -25,14 +26,15 @@ import {
   startsAnyName,
   type Quiz,
   type QuizId,
+  type RegionQuizId,
   type RunAnswer,
   type TypedMatch,
-} from '../lib/blitz';
+} from '../lib/quiz';
 import { sfx } from '../lib/sound';
 import { icon, regionIcon } from '../lib/icons';
 import { account } from './account';
 import { bootGlobe } from './globe-boot';
-import { blitzMenuHtml } from './first-cards';
+import { quizMenuHtml } from './first-cards';
 import { $, confetti as burstConfetti, countUp, esc, fmt, gameButtons, render as renderCard, replay, shake } from './ui';
 
 /** How long a name that starts a longer one ("niger"…) waits for more typing. */
@@ -52,7 +54,8 @@ let globe: GameGlobe | null = null;
 let globeReady: Promise<GameGlobe | null>;
 let panel: HTMLElement;
 
-let quiz: Quiz = QUIZZES[0];
+let quizzes: Quiz[];
+let quiz: Quiz;
 let phase: Phase = 'menu';
 let quizIds = new Set<string>();
 let named = new Set<string>();
@@ -64,7 +67,6 @@ let combo = 0;
 let bestCombo = 0;
 let shownScore = 0;
 let runStart: Promise<string | null> = Promise.resolve(null);
-let runId: string | null = null;
 let pending: { timer: number; text: string } | null = null;
 let swallow: { typed: string; id: string; tail: string; until: number } | null = null;
 let lastTick = -1;
@@ -93,23 +95,23 @@ function saveLocalBest(id: QuizId, b: LocalBest): boolean {
   if ((bests[id]?.score ?? -1) >= b.score) return false;
   bests[id] = b;
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ bests, last: id }));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ bests, last: quiz.region }));
   } catch {
     /* private mode */
   }
   return true;
 }
-function lastQuiz(): QuizId | null {
+function lastQuiz(): RegionQuizId | null {
   try {
     return JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '{}').last ?? null;
   } catch {
     return null;
   }
 }
-function rememberQuiz(id: QuizId): void {
+function rememberQuiz(): void {
   try {
     const d = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '{}');
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...d, last: id }));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...d, last: quiz.region }));
   } catch {
     /* private mode */
   }
@@ -124,8 +126,10 @@ export function start(): void {
     const b = (e.target as HTMLElement).closest('button');
     if (b && !b.disabled && !b.classList.contains('quiz-tile')) sfx.tap();
   });
-  const fromUrl = getQuiz(new URLSearchParams(location.search).get('quiz') ?? '');
-  quiz = fromUrl ?? getQuiz(lastQuiz() ?? '') ?? QUIZZES[0];
+  quizzes = $('hud').dataset.mode === 'find' ? FIND_QUIZZES : QUIZZES;
+  const region = new URLSearchParams(location.search).get('quiz');
+  const last = lastQuiz();
+  quiz = quizzes.find((q) => q.region === region) ?? quizzes.find((q) => q.region === last) ?? quizzes[0];
   globeReady = bootGlobe().then((g) => (globe = g));
 
   window.addEventListener('beforeunload', (e) => {
@@ -140,7 +144,7 @@ export function start(): void {
   window.addEventListener('globechan-before-auth', () => {
     if (phase === 'done' && unsavedRun) stashClaim(unsavedRun);
   });
-  // The page already shows the menu (BlitzGame.astro): redraw it in place, no entrance.
+  // The page already shows the menu (QuizGame.astro): redraw it in place, no entrance.
   showMenu(false);
   // A guest's local bests appear once we know they're a guest (a player's come with the
   // globechan-account event above).
@@ -171,6 +175,7 @@ function stashClaim(id: string): void {
 function takeClaim(): StashedClaim | null {
   try {
     const c = JSON.parse(sessionStorage.getItem(CLAIM_KEY) ?? 'null') as StashedClaim | null;
+    if (c && getQuiz(c.quiz)?.mode !== quiz.mode) return null;
     sessionStorage.removeItem(CLAIM_KEY);
     // Sign-in takes seconds; anything older is a tab reopened much later.
     return c && typeof c.id === 'string' && Date.now() - c.at < 3_600_000 ? c : null;
@@ -185,7 +190,7 @@ async function resumeClaim(c: StashedClaim): Promise<void> {
   phase = 'done';
   unsavedRun = c.id;
   render(`
-    <span class="kicker primary">${regionIcon(quiz.id, 18)} ${quiz.name}</span>
+    <span class="kicker primary">${regionIcon(quiz.region, 18)} ${quiz.name}</span>
     <div class="final-head"><h2>Your run</h2></div>
     <div id="resume-stats"></div>
     <div class="sr-save" id="sr-save" aria-live="polite"><p class="muted">One moment…</p></div>
@@ -214,7 +219,7 @@ function previewQuiz(q: Quiz): void {
 }
 
 function baseStates(q: Quiz): Record<string, HighlightState> {
-  if (q.id === 'world' || !globe) return {};
+  if (q.region === 'world' || !globe) return {};
   const ids = new Set(q.countries.map((c) => c.id));
   const s: Record<string, HighlightState> = {};
   for (const id of globe.featureById.keys()) if (!ids.has(id)) s[id] = 'muted';
@@ -235,7 +240,7 @@ function bestLine(q: Quiz): string {
 function showMenu(animate = true): void {
   phase = 'menu';
   $('hud').hidden = true;
-  renderCard(panel, blitzMenuHtml(quiz.id, bestLine), animate);
+  renderCard(panel, quizMenuHtml(quiz.mode, quiz.region, bestLine), animate);
 
   const go = $<HTMLButtonElement>('go');
   const label = () => (go.innerHTML = `${icon('bolt')} Start ${quiz.name}`);
@@ -246,12 +251,12 @@ function showMenu(animate = true): void {
   grid.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLButtonElement>('.quiz-tile');
     if (!t) return;
-    const q = getQuiz(t.dataset.quiz!)!;
+    const q = quizzes.find((item) => item.region === t.dataset.quiz)!;
     if (q.id === quiz.id) return;
     sfx.swoosh();
     quiz = q;
-    rememberQuiz(q.id);
-    history.replaceState(null, '', `?quiz=${q.id}`);
+    rememberQuiz();
+    history.replaceState(null, '', `?quiz=${q.region}`);
     for (const x of panel.querySelectorAll<HTMLElement>('.quiz-tile')) {
       const on = x === t;
       x.classList.toggle('on', on);
@@ -285,7 +290,6 @@ function begin(): void {
   answers = [];
   combo = bestCombo = 0;
   shownScore = 0;
-  runId = null;
   unsavedRun = null;
   swallow = null;
   clearPending();
@@ -296,18 +300,18 @@ function begin(): void {
   globe.setMarkers([]);
   globe.setIdle(false);
   flyToQuiz(quiz, 900);
-  rememberQuiz(quiz.id);
+  rememberQuiz();
 
   // Ask the server for a run now; the countdown gives it time to answer.
   runStart = api
     .startRun(quiz.id)
-    .then((r) => (runId = r.runId))
+    .then((r) => r.runId)
     .catch(() => null);
 
   renderPlay();
-  const input = $<HTMLInputElement>('answer');
+  const input = panel.querySelector<HTMLInputElement>('#answer');
   // Focus inside the tap itself, or phones won't open the keyboard.
-  input.focus({ preventScroll: true });
+  input?.focus({ preventScroll: true });
   countdown(() => {
     phase = 'play';
     t0 = performance.now();
@@ -315,6 +319,7 @@ function begin(): void {
     clearInterval(timer);
     timer = window.setInterval(tick, 100);
     tick();
+    if (!input) return startFinding();
     input.value = '';
     input.placeholder = 'Type a country…';
     input.focus({ preventScroll: true });
@@ -363,43 +368,37 @@ function renderPlay(): void {
   $('sr-total').textContent = String(quiz.countries.length);
   $('sr-combo').hidden = true;
   const regions =
-    quiz.id === 'world'
+    quiz.region === 'world'
       ? `<div class="sr-regions" id="sr-regions">${QUIZZES.filter((q) => q.id !== 'world')
           .map(
             (q) =>
-              `<span data-region="${q.id}" title="${q.name}">${regionIcon(q.id, 18)}<span><b>0</b>/${q.countries.length}</span></span>`
+              `<span data-region="${q.id}" title="${q.name}">${regionIcon(q.region, 18)}<span><b>0</b>/${q.countries.length}</span></span>`
           )
           .join('')}</div>`
       : '';
-  render(`
-    <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>
+  const find = quiz.mode === 'find';
+  const prompt = find ? `
+    <div class="sr-find">
+      <h2 id="prompt">Get ready…</h2>
+      <button class="btn secondary small" id="skip" type="button" disabled>Skip</button>
+    </div>` : `
     <form class="answer sr-answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
       <input id="answer" type="text" placeholder="Get ready…" spellcheck="false" autocapitalize="words"
         autocorrect="off" autocomplete="off" enterkeyhint="done" />
       <span class="sr-badge" id="sr-badge" aria-live="polite"></span>
-    </form>
+    </form>`;
+  render(`
+    <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>
+    ${prompt}
     <div class="foot">
-      <div class="sr-recent" id="sr-recent" aria-label="Named so far"></div>
+      <div class="sr-recent" id="sr-recent" aria-label="Recent answers"
+        data-hint="${find ? 'Tap a country on the globe' : 'Just type: no Enter needed'}"></div>
       <button class="btn secondary small" id="end" type="button">End</button>
     </div>
     ${regions}`);
 
-  const input = $<HTMLInputElement>('answer');
-  input.addEventListener('input', onInput);
-  $('answer-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (phase !== 'play') return;
-    // Enter isn't needed, but if pressed it settles a name that is waiting ("niger").
-    if (pending) {
-      const m = matchTyped(pending.text, quizIds, named);
-      clearPending();
-      act(m, input.value, true);
-    } else if (input.value.trim()) {
-      shake($('answer-form'));
-      sfx.hm();
-    }
-  });
+  if (!find) bindTyping();
   let armed = 0;
   const end = $<HTMLButtonElement>('end');
   end.addEventListener('click', () => {
@@ -419,6 +418,61 @@ function renderPlay(): void {
     }
     clearTimeout(armed);
     finish('quit');
+  });
+}
+
+function startFinding(): void {
+  const queue = new FindQueue(quiz);
+  const skip = $<HTMLButtonElement>('skip');
+  const prompt = $('prompt');
+  const next = () => {
+    if (!queue.target) return;
+    prompt.innerHTML = `Find <span class="target-name">${esc(queue.target.name)}</span>`;
+    skip.disabled = !queue.canSkip;
+    document.querySelector('#sr-recent .miss')?.remove();
+  };
+  next();
+  skip.addEventListener('click', () => {
+    queue.skip();
+    next();
+  });
+  globe!.setPicking(true, ({ id, lat, lng }) => {
+    if (phase !== 'play') return;
+    const hit = queue.pick(id);
+    if (hit) {
+      next();
+      accept(hit);
+      return;
+    }
+    // Give feedback at the tap, without labelling the other countries.
+    sfx.nope();
+    globe!.burst(lat, lng, '#f0646e', 1);
+    shake(prompt);
+    const recent = $('sr-recent');
+    recent.querySelector('.miss')?.remove();
+    const miss = document.createElement('span');
+    miss.className = 'miss';
+    miss.textContent = !id ? 'Open sea' : named.has(id) ? 'Already found' : 'Try again';
+    recent.prepend(miss);
+    setTimeout(() => miss.remove(), 1200);
+  });
+}
+
+function bindTyping(): void {
+  const input = $<HTMLInputElement>('answer');
+  input.addEventListener('input', onInput);
+  $('answer-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (phase !== 'play') return;
+    // Enter isn't needed, but if pressed it settles a name that is waiting ("niger").
+    if (pending) {
+      const m = matchTyped(pending.text, quizIds, named);
+      clearPending();
+      act(m, input.value, true);
+    } else if (input.value.trim()) {
+      shake($('answer-form'));
+      sfx.hm();
+    }
   });
 }
 
@@ -510,10 +564,12 @@ function act(m: TypedMatch, typed: string, settled: boolean): void {
 }
 
 function accept(c: CountryMeta): void {
+  const elapsed = now();
+  if (elapsed >= quiz.limitS * 1000) return finish('time');
   const g = globe!;
   const prev = answers.at(-1)?.t ?? 0;
   // The server rejects inhumanly quick pairs; a paste could produce one, so space them out.
-  const t = Math.max(Math.round(now()), prev + minGapMs(c.id) + 1);
+  const t = Math.max(Math.round(elapsed), prev + minGapMs(c.id, quiz.mode) + 1);
   const points = answerPoints(t, prev);
   combo = answers.length && t - prev < COMBO_GAP_MS ? combo + 1 : 0;
   bestCombo = Math.max(bestCombo, combo);
@@ -526,7 +582,7 @@ function accept(c: CountryMeta): void {
   g.pop(c.id);
   g.burst(c.lat, c.lng, '#3fcf8e', c.small || c.areaKm2 < 40000 ? 1.4 : 1);
   g.floatText(c.lat, c.lng, `+${points}`, combo >= 2 ? 'hot' : '');
-  glideToward(c);
+  if (quiz.mode === 'name') glideToward(c);
 
   sfx.ding(combo);
   badge(c.name, 'ok');
@@ -537,11 +593,11 @@ function accept(c: CountryMeta): void {
 function glideToward(c: CountryMeta): void {
   const g = globe!;
   const ang = g.angleFromView(c.lat, c.lng);
-  const limit = quiz.id === 'world' ? 30 : 22;
+  const limit = quiz.region === 'world' ? 30 : 22;
   if (ang < limit) return;
   const pov = g.pointOfView();
   // World: go all the way. Regions: only part of the way, so the region stays on screen.
-  const f = quiz.id === 'world' ? 1 : 0.55;
+  const f = quiz.region === 'world' ? 1 : 0.55;
   let dLng = c.lng - pov.lng;
   if (dLng > 180) dLng -= 360;
   if (dLng < -180) dLng += 360;
@@ -561,7 +617,7 @@ function updateProgress(c: CountryMeta): void {
   recent.prepend(chip);
   while (recent.children.length > 14) recent.lastElementChild!.remove();
 
-  if (quiz.id === 'world') {
+  if (quiz.region === 'world') {
     const r = regionOf(c);
     const el = document.querySelector<HTMLElement>(`#sr-regions [data-region="${r}"]`);
     if (el) {
@@ -612,10 +668,12 @@ function finish(reason: EndReason): void {
 
   // Reveal: everything missed turns red, and the camera pulls back to show the whole quiz.
   const g = globe!;
+  g.setPicking(false);
   const missed = quiz.countries.filter((c) => !named.has(c.id));
   for (const c of missed) states[c.id] = 'wrong';
   g.setStates(states);
   setTimeout(() => {
+    if (phase !== 'done') return;
     flyToQuiz(quiz, 1400);
     g.setIdle(true);
   }, 300);
@@ -636,7 +694,7 @@ function finish(reason: EndReason): void {
   const pace = durationMs > 0 ? (s.found / (durationMs / 60000)).toFixed(1) : '0';
 
   render(`
-    <span class="kicker primary">${regionIcon(quiz.id, 18)} ${quiz.name} · ${kicker}</span>
+    <span class="kicker primary">${regionIcon(quiz.region, 18)} ${quiz.name} · ${kicker}</span>
     <div class="final-head">
       <h2>${title}</h2>
       <div class="big-score"><span id="final-score">0</span></div>
@@ -715,20 +773,28 @@ function saveStatus(html: string): void {
 async function submit(durationMs: number): Promise<void> {
   const signedIn = !!account.me;
   if (signedIn) saveStatus('<p class="muted">Saving to the leaderboard…</p>');
+  // A quick replay can replace the active run while this one is still saving.
+  const completed = answers;
   const id = await Promise.race([runStart, new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
   if (!id) {
+    if (completed !== answers) return;
     if (signedIn) saveStatus('<p class="muted">Offline when this run started, so it can’t be saved.</p>');
     else saveStatus(guestSave(false));
     return;
   }
   try {
-    const res = await api.finishRun(id, answers, durationMs);
+    const res = await api.finishRun(id, completed, durationMs);
+    if (completed !== answers) {
+      if (res.saved) void account.refresh();
+      return;
+    }
     if (res.saved) return showSaved(res);
     unsavedRun = id;
     // Logged in from the header during the run: save it straight away.
     if (account.me) return void claim();
     saveStatus(guestSave(true));
   } catch (e) {
+    if (completed !== answers) return;
     const msg = e instanceof ApiError ? e.message : 'Something went wrong';
     saveStatus(`<p class="muted">Couldn’t save: ${esc(msg)} <button type="button" class="linklike" id="retry">Try again</button></p>`);
     document.getElementById('retry')?.addEventListener('click', () => submit(durationMs));

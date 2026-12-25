@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 // The importable flavour of the Workers types, so they don't leak into the browser code's globals.
 import type { D1Database } from '@cloudflare/workers-types/index.ts';
-import { UPSERT_BEST_SQL } from '../../worker/blitz';
+import { UPSERT_BEST_SQL } from '../../worker/leaderboard';
 
 const MIGRATIONS = readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort();
 
@@ -79,7 +79,7 @@ export function addUser(db: DatabaseSync, username: string, createdAt = '2026-12
 
 let runN = 0;
 /**
- * Adds a finished blitz run and, for a player, keeps their `blitz_best` as the Worker does
+ * Adds a finished timed run and, for a player, keeps their `blitz_best` as the Worker does
  * (pass `best = false` before migration 0005 exists). Returns the run id.
  */
 export function addRun(

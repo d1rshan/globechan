@@ -24,7 +24,7 @@ describe('profile link previews', () => {
     });
   });
 
-  it('sums up daily games and the world blitz best, with its rank', async () => {
+  it('sums up daily games and the world Name It best, with its rank', async () => {
     const db = migratedDb();
     const ana = addUser(db, 'ana');
     const bo = addUser(db, 'bo');
@@ -33,7 +33,7 @@ describe('profile link previews', () => {
     addRun(db, ana, 'world', 500, 723_000, 2, 142, 195);
     addRun(db, bo, 'world', 800, 600_000, 3, 190, 195);
     const meta = await profileMeta(d1(db), 'ana', ORIGIN, NOW);
-    expect(meta?.description).toBe('ana on globechan. 4 daily puzzles played, a 4-day streak. World blitz best: 142/195 in 12:03, #2 of 2.');
+    expect(meta?.description).toBe('ana on globechan. 4 daily puzzles played, a 4-day streak. World Name It best: 142/195 in 12:03, #2 of 2.');
   });
 
   it('falls back to the best region, and to the best streak once the current one is over', async () => {
@@ -44,6 +44,6 @@ describe('profile link previews', () => {
     addRun(db, ana, 'asia', 100, 300_000, 1, 10, 48);
     addRun(db, ana, 'oceania', 100, 90_000, 2, 9, 14);
     const meta = await profileMeta(d1(db), 'ana', ORIGIN, NOW);
-    expect(meta?.description).toBe('ana on globechan. 2 daily puzzles played, best streak 2 days. Oceania blitz best: 9/14 in 1:30.');
+    expect(meta?.description).toBe('ana on globechan. 2 daily puzzles played, best streak 2 days. Oceania Name It best: 9/14 in 1:30.');
   });
 });

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import QuizGame from '../components/QuizGame.astro';
+
+const description =
+  'Race the clock to find countries on a 3D globe. Pick a region or play the whole world and tap each country as it appears. Free, with a leaderboard.';
+---
+
+<Base title="Find It" description={description} og="find-it" app>
+  <main>
+    <h1 class="visually-hidden">globechan Find It: find every country you can</h1>
+    <QuizGame mode="find" />
+  </main>
+</Base>

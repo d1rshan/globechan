@@ -9,7 +9,7 @@
  * the account they sign in to.
  */
 import { api, ApiError } from '../lib/api';
-import { QUIZZES, getQuiz, type QuizId } from '../lib/blitz';
+import { QUIZZES, getQuiz, type RegionQuizId } from '../lib/quiz';
 import { BY_ID, checkAnswer, type CountryMeta } from '../lib/countries';
 import { localDateKey } from '../lib/daily';
 import { flagCell, flagImg, preloadFlag } from '../lib/flags';
@@ -322,7 +322,7 @@ function showMenu(animate = true): void {
     save.prefs.mode,
     progress,
     (q) => {
-      const p = regionProgress(entries, q.id);
+      const p = regionProgress(entries, q.region);
       return `${p.unlocked}/${p.total} unlocked`;
     },
     tiles.streak
@@ -331,11 +331,11 @@ function showMenu(animate = true): void {
   else renderCard(panel, html, false);
   if (syncNote) panel.firstElementChild!.insertAdjacentHTML('beforeend', `<p class="muted sync-note">${icon('info', 16)} ${esc(syncNote)}</p>`);
   const quiz = getQuiz(save.prefs.region) ?? QUIZZES[0];
-  if (globe) flyToRegion(quiz.id, 1200);
+  if (globe) flyToRegion(quiz.region, 1200);
 
   panel.querySelectorAll<HTMLButtonElement>('.quiz-tile').forEach((tile) =>
     tile.addEventListener('click', () => {
-      const id = tile.dataset.quiz as QuizId;
+      const id = tile.dataset.quiz as RegionQuizId;
       save.prefs.region = id;
       persist();
       panel.querySelectorAll('.quiz-tile').forEach((t) => {
@@ -415,7 +415,7 @@ function regionStates(): Record<string, HighlightState> {
 }
 const withRegion = (states: Record<string, HighlightState>) => ({ ...regionStates(), ...states });
 
-function flyToRegion(region: QuizId, ms: number): void {
+function flyToRegion(region: RegionQuizId, ms: number): void {
   if (!globe) return;
   const v = (getQuiz(region) ?? QUIZZES[0]).view;
   if (Number.isNaN(v.altitude)) globe.flyToOverview(v.lat, v.lng, ms);
@@ -822,7 +822,7 @@ function openPassport(): void {
   const d = document.createElement('dialog');
   d.className = 'passport-dlg';
   d.setAttribute('aria-label', 'Passport');
-  let region: QuizId = session?.region ?? save.prefs.region;
+  let region: RegionQuizId = session?.region ?? save.prefs.region;
   const entries = passportEntries(state.records, now());
   const t = learnTiles(entries, Object.values(state.days), localDateKey());
   const total = regionPool('world').length;
@@ -855,7 +855,7 @@ function openPassport(): void {
     const chip = el.closest<HTMLElement>('[data-region]');
     if (chip) {
       if (chip.dataset.region === region) return;
-      region = chip.dataset.region as QuizId;
+      region = chip.dataset.region as RegionQuizId;
       sfx.tap();
       return showRegion(d, region);
     }

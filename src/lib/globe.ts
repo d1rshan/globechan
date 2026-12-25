@@ -50,7 +50,7 @@ import { loadLand, type CountryFeature } from './globe-data';
 ColorManagement.enabled = false;
 
 export type { CountryFeature };
-/** `muted`: greyed out, for countries outside a blitz quiz's region. */
+/** `muted`: greyed out, for countries outside a quiz's region. */
 export type HighlightState = 'target' | 'selected' | 'correct' | 'wrong' | 'muted';
 
 /** Space taken by the page's own UI at each edge of the globe's element, in px. */
@@ -785,7 +785,7 @@ export class GameGlobe {
     return { ...toLatLng(p.x, p.y, p.z), altitude: p.length() / R - 1 };
   }
 
-  /** `ease: 'out'` starts at full speed: smoother when one flight interrupts another (blitz). */
+  /** `ease: 'out'` starts at full speed: smoother when one flight interrupts another (Name It). */
   flyTo(lat: number, lng: number, altitude: number, ms = 1200, setHome = true, ease: 'inOut' | 'out' = 'inOut'): void {
     if (setHome) this.home = { lat, lng, altitude };
     this.pauseSpin();

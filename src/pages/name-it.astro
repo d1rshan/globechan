@@ -1,14 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import BlitzGame from '../components/BlitzGame.astro';
+import QuizGame from '../components/QuizGame.astro';
 
 const description =
   'Name every country in the world, or in one region, against the clock on a 3D globe. No Enter key: names go in as you type. Free, with a leaderboard.';
 ---
 
-<Base title="Blitz" description={description} og="blitz" app>
+<Base title="Name It" description={description} og="name-it" app>
   <main>
-    <h1 class="visually-hidden">globechan blitz: name every country you can</h1>
-    <BlitzGame />
+    <h1 class="visually-hidden">globechan Name It: name every country you can</h1>
+    <QuizGame mode="name" />
   </main>
 </Base>

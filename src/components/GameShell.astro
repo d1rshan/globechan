@@ -1,6 +1,6 @@
 ---
 /**
- * The full-screen game shell shared by the daily game and blitz: globe, loading bouncer,
+ * The full-screen game shell shared by the daily game and timed quizzes: globe, loading bouncer,
  * globe tools, the answer card (status bar slot + body) and the confetti layer.
  * Holds the CSS for all of it; each mode's own extras live in its component.
  *
@@ -148,7 +148,7 @@ const { label } = Astro.props;
        and the card re-allows vertical scrolling (touch-action: pan-y). */
     touch-action: none;
     /* Where the globe's free space is, set by globe-boot.ts: the loader and the
-       blitz countdown centre themselves in it too. */
+       quiz countdown centre themselves in it too. */
     --band-top: var(--header-h);
     --band-bottom: 40%;
     --band-left: 0px;
@@ -671,7 +671,7 @@ const { label } = Astro.props;
     .panel.folded .grabber i {
       background: var(--primary);
     }
-    /* Folded, the status bar (or just the handle, on the blitz menu) sits in a neat
+    /* Folded, the status bar (or just the handle, on the quiz menu) sits in a neat
        little sheet with even room above and below. */
     .panel.folded .hud {
       padding-bottom: 14px;
@@ -1428,7 +1428,7 @@ const { label } = Astro.props;
     }
   }
 
-  /* --- region menu (blitz and learn): a tile per quiz, World across the row --- */
+  /* --- region menu (quizzes and learn): a tile per quiz, World across the row --- */
   .quiz-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

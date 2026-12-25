@@ -1,5 +1,5 @@
 /**
- * "Delete my game data" on /settings (docs/auth.md#settings): every daily game, blitz run,
+ * "Delete my game data" on /settings (docs/auth.md#settings): every daily game, timed run,
  * leaderboard best and learn record of one player, in one batch. The account itself stays: username, picture,
  * sign-in methods and friends are untouched.
  */

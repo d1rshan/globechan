@@ -7,7 +7,7 @@
  * Nothing here touches the DOM or storage.
  */
 import HINTS from '../data/hints.json';
-import { QUIZZES, getQuiz, type QuizId } from './blitz';
+import { QUIZZES, getQuiz, type RegionQuizId } from './quiz';
 import { BY_ID, POOL, type CountryMeta } from './countries';
 import { addDays } from './daily';
 
@@ -190,8 +190,8 @@ export const isMet = (records: LearnRecords, id: string) => SKILLS.some((s) => r
 
 // --- regions -------------------------------------------------------------------------
 
-/** The countries a session draws from: the world or one blitz region. */
-export function regionPool(region: QuizId): CountryMeta[] {
+/** The countries a session draws from: the world or one quiz region. */
+export function regionPool(region: RegionQuizId): CountryMeta[] {
   return (getQuiz(region) ?? QUIZZES[0]).countries;
 }
 
@@ -326,7 +326,7 @@ const stampRank = (s: Stamp) => STAMPS.indexOf(s);
  * The whole passport for a region: strongest first (gold, stamped, unlocked, met, each by
  * score), then the countries not met yet in the order they'd be introduced.
  */
-export function passportGrid(entries: PassportEntry[], region: QuizId = 'world'): PassportEntry[] {
+export function passportGrid(entries: PassportEntry[], region: RegionQuizId = 'world'): PassportEntry[] {
   const pool = regionPool(region);
   const byId = new Map(entries.map((e) => [e.id, e]));
   const met = pool
@@ -342,7 +342,7 @@ export function passportGrid(entries: PassportEntry[], region: QuizId = 'world')
 export const isUnlocked = (e: PassportEntry) => stampRank(e.stamp) >= stampRank('unlocked');
 
 /** Unlocked countries out of the region's total. */
-export function regionProgress(entries: PassportEntry[], region: QuizId): { unlocked: number; total: number } {
+export function regionProgress(entries: PassportEntry[], region: RegionQuizId): { unlocked: number; total: number } {
   const pool = regionPool(region);
   const ids = new Set(entries.filter(isUnlocked).map((e) => e.id));
   return { unlocked: pool.filter((c) => ids.has(c.id)).length, total: pool.length };

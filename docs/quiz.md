@@ -1,10 +1,12 @@
-# Blitz
+# Name It and Find It
 
-Name every country you can, in the world or one region, against the clock. Anyone can play; signed-in players' runs go on the [leaderboard](leaderboard.md).
+Name or find every country you can, in the world or one region, against the clock. Anyone can play; signed-in players' runs go on the [leaderboard](leaderboard.md).
 
-**Files:** `src/lib/blitz.ts` (quizzes, scoring, validation, auto-enter; shared with the Worker), `src/scripts/blitz-game.ts` (controller), `src/components/BlitzGame.astro` (status bar, menu, countdown, CSS), `src/lib/icons.ts` (`regionIcon`)
+**Files:** `src/lib/quiz.ts` (quizzes, scoring, validation, auto-enter; shared with the Worker), `src/scripts/quiz-game.ts` (controller), `src/components/QuizGame.astro` (status bar, menu, countdown, CSS), `src/lib/icons.ts` (`regionIcon`)
 
 ## Quizzes
+
+Name It (`/name-it/`) keeps the ids below. Find It (`/find-it/`) shares the same regions, countries and limits, with separate scores under `find-` ids. For example, `/find-it/?quiz=europe` plays the `find-europe` board at `/leaderboard/?quiz=find-europe`.
 
 | id              | Name          | Countries | Limit |
 | --------------- | ------------- | --------- | ----- |
@@ -21,13 +23,19 @@ Name every country you can, in the world or one region, against the clock. Anyon
 
 ## A run
 
-1. **Start:** `POST /api/runs` is sent at once (4 s timeout), while the countdown plays. The input is focused inside the tap, so phones open the keyboard.
+1. **Start:** `POST /api/runs` is sent at once (4 s timeout), while the countdown plays. In Name It the input is focused inside the tap, so phones open the keyboard.
 2. **Countdown:** three race lights, each with a beep on one note (`sfx.count`), then a higher, longer "Go!" (`sfx.go`). The clock starts on Go.
-3. **Play:** names go in by themselves (auto-enter, below). The status bar shows the clock (red with ticks in the last 10 s), score, found/total and combo. World also shows per-region counts.
-4. **End:** time runs out, every country is named, or "End" is tapped twice (the first tap arms it for 2.5 s). Leaving the page mid-run asks for confirmation.
+3. **Play:** type names or tap the requested countries (below). The status bar shows the clock (red with ticks in the last 10 s), score, found/total and combo. World also shows per-region counts.
+4. **End:** time runs out, every country is answered, or "End" is tapped twice (the first tap arms it for 2.5 s). Leaving the page mid-run asks for confirmation.
 5. **Results:** title by share found, score split (countries / pace / clear), found, time, per minute, best combo. Missed countries turn red and are listed; tapping one flies to it. Then the run is submitted (below).
 
-## Auto-enter (`matchTyped`)
+## Find It
+
+- At Go, `FindQueue` shuffles the region’s countries. One name appears at a time. Tap it on the globe to score and advance immediately. The globe stays where the player moved it. Tiny countries use the same enlarged tap areas as Daily and Learn.
+- A miss flashes a red ripple and keeps the same prompt. No names are revealed. Retry immediately, or use Skip to send the target to the back of the queue. Skip is disabled for the last remaining target.
+- Only hits score. Misses and skips cost elapsed time, reducing the pace bonus. The minimum answer gap for taps is 200 ms regardless of spelling.
+
+## Name It auto-enter (`matchTyped`)
 
 There is no Enter key: a name is accepted the moment it matches, using the same exact-match check as the daily game.
 
@@ -42,7 +50,7 @@ There is no Enter key: a name is accepted the moment it matches, using the same 
 | ----------- | ----------------------------------------------------------------------------- |
 | Base        | 100 per country                                                               |
 | Pace        | `round(50 × e^(−gap/8 s))` per answer; gap = time since the previous answer (or since Go) |
-| Clear       | Only for naming all: `round(n × 50 × (0.5 + 0.5 × timeLeft))`, `timeLeft` as a 0–1 fraction at the last answer |
+| Clear       | Only for completing the quiz: `round(n × 50 × (0.5 + 0.5 × timeLeft))`, `timeLeft` as a 0–1 fraction at the last answer |
 
 The score only goes up during a run, so stopping early never costs points.
 
@@ -50,19 +58,19 @@ The score only goes up during a run, so stopping early never costs points.
 
 ## Globe and sound
 
-- Countries outside the quiz are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple (bigger for small countries), a floating `+points` (`floatText`, "hot" at combo ≥ 2), and a gentle ease-out glide toward it if it's off-centre.
+- Countries outside the quiz are `muted`. Each answer: `correct` state, `pop()`, a `burst()` ripple (bigger for small countries), a floating `+points` (`floatText`, "hot" at combo ≥ 2), and (in Name It) a gentle ease-out glide toward it if it's off-centre.
 - `sfx.ding(combo)` climbs a scale as the combo grows.
 
 ## Submitting and guests
 
 - **Finish:** if anything was found, the browser waits up to 4 s for the run id, then `POST /api/runs/:id/finish`. The server re-scores it (see [leaderboard.md](leaderboard.md)). No run id (offline at start) means it can't be saved.
 - **Signed in:** saved straight away and kept forever (each run shows on the player's [profile](profiles.md)); the card shows the rank and "New best!" (confetti for a new best in the top 3).
-- **Guest:** the card offers "Save score" (claim). Signing in leaves for the provider, so on `globechan-before-auth` the run is stashed in sessionStorage `globechan:claim` as `{ id, quiz, at }`. When the blitz page loads again, `resumeClaim` takes it (if under 1 h old), waits for `account.ready`, and calls `POST /api/runs/:id/claim`. A new player picks a username first; the claim follows on the `globechan-account` event.
+- **Guest:** the card offers "Save score" (claim). Signing in leaves for the provider, so on `globechan-before-auth` the run is stashed in sessionStorage `globechan:claim` as `{ id, quiz, at }`. When the same game page loads again, `resumeClaim` takes it (if under 1 h old), waits for `account.ready`, and calls `POST /api/runs/:id/claim`. A new player picks a username first; the claim follows on the `globechan-account` event.
 - Signing in from the header during or after a run also claims it.
 
 ## Local bests (`globechan:blitz`)
 
-`{ bests: { [quizId]: { score, found } }, last: quizId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone.
+`{ bests: { [quizId]: { score, found } }, last: regionId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone and shared across both modes.
 
 ## Decisions
 

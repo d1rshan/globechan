@@ -1,17 +1,24 @@
 ---
 /**
- * Blitz mode: the shared game shell plus a timer status bar and the race-start countdown.
- * Game logic lives in src/scripts/blitz-game.ts.
+ * Timed quizzes: the shared game shell plus a timer status bar and the race-start countdown.
+ * Game logic lives in src/scripts/quiz-game.ts.
  */
+import type { QuizMode } from '../lib/quiz';
 import GameShell from './GameShell.astro';
 import { icon } from '../lib/icons';
-import { blitzMenuHtml } from '../scripts/first-cards';
+import { quizMenuHtml } from '../scripts/first-cards';
+
+interface Props {
+  mode: QuizMode;
+}
+const { mode } = Astro.props;
+const find = mode === 'find';
 ---
 
-<GameShell label="Blitz: name every country you can">
-  <div class="hud sr-hud" id="hud" slot="hud" hidden>
+<GameShell label={find ? 'Find It: find every country you can' : 'Name It: name every country you can'}>
+  <div class="hud sr-hud" id="hud" data-mode={mode} slot="hud" hidden>
     <span class="sr-clock fun" aria-label="Time left"><Fragment set:html={icon('clock', 16)} /><span id="sr-time">0:00</span></span>
-    <span class="sr-count fun" aria-label="Countries named"><b id="sr-found">0</b>/<span id="sr-total">0</span></span>
+    <span class="sr-count fun" aria-label={find ? 'Countries found' : 'Countries named'}><b id="sr-found">0</b>/<span id="sr-total">0</span></span>
     <span class="sr-combo fun" id="sr-combo" hidden></span>
     <span class="hud-score fun" aria-label="Score"><Fragment set:html={icon('star', 15)} /><span id="hud-score">0</span></span>
   </div>
@@ -19,9 +26,9 @@ import { blitzMenuHtml } from '../scripts/first-cards';
     <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
     <span class="count-num fun" id="count-num"></span>
   </div>
-  <div class="panel-inner" slot="card" set:html={blitzMenuHtml('world')} />
+  <div class="panel-inner" slot="card" set:html={quizMenuHtml(mode, 'world')} />
   <!-- Before the first paint: pick the quiz from ?quiz= or the last one played, as
-       blitz-game.ts will, and bring it into view in the phone's swipeable row. -->
+       quiz-game.ts will, and bring it into view in the phone's swipeable row. -->
   <script is:inline>
     try {
       const want =
@@ -202,6 +209,23 @@ import { blitzMenuHtml } from '../scripts/first-cards';
     transform-origin: left;
     transition: transform 0.5s var(--spring);
   }
+  .sr-find {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sr-find h2 {
+    margin: 0;
+  }
+  .sr-find button {
+    flex: none;
+  }
+  .sr-recent .miss {
+    color: #b8434d;
+    background: #ffeaea;
+  }
   .sr-answer input {
     padding-right: 14px;
   }
@@ -282,7 +306,7 @@ import { blitzMenuHtml } from '../scripts/first-cards';
     mask-image: linear-gradient(90deg, #000 75%, transparent);
   }
   .sr-recent:empty::before {
-    content: 'Just type: no Enter needed';
+    content: attr(data-hint);
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--ink-soft);
@@ -476,6 +500,6 @@ import { blitzMenuHtml } from '../scripts/first-cards';
 </style>
 
 <script>
-  import { start } from '../scripts/blitz-game';
+  import { start } from '../scripts/quiz-game';
   start();
 </script>

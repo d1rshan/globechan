@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { QUIZZES } from '../lib/blitz';
+import { QUIZZES } from '../lib/quiz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 ---
 
-<Base title="Leaderboard" og="leaderboard" description="globechan blitz leaderboards: who can name the most countries in the world, or in each region, the fastest.">
+<Base title="Leaderboard" og="leaderboard" description="Compare Name It and Find It scores around the world and in each region.">
   <main class="page lb">
     <div class="page-head">
       <h1><span class="page-badge" set:html={icon('trophy', 24)} /> Leaderboard</h1>
@@ -14,6 +14,10 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
       </div>
     </div>
 
+    <div class="seg" id="lb-mode" role="radiogroup" aria-label="Game">
+      <button type="button" role="radio" data-mode="name" aria-checked="true">Name It</button>
+      <button type="button" role="radio" data-mode="find" aria-checked="false">Find It</button>
+    </div>
     <div class="quiz-strip" role="radiogroup" aria-label="Quiz">
       {
         QUIZZES.map((q) => (
@@ -34,6 +38,7 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 </Base>
 
 <style is:global>
+  #lb-mode { margin-bottom: 12px }
   .lb-card {
     min-height: 320px;
   }

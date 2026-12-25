@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import { profileSkeleton } from '../scripts/skeleton';
 ---
 
-<Base title="Player" og="profile" noindex tabs={false} description="A globechan player's daily stats and blitz bests.">
+<Base title="Player" og="profile" noindex tabs={false} description="A globechan player's daily stats and personal bests.">
   <main class="page profile">
     <div id="profile">
       <Fragment set:html={profileSkeleton()} />

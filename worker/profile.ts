@@ -1,10 +1,10 @@
 /** Public profiles (docs/profiles.md): one summary for first paint, and a day's rounds on tap. */
 import type { Profile, ProfileDayDetail, ProfileQuiz, ProfileRun } from '../src/lib/api-types';
-import { getQuiz } from '../src/lib/blitz';
+import { getQuiz } from '../src/lib/quiz';
 import { dailySkill, puzzleMayBeLive } from '../src/lib/profile';
 import type { RoundResult } from '../src/lib/scoring';
 import { safeAvatar } from './auth';
-import { rankStatement, type RankRow } from './blitz';
+import { rankStatement, type RankRow } from './leaderboard';
 import { getPair, stateFor } from './friends';
 import { profileLearn } from './learn';
 import { HttpError } from './http';
@@ -68,7 +68,7 @@ export async function profile(db: D1Database, username: string, viewerId: string
   const quizzes = [...byQuiz.keys()];
   // Each quiz's best and global rank from blitz_best, all in one batch.
   const ranks = quizzes.length ? await db.batch<RankRow>(quizzes.map((q) => rankStatement(db, q, user.id))) : [];
-  const blitz: ProfileQuiz[] = quizzes.map((q, i) => {
+  const results: ProfileQuiz[] = quizzes.map((q, i) => {
     const list = byQuiz.get(q)!;
     const best = ranks[i].results[0];
     const cut = list.slice(0, -PROFILE_RUNS);
@@ -94,7 +94,7 @@ export async function profile(db: D1Database, username: string, viewerId: string
       days: daily.results.map((d) => ({ date: d.date, number: d.number, total: d.total })),
       skill: dailySkill(daily.results.flatMap((d) => JSON.parse(d.rounds) as RoundResult[])),
     },
-    blitz,
+    quizzes: results,
   };
 }
 

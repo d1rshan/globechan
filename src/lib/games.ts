@@ -1,10 +1,17 @@
 /** The home catalogue also determines which routes belong to the Games tab. */
 export const games = [
   {
-    id: 'blitz',
-    title: 'Blitz',
+    id: 'name-it',
+    title: 'Name It',
     description: 'Name as many countries as you can before time runs out.',
-    art: '/blitz.svg',
+    art: '/name-it.svg',
     tint: 'var(--lilac)',
+  },
+  {
+    id: 'find-it',
+    title: 'Find It',
+    description: 'Find each country on the globe before time runs out.',
+    art: '/find-it.svg',
+    tint: 'var(--accent)',
   },
 ];
