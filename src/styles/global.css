@@ -574,39 +574,6 @@ dialog.auth[open] .auth-card {
   right: 10px;
 }
 
-.site-footer {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  padding: 20px 16px max(32px, env(safe-area-inset-bottom));
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-  text-align: center;
-}
-.site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 18px;
-}
-.site-footer nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-weight: 700;
-}
-.site-footer nav a:hover {
-  color: var(--ink);
-}
-.site-footer p {
-  margin: 0;
-}
-.site-footer .heart {
-  color: var(--coral);
-}
-
 /* --- reading pages -------------------------------------------------------- */
 
 .prose {
