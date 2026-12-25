@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { fetchReleases, type Release } from '../lib/changelog';
+import { REPO, fetchReleases, type Release } from '../lib/changelog';
 import { icon, type IconName } from '../lib/icons';
 
 // Fetched once at build: publishing a release runs deploy.yml, so each deploy lists itself.
@@ -35,7 +35,7 @@ const date = (iso: string) =>
       releases.length === 0 ? (
         <section class="box">
           <div class="empty">
-            <p>No releases yet.</p>
+            <p>See <a href={`https://github.com/${REPO}/releases`}>globechan releases on GitHub</a> for updates.</p>
           </div>
         </section>
       ) : (

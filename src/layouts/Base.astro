@@ -14,9 +14,6 @@ interface Props {
   description: string;
   /** Hide the footer and use the full viewport (game page). */
   app?: boolean;
-  /** The page shows the globe: fetch its map early (every `app` page but explore). */
-  globe?: boolean;
-  jsonLd?: Record<string, unknown>;
   /** Show the Games / Daily / Learn / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
@@ -25,7 +22,7 @@ interface Props {
   og?: keyof typeof OG_CARDS;
 }
 
-const { title, description, app = false, globe = app, jsonLd, tabs = true, noindex = false, og = 'daily' } = Astro.props;
+const { title, description, app = false, globe = app, tabs = true, noindex = false, og = 'learn' } = Astro.props;
 const site = Astro.site ?? new URL('https://globechan.lol');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(OG_CARDS[og].src, site).href;
@@ -38,7 +35,30 @@ const TABS = [
   { href: '/learn/', label: 'Learn', icon: 'book' },
   { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
 ] as const;
-const fullTitle = title === 'globechan' ? 'globechan: learn every country on a 3D globe' : `${title} | globechan`;
+const fullTitle = `${title} | globechan`;
+const game = TABS.find((tab) => tab.href === path)?.label ?? games.find((item) => path === `/${item.id}/`)?.title;
+const schema = path === '/' ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'globechan',
+  url: canonical,
+  image: ogImage,
+  description,
+} : app && game ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `globechan ${game}`,
+  url: canonical,
+  image: ogImage,
+  description,
+  inLanguage: 'en',
+  applicationCategory: path === '/learn/' ? 'EducationalApplication' : 'GameApplication',
+  genre: 'Geography quiz',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript and WebGL',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+} : null;
 ---
 
 <!doctype html>
@@ -80,7 +100,7 @@ const fullTitle = title === 'globechan' ? 'globechan: learn every country on a 3
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
   </head>
   <body class:list={{ app }}>
     <header class:list={['site-header', { 'no-tabs': !tabs }]}>
@@ -112,6 +132,7 @@ const fullTitle = title === 'globechan' ? 'globechan: learn every country on a 3
         <footer class="site-footer">
           <nav aria-label="More">
             <a href="/how-to-play/">How to play</a>
+            <a href="/countries/">Countries and flags</a>
             <a href="/about/">About</a>
             <a href="/changelog/">Changelog</a>
             <a href="https://github.com/d1rshan/globechan">

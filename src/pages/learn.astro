@@ -4,20 +4,9 @@ import LearnGame from '../components/LearnGame.astro';
 
 const description =
   'Learn every country in the world on a 3D globe: name them, find them, and fill your passport with flags. Free, at your own pace.';
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'globechan',
-  applicationCategory: 'EducationalApplication',
-  genre: 'Geography',
-  operatingSystem: 'Any',
-  browserRequirements: 'Requires JavaScript and WebGL',
-  description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-};
 ---
 
-<Base title="Learn" description={description} jsonLd={jsonLd} app>
+<Base title="World Geography Quiz – Learn Countries on a 3D Globe" description={description} app>
   <main>
     <h1 class="visually-hidden">globechan: learn every country on a 3D globe</h1>
     <LearnGame />

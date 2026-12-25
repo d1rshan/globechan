@@ -87,7 +87,8 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |
-| `public/og.png`        | `og.svg`      | Every page by default (daily)    |
+| `public/og.png`        | `og.svg`      | Daily                            |
+| `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-blitz.png`  | `og-blitz.svg`| Blitz                            |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
