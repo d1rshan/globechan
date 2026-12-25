@@ -28,7 +28,7 @@ Globe state colours are in [globe.md](globe.md). Each blitz region has its own c
 - **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (learn timer and passport count / round pips / blitz clock, score).
 - **The whole globe always fits** above the card when zoomed out. Phones can fold the card to its status bar with the handle.
 - **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once. Daily and blitz buttons never take focus from a click or tap (no leftover focus ring, the keyboard stays up); Enter presses the card's main button (`data-enter`), via `gameButtons` in `src/scripts/ui.ts`.
-- **Header:** logo, Games / Daily / Learn / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right. Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
+- **Header:** logo, Games / Daily / Learn / Explore / Leaderboard tabs, account button. The wordmark goes at 900 px and under, the tab names on phones: logo, icon tabs truly centred, account. Five tabs only just fit a 320 px phone; a sixth would not. A tab stays lit on the pages inside it (Games in a game, Explore in a country). Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
 - **Home:** Games stays active on the catalogue and individual game pages. Add modes to `src/lib/games.ts` for a responsive grid. Daily and Learn have separate shortcuts above the grid. Use the shared `.wordmark` and `.btn` styles, with pastel tints on white cards.
 - **Card pages** (leaderboard, profile, friends, admin) share the pieces in global.css: `.page`, `.page-head`, `.box` cards, `.seg` toggles, `.search` fields, quiz chips, `.tiles`, `.people` rows, `.empty` states, `.btn.small`.
 - **Quiz chips** (leaderboard, profile) show only the region's silhouette; the chosen one opens out to show its name. On phones the closed chips share the row, so all seven fit without scrolling, and a two-word name wraps.
@@ -96,7 +96,15 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-blitz.png`  | `og-blitz.svg`| Blitz                            |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
+| `public/og-explore.png` | `og-explore.svg` | Explore, the list and every country (names none; the island is `public/explore.svg`, also on the page) |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
+
+**Adding a route?** If people would share it, it needs all of these in the same change:
+
+- **A card of its own:** an SVG in `scripts/og/`, its entry in `CARDS` (`scripts/build-og.mjs`) and in `OG_CARDS` (with alt text), and a row above. Look at it at full size and at 300 px wide, as chats show it. Commit only the cards you changed: the script redraws them all.
+- **A title and description** that make sense in a chat, to someone who has never seen the site.
+
+Pages under it (a country in Explore) share its card, with their own title and description. Private and utility pages (settings, friends, admin, about) keep the default card.
 
 A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles also get the player's own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
 

@@ -16,6 +16,10 @@ export const OG_CARDS = {
     src: '/og-leaderboard.png',
     alt: 'globechan leaderboard: climb the leaderboard, global or just friends. A gold trophy over an empty podium, and a "See the rankings" button.',
   },
+  explore: {
+    src: '/og-explore.png',
+    alt: 'globechan explore: walk around a little 3D country. A small globe with a backpack on a pastel island with a palace, trees and a tiger, and a "Start exploring" button.',
+  },
   profile: {
     src: '/og-profile.png',
     alt: 'globechan profiles: stats, streaks and bests. A player card with a big avatar, streak, trophy and globe tiles, and a rising line.',
