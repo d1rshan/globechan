@@ -45,3 +45,7 @@ Result: Europe 45, Asia 47, Africa 54, North America 23, South America 12, Ocean
 
 - **Regenerating `countries.json` / `countries.topo.json`** can change tiers, and with them every daily puzzle. Only regenerate deliberately. Adding aliases (in countries.ts) is safe.
 - **Regions** (`regionOf`): blitz leaderboard scores depend on them.
+
+## Study guide
+
+`/countries/` renders the six regional lists from `QUIZZES`, the passport flag sprite and the Learn clues in `hints.json`. Every answer is in the initial HTML. Native disclosure controls work without JavaScript, and a button hides or reveals a whole region when scripts are available.
