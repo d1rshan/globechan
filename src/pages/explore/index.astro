@@ -1,0 +1,57 @@
+---
+import { allWorlds } from '../../explore/countries';
+import Base from '../../layouts/Base.astro';
+import { getCountry } from '../../lib/countries';
+import { flagImg } from '../../lib/flags';
+
+const worlds = (await allWorlds()).map((w) => ({ ...w, name: getCountry(w.id).name })).sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Base title="Explore" description="Pick a country and walk around a little 3D world of its places, food, people and stories." noindex>
+  <main class="page">
+    <h1>Explore</h1>
+    <p class="muted">Pick a country and have a wander. More are on the way.</p>
+    <div class="xp-countries">
+      {
+        worlds.map((w) => (
+          <a class="box" href={`/explore/${w.slug}/`}>
+            <Fragment set:html={flagImg(w.id, 'flag', false)} />
+            <span>
+              <b>{w.name}</b>
+              <span>{w.tagline}</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .xp-countries {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .xp-countries a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .xp-countries .flag {
+    width: 72px;
+    height: 54px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(70, 90, 120, 0.18);
+  }
+  .xp-countries b {
+    display: block;
+    font: 600 1.25rem var(--font-fun);
+  }
+  .xp-countries a span span {
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+</style>

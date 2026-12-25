@@ -208,6 +208,21 @@ h3,
   }
 }
 
+/* A full-screen page (the games, explore) is one fixed screen. Its height follows the visual viewport (see
+   globe-boot.ts), so on phones it shrinks above the keyboard instead of scrolling. */
+body.app {
+  position: fixed;
+  inset: 0;
+  height: var(--app-h, 100dvh);
+  transform: translateY(var(--app-top, 0));
+  overflow: hidden;
+}
+body.app .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: transform 0.3s var(--spring);
+}
+
 /* --- account button and menu (src/scripts/account.ts) --- */
 .account {
   grid-column: 3;
@@ -1773,4 +1788,24 @@ a:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* confetti (src/scripts/ui.ts) */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.confetti i {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  border-radius: 4px;
+}
+.confetti i.sq {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
 }

@@ -77,7 +77,7 @@
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
-      <tspan x="4" y="292">A daily geography game</tspan>
+      <tspan x="4" y="292">{{headline}}</tspan>
       <tspan x="4" y="348">on a 3D globe</tspan>
     </text>
 
@@ -103,7 +103,7 @@
         <circle r="20" fill="#e0e4eb"/><circle r="20" cy="-3.5" fill="#ffffff"/>
         <text y="4" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#7b8499">5</text>
       </g>
-      <text x="262" y="32" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">5 countries a day</text>
+      <text x="262" y="32" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">{{status}}</text>
     </g>
 
     <!-- "Play today's puzzle" chip -->
@@ -112,7 +112,7 @@
       <rect x="0" y="8" width="452" height="82" rx="26" fill="#2c9d8f"/>
       <rect x="0" y="0" width="452" height="82" rx="26" fill="url(#btn)"/>
       <rect x="18" y="5" width="416" height="3" rx="1.5" fill="#fff" opacity="0.45"/>
-      <text x="40" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Play today’s puzzle</text>
+      <text x="40" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">{{action}}</text>
       <path d="M404 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </g>

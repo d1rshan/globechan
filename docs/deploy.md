@@ -68,11 +68,17 @@ Use separate GitHub OAuth Apps for local and production callbacks. Apply migrati
 
 - **Fetched at build time** from the GitHub API, not in the browser: no loading state, no per-visitor rate limit. A release triggers the deploy that builds it, so each deploy lists itself.
 - **Parsing** (`parseNotes`): each `###` heading is a section (icon per label title); bullets `* <title> by @user in <PR url>` show as the title and a `#<n>` link. Bullets before any heading go under "Changes"; "New Contributors" is skipped. All sections are shown, Nerd stuff included.
-- **Token:** `ci.yml` and `deploy.yml` pass `GITHUB_TOKEN` to `bun run build`. With a token a failed fetch fails the build (no empty changelog in production); without one (local builds) it warns and the page says "No releases yet".
+- **Token:** `ci.yml` and `deploy.yml` pass `GITHUB_TOKEN` to `bun run build`. With a token a failed fetch fails the build (no empty changelog in production); without one (local builds) it warns and the page links to GitHub releases.
+
+## Search and launch checks
+
+`npm run build` runs `scripts/check-seo.mjs` on the generated HTML, robots file and sitemap. Keep private pages and the 404 out of the sitemap and mark them noindex. Static assets also receive browser security headers through `public/_headers`, including a same-origin framing policy.
+
+After deploying, verify the production property in Google Search Console and submit `/sitemap-index.xml`. Inspect the home page, Daily, Name It, Find It and the country guide for indexing and canonical selection. Track impressions, clicks and mobile Core Web Vitals after Google recrawls.
 
 ## Caching
 
-- `public/_headers`: `/_astro/*` immutable for a year; `/data/*` one day, stale-while-revalidate a week.
+- `public/_headers`: `/_astro/*` immutable for a year; `/data/*` and `/flags/*` one day, stale-while-revalidate a week.
 - API responses are `no-store`.
 - `SITE_URL` sets canonical URLs, OG tags, robots.txt and the sitemap; it falls back to `https://globechan.lol`.
 

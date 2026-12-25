@@ -7,7 +7,9 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [architecture.md](architecture.md)   | How the pieces fit: pages, Worker, code map, build scripts             |
 | [learn.md](learn.md)                 | Learn: rounds, hints, confidence maths, picker, passport, sync |
 | [daily.md](daily.md)                 | The daily game: rounds, puzzle selection, scoring, streaks, sync      |
-| [quiz.md](quiz.md)                 | Name It and Find It: quizzes, auto-enter, scoring, guest runs and claiming           |
+| [quiz.md](quiz.md)                 | Name It and Find It: quizzes, auto-enter, scoring, guest runs and claiming |
+| [explore.md](explore.md)             | Explore (prototype): country worlds, adding a country, engine, kit     |
+| [explore-countries.md](explore-countries.md) | The playbook for "add usa in explore": research, photos, models, checking, the PR |
 | [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` and `blitz_best` tables, rankings (global, friends), paging, cleanup |
 | [profiles.md](profiles.md)           | Public profiles `/u/<name>`: learn, daily and timed quiz stats, charts, spoilers |
 | [friends.md](friends.md)             | Friend requests, the `friends` table, friends page and button          |

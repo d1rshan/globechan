@@ -78,8 +78,13 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 | `swell`          | Learn: a big moment's card pops in (the build-up)    |
 | `unlock`, `stamp`, `gold` | Learn's big moments, at the hit: a soft pop and a rising sparkle; a papery thump (filtered noise) and a warm chord; the thump, a two-octave shimmer and a wobbly held chord |
 | `collect`        | Learn: a moment's card lands in the passport button  |
-| `tick`           | Name It and Find It last 10 s                                      |
+| `near`           | Explore: something new comes in reach, once each     |
+| `cardOpen`, `cardClose` | Explore: a story already found opens; a card or the list closes |
+| `allFound`       | Explore: the last thing in a country is found        |
+| `tick`           | Name It and Find It last 10 s                        |
 | `fanfare`        | Results                                              |
+
+Explore's worlds have sounds that go on (feet, engines, wind, birds, music), made in `src/explore/engine/sounds/` and played through `soundOutput()`: same mute, same volume. How they work, and the table to mix them: [explore.md](explore.md#sound). New sounds stay soft: what goes on or repeats peaks below `correct`, the big moments below `fanfare`, hardly anything above 4 kHz, no clicks at the ends.
 
 ## Social image
 
@@ -87,8 +92,9 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |
-| `public/og.png`        | `og.svg`      | Every page by default (daily)    |
-| `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It                            |
+| `public/og.png`        | `og.svg`      | Daily                            |
+| `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
+| `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
 

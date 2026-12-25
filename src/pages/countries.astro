@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import { QUIZZES } from '../lib/quiz';
+import { POOL } from '../lib/countries';
+import { flagCell } from '../lib/flags';
+import hints from '../data/hints.json';
+
+const regions = QUIZZES.filter((q) => q.id !== 'world');
+const title = `All ${POOL.length} Countries and Flags by Continent`;
+const description = `Study all ${POOL.length} countries in globechan by continent. Use the flags and location clues to test yourself before playing the 3D globe quiz.`;
+---
+
+<Base title={title} description={description} tabs={false}>
+  <main class="prose">
+    <h1>{title}</h1>
+    <p>
+      Which country sits between France and Spain in the Pyrenees? Look for Andorra in Europe.
+      Try hiding the names and using each flag and location clue to guess the country.
+      Select a clue to check your answer.
+    </p>
+    <nav aria-label="Continents" id="regions">
+      {regions.map((q) => <a href={`#${q.id}`}>{q.name} ({q.countries.length})</a>)}
+    </nav>
+    <p>
+      The <a href="/learn/">world geography quiz</a> includes the 193 UN member states, Palestine and Vatican City.
+      Each country appears once, in the same region as in Learn and <a href="/name-it/">Name It</a> and <a href="/find-it/">Find It</a>.
+      For example, the game groups Cyprus with Europe.
+    </p>
+    {regions.map((q) => (
+      <section id={q.id}>
+        <h2>{q.countries.length} countries in {q.name}</h2>
+        <button type="button" hidden>Hide names in {q.name}</button>
+        {q.countries.map((country) => (
+          <details open>
+            <summary>
+              <span aria-hidden="true" set:html={flagCell(country.id)} />
+              {hints[country.id as keyof typeof hints]}
+            </summary>
+            <strong>{country.name}</strong>
+          </details>
+        ))}
+        <a href="#regions">Back to continents</a>
+      </section>
+    ))}
+    <h2>Try the map quiz</h2>
+    <p>
+      In <a href="/learn/">Learn</a>, pick a region and choose <strong>Find</strong> to locate countries
+      on the globe. Choose <strong>Name</strong> to identify them by shape and position.
+      For a quick challenge, try the <a href="/daily/">daily geography game</a>.
+    </p>
+  </main>
+</Base>
+
+<script>
+  for (const section of document.querySelectorAll('main section')) {
+    const button = section.querySelector('button')!;
+    const answers = section.querySelectorAll('details');
+    const label = button.textContent;
+    let show = false;
+    button.hidden = false;
+    button.onclick = () => {
+      for (const answer of answers) answer.open = show;
+      button.textContent = show ? label : label.replace('Hide', 'Show');
+      show = !show;
+    };
+  }
+</script>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a, button {
+    padding: 10px 14px;
+    background: #e6f7f4;
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+  }
+  a, button { color: #17695f; }
+  button { font-family: inherit; font-size: 1rem; border: 0; cursor: pointer; margin-bottom: 12px; }
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { margin-bottom: 16px; }
+  summary {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-weight: 800; }
+  details[open] summary::after { content: '−'; }
+  summary :global(.fl) {
+    width: 52px;
+    height: 39px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  strong { font-weight: 900; }
+  details strong { display: block; margin: -6px 0 12px 66px; }
+</style>
