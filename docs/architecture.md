@@ -13,7 +13,8 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 | Page                     | What it is                                                   |
 | ------------------------ | ------------------------------------------------------------ |
-| `index.astro`            | Home = Learn, full-screen ([learn.md](learn.md))             |
+| `index.astro`            | Home with Daily and Learn shortcuts and a game grid from `src/lib/games.ts` |
+| `learn.astro` | Learn, full-screen ([learn.md](learn.md))             |
 | `daily.astro`            | The daily game, full-screen, at `/daily/`                    |
 | `blitz.astro`            | Blitz, full-screen                                           |
 | `leaderboard.astro`      | Leaderboard (`src/scripts/leaderboard.ts`)                   |
@@ -26,7 +27,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `changelog.astro`        | Changelog from GitHub releases, fetched at build ([deploy.md](deploy.md#changelog)) |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Learn/Daily/Blitz/Leaderboard tabs, account button) and the footer (How to play, About, Changelog, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Leaderboard tabs, account button) and the footer (How to play, About, Changelog, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json`. With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by the game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS (region tiles included).
 - `components/LearnGame.astro`, `DailyGame.astro`, `BlitzGame.astro`: each mode's status bar and first card. LearnGame also has the layer for big moments and the learn CSS; BlitzGame the race-light countdown and the blitz CSS.
 

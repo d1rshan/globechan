@@ -123,7 +123,13 @@ h3,
 .brand:hover img {
   transform: rotate(-18deg) scale(1.08);
 }
-.brand b {
+.wordmark {
+  font-family: var(--font-fun);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.wordmark b {
   color: var(--primary);
   font-weight: 600;
 }
@@ -162,7 +168,7 @@ h3,
 .tab:active {
   transform: scale(0.94);
 }
-.tab[aria-current='page'] {
+.tab[aria-current] {
   color: #fff;
   background: linear-gradient(180deg, #5fd0c1, var(--primary));
   box-shadow: inset 0 -3px 0 var(--primary-deep);
@@ -170,7 +176,7 @@ h3,
 
 /* Phones: the logo alone on the left, icon-only tabs in the true centre, account on the
    right. Pages without tabs (how to play, about) keep the full wordmark. */
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .site-header {
     padding: 0 10px;
     padding-top: env(safe-area-inset-top);
@@ -451,10 +457,6 @@ dialog.auth[open] .auth-card {
   font: 600 2rem var(--font-fun);
   letter-spacing: -0.005em;
   line-height: 1;
-}
-.auth-brand b {
-  color: var(--primary);
-  font-weight: 600;
 }
 .auth-art {
   filter: drop-shadow(0 4px 0 rgba(90, 110, 140, 0.18));

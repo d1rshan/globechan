@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300">
+ <defs>
+  <radialGradient id="sea" cx="38%" cy="32%" r="70%"><stop stop-color="#d6f0fd"/><stop offset="1" stop-color="#8ecbef"/></radialGradient>
+  <radialGradient id="shade" cx="40%" cy="30%" r="72%">
+   <stop offset=".5" stop-color="#6287b3" stop-opacity="0"/>
+   <stop offset=".92" stop-color="#6287b3" stop-opacity=".16"/>
+   <stop offset="1" stop-color="#6287b3" stop-opacity=".36"/>
+  </radialGradient>
+  <clipPath id="world"><circle cx="220" cy="151" r="102"/></clipPath>
+  <path id="star" d="M0-17Q3-3 14 0Q3 3 0 17Q-3 3-14 0Q-3-3 0-17" fill="#ffcb50" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <path id="cloud" d="M0 0a16 16 0 0 1 15-26 27 27 0 0 1 52 2A17 17 0 0 1 88 0Z" fill="white"/>
+ </defs>
+ <use href="#cloud" x="318" y="110"/><use href="#cloud" x="37" y="221"/>
+ <use href="#star" x="93" y="98"/><use href="#star" x="354" y="210"/>
+ <use href="#star" transform="translate(295 27) scale(.6)"/>
+ <g transform="translate(220 146) scale(1.11) rotate(-8) translate(-220 -151)" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="220" cy="151" r="102" fill="url(#sea)" stroke="white" stroke-width="10"/>
+  <g clip-path="url(#world)">
+   <g fill="#c8eed2" stroke="white" stroke-width="3">
+    <path d="M110 86Q125 102 143 99T173 112Q182 119 195 115T204 97Q204 91 219 88T231 66L245 43 170 32Z"/>
+    <path fill="#e2edc8" d="M267 57Q277 74 261 82T252 102Q256 111 280 108T300 127Q292 141 310 146L340 137 330 65Z"/>
+    <path fill="#ffebc4" d="M117 142Q126 139 137 160T173 185Q209 188 198 211T177 230L172 260 105 231Z"/>
+    <path fill="#e4e2f6" d="M322 174Q309 172 308 187T281 201Q257 199 257 221T235 260L328 251Z"/>
+    <path d="M228 76q13-9 12 2t-12 9q-7-4 0-11"/>
+   </g>
+   <circle cx="220" cy="151" r="102" fill="url(#shade)"/>
+   <path d="M145 107Q149 96 166 84" stroke="white" opacity=".7" fill="none" stroke-width="9"/>
+  </g>
+  <g id="eye">
+   <ellipse rx="12" ry="16" fill="#303c58"/>
+   <path d="M-8 6Q0 11 8 6Q0 20-8 6" fill="#778fbc"/>
+   <circle cx="-4" cy="-6" r="4.5" fill="white"/>
+   <circle cx="4" cy="2" r="2" fill="white"/>
+  </g>
+  <use href="#eye" x="178" y="151"/>
+  <use href="#eye" x="250" y="151"/>
+  <path d="M202 163q12 17 24 0" fill="none" stroke="#34405a" stroke-width="5.5"/>
+  <g fill="#ffb780">
+   <ellipse cx="161" cy="170" rx="12" ry="6"/>
+   <ellipse cx="267" cy="170" rx="12" ry="6"/>
+  </g>
+ </g>
+</svg>

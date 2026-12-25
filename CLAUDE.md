@@ -1,6 +1,6 @@
 # globechan
 
-A free geography game on a 3D globe: a learn mode (the home page) with a passport of flags, a daily puzzle, and a blitz mode with accounts and a leaderboard. Astro + TypeScript + three.js static site, served by a Cloudflare Worker that also runs a small API (`/api/*`) on D1.
+A free geography game on a 3D globe: a game hub, a Learn feature with a passport of flags, a daily puzzle, and a blitz mode with accounts and a leaderboard. Astro + TypeScript + three.js static site, served by a Cloudflare Worker that also runs a small API (`/api/*`) on D1.
 
 Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
@@ -8,8 +8,8 @@ Live repo: github.com/d1rshan/globechan · Author: d1rshan
 
 ## Features
 
-- **Learn:** the home page. Learn every country's name and place, by region, in endless rounds until "Stop for today"; spaced repetition per country and skill, hints, a Passport of flags (unlocked, stamped, gold) shown on profiles. Guests' progress is kept in the browser and merged into the account on sign-in. → [docs/learn.md](docs/learn.md)
-- **Daily game:** at `/daily/`, five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
+- **Learn:** at `/learn/`. Learn every country's name and place, by region, in endless rounds until "Stop for today"; spaced repetition per country and skill, hints, a Passport of flags (unlocked, stamped, gold) shown on profiles. Guests' progress is kept in the browser and merged into the account on sign-in. → [docs/learn.md](docs/learn.md)
+- **Daily:** at `/daily/`, five rounds a day, the same for everyone: three "name the orange country", two "find it on the globe". Scored, with streaks and a spoiler-free share. Guests' games are saved in the browser; signed-in players' finished days on the server. → [docs/daily.md](docs/daily.md)
 - **Blitz:** name every country of the world or a region against the clock. Names go in by themselves as you type. Guests can play and claim the run later. → [docs/blitz.md](docs/blitz.md)
 - **Leaderboard:** each player's best blitz run per quiz, of all time, globally or among friends. Runs are started, checked and scored on the server. → [docs/leaderboard.md](docs/leaderboard.md)
 - **Profiles:** a public page per player, `/u/<username>`: learn stats and passport, daily stats with a score chart, blitz bests with a run chart. → [docs/profiles.md](docs/profiles.md)
@@ -64,7 +64,7 @@ The structure isn't fixed. When a feature is added or removed, or the code would
 
 - **Commits:** short lowercase informal/casual one-line subjects (e.g. `globe settings`, `mobile maxx`), straight to `master`.
 - **Pull requests:** squash-merged, so the PR title becomes the commit message on `master`: same style as a commit subject. The body is a short bullet summary.
-- **UI proof:** a PR that changes anything players see shows it in the body: before and after screenshots, phone (390 px wide) and desktop, of every changed screen and state (empty, loading, error, dialogs). Anything that moves or takes steps (a dialog flow, an animation, a game round) also gets a short screen recording. Capture from a local build with local or mocked data, never production. Push the files to the shared `ui-proof` branch (orphan, no code, never merged) in a folder named after the PR's branch, and link them from the body: images as `https://raw.githubusercontent.com/d1rshan/globechan/ui-proof/<branch>/<file>`, videos as a link to the file on GitHub. Don't delete `ui-proof` or a folder an open or merged PR links to. The [PR template](.github/pull_request_template.md) has the slots.
+- **UI proof:** use judgment to include the smallest amount of evidence a reviewer needs for a player-visible change. One representative screenshot usually suffices. For a trivial copy change, a brief verification note can be enough. Add a before view, another viewport or another state only when it shows a meaningful difference. Use a short recording only when motion or timing matters and a still cannot explain it. Skip redundant captures. Still test affected layouts and interactions. Capture from a local build with local or mocked data, never production. Push the files to the shared `ui-proof` branch (orphan, no code, never merged) in a folder named after the PR's branch, and link them from the body: images as `https://raw.githubusercontent.com/d1rshan/globechan/ui-proof/<branch>/<file>`, videos as a link to the file on GitHub. Don't delete `ui-proof` or a folder an open or merged PR links to. The [PR template](.github/pull_request_template.md) includes examples.
 - **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging; release notes group by it ([docs/deploy.md](docs/deploy.md)). Dependabot and `skip-changelog` PRs are left out.
 - **Dependabot** PRs (`chore: bump …`) are squash-merged like any PR.
 - **Comments:** explain _why_, briefly.

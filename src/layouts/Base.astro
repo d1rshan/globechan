@@ -5,6 +5,7 @@ import '../styles/global.css';
 import fredokaUrl from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url';
 import nunitoUrl from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
 import GithubIcon from '../components/GithubIcon.astro';
+import { games } from '../lib/games';
 import { icon } from '../lib/icons';
 import { OG_CARDS } from '../lib/og';
 
@@ -14,7 +15,7 @@ interface Props {
   /** Hide the footer and use the full viewport (game page). */
   app?: boolean;
   jsonLd?: Record<string, unknown>;
-  /** Show the Learn / Daily / Blitz / Leaderboard switcher (off on reading pages: the brand shows instead). */
+  /** Show the Games / Daily / Learn / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
   noindex?: boolean;
@@ -28,10 +29,11 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(OG_CARDS[og].src, site).href;
 const ogImageAlt = OG_CARDS[og].alt;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+const inGame = games.some(game => path === `/${game.id}/`);
 const TABS = [
-  { href: '/', label: 'Learn', icon: 'book' },
+  { href: '/', label: 'Games', icon: 'games' },
   { href: '/daily/', label: 'Daily', icon: 'calendar' },
-  { href: '/blitz/', label: 'Blitz', icon: 'bolt' },
+  { href: '/learn/', label: 'Learn', icon: 'book' },
   { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
 ] as const;
 const fullTitle = title === 'globechan' ? 'globechan: learn every country on a 3D globe' : `${title} | globechan`;
@@ -82,13 +84,13 @@ const fullTitle = title === 'globechan' ? 'globechan: learn every country on a 3
     <header class:list={['site-header', { 'no-tabs': !tabs }]}>
       <a class="brand" href="/" aria-label="globechan home">
         <img src="/favicon.svg" alt="" width="40" height="40" />
-        <span>globe<b>chan</b></span>
+        <span class="wordmark">globe<b>chan</b></span>
       </a>
       {
         tabs && (
           <nav class="tabs" aria-label="Main">
             {TABS.map((t) => (
-              <a class="tab" href={t.href} aria-current={path === t.href ? 'page' : undefined} title={t.label}>
+              <a class="tab" href={t.href} aria-current={path === t.href ? 'page' : inGame && t.href === '/' ? 'location' : undefined} title={t.label}>
                 <Fragment set:html={icon(t.icon, 18)} />
                 <span>{t.label}</span>
               </a>

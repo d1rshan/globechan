@@ -4,18 +4,11 @@
 
 ## UI proof
 
-<!-- Required when players can see the change (CLAUDE.md, "UI proof"). Delete this section otherwise. -->
-<!-- Screenshots: phone (390 px wide) and desktop, every changed screen and state. Drag images in. -->
-<!-- Video: for anything that moves or takes steps (dialog flows, animations, a game round). -->
+<!-- For player-visible changes, follow CLAUDE.md “UI proof”. Include only what helps review.
+     Remove this section for changes players cannot see. -->
 <!-- Host files on the `ui-proof` branch, folder = this PR's branch name:
      ![after](https://raw.githubusercontent.com/d1rshan/globechan/ui-proof/<branch>/after-mobile.png)
      [video](https://github.com/d1rshan/globechan/blob/ui-proof/<branch>/flow.mp4) -->
-
-| Before | After |
-| ------ | ----- |
-|        |       |
-
-**Video:**
 
 ## Checks
 
