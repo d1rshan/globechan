@@ -62,7 +62,14 @@ const CORRECT = '#3fcf8e';
  * round; `found` paints a blitz in progress: these countries in the correct green.
  */
 const CARDS = [
-  { svg: 'og.svg', out: 'og.png', view: { lng: 18, lat: 22 }, target: 'EGY' },
+  {
+    svg: 'og.svg', out: 'og.png', view: { lng: 18, lat: 22 }, target: 'EGY',
+    labels: { headline: 'A daily geography game', status: '5 countries a day', action: 'Play today’s puzzle' },
+  },
+  {
+    svg: 'og.svg', out: 'og-learn.png', view: { lng: 18, lat: 22 }, target: 'EGY',
+    labels: { headline: 'Learn every country', status: 'At your own pace', action: 'Start practising' },
+  },
   {
     svg: 'og-blitz.svg',
     out: 'og-blitz.png',
@@ -133,6 +140,7 @@ function globeSvg(cx, cy, r, { view, target: targetId, found }) {
 
 async function buildCard(card) {
   let svg = readFileSync(join(ogDir, card.svg), 'utf8');
+  for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
   if (card.view) {
     const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
     if (!disc) throw new Error(`${card.svg}: missing <circle id="globe-ocean" cx cy r>`);

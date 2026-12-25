@@ -5,20 +5,9 @@ import { icon } from '../lib/icons';
 
 const description =
   'Play the daily geography challenge, learn countries at your own pace or race the clock in Blitz on a 3D globe.';
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'globechan',
-  applicationCategory: 'EducationalApplication',
-  genre: 'Geography',
-  operatingSystem: 'Any',
-  browserRequirements: 'Requires JavaScript and WebGL',
-  description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-};
 ---
 
-<Base title="globechan" description={description} jsonLd={jsonLd}>
+<Base title="Free Geography Games and Country Quizzes on a 3D Globe" description={description}>
   <main>
     <section class="sky" aria-label="Explore globechan">
       <img src="/planet.svg" alt="" width="440" height="300" />
