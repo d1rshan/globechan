@@ -18,9 +18,9 @@ What to do when the author says "add usa in explore" (or "for explore", "to expl
 | 1. Set up | Main agent | Branch `explore-<slug>` from an up-to-date `master`, and the country's folder |
 | 2. Research | 1 subagent | The brief |
 | 3. Models | 2–3 subagents at once | One file per model, and a short report |
-| 4. Build the world | Main agent | `world.ts`, tests passing |
+| 4. Build the world | 1 fresh subagent, once the models are done | `world.ts`, tests passing, and a short report |
 | 5. Check | 1 fresh subagent | What's broken, and the five weakest-looking things |
-| 6. Redo and finish | Main agent, and whoever drew the weak ones | The PR |
+| 6. Redo and finish | Main agent, and whoever made the weak ones | The PR |
 | 7. Improve this playbook | Main agent | A few edits here, in the same PR |
 
 No other subagents: no fact-checker, code reviewer or second checker. Subagents start with no context: give each the links to this doc and explore.md, its part of the brief, the files it owns, its triangle budget, and what to hand back, the weakest thing left included. They share one checkout and dev server, each in its own browser tab. They never commit, and never edit another's files. Screenshots stay with the subagent that took them; only a short report comes back.
@@ -103,6 +103,8 @@ Think vinyl toys and Animal Crossing: cute, soft, chunky, full of little touches
 
 ## 4. Build the world
 
+Its subagent gets the brief and the list of models, and owns `world.ts`. It builds the map, then twice: goes along every road at the player's height, writes down the three worst views, and fixes them. A model that needs changing goes in its report.
+
 - Place landmarks where they really are, nudged apart where it's crowded, with 15–30 units between exhibits. Face them towards the road.
 - Start the player looking at the centrepiece, with a ride beside them. Put another ride or two far from the start.
 - Every part of the map has its own look, and there's something in sight from everywhere.
@@ -129,7 +131,7 @@ It isn't a second round of research: it flags a story only if something looks pl
 ## 6. Redo and finish
 
 1. Fix everything that's broken.
-2. Redo the five weakest, once: a redraw, not a tweak. Models go back to the subagent that drew them, as it still knows them; the main agent does the views and the map.
+2. Redo the five weakest, once: a redraw, not a tweak. Each goes back to the subagent that made it, as it still knows it: models to whoever drew them, views and empty parts to the one that built the map.
 3. The checker looks again at those things only. What's still weak goes in the PR.
 
 Then `test`, `check` and `build` pass, and open the PR (label `feat`, conventions in [CLAUDE.md](../CLAUDE.md)) with:
