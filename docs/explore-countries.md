@@ -134,7 +134,7 @@ It isn't a second round of research: it flags a story only if something looks pl
 2. Redo the five weakest, once: a redraw, not a tweak. Each goes back to the subagent that made it, as it still knows it: models to whoever drew them, views and empty parts to the one that built the map.
 3. The checker looks again at those things only. What's still weak goes in the PR.
 
-Then `test`, `check` and `build` pass, and open the PR (label `feat`, conventions in [CLAUDE.md](../CLAUDE.md)) with:
+Then `test`, `check` and `build` pass, and open the PR (label `feat`, conventions in [CLAUDE.md](../CLAUDE.md)). **Its title is `explore <country>`**, with the slug: `explore usa`. Players read it in the changelog. Later changes to a country: `explore usa: new golden gate bridge`, labelled `impr` or `fix`. The body has:
 
 - **A few screenshots**, just enough to show it works: the start and one open card on a phone, and one wide view of the country on desktop. No recording, and no picture of every exhibit.
 - **What's in it:** the exhibits, the ride, new kit models.
