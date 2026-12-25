@@ -12,13 +12,10 @@ const pages = [
 
 <footer class="site-footer">
   <div class="footer-top">
-    <div class="footer-brand">
-      <a class="footer-home" href="/" aria-label="globechan home">
-        <img src="/favicon.svg" alt="" width="32" height="32" />
-        <span class="wordmark">globe<b>chan</b></span>
-      </a>
-      <p>Made by <a href="https://github.com/d1rshan">d1rshan</a></p>
-    </div>
+    <a class="footer-home" href="/" aria-label="globechan home">
+      <img src="/favicon.svg" alt="" width="32" height="32" />
+      <span class="wordmark">globe<b>chan</b></span>
+    </a>
     <div class="footer-actions">
       <a class="footer-action source" href="https://github.com/d1rshan/globechan"><GithubIcon /> GitHub</a>
       <a class="footer-action coffee" href="https://buymeacoffee.com/d1rshan">
@@ -26,11 +23,14 @@ const pages = [
       </a>
     </div>
   </div>
-  <nav class="footer-nav" aria-label="Footer">
-    {pages.map(({ href, label, symbol }) => (
-      <a href={href}><Fragment set:html={icon(symbol, 17)} /> <span>{label}</span></a>
-    ))}
-  </nav>
+  <div class="footer-bottom">
+    <p class="footer-credit">Made with ❤️ by <a href="https://github.com/d1rshan">d1rshan</a></p>
+    <nav class="footer-nav" aria-label="Footer">
+      {pages.map(({ href, label, symbol }) => (
+        <a href={href}><Fragment set:html={icon(symbol, 17)} /> <span>{label}</span></a>
+      ))}
+    </nav>
+  </div>
 </footer>
 
 <style>
@@ -44,7 +44,7 @@ const pages = [
     background: linear-gradient(115deg, #f1fbf7, #faf8ff);
     box-shadow: 0 5px var(--card-depth), 0 12px 28px rgba(70, 90, 120, .08);
   }
-  .footer-top, .footer-actions {
+  .footer-top, .footer-bottom, .footer-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -58,12 +58,14 @@ const pages = [
     line-height: 1.15;
     text-decoration: none;
   }
-  .footer-brand p {
-    margin: 1px 0 0;
+  .footer-bottom { margin-top: 10px }
+  .footer-credit {
+    margin: 0;
     font-size: .85rem;
     color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink));
+    white-space: nowrap;
   }
-  .footer-brand p a {
+  .footer-credit a {
     color: var(--ink);
     font-weight: 800;
     text-decoration: none;
@@ -95,17 +97,17 @@ const pages = [
   .footer-nav {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 0 20px;
-    margin-top: 12px;
-    padding-top: 3px;
   }
   .footer-nav :global(svg) { color: var(--primary-deep); flex-shrink: 0 }
   @media (max-width: 560px) {
     .footer-top { flex-direction: column; text-align: center }
+    .footer-bottom { flex-direction: column; gap: 2px }
     .footer-nav {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, max-content));
+      justify-content: center;
       column-gap: clamp(8px, 4vw, 16px);
     }
     .footer-nav a {
