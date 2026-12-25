@@ -60,13 +60,13 @@ const authorUrl = (author: string) =>
                     <li>
                       {it.title}
                       {it.pr && (
-                        <a class="cl-pr" href={it.url}>
+                        <a class="cl-link cl-pr" href={it.url}>
                           #{it.pr}
                         </a>
                       )}
                       {it.author && (
                         <span class="cl-author">
-                          by <a href={authorUrl(it.author)}>@{it.author}</a>
+                          by <a class="cl-link" href={authorUrl(it.author)}>@{it.author}</a>
                         </span>
                       )}
                     </li>
@@ -119,25 +119,20 @@ const authorUrl = (author: string) =>
   }
   .cl-pr {
     margin-left: 0.45em;
+  }
+  .cl-link {
     color: var(--ink-soft);
     font-weight: 700;
     font-size: 0.9em;
     text-decoration: none;
   }
-  .cl-pr:hover {
-    text-decoration: underline;
+  .cl-link:is(:hover, :focus-visible) {
+    color: var(--ink);
   }
   .cl-author {
     display: inline-block;
     max-width: calc(100% - 0.45em);
     margin-left: 0.45em;
-    color: var(--ink-soft);
-    font-size: 0.9em;
-  }
-  .cl-author a {
-    color: inherit;
-    font-weight: 700;
     overflow-wrap: anywhere;
-    text-underline-offset: 0.16em;
   }
 </style>
