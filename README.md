@@ -1,63 +1,38 @@
 <p align="center">
-  <img src="public/og.png" alt="globechan: a daily geography game on a 3D globe" width="720" />
+  <a href="https://globechan.lol/">
+    <img src="public/og-home.png" alt="globechan, a little world to play in, with the waving globe mascot" width="720" />
+  </a>
 </p>
 
 <p align="center">
-  <b>A little geography game on a soft, pastel 3D globe.</b><br />
-  Five countries a day. Same puzzle for everyone. 🌍<br />
-  Or race the clock in Name It and Find It. ⏱
+  A free geography game on a soft, pastel 3D globe.<br />
+  <a href="https://globechan.lol/"><strong>Play globechan</strong></a>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/daily-puzzle-3fbfae?style=flat-square" alt="daily puzzle" />
-  <img src="https://img.shields.io/badge/made%20with-three.js-7f93ff?style=flat-square" alt="made with three.js" />
-  <img src="https://img.shields.io/badge/built%20with-astro-ff9a3d?style=flat-square" alt="built with astro" />
-  <img src="https://img.shields.io/badge/runs%20on-cloudflare-8fd3b6?style=flat-square" alt="runs on Cloudflare" />
-</p>
+## How to play
 
----
+- **Learn.** Practice naming and finding countries at your own pace. Pick a region, use flags and hints to remember new countries, and collect stamps in your Passport. [Play Learn](https://globechan.lol/learn/)
+- **Daily.** Play the same five rounds as everyone else. Name three countries, find two on the globe, and share your result without spoilers. [Play Daily](https://globechan.lol/daily/)
+- **Name It.** Type as many country names as you can before time runs out. [Play Name It](https://globechan.lol/name-it/)
+- **Find It.** Find the named countries on the globe before time runs out. [Play Find It](https://globechan.lol/find-it/)
+- **Explore.** Walk and ride around a little 3D India and discover its landmarks, food, people, and wildlife. [Explore India](https://globechan.lol/explore/india/)
 
-## 🧭 How to play
+You can play without an account. Sign in to sync your Learn progress and Daily streak across devices, show your Passport on your profile, and save timed scores to the leaderboard.
 
-### 📖 Learn
+## Run it locally
 
-Learn every country's name and place at your own pace. Pick the world or a region, then name them, find them, or both.
-New countries come with their flag and a hint to help them stick, and the ones you miss come back sooner. Collect
-flags in your **Passport**: unlocked, stamped, then gold.
+globechan uses Astro, TypeScript, and three.js, with a Cloudflare Worker and D1 for the API. The [local setup guide](docs/deploy.md#local-dev) covers running the site and API. See the [feature specs](docs/README.md) and [contributor conventions](CLAUDE.md) before opening a pull request.
 
-### 📅 Daily
+## Support globechan
 
-| | Round | What you do |
-|:-:|---|---|
-| 🔍 | **1 – 3** | A country lights up. Type its name and press Enter. |
-| 📍 | **4 – 5** | We name a country. Tap it on the globe. |
+If you enjoy the game, you can support its development through [GitHub Sponsors](https://github.com/sponsors/d1rshan) or [Buy Me a Coffee](https://www.buymeacoffee.com/d1rshan).
 
-- 🎯 **Three tries** to name each country. Typing a name the game doesn't know never costs one.
-- ✨ **Be quick:** fast answers earn up to +500 bonus points.
-- 🏆 **Share** your score as 🟩🟨🟥 squares, with no spoilers, and keep your daily streak going.
+## Credits
 
-### ⏱ Name It and Find It
-
-Pick the world or a region and race the clock. In **Name It**, type countries in any order.
-In **Find It**, tap each country on the globe as it comes up. Skip a tricky one and it comes back later.
-Each game has its own leaderboard for each region. Sign in to save a score.
-
-## 🌱 What makes it nice
-
-- A soft pastel globe you can spin, zoom and tap. It's smooth on phones too.
-- Tiny countries are easy to tap, even without zooming in.
-- Soft sound effects, made in the browser.
-- No trackers. Play without an account and your progress lives in your browser; sign in to keep it across devices, show your passport on your profile and put timed runs on the leaderboard.
-
-## 🛠️ Run it locally
-
-Follow the [local setup guide](docs/deploy.md#local-dev) to run the game and API. See the [feature specs](docs/README.md) and [contributor conventions](CLAUDE.md) when working on the code.
-
-## 💌 Credits
-
-- Country borders from [Natural Earth](https://www.naturalearthdata.com/) (public domain)
-- Globe drawn with [three.js](https://threejs.org), site built with [Astro](https://astro.build)
-- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito](https://fonts.google.com/specimen/Nunito)
+- Country borders come from [Natural Earth](https://www.naturalearthdata.com/) and are in the public domain.
+- The globe is drawn with [three.js](https://threejs.org), and the site is built with [Astro](https://astro.build).
+- The fonts are [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito](https://fonts.google.com/specimen/Nunito).
+- Explore photos are credited in their exhibit cards.
 
 <p align="center">
   <sub>Made with ♥ by <a href="https://github.com/d1rshan">d1rshan</a></sub>
