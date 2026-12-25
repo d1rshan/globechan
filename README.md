@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://globechan.lol/">
-    <img src="public/og-home.png" alt="globechan, a little world to play in, with the waving globe mascot" width="720" />
+    <img src="public/og-home.png" alt="globechan. Play geography on a 3D globe with daily puzzles, country practice, timed quizzes, and 3D worlds." width="720" />
   </a>
 </p>
 
