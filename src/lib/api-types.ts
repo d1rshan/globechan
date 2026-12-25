@@ -1,5 +1,5 @@
 /** Shapes of the API's JSON responses, shared by the Worker and the browser. */
-import type { QuizId, RunScore } from './blitz';
+import type { QuizId, RunScore } from './quiz';
 import type { LearnDay, LearnSkill, LearnState, LearnTiles, PassportEntry } from './learn';
 import type { DayRecord, RoundResult } from './scoring';
 
@@ -145,7 +145,7 @@ export interface Profile {
   relation: FriendState | 'self' | null;
   learn: ProfileLearn;
   daily: { days: ProfileDay[]; skill: DailySkill };
-  blitz: ProfileQuiz[];
+  quizzes: ProfileQuiz[];
 }
 
 /** A profile's Learn section (docs/learn.md#profile). Levels are as of the request. */

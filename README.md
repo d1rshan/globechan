@@ -5,7 +5,7 @@
 <p align="center">
   <b>A little geography game on a soft, pastel 3D globe.</b><br />
   Five countries a day. Same puzzle for everyone. 🌍<br />
-  Or blitz: name every country you can, against the clock. ⏱
+  Or race the clock in Name It and Find It. ⏱
 </p>
 
 <p align="center">
@@ -36,17 +36,18 @@ flags in your **Passport**: unlocked, stamped, then gold.
 - ✨ **Be quick:** fast answers earn up to +500 bonus points.
 - 🏆 **Share** your score as 🟩🟨🟥 squares, with no spoilers, and keep your daily streak going.
 
-### ⏱ Blitz
+### ⏱ Name It and Find It
 
-Pick the world or a region and name as many countries as you can before time runs out. No Enter key: names go in as you
-type them, and the globe celebrates each one. End whenever you like. Sign in to put your run on the leaderboard.
+Pick the world or a region and race the clock. In **Name It**, type countries in any order.
+In **Find It**, tap each country on the globe as it comes up. Skip a tricky one and it comes back later.
+Each game has its own leaderboard for each region. Sign in to save a score.
 
 ## 🌱 What makes it nice
 
 - A soft pastel globe you can spin, zoom and tap. It's smooth on phones too.
 - Tiny countries are easy to tap, even without zooming in.
 - Soft sound effects, made in the browser.
-- No trackers. Play without an account and your progress lives in your browser; sign in to keep it across devices, show your passport on your profile and put blitz runs on the leaderboard.
+- No trackers. Play without an account and your progress lives in your browser; sign in to keep it across devices, show your passport on your profile and put timed runs on the leaderboard.
 
 ## 🛠️ Run it locally
 

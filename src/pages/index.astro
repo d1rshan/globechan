@@ -4,7 +4,7 @@ import { games } from '../lib/games';
 import { icon } from '../lib/icons';
 
 const description =
-  'Play the daily geography challenge, learn countries at your own pace or race the clock in Blitz on a 3D globe.';
+  'Play the daily geography challenge, learn countries at your own pace or race the clock in Name It or Find It on a 3D globe.';
 ---
 
 <Base title="Free Geography Games and Country Quizzes on a 3D Globe" description={description}>
@@ -56,8 +56,10 @@ const description =
     for (const hint of document.querySelectorAll<HTMLElement>('[data-hint]')) {
       hint.textContent = hint.dataset.hint ?? '';
     }
-    const best = player?.bests.world;
-    if (best) $('blitz').textContent = `World best · ${best.score.toLocaleString()} points`;
+    for (const [game, quiz] of [['name-it', 'world'], ['find-it', 'find-world']] as const) {
+      const best = player?.bests[quiz];
+      if (best) $(game).textContent = `World best · ${best.score.toLocaleString()} points`;
+    }
     const save = loadLearn();
     const progress = player ? (save.account?.player === player.username ? save.account : null) : save.guest;
     if (progress) {

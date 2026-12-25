@@ -1,10 +1,10 @@
 /**
- * Blitz rankings (docs/leaderboard.md): each player's best run per quiz lives in `blitz_best`
+ * Timed quiz rankings (docs/leaderboard.md): each player's best run per quiz lives in `blitz_best`
  * (migrations/0005), kept current here as runs are finished and claimed. The leaderboard, a
  * run's rank and profiles all read it.
  */
 import type { Board, BoardEntry, Scope } from '../src/lib/api-types';
-import type { Quiz } from '../src/lib/blitz';
+import type { Quiz } from '../src/lib/quiz';
 import { safeAvatar } from './auth';
 import { HttpError } from './http';
 

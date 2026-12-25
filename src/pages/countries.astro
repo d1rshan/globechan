@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { QUIZZES } from '../lib/blitz';
+import { QUIZZES } from '../lib/quiz';
 import { POOL } from '../lib/countries';
 import { flagCell } from '../lib/flags';
 import hints from '../data/hints.json';
@@ -23,7 +23,7 @@ const description = `Study all ${POOL.length} countries in globechan by continen
     </nav>
     <p>
       The <a href="/learn/">world geography quiz</a> includes the 193 UN member states, Palestine and Vatican City.
-      Each country appears once, in the same region as in Learn and <a href="/blitz/">Blitz</a>.
+      Each country appears once, in the same region as in Learn and <a href="/name-it/">Name It</a> and <a href="/find-it/">Find It</a>.
       For example, the game groups Cyprus with Europe.
     </p>
     {regions.map((q) => (

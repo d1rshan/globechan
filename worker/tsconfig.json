@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["./**/*.ts", "../src/lib/blitz.ts", "../src/lib/countries.ts", "../src/lib/api-types.ts", "../src/lib/daily-check.ts"]
+  "include": ["./**/*.ts", "../src/lib/quiz.ts", "../src/lib/countries.ts", "../src/lib/api-types.ts", "../src/lib/daily-check.ts"]
 }

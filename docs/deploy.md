@@ -72,7 +72,7 @@ After changing sign-in setup, try signing in with two providers that share a ver
 
 `bun run build` runs `scripts/check-seo.mjs` on the generated HTML, robots file and sitemap. Keep private pages and the 404 out of the sitemap and mark them noindex. Static assets also receive browser security headers through `public/_headers`, including a same-origin framing policy.
 
-After deploying, verify the production property in Google Search Console and submit `/sitemap-index.xml`. Inspect the home page, Daily, Blitz and the country guide for indexing and canonical selection. Track impressions, clicks and mobile Core Web Vitals after Google recrawls.
+After deploying, verify the production property in Google Search Console and submit `/sitemap-index.xml`. Inspect the home page, Daily, Name It, Find It and the country guide for indexing and canonical selection. Track impressions, clicks and mobile Core Web Vitals after Google recrawls.
 
 ## Caching
 

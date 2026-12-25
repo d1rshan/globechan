@@ -74,7 +74,7 @@ function render(root: HTMLElement, player: Player, { providers, selected }: Avat
     </section>
     <section class="box danger-box">
       <div class="box-head"><h2>${icon('trash', 22)} Delete game data</h2></div>
-      <p>Erase every daily game, Blitz run and leaderboard spot. This can’t be undone.</p>
+      <p>Erase every daily game, timed run and leaderboard spot. This can’t be undone.</p>
       <button type="button" class="btn danger small" data-act="delete">Delete my game data</button>
     </section>`;
 
@@ -148,7 +148,7 @@ function openDelete(username: string): void {
       <ul class="gone">
         ${gone('passport', 'Your Learn progress and passport')}
         ${gone('calendar', 'Every daily game and your streak')}
-        ${gone('bolt', 'Every Blitz run and best')}
+        ${gone('bolt', 'Every timed run and best')}
         ${gone('trophy', 'Your leaderboard spots')}
       </ul>
       <p class="forever">${icon('lock', 16)} Permanent: this can’t be undone.</p>

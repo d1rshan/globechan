@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadCountry } from '../src/explore/countries';
+import { COMING_SOON, comingSoon } from '../src/explore/coming-soon';
+import { allWorlds, loadCountry } from '../src/explore/countries';
 import { FollowCamera, type Crown } from '../src/explore/engine/camera';
 import type { Controls } from '../src/explore/engine/controls';
 import { APPROACH, hides, inApproach, join, layOut, type Layout } from '../src/explore/engine/layout';
@@ -13,6 +14,7 @@ import { PROPS } from '../src/explore/kit/props';
 import { collect } from '../src/explore/kit/registry';
 import type { CountryWorld, Exhibit, Photo, Vec2 } from '../src/explore/types';
 import { BY_ID } from '../src/lib/countries';
+import { flagUrl } from '../src/lib/flags';
 
 const field: Vec2[] = [[-50, -50], [50, -50], [50, 50], [-50, 50]];
 const open: Terrain = { coast: field, solids: [] };
@@ -21,6 +23,21 @@ const go = (b: Body, push: Push, t: Terrain, seconds: number, h = walk) => {
   for (let i = 0; i < seconds * 60; i++) step(b, push, h, t, 1 / 60);
   return b;
 };
+
+describe('coming soon', () => {
+  it('lists real countries with a flag, once each', () => {
+    // Pool countries: the ones public/flags/ has.
+    expect(COMING_SOON.filter((id) => !BY_ID.get(id)?.inPool || !flagUrl(id))).toEqual([]);
+    expect(new Set(COMING_SOON).size).toBe(COMING_SOON.length);
+  });
+
+  it('drops a country once it has a world', async () => {
+    const [first, ...rest] = COMING_SOON;
+    expect(comingSoon([{ id: first }]).map((c) => c.id)).toEqual(rest);
+    const worlds = await allWorlds();
+    expect(comingSoon(worlds).filter((c) => worlds.some((w) => w.id === c.id))).toEqual([]);
+  });
+});
 
 describe('movement', () => {
   it('goes where it is pushed, up to its top speed', () => {

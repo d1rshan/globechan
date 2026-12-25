@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { QUIZ_BY_ID } from '../src/lib/blitz';
-import { board, rankStatement } from '../worker/blitz';
+import { QUIZ_BY_ID } from '../src/lib/quiz';
+import { board, rankStatement } from '../worker/leaderboard';
 import {
   FRIEND_CAP,
   REASK_MS,

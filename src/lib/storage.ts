@@ -63,7 +63,7 @@ export function recordDay(data: SaveData, rec: DayRecord): SaveData {
 
 /**
  * After "Delete my game data" (/settings): forgets this browser's games too, so nothing comes
- * back from here. Learn (`globechan:learn`), daily (`globechan:v1`) and blitz (`globechan:blitz`)
+ * back from here. Learn (`globechan:learn`), daily (`globechan:v1`) and timed games (`globechan:blitz`)
  * history and a run waiting to be claimed go; globe settings and mute are preferences and stay.
  */
 export function clearLocalGameData(): void {

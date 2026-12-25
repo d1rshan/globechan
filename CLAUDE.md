@@ -14,7 +14,7 @@ Don't change these silently, even inside a refactor. They aren't sacred, though:
 
 - `EPOCH`, `ROUNDS`, the tier lists or the shuffle seed in `daily.ts`: every puzzle changes. ([daily.md](docs/daily.md))
 - Regenerating `countries.json` / `countries.topo.json`: can change tiers and puzzles. Adding aliases is safe. ([countries.md](docs/countries.md))
-- Blitz quiz ids, time limits, regions and scoring constants: leaderboard scores stop being comparable. ([blitz.md](docs/blitz.md))
+- Timed quiz ids, time limits, regions and scoring constants: leaderboard scores stop being comparable. ([quiz.md](docs/quiz.md))
 - localStorage keys `globechan:learn`, `globechan:v1`, `globechan:settings`, `globechan:muted`, `globechan:blitz`, `globechan:explore`: players lose progress, streaks and settings. ([architecture.md](docs/architecture.md))
 - Applied D1 migrations: add a new numbered file instead.
 - The session cookie name `globechan_session`, `BETTER_AUTH_SECRET`, and the snake_case field names in `authOptions`. ([auth.md](docs/auth.md))
@@ -26,8 +26,9 @@ Refactor as needed and preserve behaviour unless the task changes it. Update the
 ## Conventions
 
 - **Commits:** for direct commits to `master`, use a short, lowercase subject on one line, like `globe settings`.
-- **Pull requests:** keep titles short, lowercase and friendly. Say what changed in plain words so the title makes sense on its own, like `see your best blitz runs on your profile`. The PR title becomes the squash commit subject on `master` and the entry in GitHub's release notes and the site's changelog. Keep the body to a short bullet summary.
+- **Pull requests:** keep titles short, lowercase and friendly. Say what changed in plain words so the title makes sense on its own, like `see your best quiz runs on your profile`. The PR title becomes the squash commit subject on `master` and the entry in GitHub's release notes and the site's changelog. Keep the body to a short bullet summary.
 - **Merging pull requests:** use **Squash and merge**. When asked to merge a PR, delete its remote source branch after the merge succeeds.
 - **UI proof:** test affected layouts and interactions. One representative screenshot usually covers a player-visible change. A brief verification note can cover a small copy edit. Add views or a short recording when they show a meaningful difference. Capture from a local build with local or mocked data. Push captures to the dedicated, orphan `ui-proof` branch in a folder named after the PR's branch and link them using the [PR template](.github/pull_request_template.md). Keep `ui-proof` out of merges and retain folders linked by open or merged PRs.
 - **PR labels:** give every PR exactly one of `feat`, `impr`, `fix`, `chore` before merging. [Release notes group by label.](docs/deploy.md#ci-and-deploys-ciyml-deployyml)
 - **Comments:** explain _why_, briefly.
+- **New routes:** give shareable routes their own Open Graph image, title and description. See [social images](docs/design.md#social-image).

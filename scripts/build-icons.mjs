@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Draws a small silhouette icon for each blitz region from the real country shapes:
+ * Draws a small silhouette icon for each quiz region from the real country shapes:
  *
  *   bun run build:icons
  *

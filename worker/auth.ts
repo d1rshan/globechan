@@ -292,7 +292,7 @@ export function hasSessionCookie(req: Request): boolean {
 
 /** The session's user, signed in or still picking a username. Set-Cookie headers from a session refresh land in `out`. */
 export async function sessionUser(env: AuthEnv, req: Request, out?: Headers): Promise<SessionUser | null> {
-  // Guests skip Better Auth entirely, so a missing or bad secret can't break blitz or the
+  // Guests skip Better Auth entirely, so a missing or bad secret can't break timed games or the
   // leaderboard for them; signed-in requests still fail loudly.
   if (!hasSessionCookie(req)) return null;
   const { headers, response } = await getAuth(env).api.getSession({ headers: req.headers, returnHeaders: true });

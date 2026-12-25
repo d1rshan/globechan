@@ -1,8 +1,14 @@
 # Explore
 
-A prototype: a little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list) and `/explore/<country>/`. Not linked from the tabs, `noindex`, and out of the sitemap while it's a prototype. One country so far: India.
+A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. One country so far: India.
 
 **Files:** `src/explore/` (below), `src/components/ExploreGame.astro` + `src/scripts/explore-game.ts` (page and cards), `src/scripts/exhibit-card.ts`, `src/lib/explore-storage.ts`, `src/pages/explore/`, `tests/explore*.test.ts`
+
+## The list
+
+`/explore/` (`src/pages/explore/index.astro`) has every country with a world, big and playable, and under them "Coming soon": grey flags with names, nothing to press. Those are the ids in `src/explore/coming-soon.ts`, in that order. A country that gets a world leaves it by itself. The page loads no three.js, and the flags come from the passport's grey sheet ([learn.md](learn.md#performance)).
+
+Link previews: both pages use Explore's own card ([design.md](design.md#social-image)), and a country's text comes from its name and `tagline`.
 
 ## How it's split
 

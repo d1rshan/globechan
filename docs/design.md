@@ -15,7 +15,7 @@ Soft pastel, clean, slightly 3D: chunky white cards and buttons with a thicker b
 | Highlighted country  | tangerine `#ff9a3d`                         |
 | Land                 | soft mint / sage / lavender / sand pastels  |
 
-Globe state colours are in [globe.md](globe.md). Each blitz region has its own colour pair (`REGION_COLORS` in icons.ts).
+Globe state colours are in [globe.md](globe.md). Each quiz region has its own colour pair (`REGION_COLORS` in icons.ts).
 
 ## Type and copy
 
@@ -25,15 +25,15 @@ Globe state colours are in [globe.md](globe.md). Each blitz region has its own c
 ## Layout (mobile first: most players are on phones)
 
 - **Same elements on every screen size;** desktop is just roomier. The breakpoint is 900 px.
-- **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (learn timer and passport count / round pips / blitz clock, score).
+- **The answer card** sits at the bottom on phones and on the left on desktop. Its top row is the status bar (learn timer and passport count / round pips / quiz clock, score).
 - **The whole globe always fits** above the card when zoomed out. Phones can fold the card to its status bar with the handle.
-- **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once. Daily and blitz buttons never take focus from a click or tap (no leftover focus ring, the keyboard stays up); Enter presses the card's main button (`data-enter`), via `gameButtons` in `src/scripts/ui.ts`.
-- **Header:** logo, Games / Daily / Learn / Leaderboard tabs, account button. Phones: logo only, icon tabs truly centred, account on the right. Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
+- **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once. Daily and timed quiz buttons never take focus from a click or tap (no leftover focus ring, the keyboard stays up); Enter presses the card's main button (`data-enter`), via `gameButtons` in `src/scripts/ui.ts`.
+- **Header:** logo, Games / Daily / Learn / Explore / Leaderboard tabs, account button. The wordmark goes at 900 px and under, the tab names on phones: logo, icon tabs truly centred, account. Five tabs only just fit a 320 px phone; a sixth would not. A tab stays lit on the pages inside it (Games in a game, Explore in a country). Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
 - **Home:** Games stays active on the catalogue and individual game pages. Add modes to `src/lib/games.ts` for a responsive grid. Daily and Learn have separate shortcuts above the grid. Use the shared `.wordmark` and `.btn` styles, with pastel tints on white cards.
 - **Card pages** (leaderboard, profile, friends, admin) share the pieces in global.css: `.page`, `.page-head`, `.box` cards, `.seg` toggles, `.search` fields, quiz chips, `.tiles`, `.people` rows, `.empty` states, `.btn.small`.
 - **Quiz chips** (leaderboard, profile) show only the region's silhouette; the chosen one opens out to show its name. On phones the closed chips share the row, so all seven fit without scrolling, and a two-word name wraps.
 - **Loading:** each card page shows a skeleton shaped like its content (`src/scripts/skeleton.ts`): grey shapes under one shimmer, faded in after a beat so fast loads don't flash.
-- **Charts** are hand-written SVG (`src/scripts/charts.ts`), sharing one frame (light gridlines, a few labelled values): daily bars in the share-square colours with a lilac average line; blitz runs as a line with a soft area fill in the region colour, a dashed best-so-far line and filled dots on new bests, on a y-axis fitted to the data. Details go in a card under the chart; taps snap to the nearest mark. The learn chart has teal minute bars with an indigo unlocked line.
+- **Charts** are hand-written SVG (`src/scripts/charts.ts`), sharing one frame (light gridlines, a few labelled values): daily bars in the share-square colours with a lilac average line; timed runs as a line with a soft area fill in the region colour, a dashed best-so-far line and filled dots on new bests, on a y-axis fitted to the data. Details go in a card under the chart; taps snap to the nearest mark. The learn chart has teal minute bars with an indigo unlocked line.
 - **Phones have no zoom buttons:** pinch to zoom; reset and sound are in the settings popover.
 - **Inputs ≥ 16 px** (stops iOS zooming). **Tap targets ≥ 40 px.**
 - **No page zoom or long-press selection** on the game.
@@ -70,9 +70,9 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 | `hm`             | Unknown name / repeat guess                          |
 | `wrong`          | Wrong guess                                          |
 | `correct`, `close`, `miss` | Round results                              |
-| `ding(combo)`    | Blitz answer; climbs a scale with the combo          |
-| `nope`           | Blitz: already named or not in the quiz              |
-| `count`, `go`    | Blitz countdown: three beeps on one note, then a higher, longer Go |
+| `ding(combo)`    | Name It and Find It answer; climbs a scale with the combo          |
+| `nope`           | Already named, outside the quiz or a wrong tap              |
+| `count`, `go`    | Name It and Find It countdown: three beeps on one note, then a higher, longer Go |
 | `correct(streak)` | Learn: the right-answer arpeggio, a pentatonic step higher per right answer in a row (up to six) |
 | `levelUp`        | Learn: a skill goes up a level (a glide into two bells) |
 | `swell`          | Learn: a big moment's card pops in (the build-up)    |
@@ -81,7 +81,7 @@ All synthesized with Web Audio; there are no audio files. Mute is saved in `glob
 | `near`           | Explore: something new comes in reach, once each     |
 | `cardOpen`, `cardClose` | Explore: a story already found opens; a card or the list closes |
 | `allFound`       | Explore: the last thing in a country is found        |
-| `tick`           | Blitz last 10 s                                      |
+| `tick`           | Name It and Find It last 10 s                        |
 | `fanfare`        | Results                                              |
 
 Explore's worlds have sounds that go on (feet, engines, wind, birds, music), made in `src/explore/engine/sounds/` and played through `soundOutput()`: same mute, same volume. How they work, and the table to mix them: [explore.md](explore.md#sound). New sounds stay soft: what goes on or repeats peaks below `correct`, the big moments below `fanfare`, hardly anything above 4 kHz, no clicks at the ends.
@@ -94,9 +94,17 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 | ---------------------- | ------------- | -------------------------------- |
 | `public/og.png`        | `og.svg`      | Daily                            |
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
-| `public/og-blitz.png`  | `og-blitz.svg`| Blitz                            |
+| `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
+| `public/og-explore.png` | `og-explore.svg` | Explore, the list and every country (names none; the island is `public/explore.svg`, also on the page) |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
+
+**Adding a route?** If people would share it, it needs all of these in the same change:
+
+- **A card of its own:** an SVG in `scripts/og/`, its entry in `CARDS` (`scripts/build-og.mjs`) and in `OG_CARDS` (with alt text), and a row above. Look at it at full size and at 300 px wide, as chats show it. Commit only the cards you changed: the script redraws them all.
+- **A title and description** that make sense in a chat, to someone who has never seen the site.
+
+Pages under it (a country in Explore) share its card, with their own title and description. Private and utility pages (settings, friends, admin, about) keep the default card.
 
 A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles also get the player's own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
 

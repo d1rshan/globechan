@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import { MAX_ROUND_POINTS, NAME_ATTEMPTS, SPEED_BONUS_MAX, SPEED_WINDOW_S } from '../lib/scoring';
-import { CLEAR_PER_COUNTRY, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/blitz';
+import { CLEAR_PER_COUNTRY, MISS_COST, PACE_MAX, POINTS_PER_COUNTRY, QUIZZES, formatClock } from '../lib/quiz';
 import { POOL } from '../lib/countries';
 import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
-<Base title="How to Play Learn, Daily and Blitz" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, or race the clock in Blitz.">
+<Base title="How to Play Learn, Daily, Name It and Find It" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, or race the clock in Name It or Find It.">
   <main class="prose">
     <h1>How to play</h1>
     <p>
-      Three ways to play: <a href="#learn">Learn</a> every country at your own pace, play <a href="#daily">the daily
-      puzzle</a>, or race the clock in <a href="#blitz">Blitz</a>.
+      <a href="#learn">Learn</a> every country at your own pace, play <a href="#daily">the daily
+      puzzle</a>, or race the clock in <a href="#timed">Name It or Find It</a>.
     </p>
 
     <h2>The globe</h2>
@@ -97,12 +97,19 @@ const max = MAX_ROUND_POINTS * 5;
       clearing site data resets it; signed in, it follows you to any device.
     </p>
 
-    <h2 id="blitz">Blitz</h2>
+    <h2 id="timed">Name It and Find It</h2>
     <p>
-      Name as many countries as you can before the clock runs out: the whole world, or one region at a time. There’s
+      Pick the world or one region and race the clock. Both games use the same time limits and have separate leaderboards.
+    </p>
+    <p>
+      In <strong>Name It</strong>, type countries in any order. There’s
       no Enter key: a name goes in the moment you finish typing it. If it could still be the start of another country
       (<em>Niger</em> → <em>Nigeria</em>, <em>UK</em> → <em>Ukraine</em>), the game gives you a blink to keep typing.
-      You can end a run whenever you like.
+    </p>
+    <p>
+      In <strong>Find It</strong>, tap the country shown in the prompt. Tap <strong>Skip</strong> or press <kbd>Enter</kbd>
+      to move it to the back of the queue. Skipping is free and keeps any mistakes for that country.
+      You can end either game whenever you like.
     </p>
     <ul class="quiz-list">
       {
@@ -118,12 +125,16 @@ const max = MAX_ROUND_POINTS * 5;
     </ul>
     <p>Scoring, so every run counts, however long it is:</p>
     <ul>
-      <li>{POINTS_PER_COUNTRY} points for every country you name.</li>
+      <li>Each country starts at {POINTS_PER_COUNTRY} points.</li>
       <li>
-        A pace bonus of up to +{PACE_MAX} on each one, for naming it soon after the last. Keep a quick streak going for a
+        In Find It, a wrong country breaks your combo and costs {MISS_COST} points from the current country, down to zero.
+        Water and countries you’ve already found don’t count as mistakes. Accuracy is the percentage of counted taps that were correct.
+      </li>
+      <li>
+        A pace bonus of up to +{PACE_MAX} on each one, for answering soon after the last. Keep a quick streak going for a
         combo.
       </li>
-      <li>Name them all for a clear bonus: up to +{CLEAR_PER_COUNTRY} per country, more the more time you have left.</li>
+      <li>Get them all for a clear bonus: up to +{CLEAR_PER_COUNTRY} per country, more the more time you have left.</li>
     </ul>
     <p>
       Your score only ever goes up during a run, so stopping early never costs you anything. Anyone can play;{' '}
@@ -133,7 +144,8 @@ const max = MAX_ROUND_POINTS * 5;
     <p class="cta-row">
       <a class="btn" href="/learn/"><Fragment set:html={icon('book')} /> Learn</a>
       <a class="btn" href="/daily/"><Fragment set:html={icon('calendar')} /> Today’s puzzle</a>
-      <a class="btn lilac" href="/blitz/"><Fragment set:html={icon('bolt')} /> Blitz</a>
+      <a class="btn lilac" href="/name-it/"><Fragment set:html={icon('keyboard')} /> Name It</a>
+      <a class="btn lilac" href="/find-it/"><Fragment set:html={icon('pin')} /> Find It</a>
     </p>
   </main>
 </Base>

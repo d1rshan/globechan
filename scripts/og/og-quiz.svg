@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <!--
-    globechan blitz share image (public/og-blitz.png), also used by the leaderboard.
+    globechan timed quiz share image.
     Shares the daily card's frame (og.svg). Rendered by scripts/build-og.mjs:
       npm run build:og
     The globe's countries are generated from public/data/countries.topo.json and
@@ -78,11 +78,11 @@
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="46" fill="#34405a">
-      <tspan x="4" y="292">Name every country</tspan>
+      <tspan x="4" y="292">{{verb}} every country</tspan>
       <tspan x="4" y="348">against the clock</tspan>
     </text>
 
-    <!-- the blitz status bar: clock chip and count, like the in-game card -->
+    <!-- the quiz status bar: clock chip and count, like the in-game card -->
     <g transform="translate(4 384)">
       <rect x="0" y="6" width="178" height="50" rx="16" fill="#e3e7ee"/>
       <rect x="0" y="0" width="178" height="50" rx="16" fill="#ffffff"/>
@@ -93,7 +93,7 @@
       <text x="200" y="36" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">142 / 195 found</text>
     </g>
 
-    <!-- "Start a blitz" chip -->
+    <!-- "Play {{verb}} It" chip -->
     <g transform="translate(4 470)">
       <rect x="6" y="22" width="380" height="82" rx="26" fill="#2c9d8f" opacity="0.35" filter="url(#soft-shadow)"/>
       <rect x="0" y="8" width="380" height="82" rx="26" fill="#2c9d8f"/>
@@ -102,7 +102,7 @@
       <g transform="translate(30 19) scale(1.8)" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
         <path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>
       </g>
-      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Start a blitz</text>
+      <text x="84" y="55" font-family="Fredoka" font-weight="600" font-size="40" fill="#fff">Play {{verb}} It</text>
       <path d="M332 28 l14 13 l-14 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </g>
@@ -126,7 +126,7 @@
       <circle r="24" fill="#2fb37f"/><circle r="24" cy="-3" fill="#46d39a"/>
       <path d="M-9 -4 l6 6 l12 -12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <text x="80" y="38" font-family="Nunito" font-weight="800" font-size="16" letter-spacing="1.5" fill="#7b8499">WORLD BLITZ · COMBO ×6</text>
+    <text x="80" y="38" font-family="Nunito" font-weight="800" font-size="16" letter-spacing="1.5" fill="#7b8499">WORLD · COMBO ×6</text>
     <text x="80" y="66" font-family="Fredoka" font-weight="600" font-size="26" fill="#34405a">Morocco</text>
   </g>
 </svg>

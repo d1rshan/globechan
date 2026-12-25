@@ -15,7 +15,7 @@ import type {
   StartedRun,
   UserSearch,
 } from './api-types';
-import type { QuizId, RunAnswer } from './blitz';
+import type { QuizId, RunAnswer } from './quiz';
 import type { LearnAnswer, LearnState } from './learn';
 import type { DayRecord, RoundResult } from './scoring';
 
@@ -71,7 +71,7 @@ export const api = {
   pickUsername: (username: string, avatarProvider: Provider | null) => call<Me>('username', { username, avatarProvider }),
   avatarOptions: () => call<AvatarOptions>('avatar-options'),
   setAvatar: (avatarProvider: Provider | null) => call<{ avatar: string | null }>('avatar', { avatarProvider }),
-  /** Permanently deletes the player's daily games, blitz runs and bests. `confirm` is their username. */
+  /** Permanently deletes the player's daily games, timed runs and bests. `confirm` is their username. */
   deleteData: (confirm: string) => call<{ deleted: true }>('delete-data', { confirm }),
   logout: () => call<{ success: boolean }>('auth/sign-out', {}),
   /** Short timeout: a run must not wait long for the server before it starts. */

@@ -1,6 +1,6 @@
 # Accounts and sign-in
 
-Google, Discord and GitHub sign-in, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so blitz runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
+Google, Discord and GitHub sign-in, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so timed runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
 
 **Files:** `worker/auth.ts` (Better Auth setup, sessions, admin plugin), `worker/index.ts` (`/api/me`, `/api/username`, `/api/delete-data`, `AUTH_ROUTES`, CSRF, rate limits), `worker/game-data.ts`, `src/scripts/account.ts` (header button, dialog, picker), `src/scripts/settings.ts`, `src/lib/provider-logos.ts`, `tests/delete-data.test.ts`, `migrations/0002_google_auth.sql`, `0006_admin.sql`, `tests/auth.test.ts`
 
@@ -38,7 +38,7 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 
 - **Profile:** username (permanent), and picture tiles (initial, then each linked provider's picture with its logo). Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
 - **Sign-in methods:** Google, Discord, GitHub with their logos, Linked or Not linked. Read-only: signing in with the same verified email links one.
-- **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, blitz runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
+- **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, timed runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
 ## Usernames
 
@@ -63,7 +63,7 @@ All child rows cascade on user delete. `tests/auth.test.ts` checks the migration
 ## Sessions and security
 
 - **Cookie:** `globechan_session` (`__Secure-globechan_session` on https), HttpOnly, SameSite=Lax, path `/`, 60 days, refreshed daily (`updateAge`). The value is the token plus an HMAC under `BETTER_AUTH_SECRET`, so the `sessions` table alone can't log anyone in.
-- **No cookie, no Better Auth:** guest requests skip it entirely, so a broken secret can't break blitz for guests.
+- **No cookie, no Better Auth:** guest requests skip it entirely, so a broken secret can't break timed games for guests.
 - **Secret:** `createAuth` throws if `BETTER_AUTH_SECRET` is missing or under 32 characters (Better Auth would otherwise use a public default).
 - **CSRF:** every POST must be `application/json` (415 otherwise), and `Sec-Fetch-Site: cross-site` is refused (403). Better Auth also checks Origin and callback URLs against `BETTER_AUTH_URL`.
 - **Rate limits:** `AUTH_LIMITER`, 10/min per IP (`CF-Connecting-IP`), on sign-in, the callback and username picks (the owner actions count under their own key). Better Auth's own in-memory limiter is off (it's per isolate).
@@ -72,7 +72,7 @@ All child rows cascade on user delete. `tests/auth.test.ts` checks the migration
 
 ## Public data
 
-The username, the chosen picture (`users.image`, shown as the avatar, with the initial as fallback), and the public profile built from them: when the account was made, finished daily games and blitz runs ([profiles.md](profiles.md)). Friends are never public. Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Provider name and email are stored but never sent to the browser, except to owners and admins on the admin dashboard, who also see the country of each player's last sign-in ([admin.md](admin.md)).
+The username, the chosen picture (`users.image`, shown as the avatar, with the initial as fallback), and the public profile built from them: when the account was made, finished daily games and timed runs ([profiles.md](profiles.md)). Friends are never public. Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Provider name and email are stored but never sent to the browser, except to owners and admins on the admin dashboard, who also see the country of each player's last sign-in ([admin.md](admin.md)).
 
 ## Never change
 

@@ -1,17 +1,24 @@
 ---
 /**
- * Blitz mode: the shared game shell plus a timer status bar and the race-start countdown.
- * Game logic lives in src/scripts/blitz-game.ts.
+ * Timed quizzes: the shared game shell plus a timer status bar and the race-start countdown.
+ * Game logic lives in src/scripts/quiz-game.ts.
  */
+import type { QuizMode } from '../lib/quiz';
 import GameShell from './GameShell.astro';
 import { icon } from '../lib/icons';
-import { blitzMenuHtml } from '../scripts/first-cards';
+import { quizMenuHtml } from '../scripts/first-cards';
+
+interface Props {
+  mode: QuizMode;
+}
+const { mode } = Astro.props;
+const find = mode === 'find';
 ---
 
-<GameShell label="Blitz: name every country you can">
-  <div class="hud sr-hud" id="hud" slot="hud" hidden>
+<GameShell label={find ? 'Find It: find every country you can' : 'Name It: name every country you can'}>
+  <div class="hud sr-hud" id="hud" data-mode={mode} slot="hud" hidden>
     <span class="sr-clock fun" aria-label="Time left"><Fragment set:html={icon('clock', 16)} /><span id="sr-time">0:00</span></span>
-    <span class="sr-count fun" aria-label="Countries named"><b id="sr-found">0</b>/<span id="sr-total">0</span></span>
+    <span class="sr-count fun" aria-label={find ? 'Countries found' : 'Countries named'}><b id="sr-found">0</b>/<span id="sr-total">0</span></span>
     <span class="sr-combo fun" id="sr-combo" hidden></span>
     <span class="hud-score fun" aria-label="Score"><Fragment set:html={icon('star', 15)} /><span id="hud-score">0</span></span>
   </div>
@@ -19,9 +26,9 @@ import { blitzMenuHtml } from '../scripts/first-cards';
     <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
     <span class="count-num fun" id="count-num"></span>
   </div>
-  <div class="panel-inner" slot="card" set:html={blitzMenuHtml('world')} />
+  <div class="panel-inner" slot="card" set:html={quizMenuHtml(mode, 'world')} />
   <!-- Before the first paint: pick the quiz from ?quiz= or the last one played, as
-       blitz-game.ts will, and bring it into view in the phone's swipeable row. -->
+       quiz-game.ts will, and bring it into view in the phone's swipeable row. -->
   <script is:inline>
     try {
       const want =
@@ -202,6 +209,70 @@ import { blitzMenuHtml } from '../scripts/first-cards';
     transform-origin: left;
     transition: transform 0.5s var(--spring);
   }
+  .sr-question {
+    text-align: center;
+    padding: 14px 0 16px;
+  }
+  .sr-instruction {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--ink-soft);
+    font-weight: 800;
+    font-size: .86rem;
+  }
+  .sr-instruction .ic { color: var(--accent-deep) }
+  .sr-question h2 {
+    margin: 3px 0 0;
+    color: var(--ink);
+    font-size: clamp(1.5rem, 6vw, 1.9rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .sr-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .sr-controls .btn { min-width: 72px; min-height: 40px }
+  .sr-controls kbd { font: 700 1rem var(--font-body) }
+  @media (pointer: coarse) { .sr-controls kbd { display: none } }
+  #sr-value {
+    font-size: .84rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  #sr-value.reduced { color: #b8434d }
+  .globe-float.miss span, .globe-float.neutral span {
+    -webkit-text-stroke: 0;
+    background: #fff;
+    color: #c43749;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px #34405a26;
+    animation: sr-lift var(--ms) ease-out both;
+  }
+  .globe-float.neutral span {
+    font-size: .9rem;
+    color: var(--ink-soft);
+  }
+  @keyframes sr-lift {
+    from { transform: translate(-50%, -110%) }
+    65% { opacity: 1 }
+    to { transform: translate(-50%, -220%); opacity: 0 }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .globe-float.miss span, .globe-float.neutral span {
+      animation: none;
+      transform: translate(-50%, -140%);
+    }
+  }
+  .stats.sr-find-stats { grid-template-columns: repeat(3, 1fr) }
+  .split.sr-split { flex-wrap: wrap }
+  .sr-find-stats + .sr-split span { flex-basis: 42% }
   .sr-answer input {
     padding-right: 14px;
   }
@@ -282,7 +353,7 @@ import { blitzMenuHtml } from '../scripts/first-cards';
     mask-image: linear-gradient(90deg, #000 75%, transparent);
   }
   .sr-recent:empty::before {
-    content: 'Just type: no Enter needed';
+    content: attr(data-hint);
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--ink-soft);
@@ -476,6 +547,6 @@ import { blitzMenuHtml } from '../scripts/first-cards';
 </style>
 
 <script>
-  import { start } from '../scripts/blitz-game';
+  import { start } from '../scripts/quiz-game';
   start();
 </script>
