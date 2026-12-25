@@ -65,7 +65,7 @@ After changing sign-in setup, try signing in with two providers that share a ver
 `/changelog` (`src/pages/changelog.astro`, `src/lib/changelog.ts`) lists the published releases, newest first, with their notes.
 
 - **Fetched at build time** from the GitHub API, not in the browser: no loading state, no per-visitor rate limit. A release triggers the deploy that builds it, so each deploy lists itself.
-- **Parsing** (`parseNotes`): each `###` heading is a section (icon per label title); bullets `* <title> by @user in <PR url>` show as the title and a `#<n>` link. Bullets before any heading go under "Changes"; "New Contributors" is skipped. All sections are shown, Nerd stuff included.
+- **Parsing** (`parseNotes`): each `###` heading is a section (icon per label title). Bullets `* <title> by @user in <PR url>` show the title, a `#<n>` link and a link to the contributor's GitHub profile or app page. Bullets before any heading go under "Changes". GitHub's separate "New Contributors" summary is skipped. All change sections are shown, including Nerd stuff.
 - **Token:** `ci.yml` and `deploy.yml` pass `GITHUB_TOKEN` to `bun run build`. With a token a failed fetch fails the build (no empty changelog in production); without one (local builds) it warns and the page links to GitHub releases.
 
 ## Search and launch checks

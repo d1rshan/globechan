@@ -23,6 +23,8 @@ const SECTION_ICONS: Record<string, IconName> = {
 };
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const authorUrl = (author: string) =>
+  author.endsWith('[bot]') ? `https://github.com/apps/${author.slice(0, -5)}` : `https://github.com/${author}`;
 ---
 
 <Base title="Changelog" tabs={false} description="What's new in globechan: every release of the geography game, its features, improvements and fixes.">
@@ -61,6 +63,11 @@ const date = (iso: string) =>
                         <a class="cl-pr" href={it.url}>
                           #{it.pr}
                         </a>
+                      )}
+                      {it.author && (
+                        <span class="cl-author">
+                          by <a href={authorUrl(it.author)}>@{it.author}</a>
+                        </span>
                       )}
                     </li>
                   ))}
@@ -119,5 +126,16 @@ const date = (iso: string) =>
   }
   .cl-pr:hover {
     text-decoration: underline;
+  }
+  .cl-author {
+    margin-left: 0.45em;
+    color: var(--ink-soft);
+    font-size: 0.9em;
+  }
+  .cl-author a {
+    color: inherit;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    text-underline-offset: 0.16em;
   }
 </style>
