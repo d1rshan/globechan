@@ -10,7 +10,11 @@ const description =
 <Base og="home" title="Free Geography Games and Country Quizzes on a 3D Globe" description={description}>
   <main>
     <section class="sky" aria-label="Explore globechan">
-      <img src="/planet.svg" alt="" width="440" height="300" />
+      <div class="mascot-art">
+        <div class="mascot-hop">
+          <img src="/home-mascot.webp" alt="" width="640" height="640" />
+        </div>
+      </div>
       <div class="welcome">
         <h1 class="wordmark">globe<b>chan</b></h1>
         <div class="features">
@@ -94,7 +98,14 @@ const description =
       linear-gradient(120deg, var(--card) 15%, #e5f8f2);
     padding: 12px 3%;
   }
-  .sky img { width: 50%; height: auto }
+  .mascot-art {
+    width: 50%;
+    aspect-ratio: 44 / 30;
+    display: grid;
+    place-items: center;
+  }
+  .mascot-hop { width: min(68%, 300px) }
+  .mascot-art img { width: 100%; height: auto; display: block }
   .welcome { width: 46%; text-align: center }
   h1 {
     margin: 0 0 .32em;
@@ -138,7 +149,8 @@ const description =
   }
   @media (max-width: 680px) {
     .sky { flex-direction: column; padding: 0 4% 20px; background: linear-gradient(#dff2fc, #effbf7 60%, white) }
-    .sky img { width: min(90%, 32vh, 275px) }
+    .mascot-art { width: min(90%, 28vh, 225px); aspect-ratio: 1; margin-bottom: 4px }
+    .mascot-hop { width: 90% }
     .welcome { width: 100% }
     h1 { font-size: clamp(2.7rem, 13vw, 3.5rem); margin-top: -.15em }
     .features a { padding: 9px 0 }
@@ -146,10 +158,14 @@ const description =
     .game { padding-block: 17px 24px }
     h2 { margin: 20px 0 8px 6px; font-size: 1.4rem }
   }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .mascot-art:hover .mascot-hop { animation: mascot-hop .45s ease-in-out }
+    @keyframes mascot-hop { 45% { transform: translateY(-9px) } }
+  }
   @media (prefers-reduced-motion: no-preference) {
-     .game:hover { transform: translateY(-2px) }
+    .game:hover { transform: translateY(-2px) }
     .game:active { transform: translateY(2px) }
-    .sky img { animation: bob 4s ease-in-out infinite }
-    @keyframes bob { 50% { transform: translateY(-5px) rotate(2deg) } }
+    .mascot-art img { animation: bob 4s ease-in-out infinite }
+    @keyframes bob { 50% { transform: translateY(-6px) rotate(2deg) } }
   }
 </style>
