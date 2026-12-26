@@ -11,107 +11,187 @@ const pages = [
 ---
 
 <footer class="site-footer">
-  <div class="footer-top">
-    <a class="footer-home" href="/" aria-label="globechan home">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
-      <span class="wordmark">globe<b>chan</b></span>
+  <a class="footer-home" href="/" aria-label="globechan home">
+    <img src="/favicon.svg" alt="" width="32" height="32" />
+    <span class="wordmark">globe<b>chan</b></span>
+  </a>
+  <div class="footer-actions">
+    <a class="btn small secondary source" href="https://github.com/d1rshan/globechan" aria-label="GitHub repository">
+      <GithubIcon /> <span>GitHub</span>
     </a>
-    <div class="footer-actions">
-      <a class="footer-action source" href="https://github.com/d1rshan/globechan"><GithubIcon /> GitHub</a>
-      <a class="footer-action coffee" href="https://buymeacoffee.com/d1rshan">
-        <Fragment set:html={icon('coffee', 18)} /> Buy Me a Coffee
-      </a>
-    </div>
+    <a class="btn small coffee" href="https://buymeacoffee.com/d1rshan" aria-label="Buy Me a Coffee">
+      <Fragment set:html={icon('coffee', 18)} /> <span>Buy Me a Coffee</span>
+    </a>
   </div>
-  <div class="footer-bottom">
-    <nav class="footer-nav" aria-label="Footer">
-      {pages.map(({ href, label, symbol }) => (
-        <a href={href}><Fragment set:html={icon(symbol, 17)} /> <span>{label}</span></a>
-      ))}
-    </nav>
-    <p class="footer-credit">Made with ❤️ by <a href="https://github.com/d1rshan">d1rshan</a></p>
-  </div>
+  <nav class="footer-nav" aria-label="Footer">
+    {pages.map(({ href, label, symbol }) => (
+      <a href={href}><Fragment set:html={icon(symbol, 17)} /> <span>{label}</span></a>
+    ))}
+  </nav>
+  <p class="footer-credit">
+    <span>Made with</span>
+    <svg class="heart" viewBox="0 0 20 20" role="img" aria-label="love">
+      <defs>
+        <linearGradient id="footer-heart-fill" x1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd0d7" />
+          <stop offset=".52" stop-color="#f6a0ae" />
+          <stop offset="1" stop-color="#ed8c9f" />
+        </linearGradient>
+      </defs>
+      <path fill="#dc879a" d="M10 17.6 3.8 11.7C.2 8.2 5.2 3.2 8.8 6.6L10 7.8l1.2-1.2c3.6-3.4 8.6 1.6 5 5.1Z" />
+      <path fill="url(#footer-heart-fill)" d="M10 16.7 3.8 10.8C.2 7.3 5.2 2.3 8.8 5.7L10 6.9l1.2-1.2c3.6-3.4 8.6 1.6 5 5.1Z" />
+      <path fill="#fff3f5" opacity=".8" d="M4.8 7.5c.1-1.1 1-1.7 2-1.5.3.1.4.4.2.6-.8.1-1.1.6-1.4 1.1-.3.4-.8.3-.8-.2Z" />
+    </svg>
+    <span>by</span>
+    <a href="https://github.com/d1rshan">d1rshan</a>
+  </p>
 </footer>
 
 <style>
   .site-footer {
     width: min(960px, 94%);
-    margin: clamp(24px, 4vw, 38px) auto 0;
-    margin-bottom: max(26px, env(safe-area-inset-bottom));
-    padding: 15px clamp(14px, 3vw, 26px) 8px;
-    border: 3px solid var(--card);
-    border-radius: var(--radius);
-    background: linear-gradient(115deg, #f1fbf7, #faf8ff);
-    box-shadow: 0 5px var(--card-depth), 0 12px 28px rgba(70, 90, 120, .08);
-  }
-  .footer-top, .footer-bottom, .footer-actions {
-    display: flex;
+    margin: clamp(32px, 5vw, 48px) auto 0;
+    position: relative;
+    padding: 20px clamp(8px, 2vw, 18px) max(24px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'brand actions' 'nav credit';
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    column-gap: 24px;
+    row-gap: 6px;
+  }
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='8' viewBox='0 0 96 8'%3E%3Cpath d='M0 4 Q24 -1 48 4 T96 4' fill='none' stroke='%23cfdfd9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 96px 8px;
   }
   .footer-home {
+    grid-area: brand;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    justify-self: start;
+    gap: 7px;
+    min-height: 44px;
     font-size: 1.55rem;
-    line-height: 1.15;
+    line-height: 1;
     text-decoration: none;
   }
-  .footer-bottom { margin-top: 10px }
-  .footer-credit {
-    margin: 0;
-    font-size: .85rem;
+  .footer-nav, .footer-actions {
+    display: flex;
+    align-items: center;
+  }
+  .footer-nav {
+    grid-area: nav;
+    gap: clamp(12px, 2vw, 24px);
+  }
+  .footer-actions {
+    grid-area: actions;
+    justify-self: end;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: .9rem;
+    font-weight: 750;
     color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink));
+    transition: color .15s ease;
+  }
+  .footer-nav :global(svg) {
+    color: var(--primary-deep);
+    flex-shrink: 0;
+  }
+  .footer-nav a:hover, .footer-credit a:hover {
+    color: var(--ink);
+  }
+  .footer-actions .btn {
+    color: var(--ink);
     white-space: nowrap;
+  }
+  .coffee {
+    --b: color-mix(in srgb, var(--butter) 40%, white);
+    --d: color-mix(in srgb, var(--butter) 70%, #c8a458);
+  }
+  .footer-actions :global(.gh-icon) {
+    margin: 0;
+    font-size: 1rem;
+    color: #191919;
+    flex-shrink: 0;
+  }
+  .coffee :global(svg) { color: #9b692c; flex-shrink: 0 }
+  .footer-credit {
+    grid-area: credit;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin: 0;
+    min-height: 44px;
+    font-size: .85rem;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--ink-soft) 58%, var(--ink));
   }
   .footer-credit a {
-    color: var(--ink);
+    color: color-mix(in srgb, var(--ink-soft) 25%, var(--ink));
     font-weight: 800;
-    text-decoration: none;
+    transition: color .15s ease;
   }
-  .footer-action, .footer-nav a {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 40px;
-    color: var(--ink);
-    font-size: .9rem;
-    font-weight: 800;
-    text-decoration: none;
+  .heart {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
   }
-  .footer-action {
-    justify-content: center;
-    padding: 0 12px;
-    border-radius: 999px;
-    background: #e8ebff;
-    box-shadow: inset 0 -2px #d8dffd;
-    white-space: nowrap;
+  .site-footer a, .site-footer a:hover { text-decoration: none }
+  .site-footer a:focus-visible {
+    outline: 2px solid var(--primary-deep);
+    outline-offset: 3px;
   }
-  .footer-action :global(.gh-icon) { margin: 0 }
-  .footer-action.coffee {
-    background: #fff0c6;
-    box-shadow: inset 0 -2px #f3dfa4;
-  }
-  .footer-action:hover, .footer-nav a:hover, .footer-home:hover .wordmark { text-decoration: underline }
-  .footer-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 20px;
-  }
-  .footer-nav :global(svg) { color: var(--primary-deep); flex-shrink: 0 }
-  @media (max-width: 560px) {
-    .footer-top { flex-direction: column; text-align: center }
-    .footer-bottom { flex-direction: column; gap: 2px }
+  @media (max-width: 810px) {
+    .site-footer {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'brand actions' 'nav nav' 'credit credit';
+      padding: 20px 4px max(20px, env(safe-area-inset-bottom));
+      column-gap: 12px;
+      row-gap: 8px;
+    }
     .footer-nav {
+      width: min(100%, 350px);
+      justify-self: center;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, max-content));
-      justify-content: center;
-      column-gap: clamp(8px, 4vw, 16px);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-items: start;
+      gap: 0 8px;
     }
     .footer-nav a {
-      justify-content: center;
-      font-size: .85rem;
+      text-align: left;
+      font-size: .9rem;
     }
+    .footer-actions {
+      gap: 10px;
+    }
+    .footer-actions .btn {
+      width: 44px;
+      min-height: 40px;
+      padding: 0;
+      gap: 0;
+    }
+    .footer-actions .btn span { display: none }
+    .footer-actions :global(svg) {
+      width: 20px;
+      height: 20px;
+    }
+    .footer-credit {
+      justify-content: center;
+      min-height: 24px;
+    }
+  }
+  @media (max-width: 350px) {
+    .footer-nav a { font-size: .82rem; gap: 5px }
   }
 </style>
