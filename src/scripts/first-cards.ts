@@ -56,11 +56,11 @@ function learnTile(q: Quiz, selected: RegionQuizId, meta: string): string {
     </button>`;
 }
 
-const MODE_LABEL: Record<LearnMode, string> = { mix: 'Mix', name: 'Name', find: 'Find' };
+const MODE_LABEL: Record<LearnMode, string> = { mix: 'Both', name: 'Name', find: 'Find' };
 const MODE_ICON = { mix: 'sparkle', name: 'eye', find: 'pin' } as const;
 
 /**
- * The learn menu: progress (opens the passport), the region tiles, Name / Find / Mix, Start.
+ * The learn menu: progress (opens the passport), the region tiles, Name / Find / Both, Start.
  * `progress` is the passport's count once known; `meta` each tile's line; `streak` the days in a row.
  */
 export function learnMenuHtml(

@@ -1,5 +1,5 @@
 /**
- * Learn mode controller (docs/learn.md): pick a region and Name / Find / Mix, then rounds keep
+ * Learn mode controller (docs/learn.md): pick a region and Name / Find / Both, then rounds keep
  * coming until "Stop for today". Each answer updates that country's record for that skill
  * (src/lib/learn.ts), which decides what comes next and fills the passport.
  *
@@ -299,6 +299,7 @@ function updateHud(): void {
   const { unlocked, total } = regionProgress(entries, 'world');
   $('lr-unlocked').textContent = String(unlocked);
   $('lr-total').textContent = String(total);
+  $('lr-pass').setAttribute('aria-label', `Passport: ${unlocked} of ${total} unlocked`);
   $('lr-right').textContent = String(session?.correct ?? 0);
   $('lr-rounds').textContent = String(session?.rounds ?? 0);
   $('lr-score').hidden = !session?.rounds;
@@ -479,7 +480,7 @@ function meet(p: Pick): void {
 }
 
 const stopButton = () =>
-  `<div class="lr-acts"><span></span><button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button></div>`;
+  `<div class="lr-acts"><span></span><button class="btn small lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button></div>`;
 function bindStop(): void {
   document.getElementById('stop')?.addEventListener('click', stopForToday);
 }
@@ -494,7 +495,7 @@ function roundHead(p: Pick): string {
         p.isNew && !rec ? ' <span class="new-badge">New</span>' : ''
       }</span>
       ${view ? `<span class="lr-lv lv-${view.level}">${LEVEL_NAMES[view.level]}${levelBar(view)}</span>` : ''}
-      <button class="lr-hint-btn" type="button" id="hint" aria-label="Show a hint">${icon('bulb', 17)}Hint</button>
+      <button class="lr-hint-btn" type="button" id="hint" aria-label="Show a hint" aria-controls="round-hint" aria-expanded="false">${icon('bulb', 17)}Hint</button>
     </div>`;
 }
 
@@ -505,7 +506,7 @@ function bindHint(): void {
     if (!el || !el.hidden) return;
     el.hidden = false;
     hinted = true;
-    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-expanded', 'true');
     (btn as HTMLButtonElement).disabled = true;
     (document.getElementById('answer') as HTMLInputElement | null)?.focus({ preventScroll: true });
   });
@@ -538,7 +539,7 @@ function nameRound(p: Pick): void {
     ${hintHtml(c.id)}
     <div class="lr-acts">
       <button class="btn secondary small" type="button" id="skip">I don’t know</button>
-      <button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
+      <button class="btn small lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
     </div>`);
   const input = $<HTMLInputElement>('answer');
   const form = $('answer-form');
@@ -591,7 +592,7 @@ function findRound(p: Pick): void {
     ${hintHtml(c.id)}
     <div class="lr-acts">
       <button class="btn secondary small" type="button" id="skip">I don’t know</button>
-      <button class="linklike lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
+      <button class="btn small lr-stop" type="button" id="stop">${icon('moon', 17)} Stop for today</button>
     </div>`);
   let hit: CountryHit | null = null;
   const confirm = $<HTMLButtonElement>('confirm');
@@ -783,7 +784,7 @@ function summary(s: LearnSession): void {
   const drops = [...new Map(s.drops.map((d) => [d.id, d])).values()].filter((d) => !s.ups.some((u) => u.id === d.id && u.skill === d.skill));
   render(`
     <div class="final-head"><h2>${s.rounds ? pickOne(['Nice session!', 'Good work today!', 'See you tomorrow!']) : 'See you soon!'}</h2></div>
-    <div class="stats">
+    <div class="stats lr-summary-stats">
       <div><b>${formatDuration(s.activeMs)}</b><span>Time</span></div>
       <div><b data-count="${s.rounds}">0</b><span>Rounds</span></div>
       <div><b data-count="${acc}" data-suffix="%">0%</b><span>Right</span></div>

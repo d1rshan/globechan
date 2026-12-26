@@ -6,13 +6,13 @@ At `/learn/`: learn every country's name and place, at your own pace, and collec
 
 ## Sessions and rounds
 
-- The menu picks a region (World or one of the six [quiz regions](quiz.md)) and a mode: **Mix**, **Name** or **Find**. Both are remembered (`prefs`).
+- The menu picks a region (World or one of the six [quiz regions](quiz.md)) and a mode: **Both**, **Name** or **Find**. Both preferences are remembered (`prefs`); the Both option keeps its stored `mix` identifier.
 - Rounds go on until **Stop for today**, which shows a summary: time, rounds, % right, new countries, unlocks, stamps, gold, level ups and drops.
 - **Name:** the country is orange; type its name, exact match through `resolveAnswer` ([countries.md](countries.md)). One try: any other country is a miss. A name the game doesn't know is shaken off and costs nothing.
 - **Find:** tap the country on the globe, then **Lock it in** (full width, where a Name round's input is). Tapping another country is a miss.
-- Both kinds end with the same row: **I don't know** on the left, **Stop for today** on the right.
+- Both kinds end with the same row: **I don't know** on the left, **Stop for today** on the right, as matching chunky secondary buttons.
 - **I don't know** is a miss. **Next** is always pressed by hand (keeps the phone keyboard steady).
-- **Meeting a country:** its first round shows a card first: _New country_ badge, flag, name, subregion, hint, the globe flying to it. **Quiz me** starts the round. In Mix, a new country's first skill is random.
+- **Meeting a country:** its first round shows a card first: _New country_ badge, flag, name, subregion, hint, the globe flying to it. **Quiz me** starts the round. In Both, a new country's first skill is random.
 - **Hint** (a labelled bulb pill in the round's top row, next to the pair's level so far) shows the hint on any round. An answer after opening it is recorded as a miss (ok = 0) but gets no wrong-answer feedback.
 - Countries outside a region session's pool are muted on the globe.
 - A session survives a reload: it resumes if the player comes back within 30 minutes (`RESUME_MS`). A guest's session carries on into the account they sign in to.
