@@ -5,7 +5,8 @@
  *   bun run build:og
  *
  * Outputs:
- *   public/og.png                1200x630, the default card (daily game): scripts/og/og.svg
+ *   public/og-home.png           1200x630, homepage: scripts/og/og-home.svg
+ *   public/og.png                1200x630, daily game: scripts/og/og.svg
  *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
  *   public/og-explore.png        1200x630, explore: scripts/og/og-explore.svg, with public/explore.svg in it
@@ -66,6 +67,7 @@ const CORRECT = '#3fcf8e';
  * put where the ART marker is.
  */
 const CARDS = [
+  { svg: 'og-home.svg', out: 'og-home.png', mascot: 'mascot.png', logo: 'favicon.svg' },
   {
     svg: 'og.svg', out: 'og.png', view: { lng: 18, lat: 22 }, target: 'EGY',
     labels: { headline: 'A daily geography game', status: '5 countries a day', action: 'Play today’s puzzle' },
@@ -146,6 +148,14 @@ function globeSvg(cx, cy, r, { view, target: targetId, found }) {
 
 async function buildCard(card) {
   let svg = readFileSync(join(ogDir, card.svg), 'utf8');
+  if (card.logo) {
+    const logo = readFileSync(join(root, 'public', card.logo), 'utf8').replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '');
+    svg = svg.replace('<!--LOGO-->', logo);
+  }
+  if (card.mascot) {
+    const mascot = readFileSync(join(ogDir, card.mascot)).toString('base64');
+    svg = svg.replace('{{mascot}}', `data:image/png;base64,${mascot}`);
+  }
   if (card.verb) svg = svg.replaceAll('{{verb}}', card.verb);
   for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
   if (card.art) {

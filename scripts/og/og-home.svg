@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="home-bg" x1="0%" y1="5%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff8ed"/>
+      <stop offset="48%" stop-color="#f3f8ee"/>
+      <stop offset="100%" stop-color="#dff2fa"/>
+    </linearGradient>
+    <radialGradient id="home-aura">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="home-shadow" x="-.4" y="-2" width="1.8" height="5">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#home-bg)"/>
+  <circle cx="924" cy="316" r="277" fill="url(#home-aura)"/>
+  <ellipse cx="933" cy="522" rx="139" ry="22" fill="#adcac7" opacity=".36" filter="url(#home-shadow)"/>
+  <image x="654" y="64" width="516" height="516" xlink:href="{{mascot}}"/>
+
+  <!-- Centre the icon against the full wordmark, including the descender. -->
+  <svg x="84" y="252" width="82" height="82" viewBox="0 0 64 64"><!--LOGO--></svg>
+  <text x="181" y="320" font-family="Fredoka" font-weight="600" font-size="102" fill="#34405a">globe<tspan fill="#2c9d8f">chan</tspan></text>
+  <text x="183" y="377" font-family="Fredoka" font-weight="450" font-size="35" fill="#52677a">Geography, made playful.</text>
+</svg>
