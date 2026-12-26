@@ -1,6 +1,6 @@
 # Explore
 
-A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. One country so far: India.
+A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. Playable countries include China and India.
 
 **Files:** `src/explore/` (below), `src/components/ExploreGame.astro` + `src/scripts/explore-game.ts` (page and cards), `src/scripts/exhibit-card.ts`, `src/lib/explore-storage.ts`, `src/pages/explore/`, `tests/explore*.test.ts`
 
