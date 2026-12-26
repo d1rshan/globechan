@@ -106,7 +106,7 @@ Its subagent gets the brief and the list of models, and owns `world.ts`. It buil
 
 - Place landmarks where they really are, nudged apart where it's crowded, with 15–30 units between exhibits. Face them towards the road.
 - Start the player looking at the centrepiece, with a ride beside them. Put another ride or two far from the start.
-- The country has its own sky, weather and sounds (`air`, `weather`, `ambience`, `music`), and every part its own look, with something always in sight.
+- The country has its own sky, weather and sounds (`air`, `weather`, `ambience`, `music`), every part its own look, with something always in sight.
 - Roads pass every exhibit. Nothing tall stands between a landmark's front and a player walking up to it, or right in front of a parked ride.
 - Compose the first view like a picture: a path, trees to frame it, the centrepiece whole, sky above.
 - Small scenes beat things strewn evenly.
@@ -158,4 +158,4 @@ Every country should make the next one better or cheaper. Before opening the PR,
 | Country | Subagents | Tokens | Weakest, and what the author said | Changed here |
 | --- | --- | --- | --- | --- |
 | India | Before this playbook, two full rounds | – | Dosa, house backs, empty meadows, blocked views. "Awesome, I like it" | The design tips, the budget, one redo instead of a second round |
-| France | 7, four again for the redo | About 1.6 million | Mont Blanc, lavender, Roquefort. Author: the playbook overdoes it; the sky must feel French | Who gets which model, research beside the models, no second check |
+| France | 7, four again for the redo | About 1.6 million | Mont Blanc, lavender, Roquefort. Author: playbook overdoes it; the sky must feel French | Who gets which model, research beside the models, no second check |
