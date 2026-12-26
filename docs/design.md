@@ -89,16 +89,17 @@ Explore's worlds have sounds that go on (feet, engines, wind, birds, music), mad
 
 ## Social image
 
-Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, with the wordmark, a short tagline and a picture of the site or page. The game cards include a status row and a teal button. The homepage card is brand-first: the logo and wordmark, “Geography, made playful.” and the globe mascot. Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
+Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, with the wordmark, a short tagline and a picture of the site or page. The game cards include a status row and a teal button. The homepage and Explore catalogue cards share the brand-first layout: the logo and wordmark, a short tagline, and the 3D mascot (the traveller for Explore). Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |
-| `public/og-home.png` | `og-home.svg`, `mascot.png` (the globe character’s face and sprout), `public/favicon.svg` | Homepage |
+| `public/og-home.png` | `og-brand.svg`, `mascot.png` (the globe character’s face and sprout), `public/favicon.svg` | Homepage |
 | `public/og.png`        | `og.svg`      | Daily                            |
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
-| `public/og-explore.png` | `og-explore.svg` | Explore, the list and every country (names none; the island is `public/explore.svg`, also on the page) |
+| `public/og-explore.png` | `og-brand.svg`, `traveller.png`, `public/favicon.svg` | Explore catalogue and fallback for country routes |
+| `public/og-explore-india.png` | `og-explore-india.svg`, `public/explore-india.webp` | Explore India |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
 
 **Adding a route?** If people would share it, it needs all of these in the same change:

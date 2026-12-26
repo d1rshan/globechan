@@ -5,11 +5,12 @@
  *   bun run build:og
  *
  * Outputs:
- *   public/og-home.png           1200x630, homepage: scripts/og/og-home.svg
+ *   public/og-home.png           1200x630, homepage: scripts/og/og-brand.svg
  *   public/og.png                1200x630, daily game: scripts/og/og.svg
  *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
- *   public/og-explore.png        1200x630, explore: scripts/og/og-explore.svg, with public/explore.svg in it
+ *   public/og-explore.png        1200x630, Explore catalogue: scripts/og/og-brand.svg
+ *   public/og-explore-india.png  1200x630, India world: scripts/og/og-explore-india.svg
  *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
  *   public/apple-touch-icon.png  180x180, public/favicon.svg on the off-white background
  *
@@ -67,7 +68,10 @@ const CORRECT = '#3fcf8e';
  * put where the ART marker is.
  */
 const CARDS = [
-  { svg: 'og-home.svg', out: 'og-home.png', mascot: 'mascot.png', logo: 'favicon.svg' },
+  {
+    svg: 'og-brand.svg', out: 'og-home.png', mascot: 'mascot.png', logo: 'favicon.svg',
+    labels: { tagline: 'Geography, made playful.', shadowX: '933', shadowY: '522', shadowWidth: '139' },
+  },
   {
     svg: 'og.svg', out: 'og.png', view: { lng: 18, lat: 22 }, target: 'EGY',
     labels: { headline: 'A daily geography game', status: '5 countries a day', action: 'Play today’s puzzle' },
@@ -87,7 +91,11 @@ const CARDS = [
     ),
   })),
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
-  { svg: 'og-explore.svg', out: 'og-explore.png', art: 'explore.svg' },
+  {
+    svg: 'og-brand.svg', out: 'og-explore.png', mascot: 'traveller.png', logo: 'favicon.svg',
+    labels: { tagline: 'Explore tiny worlds.', shadowX: '896', shadowY: '539', shadowWidth: '112' },
+  },
+  { svg: 'og-explore-india.svg', out: 'og-explore-india.png', art: 'explore-india.webp' },
   { svg: 'og-profile.svg', out: 'og-profile.png' },
 ];
 
@@ -159,9 +167,9 @@ async function buildCard(card) {
   if (card.verb) svg = svg.replaceAll('{{verb}}', card.verb);
   for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
   if (card.art) {
-    // Without its own <svg> tag: the card's marker sits in one of the right size.
-    const art = readFileSync(join(root, 'public', card.art), 'utf8').replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '');
-    svg = svg.replace('<!--ART-->', art);
+    // Render the page artwork to an embeddable PNG for librsvg.
+    const art = await sharp(join(root, 'public', card.art)).png().toBuffer();
+    svg = svg.replace('{{art}}', `data:image/png;base64,${art.toString('base64')}`);
   }
   if (card.view) {
     const disc = svg.match(/<circle id="globe-ocean" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
