@@ -115,8 +115,7 @@ function act(): void {
 
 /** Phones: the hop button is a horn on a ride. */
 function showHop(ride: Mover | null): void {
-  hop.innerHTML = icon(ride ? 'sound' : 'arrow', 24);
-  hop.classList.toggle('up', !ride);
+  hop.innerHTML = icon(ride ? 'horn' : 'hop', 36);
   hop.setAttribute('aria-label', ride ? 'Horn' : 'Hop');
 }
 showHop(null);
