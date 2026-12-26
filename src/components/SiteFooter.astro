@@ -16,11 +16,19 @@ const pages = [
     <span class="wordmark">globe<b>chan</b></span>
   </a>
   <div class="footer-actions">
-    <a class="btn small secondary source" href="https://github.com/d1rshan/globechan" aria-label="GitHub repository">
-      <GithubIcon /> <span>GitHub</span>
+    <a class="btn small secondary source" href="https://github.com/d1rshan/globechan" aria-label="GitHub repository" title="GitHub repository">
+      <GithubIcon />
     </a>
-    <a class="btn small coffee" href="https://buymeacoffee.com/d1rshan" aria-label="Buy Me a Coffee">
-      <Fragment set:html={icon('coffee', 18)} /> <span>Buy Me a Coffee</span>
+    <a class="btn small coffee" href="https://buymeacoffee.com/d1rshan" aria-label="Buy Me a Coffee" title="Buy Me a Coffee">
+      <!-- Lidded cup in the Buy Me a Coffee brand style. -->
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+        <path fill="#fff" d="M8.1 10.7c3.1.9 4.8-1.2 7.7-.7l-1 9.7q-.2 1.3-1.6 1.3H11q-1.4 0-1.6-1.3Z" />
+        <g stroke="#0d0c22" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m7.1 10.8 1.2 9q.2 1.7 1.9 1.7h3.6q1.7 0 1.9-1.7L17 10.2" />
+          <path d="M7.6 5.1c-2.5-.8-1.5-2.2 2.5-2.4 3.5-.2 6.3.2 6.6 1.5l.6 2.4M7.6 5.1c2 .6 5.3.8 6.7.3" />
+          <path fill="#ffdd00" d="M6.5 6.2c3.2.8 7.7.8 10.9 0q1-.2 1.4.8l.4 1.4q.3 1.1-.8 1.4c-4.1 1-8.7 1-12.8 0q-1.1-.3-.8-1.4l.4-1.4q.3-1.1 1.3-.8Z" />
+        </g>
+      </svg>
     </a>
   </div>
   <nav class="footer-nav" aria-label="Footer">
@@ -52,7 +60,7 @@ const pages = [
     width: min(960px, 94%);
     margin: clamp(32px, 5vw, 48px) auto 0;
     position: relative;
-    padding: 20px clamp(8px, 2vw, 18px) max(24px, env(safe-area-inset-bottom));
+    padding: 34px clamp(8px, 2vw, 18px) max(24px, env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas: 'brand actions' 'nav credit';
@@ -64,9 +72,9 @@ const pages = [
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 8px;
+    height: 22px;
     pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='8' viewBox='0 0 96 8'%3E%3Cpath d='M0 4 Q24 -1 48 4 T96 4' fill='none' stroke='%23cfdfd9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 96px 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='22' viewBox='0 0 68 22'%3E%3Cpath d='M0 11 C11.5 1 22.5 1 34 11 S56.5 21 68 11' fill='none' stroke='%23cfdfd9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 68px 22px;
   }
   .footer-home {
     grid-area: brand;
@@ -111,20 +119,24 @@ const pages = [
     color: var(--ink);
   }
   .footer-actions .btn {
-    color: var(--ink);
-    white-space: nowrap;
+    width: 44px;
+    min-height: 40px;
+    padding: 0;
+    gap: 0;
+  }
+  .footer-actions :global(svg) {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
   }
   .coffee {
-    --b: color-mix(in srgb, var(--butter) 40%, white);
-    --d: color-mix(in srgb, var(--butter) 70%, #c8a458);
+    --b: #ffdd00;
+    --d: #d5b800;
   }
   .footer-actions :global(.gh-icon) {
     margin: 0;
-    font-size: 1rem;
     color: #191919;
-    flex-shrink: 0;
   }
-  .coffee :global(svg) { color: #9b692c; flex-shrink: 0 }
   .footer-credit {
     grid-area: credit;
     display: flex;
@@ -156,7 +168,7 @@ const pages = [
     .site-footer {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas: 'brand actions' 'nav nav' 'credit credit';
-      padding: 20px 4px max(20px, env(safe-area-inset-bottom));
+      padding: 34px 4px max(20px, env(safe-area-inset-bottom));
       column-gap: 12px;
       row-gap: 8px;
     }
@@ -174,17 +186,6 @@ const pages = [
     }
     .footer-actions {
       gap: 10px;
-    }
-    .footer-actions .btn {
-      width: 44px;
-      min-height: 40px;
-      padding: 0;
-      gap: 0;
-    }
-    .footer-actions .btn span { display: none }
-    .footer-actions :global(svg) {
-      width: 20px;
-      height: 20px;
     }
     .footer-credit {
       justify-content: center;
