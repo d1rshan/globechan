@@ -6,8 +6,10 @@ import { FollowCamera, type Crown } from '../src/explore/engine/camera';
 import type { Controls } from '../src/explore/engine/controls';
 import { APPROACH, hides, inApproach, join, layOut, type Layout } from '../src/explore/engine/layout';
 import { pushOut, resolve, stand, step, topSpeed, type Body, type Push, type Solid, type Terrain } from '../src/explore/engine/movement';
+import { AIR, airOf } from '../src/explore/engine/light';
+import { strength } from '../src/explore/engine/weather';
 import { MoverView } from '../src/explore/engine/mover';
-import { inside, random, yawOf } from '../src/explore/geometry';
+import { inside, nearest, random, yawOf } from '../src/explore/geometry';
 import { Builder, type Model } from '../src/explore/kit/builder';
 import { RIDES, TRAVELLER, type Mover } from '../src/explore/kit/movers';
 import { PROPS } from '../src/explore/kit/props';
@@ -335,6 +337,23 @@ describe('model files', () => {
   });
 });
 
+describe('air and weather', () => {
+  it('is the air every country has, but for what it sets itself', () => {
+    expect(airOf()).toEqual(AIR);
+    expect(airOf({ shores: 'chalk' })).toEqual({ ...AIR, shores: 'chalk' });
+  });
+
+  it('is strongest in the middle of its region, and gone at the edge', () => {
+    const region = { at: [10, -5] as const, radius: 20 };
+    expect(strength(region, 10, -5)).toBe(1);
+    const half = strength(region, 25, -5);
+    expect(half).toBeGreaterThan(0);
+    expect(half).toBeLessThan(1);
+    expect(strength(region, 30, -5)).toBe(0);
+    expect(strength(region, 10, 60)).toBe(0);
+  });
+});
+
 describe('layout', () => {
   it('has no geometry for a scattered model that found no room', () => {
     const world: CountryWorld = {
@@ -489,6 +508,10 @@ for (const folder of folders) {
 
     it('has photos we may use, that fit', () => {
       expect(photoProblems(world.exhibits)).toEqual([]);
+    });
+
+    it('has its weather over the land or near its coast', () => {
+      for (const { kind, at } of world.weather ?? []) expect(inside(at, layout.coast) || nearest(at, layout.coast, true).d < 10, kind).toBe(true);
     });
 
     it('starts you, and parks the rides, on open ground', () => {

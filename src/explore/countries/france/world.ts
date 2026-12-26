@@ -27,7 +27,31 @@ const world: CountryWorld = {
   slug: 'france',
   tagline: 'Castles, cheese, lavender and a little car to see them in.',
   // A café waltz: a major scale with its sixth and seventh, without the fourth.
-  music: { scale: [0, 2, 4, 7, 9, 11], root: 60, tempo: 84 },
+  music: { scale: [0, 2, 4, 7, 9, 11], root: 60, tempo: 108, bar: 3, voice: 'accordion' },
+  ambience: [
+    // Provence; Alsace and Normandy; Brittany's bay and the Camargue.
+    { kind: 'cicadas', at: [52, 51], radius: 34 },
+    { kind: 'bells', at: [44, -34], radius: 28 },
+    { kind: 'bells', at: [-32, -34], radius: 28 },
+    { kind: 'gulls', at: [-68, -36], radius: 34 },
+    { kind: 'gulls', at: [28, 58], radius: 24 },
+  ],
+  // A late summer afternoon as the Impressionists painted it. The sun is in the south-west: most fronts face south.
+  air: {
+    sky: { low: '#fbe6d6', warm: '#ffe2b4', mid: '#e6d4f0', high: '#8ba9f0', top: 0.44 },
+    sun: { at: [-85, 90, 100], light: '#ffe2b0', glow: '#ffedc4', strength: 1.3 },
+    ambient: { above: '#f3f0ff', below: '#f2e4e6' },
+    clouds: { top: '#fffaee', foot: '#e4cbe6' },
+    shores: 'chalk',
+    sails: { hull: '#5b7fae', sail: '#cf7a5c' },
+    // The Montgolfier brothers' blue and gold, and the flag's colours.
+    balloons: [['#4a68c8', '#4a68c8', '#f3cb62', '#4a68c8', '#f3cb62'], ['#fff3dc', '#5878d4', '#fff3dc', '#ffffff', '#ee7269'], ['#4a68c8', '#f3cb62'], ['#fff3dc', '#5878d4', '#fff3dc', '#ffffff', '#ee7269']],
+  },
+  weather: [
+    { kind: 'snow', at: [58, 13.6], radius: 20 },
+    { kind: 'shower', at: [-72, -30], radius: 18, rainbow: [-128, -78] },
+    { kind: 'petals', at: [52, 51], radius: 17, color: '#a78be0' },
+  ],
   // prettier-ignore
   outline: [
     // Dunkirk, the Ardennes, Alsace.

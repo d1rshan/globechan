@@ -9,18 +9,29 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   PCFShadowMap,
-  Vector3,
   type Scene,
   type WebGLRenderer,
 } from 'three';
+import type { Air } from '../types';
 import type { Mover } from '../kit/movers';
 import { C } from '../kit/palette';
 
-/** Where the sun is, seen from the middle of the world. */
-export const SUN = new Vector3(75, 112, 100);
-
 /** The air far away, where the sky meets the sea. */
 export const HORIZON = '#eaf3f8';
+
+/** The air of a country that has none of its own. */
+export const AIR: Required<Air> = {
+  sky: { low: HORIZON, warm: '#fff2dc', mid: '#c4e6f8', high: '#8fc6f2', top: 0.75 },
+  sun: { at: [75, 112, 100], light: '#ffeccb', glow: 'rgb(100%, 95%, 82%)', strength: 1.06 },
+  // A cool sky and a warm sun, so shadows turn lilac instead of grey. Together they are white on open ground.
+  ambient: { above: '#f0f2ff', below: '#eadcee' },
+  clouds: { top: '#ffffff', foot: '#dfe6fa' },
+  shores: 'islets',
+  sails: { hull: '#e98f72', sail: '#ffffff' },
+  balloons: [['#ff9f6b', '#fff3d9'], ['#7fcdbf', '#ffffff', '#ffd66e'], ['#a9b6ff', '#ffffff'], ['#ffd66e', '#ff9f6b']],
+};
+
+export const airOf = (air?: Air): Required<Air> => ({ ...AIR, ...air });
 
 /** The breeze: seconds it has blown. Things that called `sway` in the builder follow it; a stopped one stands still. */
 export const breeze = { value: 0 };
@@ -58,14 +69,13 @@ export function modelMaterial(): MeshLambertMaterial {
 }
 
 /** Adds the sky's light, the sun with its shadows, and the haze far away. `light`: a smaller shadow map. */
-export function lightUp(scene: Scene, renderer: WebGLRenderer, light = false): void {
+export function lightUp(scene: Scene, renderer: WebGLRenderer, light = false, air = AIR): void {
   // Colours are sRGB hex used as they are (kit/builder.ts).
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  scene.fog = new Fog(HORIZON, 60, 250);
-  // A cool sky and a warm sun, so shadows turn lilac instead of grey. Together they are white on open ground.
-  scene.add(new HemisphereLight('#f0f2ff', '#eadcee', 2.56));
-  const sun = new DirectionalLight('#ffeccb', 1.06);
-  sun.position.copy(SUN);
+  scene.fog = new Fog(air.sky.low, 60, 250);
+  scene.add(new HemisphereLight(air.ambient.above, air.ambient.below, 2.56));
+  const sun = new DirectionalLight(air.sun.light, air.sun.strength);
+  sun.position.set(...air.sun.at);
   sun.castShadow = true;
   const span = 105;
   Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 10, far: 320 });

@@ -1,9 +1,9 @@
-/** What there is to see far off, in any country: clouds, islets, sails, balloons and birds. None of it can be reached. */
+/** What there is to see far off, in any country: clouds, islets or cliffs, sails, balloons and birds. None of it can be reached. */
 import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, type Material, type Scene } from 'three';
 import { bounds, nearest, random } from '../geometry';
 import { Builder } from '../kit/builder';
 import { puffs } from '../kit/parts/nature';
-import type { Vec2 } from '../types';
+import type { Air, Vec2 } from '../types';
 
 const drawn = (draw: (b: Builder) => void) => {
   const b = new Builder();
@@ -11,11 +11,11 @@ const drawn = (draw: (b: Builder) => void) => {
   return b.build();
 };
 
-const cloud = (b: Builder, list: [number, number, number, number][]) => puffs(b, ['#ffffff', '#dfe6fa'], list, 0.8);
+type Puffs = [number, number, number, number][];
 
-const CLOUDS = [
-  (b: Builder) => cloud(b, [[0, 0.55, 0, 1], [1.05, 0.3, 0.1, 0.72], [-1.1, 0.35, 0, 0.78], [1.85, 0.1, 0, 0.45], [-1.9, 0.12, 0.05, 0.42], [0.35, 0.95, -0.2, 0.7]]),
-  (b: Builder) => cloud(b, [[0, 0.3, 0, 0.72], [0.9, 0.5, 0, 0.86], [1.9, 0.2, 0, 0.5], [-0.9, 0.15, 0.05, 0.5]]),
+const CLOUDS: Puffs[] = [
+  [[0, 0.55, 0, 1], [1.05, 0.3, 0.1, 0.72], [-1.1, 0.35, 0, 0.78], [1.85, 0.1, 0, 0.45], [-1.9, 0.12, 0.05, 0.42], [0.35, 0.95, -0.2, 0.7]],
+  [[0, 0.3, 0, 0.72], [0.9, 0.5, 0, 0.86], [1.9, 0.2, 0, 0.5], [-0.9, 0.15, 0.05, 0.5]],
 ];
 
 function islet(b: Builder, kind: number): void {
@@ -28,10 +28,34 @@ function islet(b: Builder, kind: number): void {
   }
 }
 
-const sail = (b: Builder) => {
-  b.prism([[0, -2.2], [0.8, -1], [0.9, 0.4], [0, 2.8], [-0.9, 0.4], [-0.8, -1]], 0.8, '#e98f72').prism([[0, -2.3], [0.86, -1], [0.96, 0.4], [0, 2.95], [-0.96, 0.4], [-0.86, -1]], 0.14, '#ffffff', { at: [0, 0.75, 0] });
+/** Chalk cliffs like Étretat's, seen side on: a headland, or one that ends in an arch with a needle beside it. */
+function chalk(b: Builder, kind: number): void {
+  const [white, seam, grass] = ['#fffdf6', '#e2dcec', '#b5dfa0'];
+  // All round it, wavy as the sea has worn it, and higher at one end.
+  const [mid, half] = kind ? [12, 9] : [0, 11];
+  const ring = (grow: number, up: (h: number) => number) =>
+    Array.from({ length: 37 }, (_, i) => {
+      const a = (i / 36) * Math.PI * 2;
+      const r = grow * (1 + 0.05 * Math.sin(a * 9) + 0.03 * Math.sin(a * 5 + 1));
+      const side = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.7;
+      return [mid + side * half * r, up(5.7 + 1.5 * Math.sin(side * 1.7 - 0.2)), Math.cos(a) * 3.4 * r] as const;
+    });
+  b.loft([ring(1.07, () => -0.5), ring(1, (h) => h * 0.2), ring(0.96, (h) => h * 0.6), ring(0.97, (h) => h)], white, {}, '#f1ebf4');
+  // The flint in the chalk, in lines.
+  for (const k of [0.3, 0.52, 0.74]) b.loft([ring(0.985, (h) => h * k), ring(0.985, (h) => h * k + 0.13)], seam);
+  b.loft([ring(0.97, (h) => h - 0.4), ring(1, (h) => h), ring(0.93, (h) => h + 0.35), ring(0.5, (h) => h + 0.9), ring(0, () => 7)], grass);
+  if (!kind) return;
+  // Drawn from the front, as [x, up], then stood upright.
+  const upright = (line: readonly (readonly [number, number])[], thick: number, color: string) => b.prism(line.map(([u, up]) => [u, -up] as const), thick, color, { at: [0, 0, -thick / 2], rot: [Math.PI / 2, 0, 0] });
+  upright([[4, -0.4], [4, 5.6], [0.6, 5.4], [-2.6, 4.7], [-4.8, 3], [-6, -0.4], [-4.5, -0.4], [-3.9, 1.7], [-2.7, 2.9], [-1.4, 2.7], [-0.7, 1.5], [-0.5, -0.4]], 2.4, white);
+  upright([[4, 5.5], [4, 6], [0.4, 5.85], [-2.7, 5.1], [-3.4, 4.4], [-2.5, 4.6], [0.6, 5.3]], 2.7, grass);
+  b.lathe([[1.5, -0.4], [1.05, 1.6], [0.75, 4], [0, 6.2]], white, { at: [-9.4, 0, 0.4] }, 9, '#f1ebf4');
+}
+
+const sail = ({ hull, sail }: Air['sails'] & object) => (b: Builder) => {
+  b.prism([[0, -2.2], [0.8, -1], [0.9, 0.4], [0, 2.8], [-0.9, 0.4], [-0.8, -1]], 0.8, hull).prism([[0, -2.3], [0.86, -1], [0.96, 0.4], [0, 2.95], [-0.96, 0.4], [-0.86, -1]], 0.14, '#ffffff', { at: [0, 0.75, 0] });
   b.cyl(0.06, 0.08, 5, '#a57f60', { at: [0, 0.8, 0.3] }, 5);
-  b.group({ rot: [0, 0, 0], at: [0, 1.5, 0.3] }, () => b.leaf(4.1, 3, '#ffffff', { rot: [-Math.PI / 2, 0, Math.PI / 2] }, { steps: 4, wide: 0.16, droop: 0.16, fold: 0 }));
+  b.group({ rot: [0, 0, 0], at: [0, 1.5, 0.3] }, () => b.leaf(4.1, 3, sail, { rot: [-Math.PI / 2, 0, Math.PI / 2] }, { steps: 4, wide: 0.16, droop: 0.16, fold: 0 }));
 };
 
 const balloon = (tones: readonly string[]) => (b: Builder) => {
@@ -60,15 +84,15 @@ export class Horizon {
   private middle: Vec2;
 
   /** `look`: what models are made of. `sea`: how high the water is. */
-  constructor(scene: Scene, coast: readonly Vec2[], look: Material, private sea: number, light: boolean) {
+  constructor(scene: Scene, coast: readonly Vec2[], look: Material, private sea: number, light: boolean, air: Required<Air>) {
     const b = bounds(coast);
     this.middle = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     const rnd = random(coast.length);
     // Unshaded: their colours have the shade in them.
     const sky = new MeshBasicMaterial({ vertexColors: true, fog: false });
-    CLOUDS.forEach((draw, kind) => {
+    CLOUDS.forEach((list, kind) => {
       const n = light ? 7 : 11;
-      const mesh = new InstancedMesh(drawn(draw), sky, n);
+      const mesh = new InstancedMesh(drawn((b) => puffs(b, [air.clouds.top, air.clouds.foot], list, 0.8)), sky, n);
       for (let i = 0; i < n; i++) {
         const a = ((i + kind * 0.5 + rnd() * 0.5) / n) * Math.PI * 2;
         const far = 200 + rnd() * 75;
@@ -91,25 +115,28 @@ export class Horizon {
       while (far < 190 && nearest([this.middle[0] + Math.sin(a) * far, this.middle[1] + Math.cos(a) * far], coast, true).d < gap) far += 4;
       return far + (far < 60 ? 30 : 0);
     };
-    const land = [0, 1].map((kind) => drawn((b) => islet(b, kind)));
+    const cliffs = air.shores === 'chalk';
+    const land = [0, 1].map((kind) => drawn((b) => (cliffs ? chalk : islet)(b, kind)));
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2 + rnd() * 0.5;
-      const far = Math.max(open(a, 34), 95) + rnd() * 16;
-      const m = new Mesh(land[i % 2], look);
+      const far = Math.max(open(a, 34), 95) + rnd() * 16 + (cliffs ? 34 : 0);
+      const m = new Mesh(land[cliffs ? Number(i % 3 === 1) : i % 2], look);
       m.position.set(this.middle[0] + Math.sin(a) * far, sea, this.middle[1] + Math.cos(a) * far);
       m.rotation.y = rnd() * 6;
+      // Cliffs show their long side, and the arch its hole.
+      if (cliffs) m.rotation.y = a + (m.rotation.y - 3) * 0.12;
       m.scale.setScalar(1 + rnd() * 0.9);
       scene.add(m);
     }
-    const boat = drawn(sail);
+    const boat = drawn(sail(air.sails));
     for (let i = 0; i < 6; i++) {
       const mesh = new Mesh(boat, look);
       const turn = (i / 6) * Math.PI * 2 + 0.5;
       this.sails.push({ mesh, turn, far: 108 + (i % 3) * 9 });
       scene.add(mesh);
     }
-    ([[['#ff9f6b', '#fff3d9'], -34, 24, -120], [['#7fcdbf', '#ffffff', '#ffd66e'], 52, 30, -108], [['#a9b6ff', '#ffffff'], -92, 22, 12], [['#ffd66e', '#ff9f6b'], 78, 24, 48]] as const).forEach(([tones, x, y, z]) => {
-      const mesh = new Mesh(drawn(balloon(tones)), look);
+    ([[-34, 24, -120], [52, 30, -108], [-92, 22, 12], [78, 24, 48]] as const).forEach(([x, y, z], i) => {
+      const mesh = new Mesh(drawn(balloon(air.balloons[i % air.balloons.length])), look);
       mesh.scale.setScalar(1.7);
       this.balloons.push({ mesh, x: this.middle[0] + x, y, z: this.middle[1] + z });
       scene.add(mesh);

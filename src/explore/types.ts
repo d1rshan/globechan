@@ -68,7 +68,45 @@ export interface Mood {
   root: number;
   /** Beats a minute. */
   tempo: number;
+  /** Beats in a bar: 3 is a waltz, with a soft low note and two chords under the tune. Default: free, as it was. */
+  bar?: 3;
+  /** What plays the tune (default: the soft bells every country starts with). */
+  voice?: 'accordion';
 }
+
+/** Part of the map, by its middle: strongest there, gone at the edge. */
+export interface Region {
+  at: Vec2;
+  radius: number;
+}
+
+/** The sky, the light and what's far off. Everything left out stays as in every other country. */
+export interface Air {
+  /** From the sea upwards: the haze (also the fog), the band over it, the middle, the top, and how far up that is reached (1: overhead). */
+  sky?: { low: string; warm: string; mid: string; high: string; top: number };
+  /** Where the sun is, seen from the middle of the world, and its light and glow. */
+  sun?: { at: readonly [x: number, y: number, z: number]; light: string; glow: string; strength: number };
+  /** The light from the sky, and back up from the ground. */
+  ambient?: { above: string; below: string };
+  /** Clouds: their tops and undersides. */
+  clouds?: { top: string; foot: string };
+  /** What lies out at sea (default: islets with palms). */
+  shores?: 'islets' | 'chalk';
+  /** The sails out there, and the balloons' panels. */
+  sails?: { hull: string; sail: string };
+  balloons?: readonly (readonly string[])[];
+}
+
+/** Weather in one part of the map, only seen by those who are there or look that way. Never in the way of play. */
+export type Weather = Region & {
+  kind: 'snow' | 'shower' | 'petals';
+  color?: string;
+  /** A faint rainbow standing here, out at sea, facing the middle of the world. */
+  rainbow?: Vec2;
+};
+
+/** Something heard in one part of the map. */
+export type Ambience = Region & { kind: 'cicadas' | 'bells' | 'gulls' };
 
 export interface CountryWorld {
   /** The country's id in countries.json. */
@@ -94,4 +132,7 @@ export interface CountryWorld {
   scatter: Scatter[];
   /** The scale and pace of its music (default: a bright pentatonic). */
   music?: Mood;
+  air?: Air;
+  weather?: Weather[];
+  ambience?: Ambience[];
 }

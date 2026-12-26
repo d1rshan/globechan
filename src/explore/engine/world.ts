@@ -11,7 +11,7 @@ import { FollowCamera, type Crown } from './camera';
 import { Controls } from './controls';
 import { Effects } from './effects';
 import { layOut, type CountryModels, type Layout } from './layout';
-import { lightUp, modelMaterial, roundShade } from './light';
+import { airOf, lightUp, modelMaterial, roundShade } from './light';
 import { MoverView } from './mover';
 import { Pins } from './pins';
 import { Setting, type WorldMap } from './setting';
@@ -128,10 +128,10 @@ export class ExploreWorld {
     this.renderer.domElement.className = 'xp-canvas';
 
     this.layout = layOut(world, own);
-    lightUp(this.scene, this.renderer, o.light);
+    lightUp(this.scene, this.renderer, o.light, airOf(world.air));
     this.setting = new Setting(this.scene, this.renderer, world, this.layout, o);
     this.map = this.setting.map;
-    this.sounds = new WorldSounds(world.music);
+    this.sounds = new WorldSounds(world.music, world.ambience);
     this.ground = colorsOf(this.map);
     this.addThings();
     this.pins = new Pins(

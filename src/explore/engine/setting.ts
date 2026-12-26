@@ -15,16 +15,17 @@ import {
   Shape,
   ShapeGeometry,
   SphereGeometry,
-  type Vector3,
+  Vector3,
   type WebGLRenderer,
 } from 'three';
 import { inside } from '../geometry';
-import type { CountryWorld, Vec2 } from '../types';
+import type { Air, CountryWorld, Vec2 } from '../types';
 import { frameOf, paintGrain, paintLand, paintMap, type Frame } from './ground';
 import { Horizon } from './horizon';
 import type { Layout } from './layout';
-import { breeze, HORIZON, modelMaterial, SUN } from './light';
+import { airOf, breeze, modelMaterial } from './light';
 import { riverMesh, seaMesh } from './water';
+import { addWeather } from './weather';
 
 /** The land is at 0. */
 export const SEA_Y = -1.3;
@@ -65,13 +66,14 @@ export class Setting {
   ) {
     const { coast } = layout;
     this.still = o.still;
+    const air = airOf(world.air);
     const frame = frameOf(coast, 3);
     const land = paintLand(world, coast, frame, o.light ? 2048 : 4096);
     this.map = {
       image: paintMap(land, coast, frame, 256),
       spot: ([x, z]) => [(x - frame.x) / frame.size, (z - frame.z) / frame.size],
     };
-    this.addSky();
+    this.addSky(air);
     this.addLand(land, frame);
     this.addBeach();
     const around: Frame = { x: frame.x - 45, z: frame.z - 45, size: frame.size + 90 };
@@ -79,7 +81,8 @@ export class Setting {
     sea.position.y = SEA_Y;
     scene.add(sea);
     if (world.ground.rivers.length) scene.add(riverMesh(world.ground.rivers, coast, beachAt, this.time));
-    this.horizon = new Horizon(scene, coast, modelMaterial(), SEA_Y, o.light);
+    this.horizon = new Horizon(scene, coast, modelMaterial(), SEA_Y, o.light, air);
+    addWeather(scene, world.weather ?? [], this.time, o);
   }
 
   update(dt: number, camera: Vector3): void {
@@ -91,23 +94,24 @@ export class Setting {
     this.horizon.update(this.time.value);
   }
 
-  private addSky(): void {
+  private addSky({ sky, sun }: Required<Air>): void {
     const look = new ShaderMaterial({
       side: BackSide,
       depthWrite: false,
-      uniforms: { low: { value: new Color(HORIZON) }, warm: { value: new Color('#fff2dc') }, mid: { value: new Color('#c4e6f8') }, high: { value: new Color('#8fc6f2') }, sun: { value: SUN.clone().normalize() } },
+      uniforms: { low: { value: new Color(sky.low) }, warm: { value: new Color(sky.warm) }, mid: { value: new Color(sky.mid) }, high: { value: new Color(sky.high) }, sun: { value: new Vector3(...sun.at).normalize() }, glow: { value: new Color(sun.glow) }, top: { value: sky.top } },
       vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */ `
         varying vec3 vDir;
-        uniform vec3 low, warm, mid, high, sun;
+        uniform vec3 low, warm, mid, high, sun, glow;
+        uniform float top;
         void main() {
           vec3 dir = normalize(vDir);
           // Hazy at the sea, a warm band over it, then bluer and bluer.
           vec3 c = mix(low, warm, smoothstep(0.0, 0.07, dir.y) * 0.75);
           c = mix(c, mid, smoothstep(0.05, 0.24, dir.y));
-          c = mix(c, high, smoothstep(0.18, 0.75, dir.y));
+          c = mix(c, high, smoothstep(0.18, top, dir.y));
           float near = max(0.0, dot(dir, sun));
-          c = mix(c, vec3(1.0, 0.95, 0.82), pow(near, 9.0) * 0.55);
+          c = mix(c, glow, pow(near, 9.0) * 0.55);
           c = mix(c, vec3(1.0, 0.985, 0.92), smoothstep(0.9925, 0.9945, near) * 0.75 + smoothstep(0.985, 0.9925, near) * 0.25);
           gl_FragColor = vec4(c, 1.0);
         }`,
