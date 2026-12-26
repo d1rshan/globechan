@@ -11,7 +11,9 @@ const description =
   <main>
     <section class="sky" aria-label="Explore globechan">
       <div class="mascot-art">
-        <img src="/home-mascot.webp" alt="" width="640" height="640" />
+        <div class="mascot-hop">
+          <img src="/home-mascot.webp" alt="" width="640" height="640" />
+        </div>
       </div>
       <div class="welcome">
         <h1 class="wordmark">globe<b>chan</b></h1>
@@ -102,7 +104,8 @@ const description =
     display: grid;
     place-items: center;
   }
-  .mascot-art img { width: min(68%, 300px); height: auto; display: block }
+  .mascot-hop { width: min(68%, 300px) }
+  .mascot-art img { width: 100%; height: auto; display: block }
   .welcome { width: 46%; text-align: center }
   h1 {
     margin: 0 0 .32em;
@@ -147,13 +150,17 @@ const description =
   @media (max-width: 680px) {
     .sky { flex-direction: column; padding: 0 4% 20px; background: linear-gradient(#dff2fc, #effbf7 60%, white) }
     .mascot-art { width: min(90%, 28vh, 225px); aspect-ratio: 1; margin-bottom: 4px }
-    .mascot-art img { width: 90% }
+    .mascot-hop { width: 90% }
     .welcome { width: 100% }
     h1 { font-size: clamp(2.7rem, 13vw, 3.5rem); margin-top: -.15em }
     .features a { padding: 9px 0 }
     .features { gap: 10px }
     .game { padding-block: 17px 24px }
     h2 { margin: 20px 0 8px 6px; font-size: 1.4rem }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .mascot-art:hover .mascot-hop { animation: mascot-hop .45s ease-in-out }
+    @keyframes mascot-hop { 45% { transform: translateY(-9px) } }
   }
   @media (prefers-reduced-motion: no-preference) {
     .game:hover { transform: translateY(-2px) }
