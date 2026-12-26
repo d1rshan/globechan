@@ -29,8 +29,9 @@ Globe state colours are in [globe.md](globe.md). Each quiz region has its own co
 - **The whole globe always fits** above the card when zoomed out. Phones can fold the card to its status bar with the handle.
 - **Keyboard:** the page follows `visualViewport` (iOS too). While typing, the header slides away and the globe tools hide. Name rounds focus the input inside the tap that starts them, so the keyboard opens at once. Daily and timed quiz buttons never take focus from a click or tap (no leftover focus ring, the keyboard stays up); Enter presses the card's main button (`data-enter`), via `gameButtons` in `src/scripts/ui.ts`.
 - **Header:** logo, Games / Daily / Learn / Explore / Leaderboard tabs, account button. The wordmark goes at 900 px and under, the tab names on phones: logo, icon tabs truly centred, account. Five tabs only just fit a 320 px phone; a sixth would not. A tab stays lit on the pages inside it (Games in a game, Explore in a country). Profile, Friends and Admin (owners and admins only) live in the account menu, not the tabs, and those pages (like the reading pages) drop the tabs and keep the full wordmark (`tabs={false}`).
-- **Home:** Games stays active on the catalogue and individual game pages. Add modes to `src/lib/games.ts` for a responsive grid. Daily and Learn have separate shortcuts above the grid. Use the shared `.wordmark` and `.btn` styles, with pastel tints on white cards.
+- **Home:** Games stays active on the catalogue and individual game pages. Add modes to `src/lib/games.ts` for a responsive grid. Mode cards show the artwork, title, description and Play action. Daily and Learn have separate shortcuts above the grid, alongside the 3D globe mascot (a lightweight transparent WebP with a gentle floating animation and a one-time hop on hover; stays still for reduced motion). Use the shared `.wordmark` and `.btn` styles, with pastel tints on white cards.
 - **Card pages** (leaderboard, profile, friends, admin) share the pieces in global.css: `.page`, `.page-head`, `.box` cards, `.seg` toggles, `.search` fields, quiz chips, `.tiles`, `.people` rows, `.empty` states, `.btn.small`.
+- **Footer:** `src/components/SiteFooter.astro` uses a playful soft mint wave divider above two rows: brand and compact icon-only 3D GitHub / Buy Me a Coffee buttons, then reading links with icons and author credit. On phones the reading links use two aligned columns and the credit sits last. The coffee cup and yellow are based on the Buy Me a Coffee brand style; both action links have accessible labels and titles. The credit heart is a shaded pastel inline SVG. Full-viewport game pages hide the footer.
 - **Quiz chips** (leaderboard, profile) show only the region's silhouette; the chosen one opens out to show its name. On phones the closed chips share the row, so all seven fit without scrolling, and a two-word name wraps.
 - **Loading:** each card page shows a skeleton shaped like its content (`src/scripts/skeleton.ts`): grey shapes under one shimmer, faded in after a beat so fast loads don't flash.
 - **Charts** are hand-written SVG (`src/scripts/charts.ts`), sharing one frame (light gridlines, a few labelled values): daily bars in the share-square colours with a lilac average line; timed runs as a line with a soft area fill in the region colour, a dashed best-so-far line and filled dots on new bests, on a y-axis fitted to the data. Details go in a card under the chart; taps snap to the nearest mark. The learn chart has teal minute bars with an indigo unlocked line.
@@ -88,15 +89,17 @@ Explore's worlds have sounds that go on (feet, engines, wind, birds, music), mad
 
 ## Social image
 
-Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, all in one frame: wordmark, a two-line tagline, a status row (the game cards only) and the teal button on the left; on the right a real pastel globe with a floating answer card, or a picture of the page (a podium under a trophy, a player card). Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
+Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, with the wordmark, a short tagline and a picture of the site or page. The game cards include a status row and a teal button. The homepage and Explore catalogue cards share the brand-first layout: the logo and wordmark, a short tagline, and the 3D mascot (the traveller for Explore). Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |
+| `public/og-home.png` | `og-brand.svg`, `mascot.png` (the globe character’s face and sprout), `public/favicon.svg` | Homepage |
 | `public/og.png`        | `og.svg`      | Daily                            |
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
-| `public/og-explore.png` | `og-explore.svg` | Explore, the list and every country (names none; the island is `public/explore.svg`, also on the page) |
+| `public/og-explore.png` | `og-brand.svg`, `traveller.png`, `public/favicon.svg` | Explore catalogue and fallback for country routes |
+| `public/og-explore-india.png` | `og-explore-india.svg`, `public/explore-india.webp` | Explore India |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
 
 **Adding a route?** If people would share it, it needs all of these in the same change:

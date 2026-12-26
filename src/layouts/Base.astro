@@ -4,7 +4,7 @@ import '@fontsource-variable/fredoka';
 import '../styles/global.css';
 import fredokaUrl from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url';
 import nunitoUrl from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
-import GithubIcon from '../components/GithubIcon.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { games } from '../lib/games';
 import { icon } from '../lib/icons';
 import { OG_CARDS } from '../lib/og';
@@ -132,26 +132,7 @@ const schema = path === '/' ? {
       </div>
     </header>
     <slot />
-    {
-      !app && (
-        <footer class="site-footer">
-          <nav aria-label="More">
-            <a href="/how-to-play/">How to play</a>
-            <a href="/countries/">Countries and flags</a>
-            <a href="/about/">About</a>
-            <a href="/changelog/">Changelog</a>
-            <a href="https://github.com/d1rshan/globechan">
-              <GithubIcon />
-              GitHub
-            </a>
-          </nav>
-          <p>
-            Made with <span class="heart" aria-hidden="true">♥</span>
-            <span class="visually-hidden">love</span> by <a href="https://github.com/d1rshan">d1rshan</a>
-          </p>
-        </footer>
-      )
-    }
+    {!app && <SiteFooter />}
     <script>
       import '../scripts/account';
     </script>

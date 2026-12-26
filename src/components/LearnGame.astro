@@ -14,9 +14,9 @@ import { learnMenuHtml } from '../scripts/first-cards';
     <button class="lr-timer fun" id="lr-timer" type="button" aria-label="Time learning today. Tap to hide">
       <Fragment set:html={icon('clock', 16)} /><span id="lr-time">0:00</span>
     </button>
-    <span class="lr-score fun" id="lr-score" aria-label="Right this session" hidden><Fragment set:html={icon('check', 16)} /><b id="lr-right">0</b>/<span id="lr-rounds">0</span></span>
+    <span class="lr-score fun" id="lr-score" aria-label="Right this session" hidden><Fragment set:html={icon('check', 16)} /><span class="lr-hud-count"><b id="lr-right">0</b><span class="lr-slash">/</span><span id="lr-rounds">0</span></span></span>
     <button class="lr-pass fun" id="lr-pass" type="button" aria-label="Passport">
-      <Fragment set:html={icon('passport', 16)} /><span id="lr-unlocked">0</span>/<span id="lr-total">195</span>
+      <Fragment set:html={icon('passport', 16)} /><span class="lr-hud-count"><b id="lr-unlocked">0</b><span class="lr-slash">/</span><span id="lr-total">195</span></span>
     </button>
   </div>
   <div class="panel-inner" slot="card" set:html={learnMenuHtml('world', 'mix')} />
@@ -25,169 +25,44 @@ import { learnMenuHtml } from '../scripts/first-cards';
   <script is:inline>
     try {
       const prefs = JSON.parse(localStorage.getItem('globechan:learn') || '{}').prefs || {};
-      const region = document.getElementById('lr-region');
-      const pick = [...region.options].find((option) => option.value === prefs.region);
+      const tiles = document.querySelectorAll('.quiz-tile');
+      const pick = [...tiles].find((t) => t.dataset.quiz === prefs.region);
       if (pick) {
-        region.value = pick.value;
-        document.getElementById('lr-region-progress').textContent = pick.dataset.progress;
+        tiles.forEach((t) => {
+          t.classList.toggle('on', t === pick);
+          t.setAttribute('aria-pressed', String(t === pick));
+        });
+        const grid = pick.parentElement;
+        grid.scrollLeft = pick.offsetLeft - grid.clientWidth / 2 + pick.clientWidth / 2;
       }
-      const mode = [...document.querySelectorAll('[name="learn-mode"]')].find((input) => input.value === prefs.mode);
-      if (mode) mode.checked = true;
+      if (prefs.mode)
+        document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === prefs.mode)));
     } catch {
-      /* storage blocked: World and Mix it is */
+      /* storage blocked: World and Both it is */
     }
   </script>
 </GameShell>
 
 <style is:global>
-  /* --- session setup --- */
-  .lr-menu {
-    display: grid;
-    gap: 12px;
-    min-width: 0;
-  }
-  .panel .lr-menu-head h2 {
-    margin-block: 0;
-    font-size: clamp(1.45rem, 6vw, 1.85rem);
-  }
-  .lr-menu-head .icon-btn {
-    color: #6253aa;
-    background: #f2effc;
-  }
-  .lr-field-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .lr-field-head label,
-  .lr-mode legend {
-    padding: 0;
-    color: var(--ink);
-    font: 600 0.95rem/1.2 var(--font-fun);
-  }
-  #lr-region-progress {
-    font-size: 0.76rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-soft);
-  }
-  .lr-region {
-    position: relative;
-    margin-top: 5px;
-  }
-  .lr-region > .ic {
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-    pointer-events: none;
-    color: #32796d;
-  }
-  .lr-region > .ic:first-child {
-    left: 12px;
-  }
-  .lr-region > .ic:last-child {
-    right: 12px;
-  }
-  .lr-region select {
-    appearance: none;
-    width: 100%;
-    min-height: 42px;
-    padding: 7px 38px;
-    border: 1px solid #d4e9e3;
-    border-radius: var(--radius-sm);
-    background: #edf8f4;
-    color: var(--ink);
-    font: 800 1rem var(--font-body);
-    cursor: pointer;
-  }
-  .lr-mode {
-    min-inline-size: 0;
-    margin: 0;
-    padding: 5px 0 0;
-    border: 0;
-  }
-  .lr-mode-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .lr-mode-option {
-    --mode-bg: #fff4df;
-    --mode-ink: #8a5c22;
-    position: relative;
-    display: grid;
-    cursor: pointer;
-  }
-  .lr-mode-option[data-mode="name"] {
-    --mode-bg: #f0edfc;
-    --mode-ink: #6253aa;
-  }
-  .lr-mode-option[data-mode="find"] {
-    --mode-bg: #e8f7f3;
-    --mode-ink: #23756a;
-  }
-  .lr-mode-face {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 3px;
-    min-height: 68px;
-    padding: 5px 2px 6px;
-    border: 2px solid transparent;
-    border-radius: var(--radius-sm);
-    background: #f7f8fb;
-    color: var(--ink);
-    text-align: center;
-    font: 600 0.94rem/1 var(--font-fun);
-  }
-  .lr-mode-face .ic {
-    color: var(--mode-ink);
-  }
-  .lr-mode-face small {
-    font: 800 0.7rem/1.1 var(--font-body);
-    color: var(--ink-soft);
-  }
-  .lr-mode-option input:checked + .lr-mode-face {
-    border-color: var(--mode-ink);
-    background: var(--mode-bg);
-    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--mode-ink) 15%, transparent);
-  }
-  .lr-mode-option:hover .lr-mode-face {
-    background: var(--mode-bg);
-  }
-  .lr-mode-option input:focus-visible + .lr-mode-face,
-  .lr-region select:focus-visible,
-  .lr-progress:focus-visible,
-  .lr-acts button:focus-visible {
-    outline: 3px solid var(--lilac);
-    outline-offset: 2px;
-  }
+  /* --- menu (the region tiles are GameShell.astro's) --- */
   .lr-progress {
     appearance: none;
     border: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    min-height: 46px;
-    padding: 5px 10px 5px 6px;
+    min-height: 50px;
+    margin-top: 10px;
+    padding: 8px 12px 10px;
     border-radius: var(--radius-sm);
     background: #f3f1ff;
-    color: #6253aa;
+    box-shadow: inset 0 -3px 0 #e4e0ff;
+    color: var(--lilac-deep);
     font: 600 1rem var(--font-fun);
     text-align: left;
     cursor: pointer;
     transition: transform 0.15s var(--spring);
-  }
-  .lp-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: #e6dffd;
   }
   .lp-label {
     flex: 1;
@@ -204,7 +79,7 @@ import { learnMenuHtml } from '../scripts/first-cards';
   }
   .lp-count {
     font-variant-numeric: tabular-nums;
-    color: var(--ink-soft);
+    color: color-mix(in srgb, var(--ink-soft) 70%, var(--ink));
   }
   .lp-count b {
     color: var(--lilac-deep);
@@ -216,11 +91,48 @@ import { learnMenuHtml } from '../scripts/first-cards';
   .lr-progress:disabled {
     cursor: default;
   }
+  .lr-mode {
+    margin-top: 12px;
+  }
+  .lr-mode .seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 3px;
+  }
+  .lr-mode .seg button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 3px 8px 5px;
+    font-size: 0.94rem;
+    color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink));
+  }
+  .lr-mode .seg button[aria-checked='true'] {
+    color: #544696;
+    background: linear-gradient(180deg, #e4e3ff, #d8d6ff);
+    box-shadow: inset 0 -3px 0 #c6c1f5, inset 0 2px 0 rgba(255, 255, 255, .6);
+  }
+  .lr-mode .seg button:focus-visible {
+    outline: 2px solid var(--lilac-deep);
+    outline-offset: -2px;
+  }
 
   /* --- status bar --- */
-  .lr-hud {
+  .panel .lr-hud {
     gap: 8px;
   }
+  .lr-hud-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .lr-hud-count b { font-weight: 600 }
+  .lr-slash { opacity: .65 }
   .lr-timer,
   .lr-pass {
     appearance: none;
@@ -232,12 +144,12 @@ import { learnMenuHtml } from '../scripts/first-cards';
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 32px;
-    padding: 3px 12px 5px 9px;
+    min-height: 34px;
+    padding: 4px 11px 6px 9px;
     border-radius: 999px;
     background: #f1f3f7;
     box-shadow: inset 0 -3px 0 #e0e4eb;
-    font: inherit;
+    font: 600 0.95rem var(--font-fun);
     font-variant-numeric: tabular-nums;
   }
   .lr-timer .ic {
@@ -255,8 +167,14 @@ import { learnMenuHtml } from '../scripts/first-cards';
   .lr-score {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    color: var(--ink-soft);
+    gap: 5px;
+    min-height: 34px;
+    padding: 4px 9px 6px;
+    border-radius: 999px;
+    color: #437565;
+    background: #eaf8f2;
+    box-shadow: inset 0 -3px 0 #d4efe3;
+    font: 600 0.9rem var(--font-fun);
     font-variant-numeric: tabular-nums;
   }
   /* Hidden until the first answer: "0/0" says nothing. */
@@ -267,22 +185,21 @@ import { learnMenuHtml } from '../scripts/first-cards';
     color: var(--mint-deep);
   }
   .lr-score b {
-    color: var(--ink);
+    color: #31745b;
     font-weight: 600;
-    font-size: 1.1rem;
   }
   .lr-pass {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 32px;
+    min-height: 34px;
     margin-left: auto;
-    padding: 3px 11px 5px 8px;
+    padding: 4px 10px 6px 9px;
     border-radius: 999px;
     background: #f3f1ff;
     box-shadow: inset 0 -3px 0 #dedbff;
-    font: inherit;
-    color: var(--lilac-deep);
+    font: 600 0.95rem var(--font-fun);
+    color: #5d50a2;
     font-variant-numeric: tabular-nums;
   }
   .lr-pass.bump {
@@ -303,18 +220,11 @@ import { learnMenuHtml } from '../scripts/first-cards';
   }
   /* The round's top row: skill, the level so far, the hint button. */
   .lr-head {
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 8px;
+    margin-bottom: 6px;
   }
   .lr-head .kicker {
     flex: 1;
-    color: #6253aa;
-  }
-  .lr-head .kicker > .ic {
-    box-sizing: content-box;
-    padding: 5px;
-    border-radius: 8px;
-    background: #f1edfc;
   }
   .lr-lv {
     display: inline-flex;
@@ -334,8 +244,8 @@ import { learnMenuHtml } from '../scripts/first-cards';
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 36px;
-    padding: 0 12px 2px 9px;
+    min-height: 38px;
+    padding: 2px 12px 4px 9px;
     border-radius: 999px;
     background: #fff8e6;
     box-shadow: inset 0 -3px 0 #f6e6b8;
@@ -351,10 +261,13 @@ import { learnMenuHtml } from '../scripts/first-cards';
     transform: scale(0.94);
   }
   .lr-hint-btn:disabled {
-    opacity: 0.45;
+    opacity: .75;
     cursor: default;
   }
-  .lr-round-cta .btn {
+  .lr-lock {
+    margin-top: 10px;
+  }
+  .lr-lock .btn {
     width: 100%;
   }
   #feedback:empty {
@@ -408,12 +321,12 @@ import { learnMenuHtml } from '../scripts/first-cards';
       transform: scale(1.35) rotate(20deg);
     }
   }
-  .lr-hint {
+  .panel .lr-hint {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     align-items: flex-start;
-    margin: 8px 0 0;
-    padding: 8px 12px;
+    margin: 14px 0 0;
+    padding: 11px 12px;
     border-radius: var(--radius-sm);
     background: #fff8e6;
     color: #7a5a00;
@@ -426,53 +339,29 @@ import { learnMenuHtml } from '../scripts/first-cards';
     color: #d9a520;
     margin-top: 1px;
   }
-  .lr-hint[hidden] {
+  .panel .lr-hint[hidden] {
     display: none;
   }
   .lr-acts {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 14px;
   }
-  .lr-skip,
-  .lr-stop {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 0;
-    border-radius: 12px;
-    min-height: 40px;
-    padding: 4px 10px;
-    font: 600 0.88rem/1.15 var(--font-fun);
-    cursor: pointer;
-    transition: background 0.15s;
+  .panel .lr-acts .btn.small {
+    min-width: 0;
+    margin: 0;
+    padding-inline: 8px;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: .91rem;
   }
-  .lr-skip {
-    background: #f0f2f6;
-    color: var(--ink);
-  }
-  .lr-stop {
-    margin-left: auto;
-    background: #f2effc;
-    color: #6253aa;
-  }
-  .lr-skip:hover {
-    background: #e9edf4;
-  }
-  .lr-stop:hover {
-    background: #e8e1fa;
-  }
-  .lr-summary-stats div {
-    background: #edf8f4;
-    box-shadow: inset 0 0 0 1px #d4e9e3;
-  }
-  .lr-summary-stats div:nth-child(even) {
-    background: #f2effc;
-    box-shadow: inset 0 0 0 1px #e6dffd;
+  .panel .btn.lr-stop {
+    --b: #e8e3ff;
+    --d: #cfc5f5;
+    color: #58479c;
+    text-decoration: none;
   }
 
   /* --- meeting a country --- */
@@ -504,6 +393,13 @@ import { learnMenuHtml } from '../scripts/first-cards';
   }
 
   /* --- summary --- */
+  .lr-summary-stats {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .lr-summary-stats div { padding: 10px 3px 8px }
+  .lr-summary-stats b { font-size: 1.08rem }
+  .lr-summary-stats span { font-size: .76rem }
   .lr-sum-flags {
     display: flex;
     flex-wrap: wrap;
@@ -655,6 +551,12 @@ import { learnMenuHtml } from '../scripts/first-cards';
     font-size: 0.82rem;
     font-weight: 700;
     color: var(--ink-soft);
+  }
+  @media (max-width: 350px) {
+    .panel .lr-acts .btn.small { font-size: .85rem; padding-inline: 5px }
+    .lr-head { gap: 5px }
+    .lr-lv { gap: 4px }
+    .lr-lv .lv-bar { width: 34px }
   }
 </style>
 

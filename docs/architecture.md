@@ -29,7 +29,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `changelog.astro`        | Changelog from GitHub releases, fetched at build ([deploy.md](deploy.md#changelog)) |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Explore/Leaderboard tabs, account button) and the footer (How to play, About, Changelog, GitHub). With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json` (not with `globe={false}`: explore). With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Explore/Leaderboard tabs, account button) and `components/SiteFooter.astro`. With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json` (not with `globe={false}`: explore). With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by the game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS (region tiles included).
 - `components/LearnGame.astro`, `DailyGame.astro`, `QuizGame.astro`: each mode's status bar and first card. LearnGame also has the layer for big moments and the learn CSS; QuizGame the race-light countdown and the quiz CSS.
 

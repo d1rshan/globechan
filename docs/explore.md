@@ -8,7 +8,7 @@ A little 3D world per country to walk and ride around, with its places, food, pe
 
 `/explore/` (`src/pages/explore/index.astro`) has every country with a world, big and playable, and under them "Coming soon": grey flags with names, nothing to press. Those are the ids in `src/explore/coming-soon.ts`, in that order. A country that gets a world leaves it by itself. The page loads no three.js, and the flags come from the passport's grey sheet ([learn.md](learn.md#performance)).
 
-Link previews: both pages use Explore's own card ([design.md](design.md#social-image)), and a country's text comes from its name and `tagline`.
+The Explore index header shows the traveller in its scarf and backpack, with a little head tilt and blink baked into a WebP from the real Explore model. It hops once on hover, and reduced motion gets a still. Both assets can be regenerated with `node scripts/build-traveller.mjs` (optional local Playwright, Chromium and FFmpeg with libwebp; set `PLAYWRIGHT_MODULE` or `CHROMIUM` for custom installations). India’s [social card](design.md#social-image) shows the traveller with India’s Taj Mahal, Hawa Mahal, peacock and elephant, rendered from the Explore models. The index shares a country-neutral card, also used by country routes without their own image. Each country route’s preview title and description use its own name and `tagline`.
 
 ## How it's split
 
@@ -48,9 +48,10 @@ They are found only in `kit/props/` and a country's `models/` (models), and `kit
 
 ## Playing
 
+- Each country's world opens with a compact, centered card showing the controls for the current device and the Start exploring button. On desktop the card fits its contents, with keys and actions in two left-aligned columns.
 - **Move:** WASD / arrows, or the thumb stick on touch screens. Shift (or a full push of the stick) runs; Space, or its button, hops. On a ride, Space is the horn, and S brakes, then backs up.
 - **Look:** the mouse is captured while you play and turns the camera; cards and Esc free it, a click takes it back. Where a browser never allows that, moving the mouse still turns the camera, as far as the edge of the screen. Touch drags to look. Wheel or pinch to zoom.
-- **Action button (E):** opens the exhibit in reach, gets on a ride, or hops off. An exhibit already found gives way to a ride.
+- **Action button (E):** opens the exhibit in reach, gets on a ride, or hops off. An exhibit already found gives way to a ride. On touch screens the action is centred above the thumb controls, or between them on a wide screen. The stick sits low on the left, the hop/horn on the right, and the sound toggle beside the country’s progress.
 - **Pins** float over exhibits: tangerine to find, green once found; far ones are drawn bigger. The minimap shows the same dots.
 - **Movement is one function** (`step`) for walking and every ride; they differ only in `Handling` (speed, turn, grip…). How each one is animated is its own `pose` (`kit/mover.ts`), on top of simple rolling wheels and swinging legs. Solids push out, and the coast can't be crossed.
 - **Against something:** a mover slides along it, or turns on the spot; a ride wedged in a corner backs out by itself when steered elsewhere. A ride only backs up when pulled back; pushed towards what's behind it, it comes round.
