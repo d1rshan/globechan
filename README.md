@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://globechan.lol/">
-    <img src="public/og-home.png" alt="globechan. Play geography on a 3D globe with daily puzzles, country practice, timed quizzes, and 3D worlds." width="720" />
+    <img src="public/og-home.png" alt="globechan. Geography, made playful. A smiling pastel globe mascot with a sprout." />
   </a>
 </p>
 
@@ -23,16 +23,21 @@ You can play without an account. Sign in to sync your Learn progress and Daily s
 
 globechan uses Astro, TypeScript, and three.js, with a Cloudflare Worker and D1 for the API. The [local setup guide](docs/deploy.md#local-dev) covers running the site and API. See the [feature specs](docs/README.md) and [contributor conventions](CLAUDE.md) before opening a pull request.
 
-## Support globechan
-
-If you enjoy the game, you can support its development through [GitHub Sponsors](https://github.com/sponsors/d1rshan) or [Buy Me a Coffee](https://www.buymeacoffee.com/d1rshan).
-
 ## Credits
 
 - Country borders come from [Natural Earth](https://www.naturalearthdata.com/) and are in the public domain.
 - The globe is drawn with [three.js](https://threejs.org), and the site is built with [Astro](https://astro.build).
 - The fonts are [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito](https://fonts.google.com/specimen/Nunito).
 - Explore photos are credited in their exhibit cards.
+
+## Support globechan
+
+<p align="center">If you enjoy the game, you can help support its development.</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/d1rshan"><img src="https://img.shields.io/badge/GitHub%20Sponsors-F5CBD8?style=for-the-badge&amp;logo=githubsponsors&amp;logoColor=6B425A" alt="Sponsor globechan on GitHub" /></a>
+  <a href="https://www.buymeacoffee.com/d1rshan"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-F8E4AA?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=6B425A" alt="Support globechan on Buy Me a Coffee" /></a>
+</p>
 
 <p align="center">
   <sub>Made with ♥ by <a href="https://github.com/d1rshan">d1rshan</a></sub>

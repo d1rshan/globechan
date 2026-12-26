@@ -7,6 +7,7 @@ export const REPO = 'd1rshan/globechan';
 
 export interface ChangeItem {
   title: string;
+  author?: string;
   pr?: number;
   url?: string;
 }
@@ -22,7 +23,7 @@ export interface Release {
 }
 
 // GitHub's generated lines: "* <PR title> by @<user> in https://github.com/<repo>/pull/<n>".
-const ITEM = /^(.*?)(?: by @[\w.-]+(?:\[bot\])?)? in (https:\/\/github\.com\/[^\s]+\/pull\/(\d+))\s*$/;
+const ITEM = /^(.*?)(?: by @([\w.-]+(?:\[bot\])?))? in (https:\/\/github\.com\/[^\s]+\/pull\/(\d+))\s*$/;
 // Not changes: the contributors list GitHub adds for first-time authors.
 const SKIP_SECTIONS = new Set(['New Contributors']);
 
@@ -49,7 +50,14 @@ export function parseNotes(body: string): ChangeSection[] {
       sections.push(current);
     }
     const m = ITEM.exec(bullet[1]);
-    current.items.push(m ? { title: m[1].trim(), pr: Number(m[3]), url: m[2] } : { title: bullet[1].trim() });
+    if (m) {
+      const [, title, author, url, pr] = m;
+      const item: ChangeItem = { title: title.trim(), pr: Number(pr), url };
+      if (author) item.author = author;
+      current.items.push(item);
+    } else {
+      current.items.push({ title: bullet[1].trim() });
+    }
   }
   return sections.filter((s) => s.items.length);
 }

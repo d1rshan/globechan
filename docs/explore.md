@@ -48,6 +48,7 @@ They are found only in `kit/props/` and a country's `models/` (models), and `kit
 
 ## Playing
 
+- Each country's world opens with a compact, centered card showing the controls for the current device and the Start exploring button. On desktop the card fits its contents, with keys and actions in two left-aligned columns.
 - **Move:** WASD / arrows, or the thumb stick on touch screens. Shift (or a full push of the stick) runs; Space, or its button, hops. On a ride, Space is the horn, and S brakes, then backs up.
 - **Look:** the mouse is captured while you play and turns the camera; cards and Esc free it, a click takes it back. Where a browser never allows that, moving the mouse still turns the camera, as far as the edge of the screen. Touch drags to look. Wheel or pinch to zoom.
 - **Action button (E):** opens the exhibit in reach, gets on a ride, or hops off. An exhibit already found gives way to a ride.
