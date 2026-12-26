@@ -4,7 +4,8 @@
  */
 import { soundOutput, sleepSound, wakeSound } from '../../lib/sound';
 import type { Motion, Mover, Voice } from '../kit/mover';
-import type { Mood } from '../types';
+import type { Ambience, Mood } from '../types';
+import { Surroundings } from './sounds/ambience';
 import { Engine } from './sounds/engine';
 import { Hooves } from './sounds/hooves';
 import { Music } from './sounds/music';
@@ -28,11 +29,13 @@ export const LEVELS: Record<Channel, number> = {
   wind: 1,
   sea: 1,
   birds: 1,
+  /** A country's cicadas, bells and gulls. */
+  ambience: 1,
   music: 1,
 };
 
 /** What is left of each while a card or the list is open. */
-const BEHIND_A_CARD: Partial<Record<Channel, number>> = { music: 0.35, engine: 0.4, wind: 0.6, sea: 0.6 };
+const BEHIND_A_CARD: Partial<Record<Channel, number>> = { music: 0.35, engine: 0.4, wind: 0.6, sea: 0.6, ambience: 0.6 };
 
 /** What can be heard, this frame. */
 export interface Scene {
@@ -66,6 +69,7 @@ interface Playing {
   rig: Rig;
   place: Place;
   music: Music;
+  surroundings: Surroundings | null;
   voice: { mover: Mover; sound: VoiceSound } | null;
 }
 
@@ -79,6 +83,7 @@ export class WorldSounds {
 
   constructor(
     private mood?: Mood,
+    private ambience?: readonly Ambience[],
     private host: () => Host | null = soundOutput,
     private random: () => number = Math.random
   ) {
@@ -103,7 +108,7 @@ export class WorldSounds {
     if (!host) this.hush();
     else if (!this.on) {
       const rig = new Rig(host, LEVELS, this.random);
-      this.on = { rig, place: new Place(rig), music: new Music(rig, this.mood), voice: null };
+      this.on = { rig, place: new Place(rig), music: new Music(rig, this.mood), surroundings: this.ambience ? new Surroundings(rig, this.ambience) : null, voice: null };
     }
     return this.on;
   }
@@ -124,6 +129,7 @@ export class WorldSounds {
     for (const [c, share] of Object.entries(BEHIND_A_CARD) as [Channel, number][]) rig.duck(c, now.paused ? share : 1);
     on.voice?.sound.update(dt, now);
     on.place.update(now);
+    on.surroundings?.update(now);
     on.music.update();
   }
 

@@ -1,6 +1,6 @@
 # Explore
 
-A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. One country so far: India.
+A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. Countries so far: India and France (the mainland).
 
 **Files:** `src/explore/` (below), `src/components/ExploreGame.astro` + `src/scripts/explore-game.ts` (page and cards), `src/scripts/exhibit-card.ts`, `src/lib/explore-storage.ts`, `src/pages/explore/`, `tests/explore*.test.ts`
 
@@ -69,7 +69,10 @@ All made in code, like the site's ([design.md](design.md#sound-soundts)). `engin
 
 - **Mixing:** `LEVELS` at the top of `engine/sounds.ts` has one number per channel: 1 is as made, 0.5 half, 0 off. Music, engine, wind and sea go down behind a card.
 - **A ride picks its sound** with one line, `voice: 'engine'` or `voice: 'hooves'`: how it moves, gets started, stops and answers the horn. A ride without one is silent. A new voice is a file in `engine/sounds/`, a name in `Voice` (`kit/mover.ts`) and a line in `VOICES`.
-- **A country picks its music** with `music: { scale, root, tempo }`: semitones above the root, the home note (MIDI, 60 is middle C) and beats a minute. The tune writes itself: a phrase, its answer, a long rest. Without it, a bright pentatonic. Keep the root on C if you can: the chimes for finding things are in C. India has the raga Hamsadhwani (Sa Re Ga Pa Ni).
+- **A country picks its music** with `music: { scale, root, tempo }`: semitones above the root, the home note (MIDI, 60 is middle C) and beats a minute. The tune writes itself: a phrase, its answer, a long rest. `bar: 3` makes it a waltz with quiet chords under it, and `voice: 'accordion'` changes what plays it; France has both. Without `music`, a bright pentatonic. Keep the root on C if you can: the chimes for finding things are in C. India has the raga Hamsadhwani (Sa Re Ga Pa Ni).
+- **A country can have its own air** with `air`: sky, sun, light, clouds, and what lies out at sea. Anything left out comes from `AIR` in `engine/light.ts`. Shadows are drawn once, so the sun doesn't move: put it where most fronts face.
+- **A region can have its own weather** with `weather` (`engine/weather.ts`): `snow`, a `shower` (with a `rainbow` out at sea) or `petals`. It fades out at the region's edge, has half as many particles on phones, and nothing falls with reduced motion.
+- **A region can have its own sounds** with `ambience` (`engine/sounds/ambience.ts`): `cicadas`, `bells` or `gulls`, loudest in the middle and gone at the edge.
 - **Timing** is the audio clock's, never the frame's: steps are scheduled a little ahead, from `motion.phase`, for when each foot lands (every half turn).
 - **Silence:** nothing plays before the first click. Muting, or hiding the tab, fades everything out and lets go of it all; it is made again afterwards.
 
@@ -86,7 +89,7 @@ Every model from all sides, in a world's own light, to compare with photos while
 ## Performance
 
 - One `InstancedMesh` per kind of model and 45-unit cell of the map, so what's behind the camera isn't drawn; low things (flowers, grass) are left out far away. In India that is about 120,000 triangles in a typical view.
-- Tests cap a whole world at 300,000 triangles and 60 kinds; India is about 280,000.
+- Tests cap a whole world at 300,000 triangles and 60 kinds; India is about 280,000, France 295,000.
 - Shadows are drawn once: nothing that casts one moves. Movers get a round blob.
 - The loop stops while the tab is hidden. Touch devices get a smaller ground painting, shadow map and pixel ratio.
 

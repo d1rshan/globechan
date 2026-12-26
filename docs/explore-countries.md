@@ -15,15 +15,15 @@ What to do when the author says "add usa in explore" (or "for explore", "to expl
 
 | Step | Who | Hands back |
 | --- | --- | --- |
-| 1. Set up | Main agent | Branch `explore-<slug>` from an up-to-date `master`, and the country's folder |
-| 2. Research | 1 subagent | The brief |
-| 3. Models | 2–3 subagents at once | One file per model, and a short report |
-| 4. Build the world | 1 fresh subagent, once the models are done | `world.ts`, tests passing, and a short report |
-| 5. Check | 1 fresh subagent | What's broken, and the five weakest-looking things |
+| 1. Set up | Main agent | Branch `explore-<slug>` from an up-to-date `master`, the country's folder, and the list of exhibits |
+| 2. Research | 1 Sonnet | Stories, sources and photos, ready to paste |
+| 3. Models | 2 Opus, 1–2 Sonnet, at once with step 2 | One file per model, and a short report |
+| 4. Build the world | 1 fresh Opus, once the models are done | `world.ts`, tests passing, and a short report |
+| 5. Check | 1 fresh Sonnet | What's broken, and the five weakest-looking things |
 | 6. Redo and finish | Main agent, and whoever made the weak ones | The PR |
 | 7. Improve this playbook | Main agent | A few edits here, in the same PR |
 
-No other subagents: no fact-checker, code reviewer or second checker. Subagents start with no context: give each the links to this doc and explore.md, its part of the brief, the files it owns, its triangle budget, and what to hand back, the weakest thing left included. They share one checkout and dev server, each in its own browser tab. They never commit, and never edit another's files. Screenshots stay with the subagent that took them; only a short report comes back.
+The main agent only orchestrates. Opus gets landmarks, animals, rides and plants seen in whole fields; Sonnet food, figurines and houses. No other subagents. They start with no context: give each only the sections it needs, its part of the brief, the files it owns, its triangle budget, and what to hand back, the weakest thing left included. They share one checkout and dev server, each in its own browser tab. They never commit, and never edit another's files. Only a short report comes back.
 
 ## 1. Set up
 
@@ -31,7 +31,7 @@ Make `src/explore/countries/<slug>/` (the folder is named after the slug) with a
 
 ## 2. Research
 
-The brief is the only check on the facts, so it has to be solid. It lives in the scratchpad, not the repo, and has:
+The brief lives in the scratchpad, not the repo. The main agent writes the list and the models; research fills in the facts, their only check. It has:
 
 - **12 exhibits:** a mix of places, food, people, nature and culture (at least one of each), spread over the map, and what people from there would be proud of, not only what tourists know.
 - **For each exhibit:** `id`, kind, title, place, latitude and longitude, the story, source, photo, and how to model it: its shape, 3–5 features that make it recognisable, its real size, and links to photos from several sides.
@@ -71,7 +71,7 @@ Every exhibit has one real photo, shown on its story card, so players see the re
 
 Split the models so each subagent has 3–5, with the centrepiece counting double. For every model:
 
-1. Look at the real photos from several sides. Write down what makes it recognisable from a distance.
+1. Look at real photos from several sides, also when redrawing. Write down what makes it recognisable from a distance.
 2. Draw it with the `Builder`, in the kit's palette: chunky, rounded, simple. Exaggerate the features that matter and drop the rest.
 3. Open it in the previewer, look at every angle next to the photos, and fix it. **At least three rounds for a landmark, two for the rest.**
 
@@ -82,9 +82,9 @@ Done means: recognisable without its name, no gaps, floating or flickering parts
 - **Where it goes:** the country's `models/` or `rides/`. Only if other countries will really use it: `kit/props/` for a model, `kit/movers/` for a ride. Nothing is found anywhere else, subfolders included.
 - **A new ride needs a `voice`**, or it's silent. A country can also set its own `music` ([explore.md](explore.md)).
 - Pick a name the kit doesn't have, and open the preview with `&country=<slug>`.
-- **Write each file whole.** A half-written one can break the previewer and the tests for the others. An import error in someone else's file: wait a minute and retry, don't fix it.
+- **Write each file whole.** A half-written one can break the previewer and the tests for the others. An import error in someone else's file: wait and retry.
 - People use `statue()`: told apart by dress, hair and what they hold. Real, often revered people: warm and dignified, never a caricature.
-- After each round, write down the three worst things you see, and fix those next. "Correct" isn't the bar: each model should be good enough for a sticker.
+- After each round, fix the three worst things you see. "Correct" isn't the bar: each model should be good enough for a sticker.
 
 ### Making it look good
 
@@ -96,10 +96,9 @@ Think vinyl toys and Animal Crossing: cute, soft, chunky, full of little touches
 - **Round what catches light.** No bare spikes, sticks or plain balls: give things thickness, taper, overlap and tilt.
 - **No blank sides:** big plain walls and house backs looked weakest in India. Windows, a vine, washing or a back door fix them.
 - **Food** is easily mistaken for something else: show its texture and what's inside, cut or open (India's dosa was a baguette until its filling showed).
-- **A mountain** is a wall of slope up close: keep its peak in view from where the player stands.
+- **A mountain** is a wall of slope up close: keep its peak in view from where the player stands. The kit's is only scenery.
 - **Animals** do something: look at you, lie down, have a young one by them.
 - **Reuse** `kit/parts/` (arches, domes, roofs, stalls, flags, hulls, food, statues) and open the India model closest to yours before starting.
-- **Look at photos every time,** also when redrawing. Don't draw from memory.
 
 ## 4. Build the world
 
@@ -107,13 +106,13 @@ Its subagent gets the brief and the list of models, and owns `world.ts`. It buil
 
 - Place landmarks where they really are, nudged apart where it's crowded, with 15–30 units between exhibits. Face them towards the road.
 - Start the player looking at the centrepiece, with a ride beside them. Put another ride or two far from the start.
-- Every part of the map has its own look, and there's something in sight from everywhere.
+- The country has its own sky, weather and sounds (`air`, `weather`, `ambience`, `music`), every part its own look, with something always in sight.
 - Roads pass every exhibit. Nothing tall stands between a landmark's front and a player walking up to it, or right in front of a parked ride.
 - Compose the first view like a picture: a path, trees to frame it, the centrepiece whole, sky above.
-- Small scenes that tell something (a market corner, an animal by the road) beat things strewn evenly.
-- Look at it from the player's height, at the start, on every road and on a phone. From above it all looks fine: empty meadows, blocked views and a cropped centrepiece only show from the ground.
+- Small scenes beat things strewn evenly.
+- Look at it from the player's height, at the start, on every road and on a phone.
 - Gates and flag strings are tall enough for the camera to pass under. Pools and lamps leave a ride a wide way past: drive it at full speed.
-- Run the tests as you go: they catch exhibits you can't reach and worlds that are too heavy.
+- Run the tests as you go.
 
 ## 5. Check
 
@@ -126,13 +125,13 @@ One fresh subagent plays it once, on a phone size (390 px) and desktop, with Ind
 
 It hands back two lists: **what's broken**, and **the five weakest-looking things** next to India (models, views or empty parts of the map), worst first, each with what would make it better.
 
-It isn't a second round of research: it flags a story only if something looks plainly wrong.
+It flags a story only if something looks plainly wrong.
 
 ## 6. Redo and finish
 
 1. Fix everything that's broken.
 2. Redo the five weakest, once: a redraw, not a tweak. Each goes back to the subagent that made it, as it still knows it: models to whoever drew them, views and empty parts to the one that built the map.
-3. The checker looks again at those things only. What's still weak goes in the PR.
+3. Whoever fixed it looks again. What's still weak goes in the PR.
 
 Then `test`, `check` and `build` pass, and open the PR (label `feat`, conventions in [CLAUDE.md](../CLAUDE.md)). **Its title is `explore <country>`**, with the slug: `explore usa`. Players read it in the changelog. Later changes to a country: `explore usa: new golden gate bridge`, labelled `impr` or `fix`. The body has:
 
@@ -159,3 +158,4 @@ Every country should make the next one better or cheaper. Before opening the PR,
 | Country | Subagents | Tokens | Weakest, and what the author said | Changed here |
 | --- | --- | --- | --- | --- |
 | India | Before this playbook, two full rounds | – | Dosa, house backs, empty meadows, blocked views. "Awesome, I like it" | The design tips, the budget, one redo instead of a second round |
+| France | 7, four again for the redo | About 1.6 million | Mont Blanc, lavender, Roquefort. Author: playbook overdoes it; the sky must feel French | Who gets which model, research beside the models, no second check |

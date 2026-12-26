@@ -3,7 +3,7 @@
  * and one-shot notes that clean up after themselves. All times are the audio clock's, so
  * nothing depends on the frame rate.
  */
-export type Channel = 'steps' | 'engine' | 'hooves' | 'horn' | 'bumps' | 'wind' | 'sea' | 'birds' | 'music';
+export type Channel = 'steps' | 'engine' | 'hooves' | 'horn' | 'bumps' | 'wind' | 'sea' | 'birds' | 'ambience' | 'music';
 
 /** Where sound goes: the site's audio context and output, or an offline one to measure with. */
 export interface Host {
