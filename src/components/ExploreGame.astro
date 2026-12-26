@@ -372,7 +372,8 @@ const { name } = getCountry(world.id);
     bottom: auto;
     left: 50%;
     translate: -50% -50%;
-    width: min(360px, calc(100% - 28px));
+    width: max-content;
+    max-width: calc(100% - 28px);
     max-height: calc(100% - 2 * (var(--header-h) + env(safe-area-inset-top) + 12px));
     padding: 16px 20px 20px;
   }
@@ -414,6 +415,9 @@ const { name } = getCountry(world.id);
     text-align: center;
   }
   @media (pointer: coarse) {
+    .xp-card.xp-intro {
+      width: 360px;
+    }
     .xp-keys .keys {
       display: none;
     }
