@@ -1,5 +1,9 @@
 /** The link preview cards (og:image), drawn by scripts/build-og.mjs. Pages pick one with Base's `og` prop. */
 export const OG_CARDS = {
+  home: {
+    src: '/og-home.png',
+    alt: 'globechan. Geography, made playful. A smiling pastel globe mascot with a sprout.',
+  },
   learn: {
     src: '/og-learn.png',
     alt: 'Learn every country at your own pace on globechan’s 3D globe. Egypt is highlighted in orange.',
@@ -22,7 +26,7 @@ export const OG_CARDS = {
   },
   explore: {
     src: '/og-explore.png',
-    alt: 'globechan Explore. Explore countries in 3D and discover landmarks, food, people, and wildlife.',
+    alt: 'globechan. Explore tiny worlds. A smiling 3D traveller mascot with a scarf, backpack, and pinwheel.',
   },
   'explore-india': {
     src: '/og-explore-india.png',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseNotes } from '../src/lib/changelog';
 
 describe('parseNotes', () => {
-  it('reads labelled sections, dropping the author', () => {
+  it('reads labelled sections and keeps each pull request author', () => {
     const body = [
       "## What's Changed",
       '### Features',
@@ -18,17 +18,17 @@ describe('parseNotes', () => {
     expect(parseNotes(body)).toEqual([
       {
         title: 'Features',
-        items: [{ title: 'profiles and friends', pr: 11, url: 'https://github.com/d1rshan/globechan/pull/11' }],
+        items: [{ title: 'profiles and friends', author: 'd1rshan', pr: 11, url: 'https://github.com/d1rshan/globechan/pull/11' }],
       },
       {
         title: 'Nerd stuff',
-        items: [{ title: 'chore: bump the npm group', pr: 20, url: 'https://github.com/d1rshan/globechan/pull/20' }],
+        items: [{ title: 'chore: bump the npm group', author: 'dependabot[bot]', pr: 20, url: 'https://github.com/d1rshan/globechan/pull/20' }],
       },
     ]);
   });
 
   it('puts unsectioned bullets under Changes and keeps plain bullets', () => {
-    const body = "## What's Changed\r\n* rename to globechan by @d1rshan in https://github.com/d1rshan/globechan/pull/2\r\n- a hand-written note";
+    const body = "## What's Changed\r\n* rename to globechan in https://github.com/d1rshan/globechan/pull/2\r\n- a hand-written note";
     expect(parseNotes(body)).toEqual([
       {
         title: 'Changes',

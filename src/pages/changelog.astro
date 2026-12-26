@@ -23,6 +23,8 @@ const SECTION_ICONS: Record<string, IconName> = {
 };
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const authorUrl = (author: string) =>
+  author.endsWith('[bot]') ? `https://github.com/apps/${author.slice(0, -5)}` : `https://github.com/${author}`;
 ---
 
 <Base title="Changelog" tabs={false} description="What's new in globechan: every release of the geography game, its features, improvements and fixes.">
@@ -58,9 +60,14 @@ const date = (iso: string) =>
                     <li>
                       {it.title}
                       {it.pr && (
-                        <a class="cl-pr" href={it.url}>
+                        <a class="cl-link cl-pr" href={it.url}>
                           #{it.pr}
                         </a>
+                      )}
+                      {it.author && (
+                        <span class="cl-author">
+                          by <a class="cl-link" href={authorUrl(it.author)}>@{it.author}</a>
+                        </span>
                       )}
                     </li>
                   ))}
@@ -112,12 +119,20 @@ const date = (iso: string) =>
   }
   .cl-pr {
     margin-left: 0.45em;
+  }
+  .cl-link {
     color: var(--ink-soft);
     font-weight: 700;
     font-size: 0.9em;
     text-decoration: none;
   }
-  .cl-pr:hover {
-    text-decoration: underline;
+  .cl-link:is(:hover, :focus-visible) {
+    color: var(--ink);
+  }
+  .cl-author {
+    display: inline-block;
+    max-width: calc(100% - 0.45em);
+    margin-left: 0.45em;
+    overflow-wrap: anywhere;
   }
 </style>
