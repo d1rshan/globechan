@@ -26,6 +26,8 @@ const PATHS = {
   logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  hop: '<path d="M4.5 18C6 8 12.3 4.7 19 10.4" fill="none" stroke="#487884" stroke-width="2.4"/><path d="M15.7 10 19.8 10.9 19.1 6.6" fill="none" stroke="#487884" stroke-width="2.2"/><ellipse cx="7.4" cy="20.4" rx="4.1" ry="1.3" fill="#bce5db" stroke="none"/><path d="M6.9 13.3c1.7-4.9 5.5-7.5 8.8-5.8" fill="none" stroke="#bce5db" stroke-width="1.4"/>',
+  horn: '<path d="M3 10.4h3.5V9h7l6.5-3.3v12.6L13.5 15h-7v-1.4H3z" fill="#ffe3a6" stroke="#a58447" stroke-width="1.7"/><path d="M9 9V6m3 3V6M7.6 6H10.4m.2 0h2.8" stroke="#a58447" stroke-width="1.5"/><path d="M17 8.2v7.6" stroke="#fff5db" stroke-width="1.5"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
