@@ -88,7 +88,7 @@ Explore's worlds have sounds that go on (feet, engines, wind, birds, music), mad
 
 ## Social image
 
-Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, with the wordmark, a short tagline and a picture of the site or page. The game cards include a status row and a teal button. Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
+Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `scripts/og/`, with the wordmark, a short tagline and a picture of the site or page. The game cards include a status row and a teal button. The homepage card is brand-first: the logo and wordmark, “Geography, made playful.” and the globe mascot. Cards show no real player. The leaderboard and profile cards also show no players, numbers or game mode at all, so they fit every mode to come.
 
 | Card                   | From          | Used by                          |
 | ---------------------- | ------------- | -------------------------------- |

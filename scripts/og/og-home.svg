@@ -1,62 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <linearGradient id="home-bg" x2="1" y2=".9">
-      <stop stop-color="#fff8ed"/>
-      <stop offset=".47" stop-color="#f2f8ee"/>
-      <stop offset="1" stop-color="#dff2fa"/>
+    <linearGradient id="home-bg" x1="0%" y1="5%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff8ed"/>
+      <stop offset="48%" stop-color="#f3f8ee"/>
+      <stop offset="100%" stop-color="#dff2fa"/>
     </linearGradient>
     <radialGradient id="home-aura">
-      <stop stop-color="#fff"/>
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
-    <path id="home-spark" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z"/>
+    <filter id="home-shadow" x="-.4" y="-2" width="1.8" height="5">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
   </defs>
 
   <rect width="1200" height="630" fill="url(#home-bg)"/>
-  <rect x="28" y="28" width="1144" height="574" rx="46" fill="none" stroke="#fff" stroke-width="5"/>
-  <circle cx="917" cy="318" r="274" fill="url(#home-aura)"/>
-  <circle cx="911" cy="317" r="205" fill="#e7f6f1" fill-opacity=".74" stroke="#fff" stroke-width="4"/>
-  <ellipse cx="910" cy="319" rx="231" ry="135" transform="rotate(-18 910 319)" fill="none" stroke="#9ccfc3" stroke-width="3" stroke-dasharray="4 11" stroke-linecap="round"/>
-  <ellipse cx="907" cy="485" rx="124" ry="18" fill="#95c9be" opacity=".28"/>
-  <image x="710" y="114" width="400" height="400" xlink:href="{{mascot}}"/>
-  <g fill="#fff">
-    <use href="#home-spark" x="802" y="128"/>
-    <use href="#home-spark" x="1097" y="302"/>
-    <use href="#home-spark" x="820" y="491"/>
-  </g>
+  <circle cx="924" cy="316" r="277" fill="url(#home-aura)"/>
+  <ellipse cx="933" cy="522" rx="139" ry="22" fill="#adcac7" opacity=".36" filter="url(#home-shadow)"/>
+  <image x="654" y="64" width="516" height="516" xlink:href="{{mascot}}"/>
 
-  <!-- Calendar, book, stopwatch and compass echo the site's modes. -->
-  <g transform="translate(710 180) rotate(-12)">
-    <rect width="79" height="79" y="5" rx="22" fill="#d9b978"/>
-    <rect width="79" height="79" rx="22" fill="#fff0c8" stroke="#fff" stroke-width="4"/>
-    <g transform="translate(17 16) scale(1.9)" fill="none" stroke="#926329" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>
-    </g>
-  </g>
-  <g transform="translate(1024 134) rotate(11)">
-    <rect width="79" height="79" y="5" rx="22" fill="#b9a8e5"/>
-    <rect width="79" height="79" rx="22" fill="#eee8ff" stroke="#fff" stroke-width="4"/>
-    <path d="M39.5 28c-8-6-15-7-23-4v30c9-3 16-2 23 4 7-6 14-7 23-4V24c-8-3-15-2-23 4v30" fill="none" stroke="#7763b2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <g transform="translate(686 385) rotate(9)">
-    <rect width="79" height="79" y="5" rx="22" fill="#9ad3bf"/>
-    <rect width="79" height="79" rx="22" fill="#dff7ee" stroke="#fff" stroke-width="4"/>
-    <g transform="translate(17 17) scale(1.9)" fill="none" stroke="#39846e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.6 1.6M10 2.5h4"/>
-    </g>
-  </g>
-  <g transform="translate(1048 396) rotate(-11)">
-    <rect width="79" height="79" y="5" rx="22" fill="#9bc6df"/>
-    <rect width="79" height="79" rx="22" fill="#e4f5ff" stroke="#fff" stroke-width="4"/>
-    <g transform="translate(17 17) scale(1.9)" fill="none" stroke="#397398" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z" fill="#397398"/>
-    </g>
-  </g>
-
-  <svg x="77" y="104" width="82" height="82" viewBox="0 0 64 64"><!--LOGO--></svg>
-  <text x="174" y="173" font-family="Fredoka" font-weight="600" font-size="88" fill="#34405a">globe<tspan fill="#2c9d8f">chan</tspan></text>
-  <text x="84" y="291" font-family="Fredoka" font-weight="600" font-size="73" fill="#34405a">Play geography</text>
-  <text x="84" y="368" font-family="Fredoka" font-weight="600" font-size="73" fill="#34405a">on a 3D globe</text>
-  <text x="89" y="458" font-family="Nunito" font-weight="800" font-size="34" fill="#4e6074">Daily puzzles, country practice,</text>
-  <text x="89" y="501" font-family="Nunito" font-weight="800" font-size="34" fill="#4e6074">timed quizzes, and 3D worlds.</text>
+  <!-- Centre the icon against the full wordmark, including the descender. -->
+  <svg x="84" y="252" width="82" height="82" viewBox="0 0 64 64"><!--LOGO--></svg>
+  <text x="181" y="320" font-family="Fredoka" font-weight="600" font-size="102" fill="#34405a">globe<tspan fill="#2c9d8f">chan</tspan></text>
+  <text x="183" y="377" font-family="Fredoka" font-weight="450" font-size="35" fill="#52677a">Geography, made playful.</text>
 </svg>
