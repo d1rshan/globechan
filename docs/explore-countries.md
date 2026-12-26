@@ -71,7 +71,7 @@ Every exhibit has one real photo, shown on its story card, so players see the re
 
 Split the models so each subagent has 3–5, with the centrepiece counting double. For every model:
 
-1. Look at the real photos from several sides. Write down what makes it recognisable from a distance.
+1. Look at real photos from several sides, also when redrawing. Write down what makes it recognisable from a distance.
 2. Draw it with the `Builder`, in the kit's palette: chunky, rounded, simple. Exaggerate the features that matter and drop the rest.
 3. Open it in the previewer, look at every angle next to the photos, and fix it. **At least three rounds for a landmark, two for the rest.**
 
@@ -94,12 +94,11 @@ Think vinyl toys and Animal Crossing: cute, soft, chunky, full of little touches
 - **Big shapes, then medium, then a few small details** in clusters, not spread evenly.
 - **Colour:** a few tones of one colour (lighter tops, warmer or darker undersides) and one accent. Yellow-greens turn olive in the shade.
 - **Round what catches light.** No bare spikes, sticks or plain balls: give things thickness, taper, overlap and tilt.
-- **No blank sides:** big plain walls and house backs looked weakest in India. Windows, a vine, washing or a back door fix them.
+- **No blank sides:** walls, long roofs and house backs were weakest twice. Windows, vines or washing fix them. Judge models side-on, in the world.
 - **Food** is easily mistaken for something else: show its texture and what's inside, cut or open (India's dosa was a baguette until its filling showed).
 - **A mountain** is a wall of slope up close: keep its peak in view from where the player stands.
 - **Animals** do something: look at you, lie down, have a young one by them.
 - **Reuse** `kit/parts/` (arches, domes, roofs, stalls, flags, hulls, food, statues) and open the India model closest to yours before starting.
-- **Look at photos every time,** also when redrawing. Don't draw from memory.
 
 ## 4. Build the world
 
@@ -111,9 +110,9 @@ Its subagent gets the brief and the list of models, and owns `world.ts`. It buil
 - Roads pass every exhibit. Nothing tall stands between a landmark's front and a player walking up to it, or right in front of a parked ride.
 - Compose the first view like a picture: a path, trees to frame it, the centrepiece whole, sky above.
 - Small scenes that tell something (a market corner, an animal by the road) beat things strewn evenly.
-- Look at it from the player's height, at the start, on every road and on a phone. From above it all looks fine: empty meadows, blocked views and a cropped centrepiece only show from the ground.
-- Gates and flag strings are tall enough for the camera to pass under. Pools and lamps leave a ride a wide way past: drive it at full speed.
-- Run the tests as you go: they catch exhibits you can't reach and worlds that are too heavy.
+- Look at it from the player's height, at the start, on every road and on a phone. From above it all looks fine.
+- Whatever a player goes under is 4.6 or higher: the camera reaches 3.9. Nothing solid within half a road's width + 1.3 of its middle: check by script, then drive all roads at full speed.
+- Run the tests as you go.
 
 ## 5. Check
 
@@ -126,7 +125,7 @@ One fresh subagent plays it once, on a phone size (390 px) and desktop, with Ind
 
 It hands back two lists: **what's broken**, and **the five weakest-looking things** next to India (models, views or empty parts of the map), worst first, each with what would make it better.
 
-It isn't a second round of research: it flags a story only if something looks plainly wrong.
+It flags a story only if something looks plainly wrong.
 
 ## 6. Redo and finish
 
@@ -159,3 +158,4 @@ Every country should make the next one better or cheaper. Before opening the PR,
 | Country | Subagents | Tokens | Weakest, and what the author said | Changed here |
 | --- | --- | --- | --- | --- |
 | India | Before this playbook, two full rounds | – | Dosa, house backs, empty meadows, blocked views. "Awesome, I like it" | The design tips, the budget, one redo instead of a second round |
+| Japan | 6, five again for the redo | 2.4 million | House sides, a thatched roof, a tunnel too low for the camera. Author: not yet played | Clearances, sides, a cut |
