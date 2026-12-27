@@ -19,6 +19,7 @@ const list = $<HTMLDialogElement>('xp-list');
 const action = $<HTMLButtonElement>('xp-action');
 const hop = $<HTMLButtonElement>('xp-hop');
 const start = $<HTMLButtonElement>('xp-start');
+const startLabel = $('xp-start-label');
 const count = $('xp-count');
 const minimap = $<HTMLCanvasElement>('xp-map');
 const sound = $('xp-sound');
@@ -244,11 +245,11 @@ async function boot(): Promise<void> {
     if (import.meta.env.DEV) Object.assign(window, { __explore: game });
     drawMap();
     start.disabled = false;
-    start.textContent = 'Start exploring';
+    startLabel.textContent = 'Start exploring';
   } catch (err) {
     console.error(err);
     // No WebGL, or a failed download: the stories are still worth a read.
-    start.textContent = 'The 3D world couldn’t load';
+    startLabel.textContent = 'The 3D world couldn’t load';
     list.classList.add('all');
   }
 }

@@ -44,7 +44,10 @@ const { name } = getCountry(world.id);
       <li class="keys"><span class="keycaps"><kbd>E</kbd></span><span>Look closer, or ride</span></li>
       <li class="keys"><span class="keycaps"><kbd>Esc</kbd></span><span>Get the mouse back</span></li>
     </ul>
-    <button class="btn" id="xp-start" type="button" disabled>Loading…</button>
+    <button class="btn" id="xp-start" type="button" disabled>
+      <Fragment set:html={icon('compass', 20)} />
+      <span id="xp-start-label">Loading…</span>
+    </button>
   </div>
 
   <dialog class="xp-list" id="xp-list" aria-label="Things to find">
@@ -416,6 +419,9 @@ const { name } = getCountry(world.id);
   }
   .xp-intro .btn {
     margin-top: 12px;
+  }
+  #xp-start:disabled :global(svg) {
+    display: none;
   }
   .xp-keys {
     list-style: none;
