@@ -62,7 +62,12 @@ const islands = {
 
 function place(object: Object3D, { x, z, width, height, angle = 0, relief = 1 }: Omit<Piece, 'model'>): Group {
   object.rotation.y = angle;
-  const bounds = new Box3().setFromObject(object, true);
+  // Hidden joints (such as the traveller's cycling legs) don't touch the island.
+  object.updateMatrixWorld(true);
+  const bounds = new Box3();
+  object.traverseVisible(part => {
+    if (part instanceof Mesh) bounds.expandByObject(part, true);
+  });
   const size = bounds.getSize(new Vector3());
   const center = bounds.getCenter(new Vector3());
   const group = new Group();
