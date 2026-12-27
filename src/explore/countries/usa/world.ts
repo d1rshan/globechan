@@ -14,6 +14,21 @@ const world: CountryWorld = {
   id: 'USA',
   slug: 'usa',
   tagline: 'Cross red-rock canyons and prairie roads on your way from the Pacific to the Atlantic.',
+  atmosphere: {
+    // Clear inland daylight between the regional air masses.
+    base: { sky: ['#e5eff4', '#fff1d2', '#c1e6fb', '#86bdec'], fog: [75, 275], clouds: [1.14, 1], sun: 0.94 },
+    regions: [
+      // Marine air at the Golden Gate and separately along the Cascades.
+      { at: [-100, -4], radius: 40, air: { sky: ['#c9d9e4', '#e2e9ed', '#b7cbdc', '#a0b9d0'], fog: [34, 146], clouds: [0.70, 1.03], sun: 0.40 } },
+      { at: [-122, -45], radius: 43, air: { sky: ['#ccdfe4', '#e3efed', '#b5cddc', '#98b6cc'], fog: [37, 157], clouds: [0.73, 1.04], sun: 0.47 } },
+      // Dry canyon country and the wide Central Plains.
+      { at: [-76, 24], radius: 39, air: { sky: ['#f2dfcb', '#fff0ce', '#b8dcf9', '#76ade7'], fog: [96, 322], clouds: [1.70, 1.10], sun: 1 } },
+      { at: [-25, -25], radius: 62, air: { sky: ['#e1eff7', '#f9efc8', '#b9e1fa', '#82b8eb'], fog: [88, 305], clouds: [1.32, 1.03], sun: 0.97 } },
+      // Warm, moist air around the Gulf and a cooler eastern woodland sky.
+      { at: [36, 42], radius: 54, air: { sky: ['#e5e9cf', '#fff2d2', '#c8ddde', '#a6c9db'], fog: [43, 170], clouds: [0.87, 1], sun: 0.66 } },
+      { at: [99, -11], radius: 62, air: { sky: ['#d5e5ec', '#e9ebdc', '#bad7ec', '#92b7d6'], fog: [60, 221], clouds: [1.02, 1], sun: 0.77 } },
+    ],
+  },
   music: { scale: [0, 2, 4, 7, 9, 10], root: 60, tempo: 78 },
   // prettier-ignore
   outline: [

@@ -1,5 +1,5 @@
 /** What there is to see far off, in any country: clouds, islets, sails, balloons and birds. None of it can be reached. */
-import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, type Material, type Scene } from 'three';
+import { type Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, type Material, type Scene } from 'three';
 import { bounds, nearest, random } from '../geometry';
 import { Builder } from '../kit/builder';
 import { puffs } from '../kit/parts/nature';
@@ -53,6 +53,7 @@ const balloon = (tones: readonly string[]) => (b: Builder) => {
 
 export class Horizon {
   private clouds = new Group();
+  private cloudLook = new MeshBasicMaterial({ vertexColors: true, fog: false });
   private sails: { mesh: Mesh; turn: number; far: number }[] = [];
   private balloons: { mesh: Mesh; x: number; y: number; z: number }[] = [];
   private birds: InstancedMesh;
@@ -60,12 +61,12 @@ export class Horizon {
   private middle: Vec2;
 
   /** `look`: what models are made of. `sea`: how high the water is. */
-  constructor(scene: Scene, coast: readonly Vec2[], look: Material, private sea: number, light: boolean) {
+  constructor(scene: Scene, coast: readonly Vec2[], look: Material, private sea: number, light: boolean, regional = false) {
     const b = bounds(coast);
     this.middle = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     const rnd = random(coast.length);
     // Unshaded: their colours have the shade in them.
-    const sky = new MeshBasicMaterial({ vertexColors: true, fog: false });
+    const sky = this.cloudLook;
     CLOUDS.forEach((draw, kind) => {
       const n = light ? 7 : 11;
       const mesh = new InstancedMesh(drawn(draw), sky, n);
@@ -119,10 +120,15 @@ export class Horizon {
       b.blob(0.3, '#ffffff', { scale: [0.7, 0.6, 1.7] }, { foot: '#cfd6ee', lump: 0, detail: 0 });
       for (const s of [-1, 1]) b.leaf(1.7, 0.6, '#ffffff', {}, { turn: (s * Math.PI) / 2, lift: 0.35, droop: 0.7, fold: 0.1, wide: 0.25, foot: '#c3cbe8' });
     });
-    this.birds = new InstancedMesh(bird, sky, 14);
+    this.birds = new InstancedMesh(bird, regional ? sky.clone() : sky, 14);
     this.birds.frustumCulled = false;
     scene.add(this.birds);
     this.update(0);
+  }
+
+  setCloudBank(height: number, spread: number, tint: Color): void {
+    this.clouds.scale.set(spread, height, spread);
+    this.cloudLook.color.setRGB(1, 1, 1).lerp(tint, Math.max(0, 1 - height) * 0.27);
   }
 
   /** `time`: seconds since the start; always the same for players who asked for less motion. */

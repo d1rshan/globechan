@@ -128,8 +128,8 @@ export class ExploreWorld {
     this.renderer.domElement.className = 'xp-canvas';
 
     this.layout = layOut(world, own);
-    lightUp(this.scene, this.renderer, o.light);
-    this.setting = new Setting(this.scene, this.renderer, world, this.layout, o);
+    const lighting = lightUp(this.scene, this.renderer, o.light);
+    this.setting = new Setting(this.scene, this.renderer, world, this.layout, lighting, o);
     this.map = this.setting.map;
     this.sounds = new WorldSounds(world.music);
     this.ground = colorsOf(this.map);
@@ -407,7 +407,7 @@ export class ExploreWorld {
       skid: mover.handling.grip ? clamp(Math.abs(body.slide) / 6, 0, 1) : 0,
       paused: !controls.enabled,
     });
-    this.setting.update(dt, position);
+    this.setting.update(dt, position, body.x, body.z);
     this.hideFar(position);
     this.pins.update(this.time, dt, position, body);
     this.effects?.update(dt);
