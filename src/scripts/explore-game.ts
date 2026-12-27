@@ -5,11 +5,12 @@
 import { loadCountry } from '../explore/countries';
 import type { ExploreWorld, InReach } from '../explore/engine/world';
 import type { Mover } from '../explore/kit/mover';
-import type { Exhibit } from '../explore/types';
+import type { Exhibit, ExhibitKind } from '../explore/types';
 import { foundIn, saveFound } from '../lib/explore-storage';
 import { icon } from '../lib/icons';
 import { isMuted, setMuted, sfx } from '../lib/sound';
-import { exhibitCard } from './exhibit-card';
+import { exhibitCard, photoFigure } from './exhibit-card';
+import { exhibitPhoto, photoReference } from './exhibit-photo';
 import { $, confetti, isTouch, reducedMotion, render, replay } from './ui';
 
 const root = $('explore');
@@ -79,7 +80,8 @@ function open(e: Exhibit): void {
   const isNew = !found.has(e.id);
   pause(true);
   card.hidden = false;
-  render(card, `${exhibitCard(e, isNew)}<div class="xp-foot"><button class="btn" type="button" data-close>${isNew ? 'Keep exploring' : 'Close'}</button></div>`);
+  render(card, `${exhibitCard(e, isNew, root.dataset.country)}<div class="xp-foot"><button class="btn" type="button" data-close>${isNew ? 'Keep exploring' : 'Close'}</button></div>`);
+  showPhoto(card);
   card.scrollTop = 0;
   // The card itself, not its button: no stray focus ring.
   card.focus({ preventScroll: true });
@@ -143,13 +145,34 @@ window.addEventListener('keydown', (e) => {
 // A photo that can't load goes, credit and all, and leaves a card without one. (Errors don't bubble: caught on the way down.)
 root.addEventListener('error', (e) => (e.target as HTMLElement).closest('.xp-photo')?.remove(), true);
 
+function showPhoto(story: HTMLElement): void {
+  const slot = story.querySelector<HTMLElement>('[data-photo-reference]');
+  if (!slot || slot.dataset.requested) return;
+  const reference = photoReference(root.dataset.country!, slot.dataset.photoReference!);
+  if (!reference) return;
+  slot.dataset.requested = 'yes';
+  void exhibitPhoto(reference).then((photo) => {
+    if (!photo) {
+      delete slot.dataset.requested;
+      return;
+    }
+    if (!slot.isConnected) return;
+    render(slot, photoFigure(photo, slot.dataset.photoKind as ExhibitKind));
+    slot.hidden = false;
+  });
+}
+
 $('xp-found').addEventListener('click', () => {
   close();
   pause(true);
   list.showModal();
+  for (const row of list.querySelectorAll<HTMLElement>('details[open]')) showPhoto(row);
   list.querySelector<HTMLElement>('.xp-list-in')!.focus({ preventScroll: true });
   sfx.tap();
 });
+list.addEventListener('toggle', ({ target }) => {
+  if (list.open && target instanceof HTMLDetailsElement && target.open) showPhoto(target);
+}, true);
 list.addEventListener('click', (e) => (e.target === list || (e.target as HTMLElement).closest('[data-close]')) && list.close());
 // CSS keeps the mouse off a story that isn't found yet; this is for the keyboard.
 list.addEventListener('click', (e) => {

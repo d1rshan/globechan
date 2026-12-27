@@ -70,6 +70,17 @@ export interface Mood {
   tempo: number;
 }
 
+/** A weather pattern that fades at the edge of a region. */
+export interface WeatherRegion {
+  at: Vec2;
+  radius: number;
+  haze: string;
+  sky: string;
+  /** Where haze starts and becomes opaque, in world units. */
+  visibility: readonly [near: number, far: number];
+  drizzle?: number;
+}
+
 export interface CountryWorld {
   /** The country's id in countries.json. */
   id: string;
@@ -92,6 +103,7 @@ export interface CountryWorld {
   rides: { mover: string; at: Vec2; facing: number }[];
   props: Placement[];
   scatter: Scatter[];
+  weather?: WeatherRegion[];
   /** The scale and pace of its music (default: a bright pentatonic). */
   music?: Mood;
 }

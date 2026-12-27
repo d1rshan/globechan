@@ -117,6 +117,7 @@ const DOWN = new Vector3(0, -1, 0);
 /** From the shoulder to the middle of the hand. */
 const ARM = 0.245;
 const [spot, way, turned, tilt, held] = [new Vector3(), new Vector3(), new Quaternion(), new Euler(), new Quaternion()];
+const [ankle, shin] = [new Vector3(), new Vector3()];
 
 export const TRAVELLER: Mover = {
   name: 'globechan',
@@ -135,6 +136,14 @@ export const TRAVELLER: Mover = {
       { name: `arm${s}`, on: 'torso', at: [s * 0.29, 0.22, 0.02] as const, draw: arm(s) },
       { name: `foot${s}`, at: [s * 0.17, 0.195, 0.01] as const, draw: boot },
       { name: `leg${s}`, at: [s * HIP.x, HIP.y, 0] as const, draw: leg },
+      {
+        name: `shin${s}`,
+        at: [s * HIP.x, HIP.y, 0] as const,
+        draw: (b: Parameters<typeof leg>[0]) => {
+          leg(b);
+          b.ball(0.112, C.tealDeep, {}, 8);
+        },
+      },
     ]),
     { name: 'sprout', on: 'head', at: [0, HEAD.y + HEAD.r, 0], draw: sprout },
     { name: 'pack', on: 'torso', at: [0, 0.1, -0.28], draw: backpack },
@@ -154,6 +163,7 @@ export const TRAVELLER: Mover = {
     if (!life) lives.set(body, (life = newLife()));
     const { time: t, dt, phase, stride, turn, push } = m;
     const pace = min(1, abs(m.pace));
+    const cycling = m.pedals !== null;
 
     const sit = life.sit.to(m.riding ? 1 : 0, dt);
     const seated = min(1, max(0, sit));
@@ -173,13 +183,13 @@ export const TRAVELLER: Mover = {
     const hop = (0.5 - 0.5 * sin(phase * 2)) * walk;
     const spring = -sin(phase * 2) * walk + rise * 1.8 - m.land * 2.4 + act.spring * idle;
     const breath = sin(t * 2.3);
-    const jolt = abs(sin(t * 8)) * pace * seated;
+    const jolt = (cycling ? abs(m.jolt) * 2 : abs(sin(t * 8))) * pace * seated;
     const tall = 1 + spring * 0.065 + breath * 0.014 * idle + act.stretch * 0.09 * idle + jolt * 0.03 + m.call * 0.08;
     const wide = 1 / Math.sqrt(tall);
     const roll = cos(phase - PI / 4) * 0.1 * walk;
 
     body.position.y += hop * (0.13 + 0.05 * m.run) + act.hop * idle - sit * 0.08 + jolt * 0.05 + m.call * 0.08;
-    body.rotation.x = walk * (0.14 * pace + 0.1 * m.run) + life.lean.to(push * (0.22 - 0.1 * seated), dt) - 0.05 * seated;
+    body.rotation.x = walk * (0.14 * pace + 0.1 * m.run) + life.lean.to(push * (0.22 - 0.1 * seated), dt) + (cycling ? 0.23 : -0.05) * seated;
     body.rotation.y = act.spin * idle;
     body.rotation.z = roll - turn * 0.2 * pace + sin(t * 0.9) * 0.018 * idle;
 
@@ -225,7 +235,32 @@ export const TRAVELLER: Mover = {
       foot.position.lerp(spot, 1 - loose);
       foot.quaternion.slerp(turned, 1 - loose);
       const trouser = part(`leg${s}`);
-      way.set(0, 0.06, -0.02).applyQuaternion(foot.quaternion).add(foot.position).sub(trouser.position);
+      const lower = part(`shin${s}`);
+      const side = s > 0 ? 1 : 0;
+      const pedal = m.pedals?.[side];
+      const planted = seated * (1 - min(1, max(0, air)));
+      if (pedal) {
+        // The sole's center is below and a little forward of the boot's joint.
+        spot.set(pedal[0], pedal[1] + 0.193, pedal[2] - 0.055);
+        foot.position.lerp(fromInside(body, spot), planted);
+        foot.quaternion.slerp(turned.copy(body.quaternion).invert(), planted);
+      }
+      ankle.set(0, 0.06, -0.02).applyQuaternion(foot.quaternion).add(foot.position);
+      way.copy(ankle).sub(trouser.position);
+      lower.visible = !!pedal && planted > 0.001;
+      if (lower.visible) {
+        // Bend the knee forward in the plane of the hip and ankle. Both parts of the leg
+        // stay about the same length as a foot rises or falls over a full crank turn.
+        const length = way.length();
+        const bend = Math.sqrt(max(0, 0.39 ** 2 - (length / 2) ** 2)) * planted;
+        shin.set(s * 0.25, 0, 1);
+        shin.addScaledVector(way, -shin.dot(way) / max(1e-8, way.lengthSq())).normalize();
+        lower.position.copy(trouser.position).addScaledVector(way, 0.5).addScaledVector(shin, bend);
+        shin.copy(ankle).sub(lower.position);
+        lower.scale.y = max(0.05, shin.length());
+        lower.quaternion.setFromUnitVectors(DOWN, shin.normalize());
+        way.copy(lower.position).sub(trouser.position);
+      }
       trouser.scale.y = max(0.05, way.length());
       trouser.quaternion.setFromUnitVectors(DOWN, way.normalize());
 
@@ -238,11 +273,11 @@ export const TRAVELLER: Mover = {
       hand.scale.setScalar(1 + 0.2 * up);
       hand.rotation.x = (-cos(step - PI / 4) * 0.85 * (1 - 0.6 * m.run) + 0.75 * m.run) * walk - 1.15 * seated * (1 - up);
       hand.rotation.z = s * (0.42 + (0.25 + 0.4 * m.run) * walk + breath * 0.03 * idle + hop * 0.25 - 0.3 * seated + up * 1.95 + (s > 0 ? act.wag * idle : 0));
-      const grip = m.grips?.[s > 0 ? 1 : 0];
+      const grip = m.grips?.[side];
       if (!grip) continue;
       // Holding on: the arm points at the handlebar, wherever that turns, and reaches a little.
       fromInside(torso, fromInside(body, spot.set(...grip))).divide(torso.scale).sub(hand.position);
-      const hold = seated * (1 - air) * (1 - up);
+      const hold = cycling ? planted : seated * (1 - air) * (1 - up);
       const long = spot.length();
       hand.quaternion.slerp(turned.setFromUnitVectors(DOWN, spot.divideScalar(long)), hold);
       hand.scale.y *= 1 + (min(1.4, long / ARM) - 1) * hold;

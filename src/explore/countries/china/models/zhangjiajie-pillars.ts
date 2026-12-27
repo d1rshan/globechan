@@ -49,6 +49,10 @@ export default {
     b.blob(1, '#9bb78c', { at: [0, -0.2, -0.36], scale: [5.22, 0.69, 3.57] }, { foot: '#819a7f', seed: 2, lump: 0.039, detail: 3 });
     TOWERS.forEach((p, i) => tower(b, p, i));
     // Basal woodland at the edge of the ravine, and a little lookout with railings.
+    for (const [i, [x, z, radius]] of [[-4.13, 1.02, 0.57], [-3.79, 1.57, 0.42], [-1.98, 1.71, 0.38], [1.55, 1.16, 0.51], [3.29, 1.46, 0.38], [4.2, 0.13, 0.54], [1.91, -3.06, 0.48], [-2.74, -2.89, 0.6]].entries()) {
+      b.blob(radius, SANDSTONE[i % 3], { at: [x, 0.14, z], rot: [0, i * 1.7, 0.18], scale: [1.07, 0.83, 0.8] }, { foot: '#94938a', seed: i, lump: 0.14 });
+      b.blob(radius * 0.7, PINE[i % 3], { at: [x - 0.11, 0.24 + radius * 0.43, z + 0.11], scale: [1.16, 0.62, 0.9] }, { foot: '#6e8a75', seed: i + 2, lump: 0.15 });
+    }
     for (const [i, [x, z, size]] of [[-4.21, 0.09, 0.71], [-3.28, 1.96, 0.54], [-1.63, 1.55, 0.78], [0.53, 1.95, 0.62], [2.07, 1.38, 0.52], [3.92, 0.2, 0.6], [3.21, -3.06, 0.63], [-2.54, -2.96, 0.68]].entries())
       pine(b, [x, 0.27, z], i * 1.9, size);
     b.group({ at: [-0.61, 0.02, 2.98], rot: [0, 0.24, 0] }, () => {

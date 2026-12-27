@@ -2,12 +2,14 @@ import { Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COMING_SOON, comingSoon } from '../src/explore/coming-soon';
 import { allWorlds, loadCountry } from '../src/explore/countries';
+import bicycle from '../src/explore/countries/china/rides/bicycle';
 import { FollowCamera, type Crown } from '../src/explore/engine/camera';
+import { RegionalWeather } from '../src/explore/engine/weather';
 import type { Controls } from '../src/explore/engine/controls';
 import { APPROACH, hides, inApproach, join, layOut, type Layout } from '../src/explore/engine/layout';
 import { pushOut, resolve, stand, step, topSpeed, type Body, type Push, type Solid, type Terrain } from '../src/explore/engine/movement';
 import { MoverView } from '../src/explore/engine/mover';
-import { inside, random, yawOf } from '../src/explore/geometry';
+import { inside, random, smooth, yawOf } from '../src/explore/geometry';
 import { Builder, type Model } from '../src/explore/kit/builder';
 import { RIDES, TRAVELLER, type Mover } from '../src/explore/kit/movers';
 import { PROPS } from '../src/explore/kit/props';
@@ -36,6 +38,41 @@ describe('coming soon', () => {
     expect(comingSoon([{ id: first }]).map((c) => c.id)).toEqual(rest);
     const worlds = await allWorlds();
     expect(comingSoon(worlds).filter((c) => worlds.some((w) => w.id === c.id))).toEqual([]);
+  });
+});
+
+describe('world scale', () => {
+  const playableArea = ({ outline }: CountryWorld) => {
+    const coast = smooth(outline, true);
+    return Math.abs(coast.reduce((area, [x, z], i) => {
+      const [nextX, nextZ] = coast[(i + 1) % coast.length];
+      return area + x * nextZ - nextX * z;
+    }, 0)) / 2;
+  };
+
+  it('gives mainland China roughly three times India’s playable land area', async () => {
+    const worlds = await allWorlds();
+    const china = worlds.find(({ id }) => id === 'CHN')!;
+    const india = worlds.find(({ id }) => id === 'IND')!;
+    // The mainland model uses the real countries’ approximate 2.97× land-area ratio.
+    const ratio = playableArea(china) / playableArea(india);
+    expect(ratio).toBeGreaterThan(2.8);
+    expect(ratio).toBeLessThan(3.2);
+  });
+});
+
+describe('regional weather', () => {
+  it('fades to clear weather across a region’s boundary', () => {
+    const weather = new RegionalWeather([
+      { at: [0, 0], radius: 50, haze: '#dceeea', sky: '#b7d5db', visibility: [22, 124], drizzle: 0.6 },
+    ]);
+    expect(weather.at([0, 0]).drizzle).toBeCloseTo(0.6);
+    const mid = weather.at([36, 0]).drizzle;
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(0.6);
+    expect(weather.at([49.9, 0]).near).toBeCloseTo(60, 2);
+    expect(weather.at([50, 0]).drizzle).toBe(0);
+    expect(weather.at([51, 0]).far).toBe(250);
   });
 });
 
@@ -217,7 +254,39 @@ describe('moving parts', () => {
     for (const [x, y, z] of grips!) expect(Math.hypot(Math.abs(x) - 0.29, y - 0.5, z)).toBeLessThan(0.6);
   });
 
-  it.each([['traveller', TRAVELLER], ...Object.entries(RIDES)] as const)('a %s is light: it is always on screen', (_, mover) => {
+  it('turns the bicycle with the road and keeps its rider on the handlebars and pedals', () => {
+    const bike = new MoverView(bicycle, stand());
+    const rider = new MoverView(TRAVELLER, stand());
+    bike.inner.add(rider.group);
+    bike.ridden = true;
+    rider.motion.astride = true;
+    rider.sit(bicycle.seat);
+    const dt = 1 / 60;
+    let distance = 0;
+    for (let i = 0; i < 160; i++) {
+      // Move straight, brake in place, then back up while steering.
+      const rolled = i < 60 ? 0.14 : i < 90 ? 0 : -0.025;
+      distance += rolled;
+      bike.body.speed = i < 90 ? 9 : -2;
+      bike.body.yaw += i > 90 ? dt * 2 : 0;
+      bike.update(dt, rolled);
+      rider.body.speed = bike.body.speed;
+      rider.motion.grips = bike.grips();
+      rider.motion.pedals = bike.pedals();
+      rider.update(dt);
+      expect(bike.part('rear').rotation.x).toBeCloseTo(distance / 0.48);
+      expect(bike.part('crank').rotation.x).toBeCloseTo((distance / bicycle.stride) * Math.PI * 2);
+      if (i < 45) continue;
+      for (const side of [-1, 1]) {
+        const sole = rider.part(`foot${side}`).localToWorld(new Vector3(0, -0.193, 0.055));
+        const hand = rider.part(`arm${side}`).localToWorld(new Vector3(0, -0.245, 0.005));
+        expect(sole.distanceTo(bike.part(`pedal${side}`).getWorldPosition(new Vector3()))).toBeLessThan(0.025);
+        expect(hand.distanceTo(bike.part(`grip${side}`).getWorldPosition(new Vector3()))).toBeLessThan(0.045);
+      }
+    }
+  });
+
+  it.each([['traveller', TRAVELLER], ['bicycle', bicycle], ...Object.entries(RIDES)] as const)('a %s is light: it is always on screen', (_, mover) => {
     const count = (fn: Model['draw']) => {
       const b = new Builder();
       fn(b);

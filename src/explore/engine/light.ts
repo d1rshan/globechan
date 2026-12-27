@@ -58,7 +58,7 @@ export function modelMaterial(): MeshLambertMaterial {
 }
 
 /** Adds the sky's light, the sun with its shadows, and the haze far away. `light`: a smaller shadow map. */
-export function lightUp(scene: Scene, renderer: WebGLRenderer, light = false): void {
+export function lightUp(scene: Scene, renderer: WebGLRenderer, light = false, span = 105): DirectionalLight {
   // Colours are sRGB hex used as they are (kit/builder.ts).
   renderer.outputColorSpace = LinearSRGBColorSpace;
   scene.fog = new Fog(HORIZON, 60, 250);
@@ -67,8 +67,7 @@ export function lightUp(scene: Scene, renderer: WebGLRenderer, light = false): v
   const sun = new DirectionalLight('#ffeccb', 1.06);
   sun.position.copy(SUN);
   sun.castShadow = true;
-  const span = 105;
-  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 10, far: 320 });
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 10, far: Math.max(320, SUN.length() + span + 12) });
   sun.shadow.mapSize.setScalar(light ? 2048 : 4096);
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.06;
@@ -80,6 +79,7 @@ export function lightUp(scene: Scene, renderer: WebGLRenderer, light = false): v
   // Nothing that casts one ever moves, but for a little swaying: draw the shadows once.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
+  return sun;
 }
 
 /** The soft round shadow under each thing that moves; the real shadows are drawn just once. */

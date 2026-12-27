@@ -6,6 +6,8 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
+  type DirectionalLight,
+  Fog,
   LinearFilter,
   Mesh,
   MeshLambertMaterial,
@@ -25,6 +27,7 @@ import { Horizon } from './horizon';
 import type { Layout } from './layout';
 import { breeze, HORIZON, modelMaterial, SUN } from './light';
 import { riverMesh, seaMesh } from './water';
+import { CLEAR_SKY, Drizzle, RegionalWeather } from './weather';
 
 /** The land is at 0. */
 export const SEA_Y = -1.3;
@@ -51,6 +54,12 @@ export interface WorldMap {
 export class Setting {
   readonly map: WorldMap;
   private sky!: Mesh;
+  private readonly skyLow = { value: new Color(HORIZON) };
+  private readonly skyHigh = { value: new Color(CLEAR_SKY) };
+  private readonly overcast = { value: 0 };
+  private weather?: RegionalWeather;
+  private rain?: Drizzle;
+  private firstWeather = true;
   private time = { value: 0 };
   private horizon: Horizon;
   private still: boolean;
@@ -61,7 +70,8 @@ export class Setting {
     private renderer: WebGLRenderer,
     world: CountryWorld,
     private layout: Layout,
-    o: { light: boolean; still: boolean }
+    o: { light: boolean; still: boolean },
+    private sun: DirectionalLight
   ) {
     const { coast } = layout;
     this.still = o.still;
@@ -72,6 +82,10 @@ export class Setting {
       spot: ([x, z]) => [(x - frame.x) / frame.size, (z - frame.z) / frame.size],
     };
     this.addSky();
+    if (world.weather?.length) {
+      this.weather = new RegionalWeather(world.weather);
+      if (!o.still && world.weather.some(({ drizzle }) => drizzle)) this.rain = new Drizzle(scene, o.light ? 100 : 155);
+    }
     this.addLand(land, frame);
     this.addBeach();
     const around: Frame = { x: frame.x - 45, z: frame.z - 45, size: frame.size + 90 };
@@ -82,9 +96,23 @@ export class Setting {
     this.horizon = new Horizon(scene, coast, modelMaterial(), SEA_Y, o.light);
   }
 
-  update(dt: number, camera: Vector3): void {
+  update(dt: number, camera: Vector3, at: Vec2): void {
     // The sky goes with you, or its far side would fall out of the camera's sight.
     this.sky.position.copy(camera);
+    if (this.weather && this.scene.fog instanceof Fog) {
+      const weather = this.weather.at(at);
+      const weight = this.firstWeather ? 1 : 1 - Math.exp(-dt * 1.8);
+      this.firstWeather = false;
+      const fog = this.scene.fog;
+      fog.color.lerp(weather.haze, weight);
+      fog.near += (weather.near - fog.near) * weight;
+      fog.far += (weather.far - fog.far) * weight;
+      this.skyLow.value.copy(fog.color);
+      this.skyHigh.value.lerp(weather.sky, weight);
+      this.overcast.value += (weather.drizzle - this.overcast.value) * weight;
+      this.sun.intensity = 1.06 * (1 - 0.58 * this.overcast.value);
+      this.rain?.update(dt, camera, this.overcast.value);
+    }
     if (this.still) return;
     this.time.value += dt;
     breeze.value = this.time.value;
@@ -95,20 +123,22 @@ export class Setting {
     const look = new ShaderMaterial({
       side: BackSide,
       depthWrite: false,
-      uniforms: { low: { value: new Color(HORIZON) }, warm: { value: new Color('#fff2dc') }, mid: { value: new Color('#c4e6f8') }, high: { value: new Color('#8fc6f2') }, sun: { value: SUN.clone().normalize() } },
+      uniforms: { low: this.skyLow, warm: { value: new Color('#fff2dc') }, mid: { value: new Color('#c4e6f8') }, high: this.skyHigh, overcast: this.overcast, sun: { value: SUN.clone().normalize() } },
       vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */ `
         varying vec3 vDir;
         uniform vec3 low, warm, mid, high, sun;
+        uniform float overcast;
         void main() {
           vec3 dir = normalize(vDir);
           // Hazy at the sea, a warm band over it, then bluer and bluer.
           vec3 c = mix(low, warm, smoothstep(0.0, 0.07, dir.y) * 0.75);
           c = mix(c, mid, smoothstep(0.05, 0.24, dir.y));
           c = mix(c, high, smoothstep(0.18, 0.75, dir.y));
+          c = mix(c, low, overcast * 0.5);
           float near = max(0.0, dot(dir, sun));
-          c = mix(c, vec3(1.0, 0.95, 0.82), pow(near, 9.0) * 0.55);
-          c = mix(c, vec3(1.0, 0.985, 0.92), smoothstep(0.9925, 0.9945, near) * 0.75 + smoothstep(0.985, 0.9925, near) * 0.25);
+          c = mix(c, vec3(1.0, 0.95, 0.82), pow(near, 9.0) * 0.55 * (1.0 - overcast));
+          c = mix(c, vec3(1.0, 0.985, 0.92), (smoothstep(0.9925, 0.9945, near) * 0.75 + smoothstep(0.985, 0.9925, near) * 0.25) * (1.0 - overcast));
           gl_FragColor = vec4(c, 1.0);
         }`,
     });

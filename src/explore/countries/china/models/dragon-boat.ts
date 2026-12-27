@@ -41,13 +41,17 @@ function paddler(b: Builder, side: number, i: number) {
   b.ball(0.345, skin, { at: [0, 1.44, 0.12] }, 9);
   b.cap(0.36, (a) => 0.33 * Math.cos(a), C.ink, { at: [0, 1.44, 0.12] }, { rows: 3, sides: 11 });
   b.cyl(0.314, 0.36, 0.12, GOLD, { at: [0, 1.55, 0.12] }, 10);
+  // Ties trail behind the paddlers as the crew reaches forward together.
+  b.tube([[0, 1.61, -0.18], [0.05, 1.52, -0.34], [-0.08, 1.49, -0.5]], [0.055, 0.07, 0.014], GOLD, {}, 5, 1);
   for (const s of [-1, 1]) {
     b.ball(0.047, C.ink, { at: [s * 0.151, 1.415, 0.42] }, 5);
     const outer = s === side;
-    b.tube([[s * 0.2, 1.07, 0.09], [s * 0.27, 0.94, 0.24], [side * (outer ? 0.72 : 0.34), outer ? 0.85 : 1.23, 0.41]], [0.11, 0.093, 0.094], skin, {}, 6, 1);
+    b.tube([[s * 0.2, 1.07, 0.09], [s * 0.27, 0.94, 0.24], [side * (outer ? 0.72 : 0.34), outer ? 0.85 : 1.23, outer ? 0.34 : 0.57]], [0.11, 0.093, 0.094], skin, {}, 6, 1);
   }
-  b.tube([[side * 0.29, 1.3, 0.41], [side * 1.29, 0.23, 0.41]], [0.047, 0.046], C.woodDeep, {}, 6);
-  b.box(0.097, 0.65, 0.32, GOLD, { at: [side * 1.56, -0.07, 0.41], rot: [0, 0, side * 0.75] }, 0.045);
+  b.tube([[side * 0.29, 1.3, 0.61], [side * 1.29, 0.23, -0.04]], [0.047, 0.046], C.woodDeep, {}, 6);
+  b.box(0.097, 0.65, 0.32, GOLD, { at: [side * 1.56, -0.07, -0.23], rot: [0.55, 0, side * 0.68] }, 0.045);
+  b.blob(0.118, C.snow, { at: [side * 1.42, 0.02, -0.31], scale: [1.5, 0.82, 2.24] }, { detail: 0 });
+  b.blob(0.072, C.snow, { at: [side * 1.49, 0.18, -0.44] }, { detail: 0 });
 }
 
 export default {
@@ -69,7 +73,7 @@ export default {
           const c = ribs[next];
           const t = (z - a.z) / (c.z - a.z);
           const w = widthAt(a, 0.38) * (1 - t) + widthAt(c, 0.38) * t;
-          b.ball(0.194, GOLD, { at: [s * w, 0.38, z], scale: [0.45, 0.96, 1.08] }, 6);
+          b.ball(0.194, GOLD, { at: [s * w, 0.38, z], scale: [0.45, 0.96, 1.08] }, 5);
         }
       }
       // Drum and beaters behind the dragon's head.

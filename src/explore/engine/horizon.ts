@@ -1,6 +1,6 @@
 /** What there is to see far off, in any country: clouds, islets, sails, balloons and birds. None of it can be reached. */
 import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, type Material, type Scene } from 'three';
-import { bounds, nearest, random } from '../geometry';
+import { bounds, inside, nearest, random } from '../geometry';
 import { Builder } from '../kit/builder';
 import { puffs } from '../kit/parts/nature';
 import type { Vec2 } from '../types';
@@ -64,6 +64,8 @@ export class Horizon {
     const b = bounds(coast);
     this.middle = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     const rnd = random(coast.length);
+    const radius = Math.max(...coast.map(([x, z]) => Math.hypot(x - this.middle[0], z - this.middle[1])));
+    const large = radius > 105;
     // Unshaded: their colours have the shade in them.
     const sky = new MeshBasicMaterial({ vertexColors: true, fog: false });
     CLOUDS.forEach((draw, kind) => {
@@ -87,14 +89,18 @@ export class Horizon {
 
     // Islets and sails find room on the open sea, further out where the coast is.
     const open = (a: number, gap: number) => {
-      let far = 40;
-      while (far < 190 && nearest([this.middle[0] + Math.sin(a) * far, this.middle[1] + Math.cos(a) * far], coast, true).d < gap) far += 4;
-      return far + (far < 60 ? 30 : 0);
+      let far = large ? 95 : 40;
+      const extent = large ? radius + gap : 190;
+      for (; far < extent; far += 4) {
+        const at: Vec2 = [this.middle[0] + Math.sin(a) * far, this.middle[1] + Math.cos(a) * far];
+        if ((!large || !inside(at, coast)) && nearest(at, coast, true).d >= gap) break;
+      }
+      return Math.max(far + (far < 60 ? 30 : 0), 95);
     };
     const land = [0, 1].map((kind) => drawn((b) => islet(b, kind)));
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2 + rnd() * 0.5;
-      const far = Math.max(open(a, 34), 95) + rnd() * 16;
+      const far = open(a, 34) + rnd() * 16;
       const m = new Mesh(land[i % 2], look);
       m.position.set(this.middle[0] + Math.sin(a) * far, sea, this.middle[1] + Math.cos(a) * far);
       m.rotation.y = rnd() * 6;
@@ -105,7 +111,7 @@ export class Horizon {
     for (let i = 0; i < 6; i++) {
       const mesh = new Mesh(boat, look);
       const turn = (i / 6) * Math.PI * 2 + 0.5;
-      this.sails.push({ mesh, turn, far: 108 + (i % 3) * 9 });
+      this.sails.push({ mesh, turn, far: (large ? radius + 16 : 108) + (i % 3) * 9 });
       scene.add(mesh);
     }
     ([[['#ff9f6b', '#fff3d9'], -34, 24, -120], [['#7fcdbf', '#ffffff', '#ffd66e'], 52, 30, -108], [['#a9b6ff', '#ffffff'], -92, 22, 12], [['#ffd66e', '#ff9f6b'], 78, 24, 48]] as const).forEach(([tones, x, y, z]) => {

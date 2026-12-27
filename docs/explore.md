@@ -31,6 +31,10 @@ The Explore index header shows the traveller in its scarf and backpack, with a l
 3. Use the kit's models by name. Draw what's missing in the country's own `models/` and `rides/`, with a copy of India's `own.ts`; once a second country wants one, move its file to `kit/props/` (a model) or `kit/movers/` (a ride).
 4. Run the tests: they check that every file is found and every name exists, every exhibit can be walked to and seen from its front, every ride has room to drive off, and the world is light enough.
 
+**World scale:** maps use world units for gameplay. Relative land area is measured on the smoothed, playable coastline. China’s mainland is about 31,740 square world units, 2.96 times India’s 10,721, close to the countries’ real area ratio of 2.97. Exhibit locations follow real geography with room between nearby landmarks and clear paths in front.
+
+**Regional weather:** a country can define weather regions with gradually blended sky colour and visibility, plus optional drizzle. China has cooler clear air around the Great Wall and in the northeast, warmer dry haze in the northwest, and humid mist and light rain along the southern rivers. Reduced motion keeps the changing sky and haze without moving rain.
+
 **An exhibit's approach** (`APPROACH` in `engine/layout.ts`) is the ground in front of it, the way its `facing` points: 9 wide, up to 24 from its middle. Scattered things keep out of it by themselves unless they're low; a test fails for anything over 2.5 tall placed by hand in the first 18.
 
 **Models and rides:** one file each, found by itself: no list to edit. The default export is a `Model` (a `Mover` for a ride), named after its file: `kit/props/tiger.ts` is `tiger`. A file can hold variants instead, by full name: `export default { tree: …, 'tree-deep': … }`. A name used twice, in a folder or by a country and the kit, throws, and so does a ride among the models or a model among the rides.

@@ -128,8 +128,10 @@ export class ExploreWorld {
     this.renderer.domElement.className = 'xp-canvas';
 
     this.layout = layOut(world, own);
-    lightUp(this.scene, this.renderer, o.light);
-    this.setting = new Setting(this.scene, this.renderer, world, this.layout, o);
+    // Small worlds keep their denser shadow maps. Large ones need shadow coverage past the central districts.
+    const shadowSpan = Math.max(105, ...world.outline.map(([x, z]) => Math.hypot(x, z)));
+    const sun = lightUp(this.scene, this.renderer, o.light, shadowSpan);
+    this.setting = new Setting(this.scene, this.renderer, world, this.layout, o, sun);
     this.map = this.setting.map;
     this.sounds = new WorldSounds(world.music);
     this.ground = colorsOf(this.map);
@@ -263,6 +265,7 @@ export class ExploreWorld {
       this.block();
       this.scene.add(t.group);
       t.motion.grips = null;
+      t.motion.pedals = null;
       t.sit(null);
       Object.assign(t.body, stand(0, 0, body.yaw), this.roomBeside(view));
       if (!this.o.still) t.leapFrom({ x: from.x, y: from.y, z: from.z, yaw: body.yaw });
@@ -280,6 +283,8 @@ export class ExploreWorld {
       const from = view.inner.worldToLocal(this.spot.set(t.body.x, 0, t.body.z));
       const yaw = angleTo(view.body.yaw, t.body.yaw);
       t.motion.astride = !!view.mover.astride;
+      t.motion.grips = view.grips();
+      t.motion.pedals = view.pedals();
       t.sit(view.mover.seat ?? [0, 1, 0]);
       view.inner.add(t.group);
       if (!this.o.still) t.leapFrom({ x: from.x, y: from.y, z: from.z, yaw });
@@ -373,15 +378,18 @@ export class ExploreWorld {
       round: y > -0.4,
     };
     const { body, mover } = active;
+    const { x: wasX, z: wasZ } = body;
     const out = step(body, push, mover.handling, this.terrain, dt);
     this.hop = out.hopped ? 0 : this.hop - dt;
-    active.update(dt);
+    // The road passed under the wheels, including the distance lost to braking and collisions.
+    active.update(dt, (body.x - wasX) * Math.sin(body.yaw) + (body.z - wasZ) * Math.cos(body.yaw));
     if (riding) {
       // The rider's legs and scarf go with the ride.
       const { x, z, yaw, speed } = body;
       Object.assign(traveller.body, { x, z, yaw, speed });
       const up = traveller.leaping;
       traveller.motion.grips = active.grips();
+      traveller.motion.pedals = active.pedals();
       traveller.update(dt);
       if (up && !traveller.leaping) {
         active.knock(1.6);
@@ -407,7 +415,7 @@ export class ExploreWorld {
       skid: mover.handling.grip ? clamp(Math.abs(body.slide) / 6, 0, 1) : 0,
       paused: !controls.enabled,
     });
-    this.setting.update(dt, position);
+    this.setting.update(dt, position, [body.x, body.z]);
     this.hideFar(position);
     this.pins.update(this.time, dt, position, body);
     this.effects?.update(dt);

@@ -64,9 +64,20 @@ export default {
     b.prism(river, 0.15, '#82bcb4', { at: [0, -0.035, 0] });
     b.prism(river, 0.025, '#9ed4c5', { at: [0.02, 0.115, -0.02], scale: [0.95, 1, 0.94] });
     HILLS.forEach((hill, i) => peak(b, hill, i));
+    for (const [x, z, r, seed] of [[-4.22, 1.95, 0.4, 2], [-3.47, 1.99, 0.28, 3], [3.31, 1.29, 0.32, 1], [3.73, 1.68, 0.53, 5], [5.19, 0.48, 0.48, 7]] as const) {
+      b.blob(r, '#a7b89f', { at: [x, 0.16, z], scale: [1.15, 0.54, 0.78] }, { seed, foot: '#7d9b8d' });
+      b.blob(r * 0.79, '#9eb580', { at: [x - 0.14, 0.29, z - 0.03], scale: [1.2, 0.5, 0.9] }, { seed, foot: '#72947b' });
+    }
     for (const [x, z, length, turn] of [[-2.02, 1.65, 1.52, 0.18], [-0.51, 2.75, 1.81, -0.18], [0.8, 3.16, 0.96, -0.16], [2.66, 1.16, 1.68, 0.12], [2.85, 0.77, 1.07, 0.27], [-4.53, 2.56, 0.68, -0.17], [0.41, -0.08, 1.43, -0.22]] as const)
       b.tube([[0, 0, 0], [length * 0.48, 0, 0.047], [length, 0, 0]], [0.013, 0.026, 0.014], '#d2ece0', { at: [x, 0.146, z], rot: [0, turn, 0] }, 5, 2);
     bambooRaft(b);
+    // The bow parts the water, and the narrow wake bends back behind the raft.
+    b.group({ at: [0.24, 0.146, 2.15], rot: [0, 1.02, 0] }, () => {
+      for (const s of [-1, 1]) {
+        b.tube([[s * 0.16, 0, 1.21], [s * 0.33, 0, 0.9], [s * 0.43, 0, 0.62]], [0.012, 0.023, 0.012], '#e2f2e4', {}, 5);
+        b.tube([[s * 0.17, 0, -1.14], [s * 0.18, 0, -1.4], [s * 0.32, 0, -1.85]], [0.016, 0.017, 0.009], '#c9e9dc', {}, 5);
+      }
+    });
   },
   solid: HILLS.map(([x, z, rx, rz]) => ({ x, z, r: Math.min(rx, rz) * 0.85 })),
 } satisfies Model;
