@@ -81,9 +81,9 @@ export function renderIslands(): Record<string, string> {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(1240, 736);
   renderer.setClearColor(0, 0);
-  const camera = new OrthographicCamera(-6.45, 6.45, 3.83, -3.83, 0.01, 100);
-  camera.position.set(0, 9.8, 21);
-  camera.lookAt(0, 2.4, 0);
+  const camera = new OrthographicCamera(-6.65, 6.65, 3.95, -3.95, 0.01, 100);
+  camera.position.set(0, 9.75, 21);
+  camera.lookAt(0, 2.35, 0);
   const material = modelMaterial();
   const result: Record<string, string> = {};
   for (const [slug, island] of Object.entries(islands)) {
