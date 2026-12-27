@@ -36,10 +36,23 @@ const world: CountryWorld = {
     { kind: 'gulls', at: [-68, -36], radius: 34 },
     { kind: 'gulls', at: [28, 58], radius: 24 },
   ],
-  // A late summer afternoon as the Impressionists painted it. The sun is in the south-west: most fronts face south.
-  air: {
-    sky: { low: '#fbe6d6', warm: '#ffe2b4', mid: '#e6d4f0', high: '#8ba9f0', top: 0.44 },
-    sun: { at: [-85, 90, 100], light: '#ffe2b0', glow: '#ffedc4', strength: 1.3 },
+  atmosphere: {
+    // Keep the warm Impressionist palette in the open interior.
+    base: { sky: ['#f5e8db', '#ffe6bd', '#e2daf1', '#9ab7eb'], fog: [67, 260], clouds: [1.08, 1], sun: 0.94 },
+    regions: [
+      // Channel and Atlantic air over Brittany and Normandy.
+      { at: [-63, -39], radius: 51, air: { sky: ['#d2e0e8', '#e8eced', '#bccedd', '#a1b8d1'], fog: [37, 153], clouds: [0.69, 1.03], sun: 0.54 } },
+      // Soft late-summer light around Paris and over the Loire.
+      { at: [3, -28], radius: 41, air: { sky: ['#f5e9dd', '#ffe8c2', '#dbdef2', '#92b3e8'], fog: [72, 275], clouds: [1.11, 1], sun: 0.96 } },
+      // Cooler haze around Mont Blanc, with the near ridges still clear.
+      { at: [57, 13], radius: 35, air: { sky: ['#cedfe9', '#e7ebf1', '#b4c9e1', '#91add4'], fog: [42, 168], clouds: [0.76, 1], sun: 0.63 } },
+      // Clear, warm Mediterranean light over Provence and the Camargue.
+      { at: [44, 53], radius: 41, air: { sky: ['#f6e5cf', '#ffe7b8', '#c1ddf4', '#82ace7'], fog: [92, 316], clouds: [1.48, 1.08], sun: 1 } },
+    ],
+  },
+  scenery: {
+    // The sun stays southwest of the map so the original exhibit fronts catch the light.
+    sun: { at: [-85, 90, 100], light: '#ffe2b0' },
     ambient: { above: '#f3f0ff', below: '#f2e4e6' },
     clouds: { top: '#fffaee', foot: '#e4cbe6' },
     shores: 'chalk',

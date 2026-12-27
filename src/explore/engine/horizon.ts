@@ -1,9 +1,9 @@
-/** What there is to see far off, in any country: clouds, islets or cliffs, sails, balloons and birds. None of it can be reached. */
-import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, type Material, type Scene } from 'three';
+/** What there is to see far off, in any country: clouds, islets, sails, balloons and birds. None of it can be reached. */
+import { type Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, type Material, type Scene } from 'three';
 import { bounds, nearest, random } from '../geometry';
 import { Builder } from '../kit/builder';
 import { puffs } from '../kit/parts/nature';
-import type { Air, Vec2 } from '../types';
+import type { SkyScenery, Vec2 } from '../types';
 
 const drawn = (draw: (b: Builder) => void) => {
   const b = new Builder();
@@ -11,11 +11,12 @@ const drawn = (draw: (b: Builder) => void) => {
   return b.build();
 };
 
-type Puffs = [number, number, number, number][];
+const cloud = (b: Builder, list: [number, number, number, number][], tones: SkyScenery['clouds'] = { top: '#ffffff', foot: '#dfe6fa' }) =>
+  puffs(b, [tones.top, tones.foot], list, 0.8);
 
-const CLOUDS: Puffs[] = [
-  [[0, 0.55, 0, 1], [1.05, 0.3, 0.1, 0.72], [-1.1, 0.35, 0, 0.78], [1.85, 0.1, 0, 0.45], [-1.9, 0.12, 0.05, 0.42], [0.35, 0.95, -0.2, 0.7]],
-  [[0, 0.3, 0, 0.72], [0.9, 0.5, 0, 0.86], [1.9, 0.2, 0, 0.5], [-0.9, 0.15, 0.05, 0.5]],
+const CLOUDS = [
+  (b: Builder, tones?: SkyScenery['clouds']) => cloud(b, [[0, 0.55, 0, 1], [1.05, 0.3, 0.1, 0.72], [-1.1, 0.35, 0, 0.78], [1.85, 0.1, 0, 0.45], [-1.9, 0.12, 0.05, 0.42], [0.35, 0.95, -0.2, 0.7]], tones),
+  (b: Builder, tones?: SkyScenery['clouds']) => cloud(b, [[0, 0.3, 0, 0.72], [0.9, 0.5, 0, 0.86], [1.9, 0.2, 0, 0.5], [-0.9, 0.15, 0.05, 0.5]], tones),
 ];
 
 function islet(b: Builder, kind: number): void {
@@ -52,10 +53,10 @@ function chalk(b: Builder, kind: number): void {
   b.lathe([[1.5, -0.4], [1.05, 1.6], [0.75, 4], [0, 6.2]], white, { at: [-9.4, 0, 0.4] }, 9, '#f1ebf4');
 }
 
-const sail = ({ hull, sail }: Air['sails'] & object) => (b: Builder) => {
-  b.prism([[0, -2.2], [0.8, -1], [0.9, 0.4], [0, 2.8], [-0.9, 0.4], [-0.8, -1]], 0.8, hull).prism([[0, -2.3], [0.86, -1], [0.96, 0.4], [0, 2.95], [-0.96, 0.4], [-0.86, -1]], 0.14, '#ffffff', { at: [0, 0.75, 0] });
+const sail = (b: Builder, tones: SkyScenery['sails'] = { hull: '#e98f72', sail: '#ffffff' }) => {
+  b.prism([[0, -2.2], [0.8, -1], [0.9, 0.4], [0, 2.8], [-0.9, 0.4], [-0.8, -1]], 0.8, tones.hull).prism([[0, -2.3], [0.86, -1], [0.96, 0.4], [0, 2.95], [-0.96, 0.4], [-0.86, -1]], 0.14, '#ffffff', { at: [0, 0.75, 0] });
   b.cyl(0.06, 0.08, 5, '#a57f60', { at: [0, 0.8, 0.3] }, 5);
-  b.group({ rot: [0, 0, 0], at: [0, 1.5, 0.3] }, () => b.leaf(4.1, 3, sail, { rot: [-Math.PI / 2, 0, Math.PI / 2] }, { steps: 4, wide: 0.16, droop: 0.16, fold: 0 }));
+  b.group({ rot: [0, 0, 0], at: [0, 1.5, 0.3] }, () => b.leaf(4.1, 3, tones.sail, { rot: [-Math.PI / 2, 0, Math.PI / 2] }, { steps: 4, wide: 0.16, droop: 0.16, fold: 0 }));
 };
 
 const balloon = (tones: readonly string[]) => (b: Builder) => {
@@ -77,22 +78,24 @@ const balloon = (tones: readonly string[]) => (b: Builder) => {
 
 export class Horizon {
   private clouds = new Group();
+  private cloudLook = new MeshBasicMaterial({ vertexColors: true, fog: false });
   private sails: { mesh: Mesh; turn: number; far: number }[] = [];
   private balloons: { mesh: Mesh; x: number; y: number; z: number }[] = [];
   private birds: InstancedMesh;
   private pose = new Object3D();
   private middle: Vec2;
+  private shorePieces: Mesh[] = [];
 
   /** `look`: what models are made of. `sea`: how high the water is. */
-  constructor(scene: Scene, coast: readonly Vec2[], look: Material, private sea: number, light: boolean, air: Required<Air>) {
+  constructor(scene: Scene, coast: readonly Vec2[], look: Material, private sea: number, light: boolean, regional = false) {
     const b = bounds(coast);
     this.middle = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     const rnd = random(coast.length);
     // Unshaded: their colours have the shade in them.
-    const sky = new MeshBasicMaterial({ vertexColors: true, fog: false });
-    CLOUDS.forEach((list, kind) => {
+    const sky = this.cloudLook;
+    CLOUDS.forEach((draw, kind) => {
       const n = light ? 7 : 11;
-      const mesh = new InstancedMesh(drawn((b) => puffs(b, [air.clouds.top, air.clouds.foot], list, 0.8)), sky, n);
+      const mesh = new InstancedMesh(drawn(draw), sky, n);
       for (let i = 0; i < n; i++) {
         const a = ((i + kind * 0.5 + rnd() * 0.5) / n) * Math.PI * 2;
         const far = 200 + rnd() * 75;
@@ -115,28 +118,26 @@ export class Horizon {
       while (far < 190 && nearest([this.middle[0] + Math.sin(a) * far, this.middle[1] + Math.cos(a) * far], coast, true).d < gap) far += 4;
       return far + (far < 60 ? 30 : 0);
     };
-    const cliffs = air.shores === 'chalk';
-    const land = [0, 1].map((kind) => drawn((b) => (cliffs ? chalk : islet)(b, kind)));
+    const land = [0, 1].map((kind) => drawn((b) => islet(b, kind)));
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2 + rnd() * 0.5;
-      const far = Math.max(open(a, 34), 95) + rnd() * 16 + (cliffs ? 34 : 0);
-      const m = new Mesh(land[cliffs ? Number(i % 3 === 1) : i % 2], look);
+      const far = Math.max(open(a, 34), 95) + rnd() * 16;
+      const m = new Mesh(land[i % 2], look);
       m.position.set(this.middle[0] + Math.sin(a) * far, sea, this.middle[1] + Math.cos(a) * far);
       m.rotation.y = rnd() * 6;
-      // Cliffs show their long side, and the arch its hole.
-      if (cliffs) m.rotation.y = a + (m.rotation.y - 3) * 0.12;
       m.scale.setScalar(1 + rnd() * 0.9);
+      this.shorePieces.push(m);
       scene.add(m);
     }
-    const boat = drawn(sail(air.sails));
+    const boat = drawn(sail);
     for (let i = 0; i < 6; i++) {
       const mesh = new Mesh(boat, look);
       const turn = (i / 6) * Math.PI * 2 + 0.5;
       this.sails.push({ mesh, turn, far: 108 + (i % 3) * 9 });
       scene.add(mesh);
     }
-    ([[-34, 24, -120], [52, 30, -108], [-92, 22, 12], [78, 24, 48]] as const).forEach(([x, y, z], i) => {
-      const mesh = new Mesh(drawn(balloon(air.balloons[i % air.balloons.length])), look);
+    ([[['#ff9f6b', '#fff3d9'], -34, 24, -120], [['#7fcdbf', '#ffffff', '#ffd66e'], 52, 30, -108], [['#a9b6ff', '#ffffff'], -92, 22, 12], [['#ffd66e', '#ff9f6b'], 78, 24, 48]] as const).forEach(([tones, x, y, z]) => {
+      const mesh = new Mesh(drawn(balloon(tones)), look);
       mesh.scale.setScalar(1.7);
       this.balloons.push({ mesh, x: this.middle[0] + x, y, z: this.middle[1] + z });
       scene.add(mesh);
@@ -146,10 +147,15 @@ export class Horizon {
       b.blob(0.3, '#ffffff', { scale: [0.7, 0.6, 1.7] }, { foot: '#cfd6ee', lump: 0, detail: 0 });
       for (const s of [-1, 1]) b.leaf(1.7, 0.6, '#ffffff', {}, { turn: (s * Math.PI) / 2, lift: 0.35, droop: 0.7, fold: 0.1, wide: 0.25, foot: '#c3cbe8' });
     });
-    this.birds = new InstancedMesh(bird, sky, 14);
+    this.birds = new InstancedMesh(bird, regional ? sky.clone() : sky, 14);
     this.birds.frustumCulled = false;
     scene.add(this.birds);
     this.update(0);
+  }
+
+  setCloudBank(height: number, spread: number, tint: Color): void {
+    this.clouds.scale.set(spread, height, spread);
+    this.cloudLook.color.setRGB(1, 1, 1).lerp(tint, Math.max(0, 1 - height) * 0.27);
   }
 
   /** `time`: seconds since the start; always the same for players who asked for less motion. */
@@ -181,5 +187,36 @@ export class Horizon {
       this.birds.setMatrixAt(i, this.pose.matrix);
     }
     this.birds.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Replace the default artwork before its first render, keeping the existing instances. */
+  setScenery(style: SkyScenery): void {
+    this.clouds.children.forEach((child, i) => {
+      const mesh = child as InstancedMesh;
+      mesh.geometry.dispose();
+      mesh.geometry = drawn((b) => CLOUDS[i](b, style.clouds));
+    });
+    if (style.shores === 'chalk') this.setChalkCoast();
+    this.sails[0].mesh.geometry.dispose();
+    const boat = drawn((b) => sail(b, style.sails));
+    for (const { mesh } of this.sails) mesh.geometry = boat;
+    this.balloons.forEach(({ mesh }, i) => {
+      mesh.geometry.dispose();
+      mesh.geometry = drawn(balloon(style.balloons[i % style.balloons.length]));
+    });
+  }
+
+  private setChalkCoast(): void {
+    const cliffs = [0, 1].map((kind) => drawn((b) => chalk(b, kind)));
+    const oldShore = new Set(this.shorePieces.map(({ geometry }) => geometry));
+    const [mx, mz] = this.middle;
+    this.shorePieces.forEach((mesh, i) => {
+      const angle = Math.atan2(mesh.position.x - mx, mesh.position.z - mz);
+      mesh.position.x += Math.sin(angle) * 34;
+      mesh.position.z += Math.cos(angle) * 34;
+      mesh.rotation.y = angle + (mesh.rotation.y - 3) * 0.12;
+      mesh.geometry = cliffs[Number(i % 3 === 1)];
+    });
+    for (const geometry of oldShore) geometry.dispose();
   }
 }

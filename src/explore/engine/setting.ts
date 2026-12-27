@@ -15,15 +15,16 @@ import {
   Shape,
   ShapeGeometry,
   SphereGeometry,
-  Vector3,
+  type Vector3,
   type WebGLRenderer,
 } from 'three';
 import { inside } from '../geometry';
-import type { Air, CountryWorld, Vec2 } from '../types';
+import type { CountryWorld, SkyScenery, Vec2 } from '../types';
 import { frameOf, paintGrain, paintLand, paintMap, type Frame } from './ground';
+import { RegionalAir } from './atmosphere';
 import { Horizon } from './horizon';
 import type { Layout } from './layout';
-import { airOf, breeze, modelMaterial } from './light';
+import { breeze, HORIZON, type lightUp, modelMaterial, SUN } from './light';
 import { riverMesh, seaMesh } from './water';
 import { addWeather } from './weather';
 
@@ -51,7 +52,8 @@ export interface WorldMap {
 
 export class Setting {
   readonly map: WorldMap;
-  private sky!: Mesh;
+  private sky!: Mesh<SphereGeometry, ShaderMaterial>;
+  private air?: RegionalAir;
   private time = { value: 0 };
   private horizon: Horizon;
   private still: boolean;
@@ -62,18 +64,19 @@ export class Setting {
     private renderer: WebGLRenderer,
     world: CountryWorld,
     private layout: Layout,
+    lighting: ReturnType<typeof lightUp>,
     o: { light: boolean; still: boolean }
   ) {
     const { coast } = layout;
     this.still = o.still;
-    const air = airOf(world.air);
     const frame = frameOf(coast, 3);
     const land = paintLand(world, coast, frame, o.light ? 2048 : 4096);
     this.map = {
       image: paintMap(land, coast, frame, 256),
       spot: ([x, z]) => [(x - frame.x) / frame.size, (z - frame.z) / frame.size],
     };
-    this.addSky(air);
+    this.addSky();
+    addWeather(scene, world.weather ?? [], this.time, o);
     this.addLand(land, frame);
     this.addBeach();
     const around: Frame = { x: frame.x - 45, z: frame.z - 45, size: frame.size + 90 };
@@ -81,44 +84,58 @@ export class Setting {
     sea.position.y = SEA_Y;
     scene.add(sea);
     if (world.ground.rivers.length) scene.add(riverMesh(world.ground.rivers, coast, beachAt, this.time));
-    this.horizon = new Horizon(scene, coast, modelMaterial(), SEA_Y, o.light, air);
-    addWeather(scene, world.weather ?? [], this.time, o);
+    this.horizon = new Horizon(scene, coast, modelMaterial(), SEA_Y, o.light, !!world.atmosphere);
+    if (world.atmosphere) {
+      const { low, warm, mid, high, sunStrength } = this.sky.material.uniforms;
+      this.air = new RegionalAir(world.atmosphere, [low.value, warm.value, mid.value, high.value], sunStrength, lighting, this.horizon);
+      this.air.update(...world.spawn.at);
+    }
   }
 
-  update(dt: number, camera: Vector3): void {
+  update(dt: number, camera: Vector3, x: number, z: number): void {
     // The sky goes with you, or its far side would fall out of the camera's sight.
     this.sky.position.copy(camera);
+    this.air?.update(x, z);
     if (this.still) return;
     this.time.value += dt;
     breeze.value = this.time.value;
     this.horizon.update(this.time.value);
   }
 
-  private addSky({ sky, sun }: Required<Air>): void {
+  private addSky(): void {
     const look = new ShaderMaterial({
       side: BackSide,
       depthWrite: false,
-      uniforms: { low: { value: new Color(sky.low) }, warm: { value: new Color(sky.warm) }, mid: { value: new Color(sky.mid) }, high: { value: new Color(sky.high) }, sun: { value: new Vector3(...sun.at).normalize() }, glow: { value: new Color(sun.glow) }, top: { value: sky.top } },
+      uniforms: { low: { value: new Color(HORIZON) }, warm: { value: new Color('#fff2dc') }, mid: { value: new Color('#c4e6f8') }, high: { value: new Color('#8fc6f2') }, sun: { value: SUN.clone().normalize() }, sunStrength: { value: 1 } },
       vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */ `
         varying vec3 vDir;
-        uniform vec3 low, warm, mid, high, sun, glow;
-        uniform float top;
+        uniform vec3 low, warm, mid, high, sun;
+        uniform float sunStrength;
         void main() {
           vec3 dir = normalize(vDir);
           // Hazy at the sea, a warm band over it, then bluer and bluer.
           vec3 c = mix(low, warm, smoothstep(0.0, 0.07, dir.y) * 0.75);
           c = mix(c, mid, smoothstep(0.05, 0.24, dir.y));
-          c = mix(c, high, smoothstep(0.18, top, dir.y));
+          c = mix(c, high, smoothstep(0.18, 0.75, dir.y));
           float near = max(0.0, dot(dir, sun));
-          c = mix(c, glow, pow(near, 9.0) * 0.55);
-          c = mix(c, vec3(1.0, 0.985, 0.92), smoothstep(0.9925, 0.9945, near) * 0.75 + smoothstep(0.985, 0.9925, near) * 0.25);
+          c = mix(c, vec3(1.0, 0.95, 0.82), pow(near, 9.0) * 0.55 * sunStrength);
+          c = mix(c, vec3(1.0, 0.985, 0.92), (smoothstep(0.9925, 0.9945, near) * 0.75 + smoothstep(0.985, 0.9925, near) * 0.25) * sunStrength);
           gl_FragColor = vec4(c, 1.0);
         }`,
     });
     this.sky = new Mesh(new SphereGeometry(380, 24, 16), look);
     this.sky.renderOrder = -1;
     this.scene.add(this.sky);
+  }
+
+  setScenery(scenery: SkyScenery, lighting: ReturnType<typeof lightUp>): void {
+    lighting.sun.position.set(...scenery.sun.at);
+    lighting.sun.color.set(scenery.sun.light);
+    lighting.ambient.color.set(scenery.ambient.above);
+    lighting.ambient.groundColor.set(scenery.ambient.below);
+    this.sky.material.uniforms.sun.value.copy(lighting.sun.position).normalize();
+    this.horizon.setScenery(scenery);
   }
 
   private texture(canvas: HTMLCanvasElement): CanvasTexture {

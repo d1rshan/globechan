@@ -2,11 +2,12 @@ import { Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COMING_SOON, comingSoon } from '../src/explore/coming-soon';
 import { allWorlds, loadCountry } from '../src/explore/countries';
+import france from '../src/explore/countries/france/world';
+import { airWeights } from '../src/explore/engine/atmosphere';
 import { FollowCamera, type Crown } from '../src/explore/engine/camera';
 import type { Controls } from '../src/explore/engine/controls';
 import { APPROACH, hides, inApproach, join, layOut, type Layout } from '../src/explore/engine/layout';
 import { pushOut, resolve, stand, step, topSpeed, type Body, type Push, type Solid, type Terrain } from '../src/explore/engine/movement';
-import { AIR, airOf } from '../src/explore/engine/light';
 import { strength } from '../src/explore/engine/weather';
 import { MoverView } from '../src/explore/engine/mover';
 import { inside, nearest, random, yawOf } from '../src/explore/geometry';
@@ -338,9 +339,16 @@ describe('model files', () => {
 });
 
 describe('air and weather', () => {
-  it('is the air every country has, but for what it sets itself', () => {
-    expect(airOf()).toEqual(AIR);
-    expect(airOf({ shores: 'chalk' })).toEqual({ ...AIR, shores: 'chalk' });
+  it('keeps the Atlantic and Alps hazier than Provence without fogging the approach', () => {
+    const { base, regions } = france.atmosphere!;
+    const weights = new Float64Array(regions.length + 1);
+    const far = (x: number, z: number) => {
+      airWeights(regions, x, z, weights);
+      return weights.reduce((sum, weight, i) => sum + weight * (i === 0 ? base : regions[i - 1].air).fog[1], 0);
+    };
+    expect(far(-63, -39)).toBeLessThan(far(44, 53) - 100);
+    expect(far(57, 13)).toBeLessThan(far(44, 53) - 100);
+    expect(regions.every(({ air }) => air.fog[0] >= 35)).toBe(true);
   });
 
   it('is strongest in the middle of its region, and gone at the edge', () => {
