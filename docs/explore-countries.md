@@ -105,14 +105,14 @@ Think vinyl toys and Animal Crossing: cute, soft, chunky, full of little touches
 
 Its subagent gets the brief and the list of models, and owns `world.ts`. It builds the map, then twice: goes along every road at the player's height, writes down the three worst views, and fixes them. A model that needs changing goes in its report.
 
-- Match smoothed mainland area to a shipped map's real-world ratio. Keep real locations, space nearby exhibits 15–30 units apart and face them towards roads.
+- Place landmarks where they really are, nudged apart where it's crowded, with 15–30 units between exhibits. Face them towards the road.
 - Start the player looking at the centrepiece, with a ride beside them. Put another ride or two far from the start.
 - Every part of the map has its own look, and there's something in sight from everywhere.
 - Roads pass every exhibit. Nothing tall stands between a landmark's front and a player walking up to it, or right in front of a parked ride.
 - Compose the first view like a picture: a path, trees to frame it, the centrepiece whole, sky above.
 - Small scenes that tell something (a market corner, an animal by the road) beat things strewn evenly.
-- Check the start and roads at player height on desktop and phone for empty stretches, blocked views and a cropped centrepiece.
-- Clear gates and flag strings. Drive past pools and lamps at full speed. Check wheels, seat and grips through turns and reverse.
+- Look at it from the player's height, at the start, on every road and on a phone. From above it all looks fine: empty meadows, blocked views and a cropped centrepiece only show from the ground.
+- Gates and flag strings are tall enough for the camera to pass under. Pools and lamps leave a ride a wide way past: drive it at full speed.
 - Run the tests as you go: they catch exhibits you can't reach and worlds that are too heavy.
 
 ## 5. Check
@@ -159,4 +159,3 @@ Every country should make the next one better or cheaper. Before opening the PR,
 | Country | Subagents | Tokens | Weakest, and what the author said | Changed here |
 | --- | --- | --- | --- | --- |
 | India | Before this playbook, two full rounds | – | Dosa, house backs, empty meadows, blocked views. "Awesome, I like it" | The design tips, the budget, one redo instead of a second round |
-| USA | 6 | – | Flyer, gumbo, canyon, Arch, pizza | Scale and ride checks |

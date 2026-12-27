@@ -63,8 +63,6 @@ They are found only in `kit/props/` and a country's `models/` (models), and `kit
 
 The globe's rules ([globe.md](globe.md), [design.md](design.md)): flat pastel sRGB colours, rounded chunky shapes, no textures or model files. The traveller is the logo's globe: a big head with the lands on it, on a small body (drawn in `kit/parts/globechan.ts`, moved in `kit/traveller.ts`). It's mostly seen from behind, so its back has the sprout, the scarf's tail, the backpack and the pinwheel. Left alone it turns round to wave, flies a toy plane or stretches; not with reduced motion. The island has a thick edge, like the cards.
 
-Countries can opt into an `atmosphere` with base air and local regions. The player's map position blends the existing sky colours, haze, cloud bank and daylight at each region's edge. The USA uses marine air off the Pacific, clear dry air in canyon country, open prairie light, Gulf humidity and cooler eastern light. This is authored scenery. Reduced motion still changes the sky as you move while keeping cloud animation still.
-
 ## Sound
 
 All made in code, like the site's ([design.md](design.md#sound-soundts)). `engine/sounds.ts` is told what happens (`update` every frame, `event` for a hop, bump, horn…) and decides how it sounds; `engine/sounds/` has the parts: `rig.ts` (channels, echo, notes that clean up after themselves), `steps.ts`, `engine.ts`, `hooves.ts`, `place.ts` (wind, sea, birds), `music.ts`. One-off moments (a card, something found) are in `sfx`.
