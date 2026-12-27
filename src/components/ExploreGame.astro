@@ -43,8 +43,6 @@ const { name } = getCountry(world.id);
       <li class="keys"><span class="keycaps"><kbd>Mouse</kbd></span><span>Look around</span></li>
       <li class="keys"><span class="keycaps"><kbd>E</kbd></span><span>Look closer, or ride</span></li>
       <li class="keys"><span class="keycaps"><kbd>Esc</kbd></span><span>Get the mouse back</span></li>
-      <li class="touch">Left thumb to move, all the way to run</li>
-      <li class="touch">Drag anywhere else to look around</li>
     </ul>
     <button class="btn" id="xp-start" type="button" disabled>Loading…</button>
   </div>
@@ -447,21 +445,18 @@ const { name } = getCountry(world.id);
     background: #f4f5fb;
     text-align: center;
   }
-  .xp-keys .touch {
-    display: none;
-    grid-column: 1 / -1;
-    padding: 5px 0;
-    text-align: center;
-  }
   @media (pointer: coarse) {
     .xp-card.xp-intro {
-      width: 360px;
+      padding: 0;
+      overflow: visible;
+      background: transparent;
+      box-shadow: none;
     }
-    .xp-keys .keys {
+    .xp-intro .btn {
+      margin-top: 0;
+    }
+    .xp-keys {
       display: none;
-    }
-    .xp-keys .touch {
-      display: block;
     }
   }
 
