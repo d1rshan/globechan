@@ -110,7 +110,8 @@ function credit(value = ''): string {
   return template.content.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 }
 
-async function commonsPhoto(file: string, { alt, width = 960 }: Reference): Promise<Photo | null> {
+async function commonsPhoto(reference: Reference): Promise<Photo | null> {
+  const { file, alt, width = 960 } = reference;
   const res = await wiki({
     titles: `File:${file}`, prop: 'imageinfo',
     iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(width),
@@ -144,7 +145,7 @@ const photos = new Map<Reference, Promise<Photo | null>>();
 export function exhibitPhoto(reference: Reference): Promise<Photo | null> {
   const cached = photos.get(reference);
   if (cached) return cached;
-  const pending = commonsPhoto(reference.file, reference).catch(() => {
+  const pending = commonsPhoto(reference).catch(() => {
     photos.delete(reference);
     return null;
   });
