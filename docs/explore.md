@@ -1,10 +1,8 @@
 # Explore
 
-A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. Countries so far: India, and Japan (its main island, Honshu).
+A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. One country so far: India.
 
 **Files:** `src/explore/` (below), `src/components/ExploreGame.astro` + `src/scripts/explore-game.ts` (page and cards), `src/scripts/exhibit-card.ts`, `src/lib/explore-storage.ts`, `src/pages/explore/`, `tests/explore*.test.ts`
-
-Japan opts into regional sky, haze and daylight. Spring light around Himeji and Kyoto blends into cooler mountain air, clear skies over Fuji, and marine haze near the coast. The air changes with location, with cloud motion disabled in reduced motion.
 
 ## The list
 
@@ -88,7 +86,7 @@ Every model from all sides, in a world's own light, to compare with photos while
 ## Performance
 
 - One `InstancedMesh` per kind of model and 45-unit cell of the map, so what's behind the camera isn't drawn; low things (flowers, grass) are left out far away. In India that is about 120,000 triangles in a typical view.
-- Tests cap a whole world at 300,000 triangles and 60 kinds; India is about 280,000, Japan 285,000.
+- Tests cap a whole world at 300,000 triangles and 60 kinds; India is about 280,000.
 - Shadows are drawn once: nothing that casts one moves. Movers get a round blob.
 - The loop stops while the tab is hidden. Touch devices get a smaller ground painting, shadow map and pixel ratio.
 
