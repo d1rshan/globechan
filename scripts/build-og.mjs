@@ -10,7 +10,7 @@
  *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
  *   public/og-explore.png        1200x630, Explore catalogue: scripts/og/og-brand.svg
- *   public/og-explore-india.png  1200x630, India world: scripts/og/og-explore-india.svg
+ *   public/og-explore-*.png      1200x630, country worlds: scripts/og/og-explore-country.svg
  *   public/og-profile.png        1200x630, profiles: scripts/og/og-profile.svg
  *   public/apple-touch-icon.png  180x180, public/favicon.svg on the off-white background
  *
@@ -26,6 +26,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import exploreCards from '../src/lib/explore-og.json' with { type: 'json' };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ogDir = join(root, 'scripts/og');
@@ -64,7 +65,7 @@ const CORRECT = '#3fcf8e';
 
 /**
  * The cards. `view` is the globe's centre (cards without one have no globe); `target` is raised in tangerine, as in a daily
- * round; `found` paints a run in progress: these countries in the correct green. `art` is a drawing from public/,
+ * round; `found` paints a run in progress: these countries in the correct green. `art` is a drawing from the repository,
  * put where the ART marker is.
  */
 const CARDS = [
@@ -95,7 +96,10 @@ const CARDS = [
     svg: 'og-brand.svg', out: 'og-explore.png', mascot: 'traveller.png', logo: 'favicon.svg',
     labels: { tagline: 'Explore tiny worlds.', shadowX: '896', shadowY: '539', shadowWidth: '112' },
   },
-  { svg: 'og-explore-india.svg', out: 'og-explore-india.png', art: 'explore-india.webp' },
+  ...Object.entries(exploreCards).map(([slug, { label }]) => ({
+    svg: 'og-explore-country.svg', out: `og-explore-${slug}.png`, labels: { country: label },
+    art: slug === 'india' ? 'public/explore-india.webp' : `scripts/og/countries/${slug}.webp`,
+  })),
   { svg: 'og-profile.svg', out: 'og-profile.png' },
 ];
 
@@ -168,7 +172,7 @@ async function buildCard(card) {
   for (const [key, label] of Object.entries(card.labels ?? {})) svg = svg.replace('{{' + key + '}}', label);
   if (card.art) {
     // Render the page artwork to an embeddable PNG for librsvg.
-    const art = await sharp(join(root, 'public', card.art)).png().toBuffer();
+    const art = await sharp(join(root, card.art)).png().toBuffer();
     svg = svg.replace('{{art}}', `data:image/png;base64,${art.toString('base64')}`);
   }
   if (card.view) {

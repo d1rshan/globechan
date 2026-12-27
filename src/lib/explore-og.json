@@ -1,0 +1,22 @@
+{
+  "india": {
+    "label": "Explore India",
+    "alt": "Explore India in globechan: the globe mascot on a pastel island with the Taj Mahal, Hawa Mahal, a peacock and an elephant."
+  },
+  "usa": {
+    "label": "Explore the USA",
+    "alt": "Explore the USA in globechan. The traveller stands on a pastel island with the Golden Gate Bridge and the Grand Canyon."
+  },
+  "japan": {
+    "label": "Explore Japan",
+    "alt": "Explore Japan in globechan. The traveller stands beside Mount Fuji, the red gates of Fushimi Inari and a cherry tree."
+  },
+  "france": {
+    "label": "Explore France",
+    "alt": "Explore France in globechan. The traveller stands between the Eiffel Tower, lavender and Mont-Saint-Michel."
+  },
+  "china": {
+    "label": "Explore China",
+    "alt": "Explore China in globechan. The traveller stands between the Great Wall and the Hall of Supreme Harmony."
+  }
+}
