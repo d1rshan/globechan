@@ -78,7 +78,7 @@ export interface SkyScenery {
 
 /** Weather in one part of the map, only seen by those who are there or look that way. Never in the way of play. */
 export type Weather = Region & {
-  kind: 'snow' | 'shower' | 'petals';
+  kind: 'snow' | 'shower' | 'drizzle' | 'petals';
   color?: string;
   /** A faint rainbow standing here, out at sea, facing the middle of the world. */
   rainbow?: Vec2;
@@ -99,22 +99,6 @@ export interface Mood {
   bar?: 3;
   /** What plays the tune (default: the soft bells every country starts with). */
   voice?: 'accordion';
-}
-
-export interface Air {
-  /** Horizon, glow just above it, middle sky, and zenith. */
-  sky: readonly [horizon: string, glow: string, middle: string, zenith: string];
-  /** Distances in world units. Keep the near end beyond landmark approaches. */
-  fog: readonly [near: number, far: number];
-  /** Cloud bank height and horizontal scale, relative to the shared clouds. */
-  clouds: readonly [height: number, spread: number];
-  /** Share of direct sunlight, from overcast to clear. */
-  sun: number;
-}
-
-export interface Atmosphere {
-  base: Air;
-  regions: readonly { at: Vec2; radius: number; air: Air }[];
 }
 
 export interface Air {

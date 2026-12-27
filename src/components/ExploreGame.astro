@@ -63,7 +63,7 @@ const { name } = getCountry(world.id);
               <span class="xp-name">{e.title}</span>
               <span class="xp-tick" set:html={icon('check', 18)} />
             </summary>
-            <div class="xp-story" set:html={exhibitCard(e, false)} />
+            <div class="xp-story" set:html={exhibitCard(e, false, world.slug)} />
           </details>
         ))
       }

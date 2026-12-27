@@ -25,11 +25,10 @@ export class MoverView {
   readonly inner = new Group();
   private limbs: { joint: Group; part: MovingPart }[] = [];
   private byName = new Map<string, Object3D>();
-  private gone = 0;
   private was: { yaw: number; speed: number };
   readonly motion: Motion = {
-    time: 0, dt: 0, speed: 0, pace: 0, run: 0, phase: 0, stride: 0, step: 1, turn: 0, push: 0,
-    air: 0, rise: 0, land: 0, call: 0, jolt: 0, dangle: 0, sway: 0, idle: 0, riding: false, astride: false, grips: null,
+    time: 0, dt: 0, speed: 0, pace: 0, distance: 0, run: 0, phase: 0, stride: 0, step: 1, turn: 0, push: 0,
+    air: 0, rise: 0, land: 0, call: 0, jolt: 0, dangle: 0, sway: 0, idle: 0, riding: false, astride: false, grips: null, pedals: null,
   };
   /** How fast each spring is moving. */
   private spring = { jolt: 0, dangle: 0, sway: 0 };
@@ -73,7 +72,7 @@ export class MoverView {
     return p;
   };
 
-  update(dt: number): void {
+  update(dt: number, rolled = this.body.speed * dt): void {
     const { body, mover, motion: m, was } = this;
     const { handling } = mover;
     const seated = !!this.seat;
@@ -85,7 +84,7 @@ export class MoverView {
     m.pace = clamp(fast / topSpeed(handling), 0, 1);
     // A rider sits: whatever the ride does isn't their own running.
     m.run += ((seated ? 0 : clamp((fast - handling.speed) / (topSpeed(handling) - handling.speed || 1), 0, 1)) - m.run) * Math.min(1, dt * 8);
-    this.gone += body.speed * dt;
+    m.distance += rolled;
     // Longer strides when running, or the legs would blur; short ones when slow, so stopping is a few small steps.
     m.step = mover.stride * (1 + 0.35 * m.run) * (0.45 + 0.55 * Math.min(1, fast / handling.speed));
     m.phase += ((body.speed * dt) / m.step) * Math.PI * 2;
@@ -114,7 +113,7 @@ export class MoverView {
       joint.scale.set(1, 1, 1);
       const { motion } = part;
       if (!motion) continue;
-      if ('roll' in motion) joint.rotation.x = this.gone / motion.roll;
+      if ('roll' in motion) joint.rotation.x = m.distance / motion.roll;
       else joint.rotation.x = seated ? -0.9 : Math.sin(m.phase + (motion.back ? Math.PI : 0)) * motion.swing * m.stride;
     }
     mover.pose?.(m, this.part);
@@ -192,8 +191,17 @@ export class MoverView {
 
   /** Where the rider's hands go (the parts `grip1` and `grip-1`), seen from the seat. */
   grips(): Motion['grips'] {
+    return this.contacts('grip');
+  }
+
+  /** Where the rider's feet go, seen from the seat. */
+  pedals(): Motion['pedals'] {
+    return this.contacts('pedal');
+  }
+
+  private contacts(joint: 'grip' | 'pedal'): Motion['grips'] {
     const [x, y, z] = this.mover.seat ?? [0, 0, 0];
-    if (!this.byName.has('grip1')) return null;
+    if (!this.byName.has(`${joint}1`)) return null;
     const at = (name: string) => {
       const p = new Vector3();
       for (let o = this.part(name); o !== this.inner; o = o.parent!) {
@@ -202,7 +210,7 @@ export class MoverView {
       }
       return [p.x - x, p.y - y, p.z - z] as const;
     };
-    return [at('grip-1'), at('grip1')];
+    return [at(`${joint}-1`), at(`${joint}1`)];
   }
 
   /** Puts the traveller in a ride's seat (or takes them out again). Add its group to the ride's `inner`. */

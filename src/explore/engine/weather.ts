@@ -45,6 +45,7 @@ interface Fall {
 const FALLS: Record<Weather['kind'], Fall> = {
   snow: { count: 300, shape: [0.1, 0.1, 0.1], from: [15, 15], way: [2, -15, 1], life: 11, wobble: 0.5, spin: 0, color: '#ffffff', also: '#eef0ff' },
   shower: { count: 260, shape: [0.022, 0.38, 0.022], from: [15, 15], way: [1.2, -15, 0.6], life: 1.5, wobble: 0, spin: 0, color: '#d4e6ff', also: '#ffffff' },
+  drizzle: { count: 330, shape: [0.022, 0.25, 0.022], from: [9, 9], way: [1.5, -9, 0.6], life: 1.6, wobble: 0, spin: 0, color: '#cfdfeb', also: '#e8f2f7' },
   petals: { count: 170, shape: [0.2, 0.035, 0.12], from: [0.8, 5], way: [7, 0.6, -3], life: 9, wobble: 0.7, spin: 2.2, color: '#f6b8cf', also: '#ffd9e4' },
 };
 
