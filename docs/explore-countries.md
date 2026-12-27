@@ -1,161 +1,79 @@
-# Adding a country to explore
+# Adding a country to Explore
 
-What to do when the author says "add usa in explore" (or "for explore", "to explore mode"…). How explore works, and the file conventions, are in [explore.md](explore.md); this is the process.
-
-**Run it start to finish without stopping to ask.** Make the call and list it in the PR. Asking for a country is the author's OK to use the subagents below, push the country's branch and `ui-proof` files, and open the PR. It is never an OK to merge, release or push to `master`.
+Follow this from setup to PR. [Explore](explore.md) describes the engine and file conventions. A request to add a country authorizes the roles below, pushing its branch and `ui-proof` screenshots, and opening the PR. Merging, releasing, or pushing to `master` requires separate authorization.
 
 ## Ground rules
 
-- **A country only adds things:** its folder in `src/explore/countries/`, models or rides in `kit/` that other countries will reuse, and [what it taught us](#7-improve-this-playbook) here. If it seems to need an engine change, work around it and say so in the PR.
-- **One landmass:** the engine has one coastline per country. Use the mainland (USA: no Alaska or Hawaii) or the main island (Japan: Honshu), and pick only exhibits that are on it.
-- **India is the bar** for detail, density and tone: nothing should look worse than it, side by side. Spend the effort on what players see, not on checking the same thing twice.
-- **Already there?** Improve it instead of starting over. Never rename its exhibit `id`s.
+- Add the country's folder under `src/explore/countries/`. Share kit pieces when another country can use them. Reuse the optional atmosphere engine and keep existing defaults for countries without profiles. Flag any engine feature the country still needs. Keep shared engine work compatible across parallel country branches, with each country's data in its own folder.
+- The engine takes one coastline. Use the mainland or main island, and choose exhibits on it. Keep existing exhibit IDs when improving a country.
+- India is the bar for density, legibility, and the chunky pastel look. Give the country its own recognizable geography, atmosphere, and scenes.
 
-## Who does what
+## Roles
 
-| Step | Who | Hands back |
+| Step | Owner | Handback |
 | --- | --- | --- |
-| 1. Set up | Main agent | Branch `explore-<slug>` from an up-to-date `master`, and the country's folder |
-| 2. Research | 1 subagent | The brief |
-| 3. Models | 2–3 subagents at once | One file per model, and a short report |
-| 4. Build the world | 1 fresh subagent, once the models are done | `world.ts`, tests passing, and a short report |
-| 5. Check | 1 fresh subagent | What's broken, and the five weakest-looking things |
-| 6. Redo and finish | Main agent, and whoever made the weak ones | The PR |
-| 7. Improve this playbook | Main agent | A few edits here, in the same PR |
+| Set up | Lead | Branch, starter world, exhibit shortlist |
+| Research | One researcher | Verified brief and photo metadata |
+| Models | Two or three artists in parallel | Models, budget, preview notes |
+| World | One layout owner | Roads, scenery, atmosphere, gameplay checks |
+| Check | One fresh checker | Breakage and five weakest views or models |
+| Redo and finish | Owners, checker, lead | Focused fixes, proof, PR |
 
-No other subagents: no fact-checker, code reviewer or second checker. Subagents start with no context: give each the links to this doc and explore.md, its part of the brief, the files it owns, its triangle budget, and what to hand back, the weakest thing left included. They share one checkout and dev server, each in its own browser tab. They never commit, and never edit another's files. Screenshots stay with the subagent that took them; only a short report comes back.
+Use the cheapest capable model for the task. A lightweight tier such as Luna can handle routine mechanical checks. A visual tier such as Terra can handle browser comparisons. Use a general tier such as Sol for most research and implementation. Reserve a higher tier such as Astra for hard likenesses, complex rides, or world composition that needs it. Choose effort by difficulty.
+
+Start each role with only its relevant spec, references, file ownership, budget, and expected handback. Use one checkout and dev server with separate browser sessions. Owners write complete files and stay in their scope. Run research and modeling in parallel once the exhibit identities and visual references are settled. Layout can plan roads and scale while models finish. Give the lead short findings and scratch paths instead of forwarding every screenshot. Use the existing checks and one independent visual checker.
 
 ## 1. Set up
 
-Make `src/explore/countries/<slug>/` (the folder is named after the slug) with a copy of India's `own.ts` and a small `world.ts` that is valid but empty: id, slug, tagline, a rough coast, ground and spawn, and empty lists. The list, "coming soon" and link previews need nothing else: they show the name and tagline, so that must read well alone. The previewer and the tests only know a country once it has both, so the model subagents need them first.
+Start `explore-<slug>` from up-to-date `master`. Add the country's `own.ts` from India and a valid `world.ts` with a rough outline, spawn, ground and empty lists. Use a tagline that reads well in the catalogue and link preview. Confirm the folder loads before the artists start.
 
 ## 2. Research
 
-The brief is the only check on the facts, so it has to be solid. It lives in the scratchpad, not the repo, and has:
+Keep the brief in scratch. Choose 12 exhibits across places, food, people, nature, and culture, with at least one of each. Spread them geographically. Include a ride people actually use, terrain, rivers, routes, vegetation, climate, and any sensitive borders, sacred sites, or disputed history.
 
-- **12 exhibits:** a mix of places, food, people, nature and culture (at least one of each), spread over the map, and what people from there would be proud of, not only what tourists know.
-- **For each exhibit:** `id`, kind, title, place, latitude and longitude, the story, source, photo, and how to model it: its shape, 3–5 features that make it recognisable, its real size, and links to photos from several sides.
-- **The land:** coast points, patches of terrain, rivers and mountains worth showing, main roads, trees and plants for each part.
-- **A ride** people really use there.
-- **Models:** which kit ones to reuse (see them at `/explore/preview/`) and which to draw.
-- **Anything sensitive:** borders, disputed history, religion, living people.
+For each exhibit give the ID, kind, title, coordinates, place, story, source, photo, real dimensions, and 3–5 recognizable features with references from several angles. Identify kit reuse. Read the source itself and support every story claim there. Prefer official, museum, encyclopedia, and UNESCO sources. Omit disputed facts and unnecessary superlatives. Give a year for facts that can change. Use historical figures and write short, friendly stories.
 
-**Facts**
+### Card photos
 
-- Open and read the source page itself. A search result's summary is not a source.
-- Every claim in a story is on the page it links to. Prefer official, museum, encyclopedia and UNESCO pages.
-- Where sources disagree, leave the detail out. Avoid "first", "biggest" and "oldest" unless a strong source says so.
-- Avoid facts that go out of date; when one is worth it, give its year.
-- People are historical figures: no living people, no current politicians.
-- Stories follow [explore.md](explore.md): short, friendly, for someone who knows nothing about it.
+Use a real Wikimedia Commons photo that matches the model and story and reads at phone size. Food should look as served. Credit historical portraits and label replicas as such. Pick a clear crop without watermarks or identifiable bystanders up close.
 
-## Photos
+- Use public domain, CC0, CC BY, or CC BY-SA. Read the file's own licence and credit instructions, and check that the uploader can grant those rights. Skip unclear licensing. Distinguish the licence of the photograph from the status of its subject. Use the photographer's requested name when specified. If no suitable file turns up, record the omission.
+- Link the photo from Wikimedia. Use its published 960 px thumbnail, or 500 px for a portrait. Use Commons imageinfo with `prop=imageinfo`, `iiprop=url|size|extmetadata`, and `iiurlwidth=960` or `500`. Take the URL and dimensions from `thumburl`, `thumbwidth`, and `thumbheight`. Check the published thumbnail on its file page if the API is blocked. Throttle requests and honor rate limits. Keep the file page as `source`, use descriptive alt text and a versioned licence link. Drop tracking parameters.
+- Open each card in the running world and check the actual image and credit. Tests validate metadata, while the browser checks delivery. If network policy blocks images, verify the file pages and thumbnails separately and disclose the fallback. Record any test-image checks as such.
 
-Every exhibit has one real photo, shown on its story card, so players see the real thing after finding the little one.
+## 3. Draw the models
 
-- **Licence:** public domain, CC0, CC BY or CC BY-SA only, from Wikimedia Commons. Read the licence on the file's own page. No fair use, "free for personal use", GODL-India or unclear ones, and no agency's or company's picture that someone else uploaded as their own. If a good one doesn't turn up quickly, leave the photo out and say so in the PR.
-- **Pick:** the subject is clear at phone size, in daylight, landscape if possible, with no watermark and no recognisable bystanders up close. Food as it's really served; a person in a well-known portrait. It must show the same thing the story and the model do.
-- **Linked, never hosted:** the card loads the picture from Wikimedia. Don't download one or put one in the repo; look at candidates in the browser.
-- **Size:** Wikimedia only serves other sites [certain widths](https://www.mediawiki.org/wiki/Common_thumbnail_sizes). Use 960 px, or 500 px for an upright picture. Never the original: it can be many megabytes.
-- **Get it from the API**, don't put the link together yourself: `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=960&titles=File:…`. Send a plain User-Agent with no name, email or project in it, and go slowly: it answers 429 when rushed, and its search is often busy (categories and Wikipedia articles list files too).
-- **Data:** the exhibit's `photo`:
-  - `src`: the API's `thumburl`, without its `?utm_…` part. It's on `thumb.wikimedia.org`; `upload.wikimedia.org` works too.
-  - `width`, `height`: its `thumbwidth` and `thumbheight`.
-  - `alt`: what it shows. Say so if it's a model or a replica.
-  - `author`, `licence` (name and link): from `extmetadata`, checked on the file's page. Some authors say there how they want to be credited; the card adds "via Wikimedia Commons".
-  - `source`: the file's page (`descriptionurl`).
-- **Licence names:** `Public domain`, `CC0`, `CC BY 4.0`, `CC BY-SA 3.0 DE`…: with the version, linking to that licence on creativecommons.org. Public domain can link to any page that explains it.
-- **The tests** check the data, the host, the width and the licence, but never the network: open every card to see that its photo loads. How the card shows it is in [explore.md](explore.md).
+Assign 3–5 models per artist, with the centrepiece counting double. Read photos from several sides, including on redraw. Build with `Builder` and kit parts. Keep silhouettes readable from about 30 units, exaggerate the defining shapes, group small details, and round edges that catch the light. Give people dignity, animals a pose, and food an open cut or filling. Judge roofs and rear walls from the road. Use reference-led terrain for a named mountain, with its summit visible on approach.
 
-## 3. Models
+Check all angles at `/explore/preview/?model=<name>&country=<slug>`. Review landmarks in at least three rounds and other models in at least two, fixing the three most visible weaknesses in each. Check scale next to the traveller, fit the solid to the shape, and watch for floating parts and flicker. Once integrated, judge recognizable features from the player's actual approach.
 
-Split the models so each subagent has 3–5, with the centrepiece counting double. For every model:
-
-1. Look at the real photos from several sides. Write down what makes it recognisable from a distance.
-2. Draw it with the `Builder`, in the kit's palette: chunky, rounded, simple. Exaggerate the features that matter and drop the rest.
-3. Open it in the previewer, look at every angle next to the photos, and fix it. **At least three rounds for a landmark, two for the rest.**
-
-Done means: recognisable without its name, no gaps, floating or flickering parts, looks right from behind and above, a sensible size next to the traveller, a solid that matches its shape, and within its budget.
-
-**Budget:** a world has 300,000 triangles and 60 kinds of model for everything. India's 12 exhibits take about 116,000: 19,000 for the Taj Mahal, 7,000–13,000 for most others. The rest is scenery, and what's placed many times is light: a tree or bush 250–500, a flower 150–200, a house 1,200–1,700. A ride has 8,000 of its own.
-
-- **Where it goes:** the country's `models/` or `rides/`. Only if other countries will really use it: `kit/props/` for a model, `kit/movers/` for a ride. Nothing is found anywhere else, subfolders included.
-- **A new ride needs a `voice`**, or it's silent. A country can also set its own `music` ([explore.md](explore.md)).
-- Pick a name the kit doesn't have, and open the preview with `&country=<slug>`.
-- **Write each file whole.** A half-written one can break the previewer and the tests for the others. An import error in someone else's file: wait a minute and retry, don't fix it.
-- People use `statue()`: told apart by dress, hair and what they hold. Real, often revered people: warm and dignified, never a caricature.
-- After each round, write down the three worst things you see, and fix those next. "Correct" isn't the bar: each model should be good enough for a sticker.
-
-### Making it look good
-
-Think vinyl toys and Animal Crossing: cute, soft, chunky, full of little touches. Not realistic, not plain low-poly.
-
-- **Silhouette first:** it should read from 30 units away. Exaggerate the one or two features that make it what it is.
-- **Big shapes, then medium, then a few small details** in clusters, not spread evenly.
-- **Colour:** a few tones of one colour (lighter tops, warmer or darker undersides) and one accent. Yellow-greens turn olive in the shade.
-- **Round what catches light.** No bare spikes, sticks or plain balls: give things thickness, taper, overlap and tilt.
-- **No blank sides:** big plain walls and house backs looked weakest in India. Windows, a vine, washing or a back door fix them.
-- **Food** is easily mistaken for something else: show its texture and what's inside, cut or open (India's dosa was a baguette until its filling showed).
-- **A mountain** is a wall of slope up close: keep its peak in view from where the player stands.
-- **Animals** do something: look at you, lie down, have a young one by them.
-- **Reuse** `kit/parts/` (arches, domes, roofs, stalls, flags, hulls, food, statues) and open the India model closest to yours before starting.
-- **Look at photos every time,** also when redrawing. Don't draw from memory.
+Put country assets in `models/` and `rides/`, reusable ones in `kit/props/` or `kit/movers/`. Give a ride a suitable voice. The placed-model cap is 300,000 triangles and 60 model kinds, with 8,000 triangles per ride. India spends about 116,000 on its 12 exhibits. Budget enough for scenery and redraws. Prefer cheap tree, bush, and flower instances for repeated scenery.
 
 ## 4. Build the world
 
-Its subagent gets the brief and the list of models, and owns `world.ts`. It builds the map, then twice: goes along every road at the player's height, writes down the three worst views, and fixes them. A model that needs changing goes in its report.
-
-- Place landmarks where they really are, nudged apart where it's crowded, with 15–30 units between exhibits. Face them towards the road.
-- Start the player looking at the centrepiece, with a ride beside them. Put another ride or two far from the start.
-- Every part of the map has its own look, and there's something in sight from everywhere.
-- Roads pass every exhibit. Nothing tall stands between a landmark's front and a player walking up to it, or right in front of a parked ride.
-- Compose the first view like a picture: a path, trees to frame it, the centrepiece whole, sky above.
-- Small scenes that tell something (a market corner, an animal by the road) beat things strewn evenly.
-- Look at it from the player's height, at the start, on every road and on a phone. From above it all looks fine: empty meadows, blocked views and a cropped centrepiece only show from the ground.
-- Gates and flag strings are tall enough for the camera to pass under. Pools and lamps leave a ride a wide way past: drive it at full speed.
-- Run the tests as you go: they catch exhibits you can't reach and worlds that are too heavy.
+- **Measure relative size.** Compare the source land-area ratio to a shipped reference with the same landmass scope, mainland to mainland when islands are excluded. For playable area, take the absolute shoelace area of each playable outline after `smooth(outline, true)`, in square world units. A bounding box measures empty space as well as land. Set the target ratio and tolerance before layout. Report both ratios and the deviation. Justify any wider tolerance with a concrete need for coastline access, exhibit spacing, or routes. The contiguous USA shipped at 2.53× India's playable area against a 2.52× source ratio.
+- **Give it a regional atmosphere.** Plan sky, weather, daylight, haze, and ambience from the actual terrain and climate. Use the shared opt-in `atmosphere` and a distinct base and regional profiles where the geography calls for them. Blend by location so crossing a region edge feels gradual. Reuse lighting, fog and clouds, keep nearby landmarks readable, and check comparable views for extra draw calls. Add effects or regional sounds only when the scene benefits. Honor reduced motion and keep the India defaults unchanged. See [the engine and options](explore.md#atmosphere).
+- **Place and frame.** Keep real locations with reasonable nudges for crowded stops. Roads pass every exhibit and face readable approaches. Start with a whole centrepiece framed by the road and sky and a ride nearby. Put other rides farther out. Along the way use small distinct scenes and visible destinations.
+- **Drive the roads.** Inspect the start, roads and coast at player height on desktop and 390 px. Fix empty stretches, cropped landmarks, and blocked views. Check overhead openings against camera height, with about 4.6 units as a starting clearance, and leave at least a ride radius beyond half the road width where possible. Check geometry by script, then drive at full speed through tight spots, turn, reverse, and watch wheel contact, seat and hand grips. Verify the current ride's actual clearance and camera in play.
+- Make a full road pass, fix its three worst views, then pass again to catch remaining route or clearance problems. Reuse the route and camera checkpoints. Run layout tests as you go and report any model that needs a redraw.
 
 ## 5. Check
 
-One fresh subagent plays it once, on a phone size (390 px) and desktop, with India open to compare. It fixes nothing. It looks at:
+One fresh checker compares with India at desktop and 390 px. Play the opening, roads and tight spots. Check each ride, coast and corners, console, and discoveries list. Open every exhibit from its approach and inspect the card, photo, credit and close button. Compare model and reference from player height. Sample distinct climate regions and their transitions. Report breakage and rank the five weakest views or models with a concrete fix for each. Flag stories only when something is plainly wrong.
 
-- every exhibit from where a player walks up to it, and its card: the text fits, and the photo loads, matches the exhibit and has its credit
-- the model next to its photo: would you know what it is?
-- every ride, the coast, tight spots, and the view from the start and from each corner of the map
-- the console, and the list of things to find
+## 6. Redo and open the PR
 
-It hands back two lists: **what's broken**, and **the five weakest-looking things** next to India (models, views or empty parts of the map), worst first, each with what would make it better.
+Fix breakage. Send the five weakest items to their original owners for one substantial redo each. The checker revisits the affected views and fixes only. Report remaining weaknesses. Run `bun run test`, `bun run check`, and `bun run build` before opening the `feat` PR, titled `explore <slug>`.
 
-It isn't a second round of research: it flags a story only if something looks plainly wrong.
+Follow [CLAUDE.md](../CLAUDE.md). Embed titled screenshots from gameplay on `ui-proof`: the 390 px start and an open card, plus a wide desktop view. Include a contrasting regional view when needed to show atmosphere. Summarize exhibits, rides, kit reuse, area ratio, the choices you made, sources or photos you could not verify, and any remaining weak views. Distinguish emulated input, real devices, measured draw calls, and measured frame rate. Have someone listen to new sounds or disclose that check as outstanding. Address substantive Codex findings, with a focused test when it catches the regression. Use CI and focused reruns for isolated fixes.
 
-## 6. Redo and finish
+## 7. Record lessons
 
-1. Fix everything that's broken.
-2. Redo the five weakest, once: a redraw, not a tweak. Each goes back to the subagent that made it, as it still knows it: models to whoever drew them, views and empty parts to the one that built the map.
-3. The checker looks again at those things only. What's still weak goes in the PR.
+Keep this playbook within 2,600 words. Ground improvements in what players or checks actually found. Use a separate docs PR when parallel country branches would edit the same sections. Replace repeated advice before adding more. Record costs only when measured. The author can approve changes to the roles, quality gates, facts, licence policy, or budgets.
 
-Then `test`, `check` and `build` pass, and open the PR (label `feat`, conventions in [CLAUDE.md](../CLAUDE.md)). **Its title is `explore <country>`**, with the slug: `explore usa`. Players read it in the changelog. Later changes to a country: `explore usa: new golden gate bridge`, labelled `impr` or `fix`. The body has:
-
-- **A few screenshots**, just enough to show it works: the start and one open card on a phone, and one wide view of the country on desktop. No recording, and no picture of every exhibit.
-- **What's in it:** the exhibits, the ride, new kit models.
-- **Choices to look at:** what was left out and why, anything sensitive, missing photos, and what still looks weaker than India.
-- **Not checked:** say so plainly. New sounds need someone to listen to them.
-
-Codex reviews the PR by itself, and that is the code review: check each comment against the code, and fix the real ones with a test.
-
-The author plays it and merges. When they name something weak, redo only that, and see step 7.
-
-## 7. Improve this playbook
-
-Every country should make the next one better or cheaper. Before opening the PR, and again when the author has played it, look back: what came out weak, what had to be redone, what took a lot of tokens and changed nothing? Then edit this doc in the country's PR.
-
-- **Only what happened in this run,** never a guess. What the author says counts most.
-- **At most three edits.** Sharpen, replace or delete a line before adding one. The doc stays under 2,600 words: at the limit, something goes for each thing that comes in.
-- **Write it for any country,** not about this one.
-- **Cut what doesn't earn its place:** a check that found nothing in two countries running gets smaller or goes.
-- **Ask first** (propose it in the PR, don't edit) to add or drop a step or a subagent, change the number of rounds, or touch the ground rules, facts, licences or budget.
-- **List the edits in the PR** with the reason for each, and add a row here. Tokens are the subagents' total, if known.
-
-| Country | Subagents | Tokens | Weakest, and what the author said | Changed here |
-| --- | --- | --- | --- | --- |
-| India | Before this playbook, two full rounds | – | Dosa, house backs, empty meadows, blocked views. "Awesome, I like it" | The design tips, the budget, one redo instead of a second round |
+| Country | What the run taught us |
+| --- | --- |
+| India | House backs and blocked approaches needed in-game views. Opening the dosa to show its filling made it readable. |
+| Japan | Long roofs and sides needed side-on checks. The torii tunnel made camera and ride clearances measurable. |
+| USA | Measure playable area. Check wheel contact and grips through turns and reverse. The checker's five fixes improved recognizable shapes and the Arch approach. |
+| France | Regional air helped the map feel French. Keep independent targeted QA. Verify photo licensing and the requested photographer credit on the file page. |

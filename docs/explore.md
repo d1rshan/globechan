@@ -1,6 +1,6 @@
 # Explore
 
-A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. One country so far: India.
+A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. Playable worlds are India, the contiguous USA, Honshu in Japan, and mainland France.
 
 **Files:** `src/explore/` (below), `src/components/ExploreGame.astro` + `src/scripts/explore-game.ts` (page and cards), `src/scripts/exhibit-card.ts`, `src/lib/explore-storage.ts`, `src/pages/explore/`, `tests/explore*.test.ts`
 
@@ -19,7 +19,7 @@ The Explore index header shows the traveller in its scarf and backpack, with a l
 | `countries/<slug>/models/`, `rides/`, `own.ts` | Models and rides only that country has, one file each, and what finds them (optional) |
 | `countries/index.ts` | Finds every country folder; loads one on demand |
 | `kit/` | Shared by all: `builder.ts` (shapes), `palette.ts`, `props/` (trees, houses, a tiger…), `movers/` (rides), `traveller.ts`, `parts/` (pieces models share: a stall, a wheel, statues), `registry.ts` (finds the files) |
-| `engine/` | Runs any world, knows no country: `world.ts` (scene, loop), `layout.ts` (placing, solids), `movement.ts`, `mover.ts` (animation), `camera.ts`, `controls.ts`, `effects.ts` (dust, sparkles), `pins.ts`, `setting.ts` (sky, land, sea) with `ground.ts` (painted land, minimap), `water.ts` and `horizon.ts` |
+| `engine/` | Runs any world, knows no country: `world.ts` (scene, loop), `layout.ts` (placing, solids), `movement.ts`, `mover.ts` (animation), `camera.ts`, `controls.ts`, `effects.ts` (dust, sparkles), `pins.ts`, `setting.ts` (sky, land, sea) with `ground.ts` (painted land, minimap), `water.ts`, `horizon.ts`, `atmosphere.ts` (regional blending), and `weather.ts` (authored effects) |
 | `engine/sounds.ts`, `sounds/` | What a world [sounds like](#sound) |
 | `engine/light.ts` | The light, shadows, haze and model material, shared by the worlds and the previewer |
 | `preview/` | The model [previewer](#previewer), dev only: `integration.mjs` (route, build guard), `Preview.astro` + `preview.ts` (page), `stage.ts` (drawing), `catalogue.ts` (what there is) |
@@ -27,7 +27,7 @@ The Explore index header shows the traveller in its scarf and backpack, with a l
 ## Adding a country
 
 1. Make `countries/<slug>/world.ts` with a default-exported `CountryWorld`; the folder has the same name as its `slug`. The list, page and tests pick the folder up.
-2. `projection(lat, lng, units)` turns real latitudes and longitudes into positions. The coast is a loose drawing of the country, not its legal borders.
+2. `projection(lat, lng, units)` turns real latitudes and longitudes into positions. The coast is a loose drawing of the landmass. Measure its smoothed playable area against a reference world as described in the [country playbook](explore-countries.md#4-build-the-world).
 3. Use the kit's models by name. Draw what's missing in the country's own `models/` and `rides/`, with a copy of India's `own.ts`; once a second country wants one, move its file to `kit/props/` (a model) or `kit/movers/` (a ride).
 4. Run the tests: they check that every file is found and every name exists, every exhibit can be walked to and seen from its front, every ride has room to drive off, and the world is light enough.
 
@@ -63,13 +63,19 @@ They are found only in `kit/props/` and a country's `models/` (models), and `kit
 
 The globe's rules ([globe.md](globe.md), [design.md](design.md)): flat pastel sRGB colours, rounded chunky shapes, no textures or model files. The traveller is the logo's globe: a big head with the lands on it, on a small body (drawn in `kit/parts/globechan.ts`, moved in `kit/traveller.ts`). It's mostly seen from behind, so its back has the sprout, the scarf's tail, the backpack and the pinwheel. Left alone it turns round to wave, flies a toy plane or stretches; not with reduced motion. The island has a thick edge, like the cards.
 
+## Atmosphere
+
+`atmosphere` is optional country data. Each profile sets a base sky, fog distances, cloud height and spread, and sunlight. Circular regions blend their own values into the base as the player moves. The engine updates existing lights, fog, cloud meshes, and sky uniforms, with the same draw calls. India uses the shared defaults. The USA, Japan, and France use regional profiles.
+
+France also supplies `scenery` for fixed sun direction and themed horizon art. Its optional `weather` adds authored local snow, showers, rainbows, and petals. Falling effects use fewer particles on phones and stop in reduced motion. The normal regional sky still follows the player's position with reduced motion enabled, while periodic cloud motion stays still. These are authored scenes.
+
 ## Sound
 
 All made in code, like the site's ([design.md](design.md#sound-soundts)). `engine/sounds.ts` is told what happens (`update` every frame, `event` for a hop, bump, horn…) and decides how it sounds; `engine/sounds/` has the parts: `rig.ts` (channels, echo, notes that clean up after themselves), `steps.ts`, `engine.ts`, `hooves.ts`, `place.ts` (wind, sea, birds), `music.ts`. One-off moments (a card, something found) are in `sfx`.
 
 - **Mixing:** `LEVELS` at the top of `engine/sounds.ts` has one number per channel: 1 is as made, 0.5 half, 0 off. Music, engine, wind and sea go down behind a card.
 - **A ride picks its sound** with one line, `voice: 'engine'` or `voice: 'hooves'`: how it moves, gets started, stops and answers the horn. A ride without one is silent. A new voice is a file in `engine/sounds/`, a name in `Voice` (`kit/mover.ts`) and a line in `VOICES`.
-- **A country picks its music** with `music: { scale, root, tempo }`: semitones above the root, the home note (MIDI, 60 is middle C) and beats a minute. The tune writes itself: a phrase, its answer, a long rest. Without it, a bright pentatonic. Keep the root on C if you can: the chimes for finding things are in C. India has the raga Hamsadhwani (Sa Re Ga Pa Ni).
+- **A country picks its music** with `music: { scale, root, tempo }`: semitones above the root, the home note (MIDI, 60 is middle C) and beats a minute. The tune writes itself: a phrase, its answer, a long rest. Without it, a bright pentatonic. Keep the root on C if you can: the chimes for finding things are in C. India has the raga Hamsadhwani (Sa Re Ga Pa Ni). France uses `bar: 3` and `voice: 'accordion'` for its waltz.
 - **Timing** is the audio clock's, never the frame's: steps are scheduled a little ahead, from `motion.phase`, for when each foot lands (every half turn).
 - **Silence:** nothing plays before the first click. Muting, or hiding the tab, fades everything out and lets go of it all; it is made again afterwards.
 
@@ -86,7 +92,7 @@ Every model from all sides, in a world's own light, to compare with photos while
 ## Performance
 
 - One `InstancedMesh` per kind of model and 45-unit cell of the map, so what's behind the camera isn't drawn; low things (flowers, grass) are left out far away. In India that is about 120,000 triangles in a typical view.
-- Tests cap a whole world at 300,000 triangles and 60 kinds; India is about 280,000.
+- Tests cap a world’s placed models at 300,000 triangles and 60 kinds; India is about 280,000.
 - Shadows are drawn once: nothing that casts one moves. Movers get a round blob.
 - The loop stops while the tab is hidden. Touch devices get a smaller ground painting, shadow map and pixel ratio.
 
