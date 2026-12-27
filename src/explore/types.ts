@@ -70,6 +70,22 @@ export interface Mood {
   tempo: number;
 }
 
+export interface Air {
+  /** Horizon, glow just above it, middle sky, and zenith. */
+  sky: readonly [horizon: string, glow: string, middle: string, zenith: string];
+  /** Distances in world units. Keep the near end beyond landmark approaches. */
+  fog: readonly [near: number, far: number];
+  /** Cloud bank height and horizontal scale, relative to the shared clouds. */
+  clouds: readonly [height: number, spread: number];
+  /** Share of direct sunlight, from overcast to clear. */
+  sun: number;
+}
+
+export interface Atmosphere {
+  base: Air;
+  regions: readonly { at: Vec2; radius: number; air: Air }[];
+}
+
 export interface CountryWorld {
   /** The country's id in countries.json. */
   id: string;
@@ -94,4 +110,6 @@ export interface CountryWorld {
   scatter: Scatter[];
   /** The scale and pace of its music (default: a bright pentatonic). */
   music?: Mood;
+  /** Optional climate-inspired sky and light, blended along the road. */
+  atmosphere?: Atmosphere;
 }

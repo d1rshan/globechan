@@ -13,6 +13,22 @@ const world: CountryWorld = {
   id: 'JPN',
   slug: 'japan',
   tagline: 'A white castle, snow monkeys, ramen and Mount Fuji.',
+  atmosphere: {
+    base: { sky: ['#e1edf4', '#f7efdf', '#c2e1f3', '#94bbe3'], fog: [62, 254], clouds: [1.05, 1], sun: 0.88 },
+    regions: [
+      // Soft spring light over Himeji's blossoms, Osaka and Kyoto.
+      { at: [-44, 52], radius: 45, air: { sky: ['#ece4e9', '#fff0df', '#c8dfed', '#a2bfdd'], fog: [52, 208], clouds: [0.95, 1], sun: 0.79 } },
+      // Cool mountain air around Shirakawa-go and the snow monkeys.
+      { at: [12, 12], radius: 36, air: { sky: ['#cddde5', '#e4ebec', '#afc8db', '#91aec9'], fog: [36, 151], clouds: [0.69, 1.01], sun: 0.48 } },
+      // A clear window over Fuji, the paddies and the Tokaido road.
+      { at: [27, 36], radius: 31, air: { sky: ['#e1eef8', '#fef1d9', '#bbdff8', '#7fb0e9'], fog: [86, 310], clouds: [1.45, 1.07], sun: 1 } },
+      // A cool sky from Hiraizumi toward the northern tip of Honshu.
+      { at: [64, -59], radius: 48, air: { sky: ['#d5e5ea', '#e5efed', '#b4d0df', '#96b9d0'], fog: [44, 175], clouds: [0.79, 1.01], sun: 0.59 } },
+      // Marine haze on the Inland Sea and over Tokyo Bay.
+      { at: [-71, 70], radius: 27, air: { sky: ['#d4e5e9', '#ecf0e9', '#bed6e3', '#9fbed4'], fog: [45, 182], clouds: [0.83, 1.02], sun: 0.67 } },
+      { at: [60, 32], radius: 24, air: { sky: ['#d6e5eb', '#f0eee4', '#c0d8e6', '#a1c0d6'], fog: [46, 186], clouds: [0.88, 1.01], sun: 0.72 } },
+    ],
+  },
   // The yo scale of folk songs: five notes, no semitones.
   music: { scale: [0, 2, 5, 7, 9], root: 60, tempo: 63 },
   // prettier-ignore
