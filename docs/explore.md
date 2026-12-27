@@ -1,6 +1,6 @@
 # Explore
 
-A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. Playable worlds are India, the contiguous USA, Honshu in Japan, and mainland France.
+A little 3D world per country to walk and ride around, with its places, food, people and nature to find. Pages: `/explore/` (the list, with its own tab) and `/explore/<country>/`. Playable worlds are India, the contiguous USA, Honshu in Japan, mainland France, and mainland China.
 
 **Files:** `src/explore/` (below), `src/components/ExploreGame.astro` + `src/scripts/explore-game.ts` (page and cards), `src/scripts/exhibit-card.ts`, `src/lib/explore-storage.ts`, `src/pages/explore/`, `tests/explore*.test.ts`
 
@@ -39,10 +39,10 @@ They are found only in `kit/props/` and a country's `models/` (models), and `kit
 
 **Exhibits:** two or three short sentences (≤ 260 characters) and a source that says so. Where sources disagree, leave the number out. People are historical figures, shown as painted figurines on a plinth (`statue()`), told apart by dress, hair and what they hold.
 
-**Photos:** an exhibit's optional `photo` puts a real picture and its credit at the top of the card. It loads straight from Wikimedia Commons; we host none. Which photos, and what the data says, are in [explore-countries.md](explore-countries.md#photos).
+**Photos:** an exhibit's optional `photo` puts a real picture and its credit at the top of the card. It loads straight from Wikimedia Commons; we host none. Which photos, and what the data says, are in [explore-countries.md](explore-countries.md#card-photos).
 
 - **Shape:** the data has the image's size, so its space is kept while it loads. Wide photos fill the card; upright ones are shown whole, on a band of the kind's colour.
-- **Loading:** only when its card, or its found row in the list, is opened. A photo that can't load goes, credit included.
+- **Loading:** only when its card, or its found row in the list, is opened. A photo that can't load goes, credit included. China requests licensed thumbnails for named Commons files on demand and keeps the file link if the thumbnail or its credit is unavailable.
 - **Privacy:** loading one shows Wikimedia the player's IP address (the about page says so), but not the page they're on (`referrerpolicy="no-referrer"`).
 - **On phones** a card with a photo can be taller, and its button stays in sight while the story scrolls.
 
@@ -65,9 +65,9 @@ The globe's rules ([globe.md](globe.md), [design.md](design.md)): flat pastel sR
 
 ## Atmosphere
 
-`atmosphere` is optional country data. Each profile sets a base sky, fog distances, cloud height and spread, and sunlight. Circular regions blend their own values into the base as the player moves. The engine updates existing lights, fog, cloud meshes, and sky uniforms, with the same draw calls. India uses the shared defaults. The USA, Japan, and France use regional profiles.
+`atmosphere` is optional country data. Each profile sets a base sky, fog distances, cloud height and spread, and sunlight. Circular regions blend their own values into the base as the player moves. The engine updates existing lights, fog, cloud meshes, and sky uniforms, with the same draw calls. India uses the shared defaults. The USA, Japan, France, and China use regional profiles. The smoothed playable area of mainland China is about 31,740 square world units, roughly 2.96 times India’s 10,721.
 
-France also supplies `scenery` for fixed sun direction and themed horizon art. Its optional `weather` adds authored local snow, showers, rainbows, and petals. Falling effects use fewer particles on phones and stop in reduced motion. The normal regional sky still follows the player's position with reduced motion enabled, while periodic cloud motion stays still. These are authored scenes.
+France also supplies `scenery` for fixed sun direction and themed horizon art. Its optional `weather` adds authored local snow, showers, rainbows, and petals. China adds local drizzle in its humid southern regions. Falling effects use fewer particles on phones and stop in reduced motion. The normal regional sky still follows the player's position with reduced motion enabled, while periodic cloud motion stays still. These are authored scenes.
 
 ## Sound
 
