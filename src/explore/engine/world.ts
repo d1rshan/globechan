@@ -129,12 +129,13 @@ export class ExploreWorld {
 
     this.layout = layOut(world, own);
     // Small worlds keep their denser shadow maps. Large ones need shadow coverage past the central districts.
-    const shadowSpan = Math.max(105, ...world.outline.map(([x, z]) => Math.hypot(x, z)));
-    const sun = lightUp(this.scene, this.renderer, o.light, shadowSpan);
-    this.setting = new Setting(this.scene, this.renderer, world, this.layout, o, sun);
+    const shadowSpan = world.slug === 'china' ? Math.max(105, ...world.outline.map(([x, z]) => Math.hypot(x, z))) : 105;
+    const lighting = lightUp(this.scene, this.renderer, o.light, shadowSpan);
+    this.setting = new Setting(this.scene, this.renderer, world, this.layout, lighting, o);
     this.map = this.setting.map;
-    this.sounds = new WorldSounds(world.music);
+    this.sounds = new WorldSounds(world.music, world.ambience);
     this.ground = colorsOf(this.map);
+    if (world.scenery) this.setting.setScenery(world.scenery, lighting);
     this.addThings();
     this.pins = new Pins(
       this.scene,
@@ -415,7 +416,7 @@ export class ExploreWorld {
       skid: mover.handling.grip ? clamp(Math.abs(body.slide) / 6, 0, 1) : 0,
       paused: !controls.enabled,
     });
-    this.setting.update(dt, position, [body.x, body.z]);
+    this.setting.update(dt, position, body.x, body.z);
     this.hideFar(position);
     this.pins.update(this.time, dt, position, body);
     this.effects?.update(dt);

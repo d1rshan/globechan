@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadCountry } from '../src/explore/countries';
 import { LEVELS, WorldSounds, type Scene } from '../src/explore/engine/sounds';
-import { DEFAULT_MOOD, semitones, writePhrase } from '../src/explore/engine/sounds/music';
+import { nearness, Surroundings } from '../src/explore/engine/sounds/ambience';
+import { DEFAULT_MOOD, Music, semitones, writePhrase } from '../src/explore/engine/sounds/music';
+import type { Rig } from '../src/explore/engine/sounds/rig';
 import { Footfalls } from '../src/explore/engine/sounds/voice';
 import { RIDES, TRAVELLER } from '../src/explore/kit/movers';
+import type { Mood } from '../src/explore/types';
 
 /** The same "random" numbers every time. */
 const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -69,6 +72,74 @@ describe('the tune', () => {
   });
 });
 
+/** Every note played in `seconds`, on a rig that only writes them down. */
+function play(mood: Mood | undefined, seconds: number) {
+  const random = dice(11);
+  const notes: { at: number; freq: number; type?: string }[] = [];
+  const rig = {
+    now: 0,
+    random,
+    between: (a: number, b: number) => a + random() * (b - a),
+    tone: (_: string, freq: number, o: { at: number; type?: string }) => notes.push({ freq, at: o.at, type: o.type }),
+    puff: () => {},
+  };
+  const music = new Music(rig as unknown as Rig, mood);
+  for (; rig.now < seconds; rig.now += 0.05) music.update();
+  return notes;
+}
+
+describe('the waltz', () => {
+  it("is on a grid of three, in France's scale, with rests", async () => {
+    const mood = (await loadCountry('france')).world.music!;
+    expect(mood.bar).toBe(3);
+    const notes = play(mood, 200).filter((n) => n.type === 'triangle');
+    const beat = 60 / mood.tempo;
+    let start = notes[0].at;
+    let last = start;
+    let verses = 1;
+    for (const n of notes) {
+      // A long rest, and a new verse on its own grid.
+      if (n.at - last > 2.5) [start, verses] = [n.at, verses + 1];
+      last = n.at;
+      const at = (n.at - start) / beat;
+      expect(Math.abs(at * 2 - Math.round(at * 2)) * beat).toBeLessThan(0.05);
+      expect(at).toBeLessThan(12);
+      const semi = 12 * Math.log2(n.freq / 440) + 69 - mood.root;
+      expect(semi).toBeCloseTo(Math.round(semi), 5);
+      expect(mood.scale).toContain(((Math.round(semi) % 12) + 12) % 12);
+    }
+    expect(verses).toBeGreaterThan(5);
+  });
+
+  it('leaves a country without one on its bells', () => {
+    const notes = play(undefined, 60);
+    expect(notes.length).toBeGreaterThan(10);
+    expect(notes.every((n) => n.type === undefined)).toBe(true);
+  });
+});
+
+describe('ambience', () => {
+  const regions = [{ kind: 'bells' as const, at: [10, 10] as [number, number], radius: 20 }];
+
+  it('fades to nothing at the edge of its region', () => {
+    expect(nearness(regions, 'bells', 10, 10)).toBe(1);
+    expect(nearness(regions, 'bells', 20, 10)).toBeCloseTo(0.5);
+    expect(nearness(regions, 'bells', 30, 10)).toBe(0);
+    expect(nearness(regions, 'gulls', 10, 10)).toBe(0);
+  });
+
+  it('rings only inside it', () => {
+    let tones = 0;
+    const rig = { now: 100, random: () => 0.5, between: (a: number) => a, tone: () => tones++ };
+    const around = new Surroundings(rig as unknown as Rig, regions);
+    rig.now = 200;
+    around.update({ x: 40, z: 10, paused: false } as Scene);
+    expect(tones).toBe(0);
+    around.update({ x: 10, z: 10, paused: false } as Scene);
+    expect(tones).toBeGreaterThan(0);
+  });
+});
+
 describe('what a world and a ride may ask for', () => {
   it('every ride in the kit has a voice', () => {
     for (const [name, ride] of Object.entries(RIDES)) expect(ride.voice, name).toBeDefined();
@@ -86,7 +157,7 @@ describe('what a world and a ride may ask for', () => {
 describe('silence', () => {
   it('asks for nowhere to play until the game has begun, and copes with there being nowhere', () => {
     let asked = 0;
-    const sounds = new WorldSounds(undefined, () => (asked++, null));
+    const sounds = new WorldSounds(undefined, undefined, () => (asked++, null));
     const motion = { phase: 0, air: 0, speed: 0, pace: 0, push: 0, turn: 0 } as Scene['motion'];
     const scene: Scene = { mover: TRAVELLER, motion, x: 0, z: 0, coast: 50, paused: true };
     sounds.update(0.016, scene);

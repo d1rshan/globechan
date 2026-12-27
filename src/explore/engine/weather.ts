@@ -1,127 +1,157 @@
-/** Regional haze and a small, moving veil of rain that follows the camera. */
-import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, ShaderMaterial, type Scene, type Vector3 } from 'three';
+/**
+ * Snow, a sun shower, petals on the breeze: each in its own part of the map. One draw call each, moved
+ * by the graphics card alone; it stays where it is, so it can be seen from outside too.
+ */
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  OctahedronGeometry,
+  ShaderMaterial,
+  UniformsLib,
+  UniformsUtils,
+  Vector3,
+  type Scene,
+} from 'three';
 import { clamp, random } from '../geometry';
-import type { Vec2, WeatherRegion } from '../types';
-import { HORIZON } from './light';
+import type { Region, Weather } from '../types';
 
-export interface WeatherSample {
-  haze: Color;
-  sky: Color;
-  near: number;
-  far: number;
-  drizzle: number;
+/** How strong something in a region is here: 1 around its middle, 0 from its edge on. */
+export function strength({ at, radius }: Region, x: number, z: number): number {
+  const k = clamp((1 - Math.hypot(x - at[0], z - at[1]) / radius) / 0.5, 0, 1);
+  return k * k * (3 - 2 * k);
 }
 
-export const CLEAR_SKY = '#8fc6f2';
-
-type Tint = Omit<WeatherRegion, 'haze' | 'sky'> & { haze: Color; sky: Color };
-
-export class RegionalWeather {
-  private readonly zones: Tint[];
-  private readonly defaultHaze = new Color(HORIZON);
-  private readonly defaultSky = new Color(CLEAR_SKY);
-  private readonly haze = new Color();
-  private readonly sky = new Color();
-  private readonly sample: WeatherSample = { haze: this.haze, sky: this.sky, near: 60, far: 250, drizzle: 0 };
-
-  constructor(zones: readonly WeatherRegion[]) {
-    this.zones = zones.map((zone) => ({ ...zone, haze: new Color(zone.haze), sky: new Color(zone.sky) }));
-  }
-
-  /** Smooth radial weights leave a broad, gradual transition between nearby climates. */
-  at([x, z]: Vec2): WeatherSample {
-    let total = 0;
-    let near = 0;
-    let far = 0;
-    let drizzle = 0;
-    this.haze.setRGB(0, 0, 0);
-    this.sky.setRGB(0, 0, 0);
-    for (const zone of this.zones) {
-      const distance = Math.hypot(x - zone.at[0], z - zone.at[1]);
-      const t = clamp((1 - distance / zone.radius) / 0.55, 0, 1);
-      const w = t * t * (3 - 2 * t);
-      total += w;
-      near += zone.visibility[0] * w;
-      far += zone.visibility[1] * w;
-      drizzle += (zone.drizzle ?? 0) * w;
-      this.haze.r += zone.haze.r * w;
-      this.haze.g += zone.haze.g * w;
-      this.haze.b += zone.haze.b * w;
-      this.sky.r += zone.sky.r * w;
-      this.sky.g += zone.sky.g * w;
-      this.sky.b += zone.sky.b * w;
-    }
-    const clear = Math.max(0, 1 - total);
-    const all = total + clear;
-    this.haze.setRGB(
-      (this.haze.r + this.defaultHaze.r * clear) / all,
-      (this.haze.g + this.defaultHaze.g * clear) / all,
-      (this.haze.b + this.defaultHaze.b * clear) / all
-    );
-    this.sky.setRGB(
-      (this.sky.r + this.defaultSky.r * clear) / all,
-      (this.sky.g + this.defaultSky.g * clear) / all,
-      (this.sky.b + this.defaultSky.b * clear) / all
-    );
-    this.sample.near = (near + 60 * clear) / all;
-    this.sample.far = (far + 250 * clear) / all;
-    this.sample.drizzle = drizzle / all;
-    return this.sample;
-  }
+interface Fall {
+  count: number;
+  /** Half its width, height and depth. */
+  shape: [number, number, number];
+  /** Where they appear, the way they go from there, and how long that takes (seconds). */
+  from: [low: number, high: number];
+  way: [number, number, number];
+  life: number;
+  wobble: number;
+  spin: number;
+  color: string;
+  /** Mixed in among the first colour. */
+  also: string;
 }
 
-export class Drizzle {
-  private readonly rain: LineSegments;
-  private readonly time = { value: 0 };
-  private readonly amount = { value: 0 };
+const FALLS: Record<Weather['kind'], Fall> = {
+  snow: { count: 300, shape: [0.1, 0.1, 0.1], from: [15, 15], way: [2, -15, 1], life: 11, wobble: 0.5, spin: 0, color: '#ffffff', also: '#eef0ff' },
+  shower: { count: 260, shape: [0.022, 0.38, 0.022], from: [15, 15], way: [1.2, -15, 0.6], life: 1.5, wobble: 0, spin: 0, color: '#d4e6ff', also: '#ffffff' },
+  drizzle: { count: 330, shape: [0.022, 0.25, 0.022], from: [9, 9], way: [1.5, -9, 0.6], life: 1.6, wobble: 0, spin: 0, color: '#cfdfeb', also: '#e8f2f7' },
+  petals: { count: 170, shape: [0.2, 0.035, 0.12], from: [0.8, 5], way: [7, 0.6, -3], life: 9, wobble: 0.7, spin: 2.2, color: '#f6b8cf', also: '#ffd9e4' },
+};
 
-  constructor(scene: Scene, count: number) {
-    const rnd = random(941);
-    const positions: number[] = [];
-    const tips: number[] = [];
-    for (let i = 0; i < count; i++) {
-      const x = (rnd() - 0.5) * 32;
-      const y = rnd() * 7;
-      const z = (rnd() - 0.5) * 32;
-      positions.push(x, y, z, x, y, z);
-      tips.push(0, 0.17 + rnd() * 0.22);
-    }
-    const geometry = new BufferGeometry()
-      .setAttribute('position', new Float32BufferAttribute(positions, 3))
-      .setAttribute('tip', new Float32BufferAttribute(tips, 1));
-    const material = new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { time: this.time, amount: this.amount },
-      vertexShader: /* glsl */ `
-        attribute float tip;
-        uniform float time;
-        varying float fade;
-        void main() {
-          float y = mod(position.y - time * 7.0, 7.0);
-          vec3 p = vec3(position.x - (y + tip) * 0.16, y + tip, position.z + y * 0.08);
-          vec4 view = modelViewMatrix * vec4(p, 1.0);
-          fade = smoothstep(1.4, 3.0, -view.z) * (1.0 - smoothstep(9.0, 17.0, -view.z)) * smoothstep(0.1, 1.1, y);
-          gl_Position = projectionMatrix * view;
-        }`,
-      fragmentShader: /* glsl */ `
-        uniform float amount;
-        varying float fade;
-        void main() {
-          gl_FragColor = vec4(0.83, 0.93, 0.98, amount * fade);
-        }`,
-    });
-    this.rain = new LineSegments(geometry, material);
-    this.rain.frustumCulled = false;
-    this.rain.visible = false;
-    scene.add(this.rain);
+function fall(w: Weather, time: { value: number }, light: boolean): InstancedMesh {
+  const f = FALLS[w.kind];
+  const n = Math.round(f.count * (light ? 0.5 : 1));
+  const rnd = random(n + Math.round(w.radius));
+  const look = new ShaderMaterial({
+    fog: true,
+    uniforms: UniformsUtils.merge([UniformsLib.fog, { shape: { value: new Vector3(...f.shape) }, way: { value: new Vector3(...f.way) }, life: { value: f.life }, wobble: { value: f.wobble }, spin: { value: f.spin } }]),
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_vertex>
+      attribute float seed;
+      attribute vec3 tone;
+      uniform float time, life, wobble, spin;
+      uniform vec3 shape, way;
+      varying vec3 vTone;
+      vec2 turned(vec2 v, float a) { return vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a)); }
+      void main() {
+        vTone = tone;
+        float t = time / life * (0.85 + 0.3 * fract(seed * 7.0)) + seed;
+        float p = fract(t);
+        vec3 at = instanceMatrix[3].xyz + way * p;
+        at.xz += wobble * vec2(sin(time * 0.8 + seed * 40.0), cos(time * 0.6 + seed * 70.0));
+        at.y += wobble * 0.5 * sin(time * 1.1 + seed * 90.0);
+        // Grows and shrinks at its ends, never pops; and none right in front of your eyes.
+        float size = instanceMatrix[0].x * min(1.0, 9.0 * min(p, 1.0 - p)) * smoothstep(3.0, 7.0, distance(at, cameraPosition));
+        vec3 q = position * shape * size;
+        q.xy = turned(q.xy, time * spin + seed * 50.0 * sign(spin));
+        q.yz = turned(q.yz, time * spin * 0.7 + seed * 30.0 * sign(spin));
+        vec4 mvPosition = viewMatrix * vec4(at + q, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_fragment>
+      varying vec3 vTone;
+      void main() {
+        gl_FragColor = vec4(vTone, 1.0);
+        #include <fog_fragment>
+      }`,
+  });
+  look.uniforms.time = time;
+
+  const seeds = new Float32Array(n);
+  const tones = new Float32Array(n * 3);
+  const [color, also] = [new Color(w.color ?? f.color), new Color(f.also)];
+  const g = new OctahedronGeometry(1, w.kind === 'snow' ? 1 : 0);
+  const mesh = new InstancedMesh(g, look, n);
+  const pose = new Object3D();
+  for (let i = 0; i < n; i++) {
+    const [a, out] = [rnd() * Math.PI * 2, Math.sqrt(rnd()) * w.radius];
+    const [x, z] = [w.at[0] + Math.sin(a) * out, w.at[1] + Math.cos(a) * out];
+    pose.position.set(x - f.way[0] / 2, f.from[0] + rnd() * (f.from[1] - f.from[0]), z - f.way[2] / 2);
+    pose.scale.setScalar(strength(w, x, z) * (0.7 + rnd() * 0.6));
+    pose.updateMatrix();
+    mesh.setMatrixAt(i, pose.matrix);
+    seeds[i] = rnd();
+    color.clone().lerp(also, i % 3 ? rnd() * 0.4 : 1).toArray(tones, i * 3);
   }
+  g.setAttribute('seed', new InstancedBufferAttribute(seeds, 1));
+  g.setAttribute('tone', new InstancedBufferAttribute(tones, 3));
+  mesh.computeBoundingSphere();
+  // Room for the way they go.
+  mesh.boundingSphere!.radius += Math.hypot(...f.way) + 1;
+  return mesh;
+}
 
-  update(dt: number, camera: Vector3, strength: number): void {
-    this.amount.value = strength * 0.65;
-    this.rain.visible = strength > 0.045;
-    if (!this.rain.visible) return;
-    this.time.value += dt;
-    this.rain.position.set(camera.x, 0, camera.z);
+const BOW = ['#ff9d9d', '#ffc58f', '#fff0a0', '#a8e6b4', '#9fd0ff', '#c3aef5'];
+
+/** Fades at its rims and into the haze at its feet. */
+function rainbow([x, z]: readonly [number, number]): Mesh {
+  const [inner, outer, around] = [40, 48, 40];
+  const pos: number[] = [];
+  const tint: number[] = [];
+  const faces: number[] = [];
+  const rows = BOW.length + 2;
+  for (let i = 0; i <= around; i++) {
+    const a = (i / around) * Math.PI;
+    for (let k = 0; k < rows; k++) {
+      const r = outer - ((outer - inner) * k) / (rows - 1);
+      pos.push(Math.cos(a) * r, Math.sin(a) * r, 0);
+      const c = new Color(BOW[clamp(k - 1, 0, BOW.length - 1)]);
+      tint.push(c.r, c.g, c.b, k && k < rows - 1 ? 0.42 * Math.min(1, Math.sin(a) * 1.8) : 0);
+      if (i && k) {
+        const at = i * rows + k;
+        faces.push(at - 1, at, at - rows, at - 1, at - rows, at - rows - 1);
+      }
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(tint), 4));
+  g.setIndex(faces);
+  const mesh = new Mesh(g, new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, side: 2 }));
+  mesh.position.set(x, -3, z);
+  mesh.rotation.y = Math.atan2(-x, -z);
+  return mesh;
+}
+
+/** `time`: seconds since the start. `still`: nothing falls, but the rainbow stays. */
+export function addWeather(scene: Scene, weather: readonly Weather[], time: { value: number }, o: { light: boolean; still: boolean }): void {
+  for (const w of weather) {
+    if (!o.still) scene.add(fall(w, time, o.light));
+    if (w.rainbow) scene.add(rainbow(w.rainbow));
   }
 }

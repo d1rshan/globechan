@@ -60,6 +60,33 @@ export interface Scatter {
   scale?: readonly [min: number, max: number];
 }
 
+/** Part of the map, by its middle: strongest there, gone at the edge. */
+export interface Region {
+  at: Vec2;
+  radius: number;
+}
+
+/** Static horizon art and sun orientation, independent of the regional sky. */
+export interface SkyScenery {
+  sun: { at: readonly [number, number, number]; light: string };
+  ambient: { above: string; below: string };
+  clouds: { top: string; foot: string };
+  shores?: 'chalk';
+  sails: { hull: string; sail: string };
+  balloons: readonly (readonly string[])[];
+}
+
+/** Weather in one part of the map, only seen by those who are there or look that way. Never in the way of play. */
+export type Weather = Region & {
+  kind: 'snow' | 'shower' | 'drizzle' | 'petals';
+  color?: string;
+  /** A faint rainbow standing here, out at sea, facing the middle of the world. */
+  rainbow?: Vec2;
+};
+
+/** Something heard in one part of the map. */
+export type Ambience = Region & { kind: 'cicadas' | 'bells' | 'gulls' };
+
 /** What the world's quiet tune is made from. */
 export interface Mood {
   /** Semitones above the root, rising, within an octave: `[0, 2, 4, 7, 9]`. */
@@ -68,20 +95,32 @@ export interface Mood {
   root: number;
   /** Beats a minute. */
   tempo: number;
+  /** Beats in a bar: 3 is a waltz, with a soft low note and two chords under the tune. Default: free, as it was. */
+  bar?: 3;
+  /** What plays the tune (default: the soft bells every country starts with). */
+  voice?: 'accordion';
 }
 
-/** A weather pattern that fades at the edge of a region. */
-export interface WeatherRegion {
-  at: Vec2;
-  radius: number;
-  haze: string;
-  sky: string;
-  /** Where haze starts and becomes opaque, in world units. */
-  visibility: readonly [near: number, far: number];
-  drizzle?: number;
+export interface Air {
+  /** Horizon, glow just above it, middle sky, and zenith. */
+  sky: readonly [horizon: string, glow: string, middle: string, zenith: string];
+  /** Distances in world units. Keep the near end beyond landmark approaches. */
+  fog: readonly [near: number, far: number];
+  /** Cloud bank height and horizontal scale, relative to the shared clouds. */
+  clouds: readonly [height: number, spread: number];
+  /** Share of direct sunlight, from overcast to clear. */
+  sun: number;
+}
+
+export interface Atmosphere {
+  base: Air;
+  regions: readonly { at: Vec2; radius: number; air: Air }[];
 }
 
 export interface CountryWorld {
+  scenery?: SkyScenery;
+  weather?: Weather[];
+  ambience?: Ambience[];
   /** The country's id in countries.json. */
   id: string;
   /** The page: /explore/<slug>/. */
@@ -103,7 +142,8 @@ export interface CountryWorld {
   rides: { mover: string; at: Vec2; facing: number }[];
   props: Placement[];
   scatter: Scatter[];
-  weather?: WeatherRegion[];
   /** The scale and pace of its music (default: a bright pentatonic). */
   music?: Mood;
+  /** Optional climate-inspired sky and light, blended along the road. */
+  atmosphere?: Atmosphere;
 }

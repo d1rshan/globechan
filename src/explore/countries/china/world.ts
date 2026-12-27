@@ -36,14 +36,24 @@ const world: CountryWorld = {
   slug: 'china',
   tagline: 'Follow the Great Wall, then ride from the desert to panda forests, river towns and tea hills.',
   outline,
+  atmosphere: {
+    base: { sky: ['#eaf3f8', '#fff2dc', '#c4e6f8', '#8fc6f2'], fog: [60, 250], clouds: [1, 1], sun: 1 },
+    regions: [
+      // Great Wall, northeast forests, dry northwest, and the high plateau.
+      { at: [48, -39], radius: 92, air: { sky: ['#e8f3f7', '#fff4e2', '#c6e4f5', '#a0cce9'], fog: [78, 270], clouds: [1.05, 0.9], sun: 0.95 } },
+      { at: [127, -78], radius: 59, air: { sky: ['#e4eff7', '#edf2f8', '#bdd9ec', '#a4cbe7'], fog: [66, 245], clouds: [0.95, 1.05], sun: 0.83 } },
+      { at: [-112, -20], radius: 105, air: { sky: ['#f1dbc0', '#fff0cd', '#d6e6ee', '#b5d8eb'], fog: [90, 280], clouds: [1.15, 0.82], sun: 1 } },
+      { at: [-69, 30], radius: 62, air: { sky: ['#e9e6ee', '#f3ecf2', '#ccdcef', '#b3cce7'], fog: [62, 228], clouds: [0.87, 1.1], sun: 0.78 } },
+      // Sichuan basin, Guilin karst, and the humid eastern foothills.
+      { at: [-13, 31], radius: 47, air: { sky: ['#dcece3', '#ebf0e6', '#c7dfde', '#b4d1d7'], fog: [33, 166], clouds: [0.77, 1.14], sun: 0.52 } },
+      { at: [37, 58], radius: 47, air: { sky: ['#dceeea', '#e9f2ed', '#c6dedd', '#b7d5db'], fog: [22, 124], clouds: [0.68, 1.26], sun: 0.38 } },
+      { at: [79, 38], radius: 36, air: { sky: ['#e1eee9', '#f0f3eb', '#cee3e3', '#bbd9e2'], fog: [40, 175], clouds: [0.84, 1.1], sun: 0.61 } },
+    ],
+  },
   weather: [
-    { at: [48, -39], radius: 92, haze: '#e8f3f7', sky: '#a0cce9', visibility: [78, 270] },
-    { at: [127, -78], radius: 59, haze: '#e4eff7', sky: '#a4cbe7', visibility: [66, 245] },
-    { at: [-112, -20], radius: 105, haze: '#f1dbc0', sky: '#b5d8eb', visibility: [90, 280] },
-    { at: [-69, 30], radius: 62, haze: '#e9e6ee', sky: '#b3cce7', visibility: [62, 228] },
-    { at: [-13, 31], radius: 47, haze: '#dcece3', sky: '#b4d1d7', visibility: [33, 166], drizzle: 0.32 },
-    { at: [37, 58], radius: 47, haze: '#dceeea', sky: '#b7d5db', visibility: [22, 124], drizzle: 0.62 },
-    { at: [79, 38], radius: 36, haze: '#e1eee9', sky: '#bbd9e2', visibility: [40, 175], drizzle: 0.22 },
+    { kind: 'drizzle', at: [-13, 31], radius: 34 },
+    { kind: 'drizzle', at: [37, 58], radius: 30 },
+    { kind: 'drizzle', at: [79, 38], radius: 27 },
   ],
   ground: {
     base: '#c8e9ad',

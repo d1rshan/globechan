@@ -3,13 +3,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { COMING_SOON, comingSoon } from '../src/explore/coming-soon';
 import { allWorlds, loadCountry } from '../src/explore/countries';
 import bicycle from '../src/explore/countries/china/rides/bicycle';
+import china from '../src/explore/countries/china/world';
+import france from '../src/explore/countries/france/world';
+import { airWeights } from '../src/explore/engine/atmosphere';
 import { FollowCamera, type Crown } from '../src/explore/engine/camera';
-import { RegionalWeather } from '../src/explore/engine/weather';
 import type { Controls } from '../src/explore/engine/controls';
 import { APPROACH, hides, inApproach, join, layOut, type Layout } from '../src/explore/engine/layout';
 import { pushOut, resolve, stand, step, topSpeed, type Body, type Push, type Solid, type Terrain } from '../src/explore/engine/movement';
+import { strength } from '../src/explore/engine/weather';
 import { MoverView } from '../src/explore/engine/mover';
-import { inside, random, smooth, yawOf } from '../src/explore/geometry';
+import { inside, nearest, random, smooth, yawOf } from '../src/explore/geometry';
 import { Builder, type Model } from '../src/explore/kit/builder';
 import { RIDES, TRAVELLER, type Mover } from '../src/explore/kit/movers';
 import { PROPS } from '../src/explore/kit/props';
@@ -61,18 +64,21 @@ describe('world scale', () => {
   });
 });
 
-describe('regional weather', () => {
-  it('fades to clear weather across a region’s boundary', () => {
-    const weather = new RegionalWeather([
-      { at: [0, 0], radius: 50, haze: '#dceeea', sky: '#b7d5db', visibility: [22, 124], drizzle: 0.6 },
-    ]);
-    expect(weather.at([0, 0]).drizzle).toBeCloseTo(0.6);
-    const mid = weather.at([36, 0]).drizzle;
-    expect(mid).toBeGreaterThan(0);
-    expect(mid).toBeLessThan(0.6);
-    expect(weather.at([49.9, 0]).near).toBeCloseTo(60, 2);
-    expect(weather.at([50, 0]).drizzle).toBe(0);
-    expect(weather.at([51, 0]).far).toBe(250);
+describe('China regional weather', () => {
+  it('blends seven regional skies and uses localized drizzle in the humid south', () => {
+    const { regions } = china.atmosphere!;
+    expect(regions).toHaveLength(7);
+    const weights = new Float64Array(regions.length + 1);
+    const wet = regions[5];
+    airWeights(regions, ...wet.at, weights);
+    expect(weights[6]).toBeGreaterThan(0.8);
+    expect(wet.air.fog[1]).toBeLessThan(china.atmosphere!.base.fog[1]);
+    airWeights(regions, 1000, 1000, weights);
+    expect([...weights]).toEqual([1, 0, 0, 0, 0, 0, 0, 0]);
+    const drizzle = china.weather!.find(({ at }) => at[0] === wet.at[0])!;
+    expect(strength(drizzle, ...wet.at)).toBe(1);
+    expect(strength(drizzle, wet.at[0] + drizzle.radius * 0.75, wet.at[1])).toBeCloseTo(0.5);
+    expect(strength(drizzle, ...regions[2].at)).toBe(0);
   });
 });
 
@@ -404,6 +410,30 @@ describe('model files', () => {
   });
 });
 
+describe('air and weather', () => {
+  it('keeps the Atlantic and Alps hazier than Provence without fogging the approach', () => {
+    const { base, regions } = france.atmosphere!;
+    const weights = new Float64Array(regions.length + 1);
+    const far = (x: number, z: number) => {
+      airWeights(regions, x, z, weights);
+      return weights.reduce((sum, weight, i) => sum + weight * (i === 0 ? base : regions[i - 1].air).fog[1], 0);
+    };
+    expect(far(-63, -39)).toBeLessThan(far(44, 53) - 100);
+    expect(far(57, 13)).toBeLessThan(far(44, 53) - 100);
+    expect(regions.every(({ air }) => air.fog[0] >= 35)).toBe(true);
+  });
+
+  it('is strongest in the middle of its region, and gone at the edge', () => {
+    const region = { at: [10, -5] as const, radius: 20 };
+    expect(strength(region, 10, -5)).toBe(1);
+    const half = strength(region, 25, -5);
+    expect(half).toBeGreaterThan(0);
+    expect(half).toBeLessThan(1);
+    expect(strength(region, 30, -5)).toBe(0);
+    expect(strength(region, 10, 60)).toBe(0);
+  });
+});
+
 describe('layout', () => {
   it('has no geometry for a scattered model that found no room', () => {
     const world: CountryWorld = {
@@ -558,6 +588,10 @@ for (const folder of folders) {
 
     it('has photos we may use, that fit', () => {
       expect(photoProblems(world.exhibits)).toEqual([]);
+    });
+
+    it('has its weather over the land or near its coast', () => {
+      for (const { kind, at } of world.weather ?? []) expect(inside(at, layout.coast) || nearest(at, layout.coast, true).d < 10, kind).toBe(true);
     });
 
     it('starts you, and parks the rides, on open ground', () => {
