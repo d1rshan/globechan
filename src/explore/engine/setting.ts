@@ -19,13 +19,14 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { inside } from '../geometry';
-import type { CountryWorld, Vec2 } from '../types';
+import type { CountryWorld, SkyScenery, Vec2 } from '../types';
 import { frameOf, paintGrain, paintLand, paintMap, type Frame } from './ground';
 import { RegionalAir } from './atmosphere';
 import { Horizon } from './horizon';
 import type { Layout } from './layout';
 import { breeze, HORIZON, type lightUp, modelMaterial, SUN } from './light';
 import { riverMesh, seaMesh } from './water';
+import { addWeather } from './weather';
 
 /** The land is at 0. */
 export const SEA_Y = -1.3;
@@ -75,6 +76,7 @@ export class Setting {
       spot: ([x, z]) => [(x - frame.x) / frame.size, (z - frame.z) / frame.size],
     };
     this.addSky();
+    addWeather(scene, world.weather ?? [], this.time, o);
     this.addLand(land, frame);
     this.addBeach();
     const around: Frame = { x: frame.x - 45, z: frame.z - 45, size: frame.size + 90 };
@@ -125,6 +127,15 @@ export class Setting {
     this.sky = new Mesh(new SphereGeometry(380, 24, 16), look);
     this.sky.renderOrder = -1;
     this.scene.add(this.sky);
+  }
+
+  setScenery(scenery: SkyScenery, lighting: ReturnType<typeof lightUp>): void {
+    lighting.sun.position.set(...scenery.sun.at);
+    lighting.sun.color.set(scenery.sun.light);
+    lighting.ambient.color.set(scenery.ambient.above);
+    lighting.ambient.groundColor.set(scenery.ambient.below);
+    this.sky.material.uniforms.sun.value.copy(lighting.sun.position).normalize();
+    this.horizon.setScenery(scenery);
   }
 
   private texture(canvas: HTMLCanvasElement): CanvasTexture {

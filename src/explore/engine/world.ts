@@ -131,8 +131,9 @@ export class ExploreWorld {
     const lighting = lightUp(this.scene, this.renderer, o.light);
     this.setting = new Setting(this.scene, this.renderer, world, this.layout, lighting, o);
     this.map = this.setting.map;
-    this.sounds = new WorldSounds(world.music);
+    this.sounds = new WorldSounds(world.music, world.ambience);
     this.ground = colorsOf(this.map);
+    if (world.scenery) this.setting.setScenery(world.scenery, lighting);
     this.addThings();
     this.pins = new Pins(
       this.scene,
