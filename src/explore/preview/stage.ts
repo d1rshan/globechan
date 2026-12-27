@@ -101,6 +101,7 @@ export class Stage {
   private walker = newWalker(this.material);
   private subject = new Group();
   private mover: MoverView | null = null;
+  private rider: MoverView | null = null;
   private outline = new Group();
   private outlineLook = new MeshBasicMaterial({ color: '#e0523f', transparent: true });
   /** What to fit in the picture: the model's box, and every point of it that shows above ground. */
@@ -126,6 +127,7 @@ export class Stage {
     this.subject = new Group();
     this.outline = new Group();
     this.mover = null;
+    this.rider = null;
     this.ground.material.color.set(item.ground);
 
     if ('mover' in item) {
@@ -165,7 +167,7 @@ export class Stage {
   private parts(): Mesh[] {
     const all: Mesh[] = [];
     this.subject.updateMatrixWorld(true);
-    this.subject.traverse((o) => o instanceof Mesh && o.material === this.material && all.push(o));
+    this.subject.traverseVisible((o) => o instanceof Mesh && o.material === this.material && all.push(o));
     return all;
   }
 
@@ -194,6 +196,8 @@ export class Stage {
     const rider = new MoverView(TRAVELLER, stand(), this.material);
     rider.sit(at);
     this.mover!.inner.add(rider.group);
+    this.rider = rider;
+    this.mover!.ridden = true;
   }
 
   private drawOutline(solid: Footprint[]): void {
@@ -225,15 +229,21 @@ export class Stage {
     const { body, mover } = this.mover;
     body.speed = mover.handling.speed;
     // Whole strides and a quarter: the legs at their widest.
-    this.mover.update(((Math.ceil(body.speed / mover.stride) + 0.25) * mover.stride) / body.speed);
+    this.tick(((Math.ceil(body.speed / mover.stride) + 0.25) * mover.stride) / body.speed);
     if (on) return;
     body.speed = 0;
-    this.mover.update(1);
+    this.tick(1);
   }
 
   /** Lets time pass for a mover that is running. */
   tick(dt: number): void {
     this.mover?.update(dt);
+    if (!this.rider || !this.mover) return;
+    this.rider.motion.astride = !!this.mover.mover.astride;
+    this.rider.motion.grips = this.mover.grips();
+    this.rider.motion.pedals = this.mover.pedals();
+    this.rider.body.speed = this.mover.body.speed;
+    this.rider.update(dt);
   }
 
   /** Draws one view, filling the canvas. */

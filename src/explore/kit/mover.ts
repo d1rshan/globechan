@@ -11,13 +11,16 @@ export interface MovingPart {
   draw(b: Builder): void;
   /** The joint: the part is drawn around it. */
   at: readonly [number, number, number];
-  /** For `pose` to find it by. On a ride, the rider holds on to `grip1` (left) and `grip-1`. */
+  /** For `pose` to find it by. A rider holds `grip1` (left) and `grip-1`, and stands on `pedal1` and `pedal-1`. */
   name?: string;
   /** The named part it hangs on (one listed before it); `at` is then from that part's joint. */
   on?: string;
   /** `roll`: a wheel, with its radius. `swing`: a leg or arm; `back` ones swing the other way. */
   motion?: { roll: number } | { swing: number; back?: boolean };
 }
+
+/** Right and left contact points, seen from the seat. */
+export type RiderContacts = readonly [readonly [number, number, number], readonly [number, number, number]];
 
 /** What a mover is doing right now, for its `pose`. */
 export interface Motion {
@@ -27,6 +30,8 @@ export interface Motion {
   /** Units a second (below 0 backing up), and the same as a share of its top speed (0 to 1). */
   speed: number;
   pace: number;
+  /** Signed distance rolled in the forward direction since this mover was placed. */
+  distance: number;
   /** 0 walking to 1 running (a camel: galloping), eased. */
   run: number;
   /** Radians through the stride: a full turn every `step` units. */
@@ -59,8 +64,9 @@ export interface Motion {
   riding: boolean;
   /** Riding with a leg down each side. */
   astride: boolean;
-  /** Where a rider's right and left hand go, seen from the seat; null when there's nothing to hold. */
-  grips: readonly [readonly [number, number, number], readonly [number, number, number]] | null;
+  /** Where the rider's hands and soles go, if the ride has corresponding contact points. */
+  grips: RiderContacts | null;
+  pedals: RiderContacts | null;
 }
 
 /** What a ride sounds like: a putt-putt engine, or an animal's feet, bell and grumbles (engine/sounds/). */
