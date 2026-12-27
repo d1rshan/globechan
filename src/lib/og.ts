@@ -1,5 +1,13 @@
 /** The link preview cards (og:image), drawn by scripts/build-og.mjs. Pages pick one with Base's `og` prop. */
+import exploreCards from './explore-og.json';
+
+type ExploreCardKey = `explore-${keyof typeof exploreCards}`;
+const exploreOg = Object.fromEntries(Object.entries(exploreCards).map(([slug, { alt }]) => [
+  `explore-${slug}`, { src: `/og-explore-${slug}.png`, alt },
+])) as Record<ExploreCardKey, { src: string; alt: string }>;
+
 export const OG_CARDS = {
+  ...exploreOg,
   home: {
     src: '/og-home.png',
     alt: 'globechan. Geography, made playful. A smiling pastel globe mascot with a sprout.',
@@ -28,12 +36,13 @@ export const OG_CARDS = {
     src: '/og-explore.png',
     alt: 'globechan. Explore tiny worlds. A smiling 3D traveller mascot with a scarf, backpack, and pinwheel.',
   },
-  'explore-india': {
-    src: '/og-explore-india.png',
-    alt: 'Explore India in globechan: the globe mascot on a pastel island with the Taj Mahal, Hawa Mahal, a peacock and an elephant.',
-  },
   profile: {
     src: '/og-profile.png',
     alt: 'globechan profiles: stats, streaks and bests. A player card with a big avatar, streak, trophy and globe tiles, and a rising line.',
   },
 } as const;
+
+export function exploreOgCard(slug: string): ExploreCardKey | 'explore' {
+  const key = `explore-${slug}` as ExploreCardKey;
+  return Object.hasOwn(exploreOg, key) ? key : 'explore';
+}

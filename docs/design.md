@@ -98,8 +98,8 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
-| `public/og-explore.png` | `og-brand.svg`, `traveller.png`, `public/favicon.svg` | Explore catalogue and fallback for country routes |
-| `public/og-explore-india.png` | `og-explore-india.svg`, `public/explore-india.webp` | Explore India |
+| `public/og-explore.png` | `og-brand.svg`, `traveller.png`, `public/favicon.svg` | Explore catalogue and fallback for future worlds without art |
+| `public/og-explore-<country>.png` | `og-explore-country.svg`, country island art | India, USA, Japan, France, and China |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
 
 **Adding a route?** If people would share it, it needs all of these in the same change:
@@ -107,7 +107,9 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 - **A card of its own:** an SVG in `scripts/og/`, its entry in `CARDS` (`scripts/build-og.mjs`) and in `OG_CARDS` (with alt text), and a row above. Look at it at full size and at 300 px wide, as chats show it. Commit only the cards you changed: the script redraws them all.
 - **A title and description** that make sense in a chat, to someone who has never seen the site.
 
-Pages under it (a country in Explore) share its card, with their own title and description. Private and utility pages (settings, friends, admin, about) keep the default card.
+Explore country cards share one SVG template. Edit the island arrangement in `scripts/og/countries/scene.ts`, then run `node scripts/build-explore-art.mjs` with the same optional Playwright and Chromium setup as the traveller tool. It bakes the WebP art from the game assets. `src/lib/explore-og.json` supplies each country’s card label and image alt text. Rebuild the cards with `bun run build:og`. India uses its existing `public/explore-india.webp`.
+
+Private and utility pages (settings, friends, admin, about) keep the default card.
 
 A page picks one with `Base`'s `og` prop (`OG_CARDS` in `src/lib/og.ts`). Profiles also get the player's own title and description ([profiles.md](profiles.md#link-previews)). `public/apple-touch-icon.png` is made by the same script.
 

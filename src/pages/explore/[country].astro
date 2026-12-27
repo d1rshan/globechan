@@ -4,6 +4,7 @@ import { allWorlds } from '../../explore/countries';
 import type { CountryWorld } from '../../explore/types';
 import Base from '../../layouts/Base.astro';
 import { getCountry } from '../../lib/countries';
+import { exploreOgCard } from '../../lib/og';
 
 export async function getStaticPaths() {
   return (await allWorlds()).map((world) => ({ params: { country: world.slug }, props: { world } }));
@@ -13,7 +14,7 @@ interface Props {
 }
 const { world } = Astro.props;
 const { name } = getCountry(world.id);
-const og = world.slug === 'india' ? 'explore-india' : 'explore';
+const og = exploreOgCard(world.slug);
 ---
 
 <Base title={`Explore ${name} in 3D`} og={og} description={`Walk and ride around a little 3D ${name}. ${world.tagline}`} app globe={false}>

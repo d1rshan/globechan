@@ -1,12 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
-  <!--
-    globechan Explore India share image (public/og-explore-india.png), for the India world.
-    Rendered by scripts/build-og.mjs:
-      bun run build:og
-    Same frame as og.svg. The island art is public/explore-india.webp, rendered from the game models. Text uses the
-    Fredoka and Nunito fonts in scripts/og/fonts (family names are aliased by the build script's fontconfig).
-    Keep important content inside the centred ~1100x580 safe area.
-  -->
+  <!-- Explore country template. The artwork comes from the game's 3D models. -->
   <defs>
     <!-- page background: off-white with soft mint, peach and lavender blobs (as in global.css) -->
     <radialGradient id="bg-mint" cx="60" cy="0" r="620" gradientUnits="userSpaceOnUse">
@@ -56,7 +49,7 @@
 
     <!-- tagline -->
     <text font-family="Nunito" font-weight="800" font-size="50" fill="#34405a">
-      <tspan x="4" y="288">Explore India</tspan>
+      <tspan x="4" y="288">{{country}}</tspan>
       <tspan x="4" y="348">in a little 3D world</tspan>
     </text>
 

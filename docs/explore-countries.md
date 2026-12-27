@@ -65,6 +65,8 @@ One fresh checker compares with India at desktop and 390 px. Play the opening, r
 
 Fix breakage. Send the five weakest items to their original owners for one substantial redo each. The checker revisits the affected views and fixes only. Report remaining weaknesses. Run `bun run test`, `bun run check`, and `bun run build` before opening the `feat` PR, titled `explore <slug>`.
 
+Give each country a unique 1200×630 [share card](design.md#social-image) made from its game art using the shared template. Check the image at full size and 300 px wide, and verify the route’s preview metadata.
+
 Follow [CLAUDE.md](../CLAUDE.md). Embed titled screenshots from gameplay on `ui-proof`: the 390 px start and an open card, plus a wide desktop view. Include a contrasting regional view when needed to show atmosphere. Summarize exhibits, rides, kit reuse, area ratio, the choices you made, sources or photos you could not verify, and any remaining weak views. Distinguish emulated input, real devices, measured draw calls, and measured frame rate. Have someone listen to new sounds or disclose that check as outstanding. Address substantive Codex findings, with a focused test when it catches the regression. Use CI and focused reruns for isolated fixes.
 
 ## 7. Record lessons
