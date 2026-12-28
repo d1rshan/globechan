@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import GameShell from '../components/GameShell.astro';
+---
+<Base title="Border Hop – a land border puzzle" description="Find your own route across land borders on a playful 3D globe." og="border-hop" app>
+  <main>
+    <h1 class="visually-hidden">Border Hop</h1>
+    <GameShell label="Border Hop: travel across land borders">
+      <div class="hud" slot="hud"><span class="kicker primary">Border Hop</span><span id="hop-count">0 crossings</span></div>
+      <div class="panel-inner hop" slot="card">
+        <div class="hop-top"><h2>Find your way</h2><label>Difficulty <select id="hop-difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>
+        <p class="muted">Cross land borders to reach your destination.</p>
+        <div class="hop-endpoints"><div><small>START</small><strong id="hop-start">Getting ready…</strong></div><div><small>DESTINATION</small><strong id="hop-end">Getting ready…</strong></div></div>
+        <p id="hop-current"></p><p id="hop-route" class="hop-route"></p>
+        <form id="hop-form" class="answer"><label class="visually-hidden" for="hop-input">Next neighbouring country</label><input id="hop-input" placeholder="Neighbouring country" autocomplete="off" autocapitalize="words" /><button class="btn enter" type="submit">Hop</button></form>
+        <p id="hop-feedback" class="hop-feedback" role="status"></p>
+        <div class="hop-actions"><button class="btn secondary small" id="hop-undo" type="button">Undo</button><button class="btn secondary small" id="hop-solution" type="button">Show route</button><button class="btn secondary small" id="hop-new" type="button">New route</button></div>
+        <p id="hop-answer" class="hop-answer" hidden></p>
+      </div>
+    </GameShell>
+  </main>
+</Base>
+<script>import '../scripts/border-hop-game';</script>
+<style is:global>
+.hop-top { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.hop-top h2 { white-space:nowrap }
+.hop-top label { font-weight:800; font-size:.8rem; color:var(--ink-soft) }
+.hop-top select { border:0; border-radius:10px; padding:8px; color:var(--ink); background:#f1f3f7; font:700 .9rem var(--font-body) }
+.hop-endpoints { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 }
+.hop-endpoints div { min-width:0; padding:8px 10px; border-radius:14px; background:#e9f7f2 }
+.hop-endpoints div+div { background:#f0efff }
+.hop-endpoints small,.hop-endpoints strong { display:block }
+.hop-endpoints small { font-size:.65rem; font-weight:900; letter-spacing:.05em; color:var(--ink-soft) }
+.hop-endpoints strong { font:600 1rem var(--font-fun); overflow-wrap:anywhere }
+.hop-route { color:var(--primary-deep); font-size:.85rem; font-weight:800; max-height:3.5em; overflow:auto; overflow-wrap:anywhere }
+.hop-feedback { font-size:.85rem; color:var(--ink-soft); font-weight:800 }
+.hop-actions { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px }
+.hop-actions .btn { min-width:0; white-space:nowrap; padding-inline:4px; font-size:.8rem }
+.hop-feedback:empty { display:none }
+.hop-answer { margin-top:10px!important; padding:10px; border-radius:12px; background:#f0efff; font-size:.86rem; font-weight:800 }
+body.kb .hop-endpoints, body.kb .hop-route { display:none }
+</style>

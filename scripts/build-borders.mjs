@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+// Extract shared *arcs*, not touching vertices, from the committed Natural Earth topology.
+// Only the game's answer-pool features are included; excluded territories do not become
+// shortcuts between their neighbours. See docs/border-hop.md for the conventions.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { neighbors } from 'topojson-client';
+
+const topology = JSON.parse(readFileSync('public/data/countries.topo.json', 'utf8'));
+const pool = new Set(JSON.parse(readFileSync('src/data/countries.json', 'utf8')).filter(c => c.inPool).map(c => c.id));
+const geometries = topology.objects.in.geometries;
+const adjacent = neighbors(geometries);
+// Country-level nodes cannot distinguish metropolitan France from French Guiana.
+// Exclude those overseas edges to avoid teleporting between disconnected landmasses.
+const overseas = new Set(['BRA:FRA', 'FRA:SUR']);
+const graph = Object.fromEntries(geometries.filter(g => pool.has(g.id)).map(g => [g.id, []]));
+for (const [i, feature] of geometries.entries()) {
+  if (!graph[feature.id]) continue;
+  graph[feature.id] = adjacent[i].map(j => geometries[j].id).filter(id => id in graph && !overseas.has([id, feature.id].sort().join(':'))).sort();
+}
+writeFileSync('src/data/borders.json', JSON.stringify(graph, null, 2) + '\n');

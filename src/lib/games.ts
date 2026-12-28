@@ -17,3 +17,6 @@ export const games = [
     tint: 'var(--accent)',
   },
 ];
+
+/** Casual modes do not participate in ranked leaderboards. */
+export const casualGames = [{ id: 'border-hop', title: 'Border Hop', description: 'Find your way across land borders, one country at a time.', art: '/border-hop.svg', tint: 'var(--primary)' }];

@@ -28,6 +28,7 @@ export const OG_CARDS = {
     src: '/og-find-it.png',
     alt: 'globechan Find It. Find every country against the clock.',
   },
+  'border-hop': { src: '/og-border-hop.png', alt: 'globechan Border Hop. Find a route across land borders.' },
   leaderboard: {
     src: '/og-leaderboard.png',
     alt: 'globechan leaderboard: climb the leaderboard, global or just friends. A gold trophy over an empty podium, and a "See the rankings" button.',

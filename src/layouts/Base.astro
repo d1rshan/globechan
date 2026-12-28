@@ -5,7 +5,7 @@ import '../styles/global.css';
 import fredokaUrl from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url';
 import nunitoUrl from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
 import SiteFooter from '../components/SiteFooter.astro';
-import { games } from '../lib/games';
+import { games, casualGames } from '../lib/games';
 import { icon } from '../lib/icons';
 import { OG_CARDS } from '../lib/og';
 
@@ -30,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(OG_CARDS[og].src, site).href;
 const ogImageAlt = OG_CARDS[og].alt;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const inGame = games.some(game => path === `/${game.id}/`);
+const inGame = [...games, ...casualGames].some(game => path === `/${game.id}/`);
 const TABS = [
   { href: '/', label: 'Games', icon: 'games' },
   { href: '/daily/', label: 'Daily', icon: 'calendar' },
@@ -41,7 +41,7 @@ const TABS = [
 /** The tab a page is inside of: Games for a game, Explore for a country. */
 const isInside = (href: string) => (href === '/' ? inGame : path.startsWith(href));
 const fullTitle = `${title} | globechan`;
-const game = TABS.find((tab) => tab.href === path)?.label ?? games.find((item) => path === `/${item.id}/`)?.title;
+const game = TABS.find((tab) => tab.href === path)?.label ?? [...games, ...casualGames].find((item) => path === `/${item.id}/`)?.title;
 const schema = path === '/' ? {
   '@context': 'https://schema.org',
   '@type': 'WebSite',

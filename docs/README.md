@@ -16,6 +16,7 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [auth.md](auth.md)                   | Social sign-in, usernames, sessions, auth tables and account settings  |
 | [admin.md](admin.md)                 | Admin dashboard: roles, bans, impersonation, stored country            |
 | [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
+| [border-hop.md](border-hop.md) | Border Hop: land borders and routes |
 | [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |
 | [design.md](design.md)               | Look and feel: colours, fonts, copy, mobile layout, icons, sound       |
 | [deploy.md](deploy.md)               | Local dev, Cloudflare and sign-in setup, CI, releases and changelog    |

@@ -91,6 +91,7 @@ const CARDS = [
       'PRT ESP FRA ITA DEU AUT CHE BEL NLD LUX GBR IRL ISL NOR SWE FIN DNK POL CZE SVK HUN SVN HRV BIH SRB MNE ALB MKD GRC BGR ROU UKR BLR LTU LVA EST MDA TUR MAR DZA TUN LBY EGY SDN NGA NER MLI MRT TCD SAU IRN IRQ SYR ISR JOR'.split(' ')
     ),
   })),
+  { svg: 'og.svg', out: 'og-border-hop.png', view: { lng: 14, lat: 45 }, target: 'DEU', labels: { headline: 'Hop across borders', status: 'Find your own route', action: 'Play Border Hop' } },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
   {
     svg: 'og-brand.svg', out: 'og-explore.png', mascot: 'traveller.png', logo: 'favicon.svg',

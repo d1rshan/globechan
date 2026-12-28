@@ -1,0 +1,7 @@
+# Border Hop (in progress)
+
+**Files:** `scripts/build-borders.mjs`, `src/data/borders.json`, `src/lib/border-hop.ts`
+
+The graph is generated from shared arcs in the committed Natural Earth topology, restricted to the existing answer pool. A shared point is not a border. France's borders in South America are excluded: the graph has one node per country and cannot otherwise distinguish French Guiana from metropolitan France. Bridges and ferries are not borders. Enclaves such as Lesotho and Vatican City are included. Non-pool disputed areas and dependencies are excluded rather than joining their neighbours through them; this is a conservative map convention, not a political claim. Some real borders may therefore be absent, especially around disputed areas.
+
+`shortestRoute` uses breadth-first search and returns null for disconnected countries. Difficulty is based on the shortest crossing count: 2–3 easy, 4–5 medium, and 6 or more hard.
