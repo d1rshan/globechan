@@ -7,12 +7,12 @@
  * the run they just played. Signing in goes through a provider and back, so the run to save
  * is remembered in sessionStorage (CLAIM_KEY) and picked up when the page loads again.
  */
-import type { CountryMeta } from '../lib/countries';
+import { checkAnswer, type CountryMeta } from '../lib/countries';
 import type { FinishedRun } from '../lib/api-types';
 import type { GameGlobe, HighlightState } from '../lib/globe';
 import { api, ApiError } from '../lib/api';
 import {
-  FIND_QUIZZES,
+  QUIZZES_BY_MODE,
   FindQueue,
   POINTS_PER_COUNTRY,
   findPenalty,
@@ -28,16 +28,19 @@ import {
   startsAnyName,
   type Quiz,
   type QuizId,
+  type QuizMode,
   type RegionQuizId,
   type RunAnswer,
   type TypedMatch,
 } from '../lib/quiz';
+import { FlagDeck, FLAG_MAX_TEXT, flagGap, longerFlagName, shuffleFlags, type FlagEvent } from '../lib/flag-quiz';
+import type { FlagStage } from './flag-stage';
 import { sfx } from '../lib/sound';
 import { icon, regionIcon } from '../lib/icons';
 import { account } from './account';
 import { bootGlobe } from './globe-boot';
 import { quizMenuHtml } from './first-cards';
-import { $, confetti as burstConfetti, countUp, esc, fmt, gameButtons, render as renderCard, replay, shake } from './ui';
+import { $, confetti as burstConfetti, countUp, esc, fmt, gameButtons, reducedMotion, render as renderCard, replay, shake } from './ui';
 
 /** How long a name that starts a longer one ("niger"…) waits for more typing. */
 const WAIT_MS = 650;
@@ -68,6 +71,11 @@ let timer = 0;
 let combo = 0;
 let bestCombo = 0;
 let findQueue: FindQueue | null = null;
+let flagDeck: FlagDeck | null = null;
+let flags: typeof import('./flag-stage');
+let flagStage: FlagStage | null = null;
+let flagEvents: FlagEvent[] = [];
+let flagEventTimer = 0;
 let shownScore = 0;
 let runStart: Promise<string | null> = Promise.resolve(null);
 let pending: { timer: number; text: string } | null = null;
@@ -129,11 +137,14 @@ export function start(): void {
     const b = (e.target as HTMLElement).closest('button');
     if (b && !b.disabled && !b.classList.contains('quiz-tile')) sfx.tap();
   });
-  quizzes = $('hud').dataset.mode === 'find' ? FIND_QUIZZES : QUIZZES;
+  quizzes = QUIZZES_BY_MODE[$('hud').dataset.mode as QuizMode];
   const region = new URLSearchParams(location.search).get('quiz');
   const last = lastQuiz();
   quiz = quizzes.find((q) => q.region === region) ?? quizzes.find((q) => q.region === last) ?? quizzes[0];
-  globeReady = bootGlobe().then((g) => (globe = g));
+  globeReady = bootGlobe().then(async (g) => {
+    if (quiz.mode === 'flag') flags = await import('./flag-stage');
+    return (globe = g);
+  });
 
   window.addEventListener('beforeunload', (e) => {
     if (phase === 'play' && answers.length) e.preventDefault();
@@ -216,6 +227,7 @@ function previewQuiz(q: Quiz): void {
   if (!globe) return;
   quizIds = new Set(q.countries.map((c) => c.id));
   states = baseStates(q);
+  flagStage?.reset();
   globe.setRings([]);
   globe.setStates(states);
   flyToQuiz(q, 1200);
@@ -291,6 +303,9 @@ function begin(): void {
   phase = 'countdown';
   named = new Set();
   findQueue = quiz.mode === 'find' ? new FindQueue(quiz) : null;
+  flagStage?.reset();
+  flagDeck = null;
+  flagEvents = [];
   answers = [];
   combo = bestCombo = 0;
   shownScore = 0;
@@ -306,17 +321,20 @@ function begin(): void {
   flyToQuiz(quiz, 900);
   rememberQuiz();
 
-  // Ask the server for a run now; the countdown gives it time to answer.
-  runStart = api
-    .startRun(quiz.id)
-    .then((r) => r.runId)
-    .catch(() => null);
+  // Flag It starts its countdown after the server creates the deck so the server
+  // can account for all of it. The other quizzes keep their concurrent startup.
+  const started = api.startRun(quiz.id).catch(() => null);
+  runStart = started.then((r) => r?.runId ?? null);
 
   renderPlay();
   const input = panel.querySelector<HTMLInputElement>('#answer');
   // Focus inside the tap itself, or phones won't open the keyboard.
   input?.focus({ preventScroll: true });
-  countdown(() => {
+  const go = () => {
+    if (quiz.mode === 'flag') {
+      flagStage!.show(flagDeck!.prompt, flagDeck!.following);
+      updateFlagControls();
+    }
     phase = 'play';
     t0 = performance.now();
     lastTick = -1;
@@ -327,11 +345,20 @@ function begin(): void {
     input.value = '';
     input.placeholder = 'Type a country…';
     input.focus({ preventScroll: true });
-  });
+  };
+  if (quiz.mode === 'flag') {
+    void started.then((run) => {
+      const order = run?.order;
+      if (!order) runStart = Promise.resolve(null);
+      flagDeck = new FlagDeck(quiz, order ?? shuffleFlags(quiz, (length) => Math.floor(Math.random() * length)));
+      flagStage!.prepare(flagDeck.prompt!);
+      countdown(go, () => flagStage!.reach());
+    });
+  } else countdown(go);
 }
 
 /** Race start: three lights and beeps, then "Go!" (the run starts on the go). */
-function countdown(then: () => void): void {
+function countdown(then: () => void, onOne?: () => void): void {
   const el = $('countdown');
   const lights = [...el.querySelectorAll('.lights i')];
   const lightsBox = el.querySelector('.lights')!;
@@ -354,6 +381,7 @@ function countdown(then: () => void): void {
       setTimeout(() => (el.hidden = true), 700);
       return;
     }
+    if (i === 2) onOne?.();
     lights[i].classList.add('on');
     sfx.count();
     i++;
@@ -381,6 +409,7 @@ function renderPlay(): void {
           .join('')}</div>`
       : '';
   const find = quiz.mode === 'find';
+  const flag = quiz.mode === 'flag';
   const prompt = find ? `
     <div class="sr-find">
       <div class="sr-question">
@@ -395,21 +424,28 @@ function renderPlay(): void {
     </div>` : `
     <form class="answer sr-answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
-      <input id="answer" type="text" placeholder="Get ready…" spellcheck="false" autocapitalize="words"
-        autocorrect="off" autocomplete="off" enterkeyhint="done" />
+      <input id="answer" type="text" placeholder="${flag ? '' : 'Get ready…'}" spellcheck="false" autocapitalize="words"
+        autocorrect="off" autocomplete="off" enterkeyhint="done"${flag ? ` maxlength="${FLAG_MAX_TEXT}"` : ''} />
       <span class="sr-badge" id="sr-badge" aria-live="polite"></span>
     </form>`;
   render(`
     <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>
+    ${flag ? flags.flagStageHtml() : ''}
     ${prompt}
-    ${find ? '' : `<div class="foot">
+    ${flag ? `<div class="fi-controls"><button class="btn secondary small" id="end" type="button">End</button><span id="fi-points">100 pts + speed</span><button class="btn lilac small" id="skip" type="button" disabled>Skip</button></div>` : find ? '' : `<div class="foot">
       <div class="sr-recent" id="sr-recent" aria-label="Recent answers"
         data-hint="Just type: no Enter needed"></div>
       <button class="btn secondary small" id="end" type="button">End</button>
     </div>`}
-    ${regions}`);
+    ${flag ? '' : regions}`);
 
   if (!find) bindTyping();
+  if (flag) {
+    flagStage = new flags.FlagStage($('fi-stage'), globe!);
+    const skip = $<HTMLButtonElement>('skip');
+    skip.addEventListener('pointerdown', (e) => e.preventDefault());
+    skip.addEventListener('click', skipFlag);
+  }
   let armed = 0;
   const end = $<HTMLButtonElement>('end');
   end.addEventListener('click', () => {
@@ -478,10 +514,19 @@ function startFinding(): void {
 
 function bindTyping(): void {
   const input = $<HTMLInputElement>('answer');
-  input.addEventListener('input', onInput);
+  input.addEventListener('input', (e) => {
+    if (flagDeck && (e as InputEvent).isComposing) return;
+    onInput();
+  });
+  if (quiz.mode === 'flag') input.addEventListener('compositionend', onInput);
   $('answer-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (phase !== 'play') return;
+    if (flagDeck) {
+      clearPending();
+      if (input.value.trim()) submitFlagGuess(input.value);
+      return;
+    }
     // Enter isn't needed, but if pressed it settles a name that is waiting ("niger").
     if (pending) {
       const m = matchTyped(pending.text, quizIds, named);
@@ -544,6 +589,25 @@ function onInput(): void {
   swallow = null;
   clearPending();
   const text = input.value;
+  if (flagDeck) {
+    clearTimeout(flagEventTimer);
+    const match = checkAnswer(text);
+    if (match.kind === 'none') {
+      $('sr-badge').classList.remove('show');
+      return;
+    }
+    if (longerFlagName(text, match.country)) {
+      badge(`${match.country.name}?`, 'wait');
+      // A possible prefix of the answer must never become a wrong guess on its own.
+      if (match.country.id === flagDeck.prompt?.id) {
+        pending = { text, timer: window.setTimeout(() => {
+          pending = null;
+          if (phase === 'play' && input.value === text) submitFlagGuess(text);
+        }, WAIT_MS) };
+      }
+    } else submitFlagGuess(text);
+    return;
+  }
   const m = matchTyped(text, quizIds, named);
   if (m.kind === 'none' || m.kind === 'other') {
     document.getElementById('sr-badge')?.classList.remove('show');
@@ -581,13 +645,77 @@ function act(m: TypedMatch, typed: string, settled: boolean): void {
   }
 }
 
-function accept(c: CountryMeta, mistakes = 0): void {
+function updateFlagControls(): void {
+  const deck = flagDeck!;
+  $<HTMLButtonElement>('skip').disabled = !deck.canSkip;
+  const remaining = POINTS_PER_COUNTRY - findPenalty(deck.targetMistakes);
+  $('fi-points').textContent = `${remaining} pts + speed`;
+  $('fi-points').classList.toggle('reduced', remaining < POINTS_PER_COUNTRY);
+}
+
+function skipFlag(): void {
+  const deck = flagDeck;
+  const t = Math.round(now());
+  if (phase !== 'play' || !deck?.canSkip || t - (flagEvents.at(-1)?.t ?? 0) < flagGap()) return;
+  if (t >= quiz.limitS * 1000) return finish('time');
+  clearPending();
+  clearTimeout(flagEventTimer);
+  const input = $<HTMLInputElement>('answer');
+  input.value = '';
+  input.focus({ preventScroll: true });
+  swallow = null;
+  deck.skip();
+  flagEvents.push({ t, skip: true });
+  flagStage!.show(deck.prompt, deck.following);
+  updateFlagControls();
+  badge('Flag moved to the back', 'meh');
+}
+
+function submitFlagGuess(text: string): void {
+  const deck = flagDeck;
+  if (!deck?.prompt || phase !== 'play' || !flagStage?.ready) return;
+  const input = $<HTMLInputElement>('answer');
+  const match = checkAnswer(text);
+  if (match.kind === 'none') {
+    badge('Type a country name', 'meh');
+    return;
+  }
+  const t = Math.round(now());
+  if (t >= quiz.limitS * 1000) return finish('time');
+  const wait = (flagEvents.at(-1)?.t ?? 0) + flagGap(text) - t;
+  clearTimeout(flagEventTimer);
+  if (wait > 0) {
+    flagEventTimer = window.setTimeout(() => {
+      if (input.value === text) submitFlagGuess(text);
+    }, wait);
+    return;
+  }
+  const result = deck.guess(text, t)!;
+  flagEvents.push({ t, guess: text });
+  input.value = '';
+  swallow = { typed: text, id: match.country.id, tail: '', until: performance.now() + SWALLOW_MS };
+  if (result.kind === 'wrong') {
+    combo = -1;
+    $('sr-combo').hidden = true;
+    updateFlagControls();
+    flagStage!.wrong();
+    badge('Try again', 'no');
+    sfx.nope();
+    return;
+  }
+  flagStage!.correct(result.country);
+  flagStage!.show(deck.prompt, deck.following);
+  updateFlagControls();
+  accept(result.country, result.answer.mistakes, t);
+}
+
+function accept(c: CountryMeta, mistakes = 0, flagTime?: number): void {
   const elapsed = now();
-  if (elapsed >= quiz.limitS * 1000) return finish('time');
+  if (flagTime === undefined && elapsed >= quiz.limitS * 1000) return finish('time');
   const g = globe!;
   const prev = answers.at(-1)?.t ?? 0;
   // The server rejects inhumanly quick pairs; a paste could produce one, so space them out.
-  const t = Math.max(Math.round(elapsed), prev + minGapMs(c.id, quiz.mode) + 1);
+  const t = flagTime ?? Math.max(Math.round(elapsed), prev + minGapMs(c.id, quiz.mode) + 1);
   const points = answerPoints(t, prev, mistakes);
   combo = answers.length && t - prev < COMBO_GAP_MS ? combo + 1 : 0;
   bestCombo = Math.max(bestCombo, combo);
@@ -597,9 +725,11 @@ function accept(c: CountryMeta, mistakes = 0): void {
   // Globe: it turns green, pops up, ripples, and a "+points" floats off it.
   states[c.id] = 'correct';
   g.setStates(states);
-  g.pop(c.id);
-  g.burst(c.lat, c.lng, '#3fcf8e', c.small || c.areaKm2 < 40000 ? 1.4 : 1);
-  g.floatText(c.lat, c.lng, `+${points}`, combo >= 2 ? 'hot' : '');
+  if (!flagDeck || !reducedMotion()) {
+    g.pop(c.id);
+    g.burst(c.lat, c.lng, '#3fcf8e', c.small || c.areaKm2 < 40000 ? 1.4 : 1);
+    g.floatText(c.lat, c.lng, `+${points}`, combo >= 2 ? 'hot' : '');
+  }
   if (quiz.mode === 'name') glideToward(c);
 
   sfx.ding(combo);
@@ -628,7 +758,7 @@ function updateProgress(c: CountryMeta): void {
   $('sr-bar').style.transform = `scaleX(${named.size / total})`;
   replay($('sr-found'), 'bump');
 
-  if (!findQueue) {
+  if (!findQueue && !flagDeck) {
     const recent = $('sr-recent');
     const chip = document.createElement('span');
     chip.dataset.id = c.id;
@@ -637,7 +767,7 @@ function updateProgress(c: CountryMeta): void {
     while (recent.children.length > 14) recent.lastElementChild!.remove();
   }
 
-  if (quiz.region === 'world') {
+  if (!flagDeck && quiz.region === 'world') {
     const r = regionOf(c);
     const el = document.querySelector<HTMLElement>(`#sr-regions [data-region="${r}"]`);
     if (el) {
@@ -673,9 +803,11 @@ function finish(reason: EndReason): void {
   phase = 'done';
   clearInterval(timer);
   clearPending();
-  const last = answers.at(-1)?.t ?? 0;
+  clearTimeout(flagEventTimer);
+  flagStage?.landAll();
+  const last = flagEvents.at(-1)?.t ?? answers.at(-1)?.t ?? 0;
   const durationMs = Math.round(
-    reason === 'clear' ? last : reason === 'time' ? quiz.limitS * 1000 : Math.min(now(), quiz.limitS * 1000)
+    reason === 'clear' ? last : reason === 'time' ? quiz.limitS * 1000 : Math.max(last, Math.min(now(), quiz.limitS * 1000))
   );
   const s = scoreRun(quiz, answers);
   $('sr-time').parentElement!.classList.remove('low');
@@ -801,6 +933,7 @@ async function submit(durationMs: number): Promise<void> {
   if (signedIn) saveStatus('<p class="muted">Saving to the leaderboard…</p>');
   // A quick replay can replace the active run while this one is still saving.
   const completed = answers;
+  const events = quiz.mode === 'flag' ? flagEvents : null;
   const id = await Promise.race([runStart, new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
   if (!id) {
     if (completed !== answers) return;
@@ -809,7 +942,7 @@ async function submit(durationMs: number): Promise<void> {
     return;
   }
   try {
-    const res = await api.finishRun(id, completed, durationMs);
+    const res = await (events ? api.finishFlagRun(id, events, durationMs) : api.finishRun(id, completed, durationMs));
     if (completed !== answers) {
       if (res.saved) void account.refresh();
       return;

@@ -97,10 +97,13 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 | `public/og.png`        | `og.svg`      | Daily                            |
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
+| `public/og-flag-it.png` | `og-brand.svg`, `flag-it.png` | Flag It with the sprout mascot and a teal pennant |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
 | `public/og-explore.png` | `og-brand.svg`, `traveller.png`, `public/favicon.svg` | Explore catalogue and fallback for future worlds without art |
 | `public/og-explore-<country>.png` | `og-explore-country.svg`, country island art | India, USA, Japan, France, and China |
 | `public/og-profile.png` | `og-profile.svg` | Every profile (a player card: a big avatar, icon tiles, a rising line) |
+
+Flag It uses a live articulated traveller holding a cloth mesh and one input. The hoist follows the mitten and only the free edge flutters at full amplitude. Keep the flag legible with the phone keyboard raised. `node scripts/build-flag-art.mjs` uses the Explore traveller model to render catalogue and share art only. Use the same optional Playwright and Chromium setup as the traveller tool, then run `bun run build:og`.
 
 **Adding a route?** If people would share it, it needs all of these in the same change:
 

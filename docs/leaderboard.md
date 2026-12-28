@@ -1,6 +1,6 @@
 # Runs and leaderboard
 
-Name It and Find It share the same API. Name It keeps the original region ids. Find It prefixes them with `find-`, so saved runs, bests and ranks stay separate without a schema change. The historical table names are unchanged.
+Timed games share the same runs API. Name It keeps the original region ids. Find It and Flag It prefix theirs with `find-` and `flag-`, so scores and ranks stay separate.
 
 Runs are started and finished on the Worker, which re-checks and scores them, then ranks each player's best run of all time per quiz, globally or among friends. There is no daily leaderboard.
 
@@ -10,8 +10,8 @@ Runs are started and finished on the Worker, which re-checks and scores them, th
 
 | Route                          | Body                      | Returns          | Notes                                                    |
 | ------------------------------ | ------------------------- | ---------------- | -------------------------------------------------------- |
-| `POST /api/runs`               | `{ quiz }`                | `{ runId }` 201  | Guests too. `RUN_LIMITER`: 30/min per IP                 |
-| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | `answers` = `[{ id, t, mistakes? }]`, `t` = ms since Go             |
+| `POST /api/runs`               | `{ quiz }`                | `{ runId, order? }` 201  | Guests too. `RUN_LIMITER`: 30/min per IP                 |
+| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | Name It and Find It send `answers`. Flag It sends `events`. Time is measured from Go.             |
 | `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player          |
 | `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400 |
 
@@ -36,6 +36,7 @@ Run ids are 18 random bytes, base64url; they're secret and never shown.
 | `total`       | Countries in the quiz                                      |
 | `found`, `duration_ms`, `score` | Set on finish, computed by the server    |
 | `answers`     | JSON of the validated `[{ id, t, mistakes? }]`                        |
+| `flag_order` | Server-shuffled country ids, used only for Flag It (migration 0010) |
 
 Indexes: `blitz_user (user_id, quiz)`, `blitz_started (started_at)`. (`blitz_board` went in 0005: only the old window-function rankings used it.)
 
@@ -65,6 +66,8 @@ Each player's best finished run per quiz, one row per `(user_id, quiz)` (PK). `b
    - `durationMs` is clamped to [last answer, limit] and must be ≤ the server's real elapsed time + 2.5 s.
 3. The server scores it with `scoreRun` (the client never sends a score), then `UPDATE … WHERE finished_at IS NULL RETURNING *`, so a double submit is harmless.
 4. If the run has a player, `saveRun` (above) in the same batch: `newBest` (a higher score than their stored best, or no best yet) and the global `rank`.
+
+**Flag It:** at start the server stores the shuffled order and returns it with the run id. Finish accepts `{ events, durationMs }`. Each event is `{ t, guess }` for a recognized typed name or `{ t, skip: true }`. The Worker replays against the stored order. Wrong names count against the current flag and skipping puts it last. Only a correct answer removes a flag and earns points. The Worker bounds event counts and guess lengths and checks eligibility, gaps between events, end time, and wall time after the countdown. The run can finish only once. An existing account's run can be finished only by that account. A client can read the deck it receives, so this is a check against impossible timelines and arbitrary scores. A guest still claims a finished run through the standard claim route.
 
 **Claim:** must be signed in, the run finished, and either unowned and finished within `CLAIM_WINDOW_MS` (24 h) or already yours. `UPDATE … WHERE user_id IS NULL`, through `saveRun` (claiming your current best again still says `newBest`).
 

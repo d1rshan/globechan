@@ -8,8 +8,8 @@
 import { ALIAS_INDEX, POOL, answerKey, checkAnswer, type CountryMeta } from './countries';
 
 export type RegionQuizId = 'world' | 'africa' | 'asia' | 'europe' | 'north-america' | 'south-america' | 'oceania';
-export type QuizMode = 'name' | 'find';
-export type QuizId = RegionQuizId | `find-${RegionQuizId}`;
+export type QuizMode = 'name' | 'find' | 'flag';
+export type QuizId = RegionQuizId | `find-${RegionQuizId}` | `flag-${RegionQuizId}`;
 export type RegionId = Exclude<RegionQuizId, 'world'>;
 
 interface RegionQuiz {
@@ -64,8 +64,13 @@ const regions: RegionQuiz[] = [
 // Original ids remain the Name It boards, preserving past scores and links.
 export const QUIZZES = regions.map((q) => ({ ...q, mode: 'name' as const, region: q.id }));
 export const FIND_QUIZZES = regions.map((q) => ({ ...q, mode: 'find' as const, region: q.id, id: `find-${q.id}` as const }));
-export type Quiz = (typeof QUIZZES)[number] | (typeof FIND_QUIZZES)[number];
-export const ALL_QUIZZES: Quiz[] = [...QUIZZES, ...FIND_QUIZZES];
+export const FLAG_QUIZZES = regions.map((q) => ({
+  ...q, mode: 'flag' as const, region: q.id, id: `flag-${q.id}` as const,
+  view: { ...q.view, altitude: NaN },
+}));
+export const QUIZZES_BY_MODE = { name: QUIZZES, find: FIND_QUIZZES, flag: FLAG_QUIZZES };
+export type Quiz = (typeof QUIZZES_BY_MODE)[QuizMode][number];
+export const ALL_QUIZZES: Quiz[] = [...QUIZZES, ...FIND_QUIZZES, ...FLAG_QUIZZES];
 export const QUIZ_BY_ID = new Map(ALL_QUIZZES.map((q) => [q.id, q]));
 
 export function getQuiz(id: string): Quiz | null {
@@ -175,7 +180,7 @@ export function scoreRun(quiz: Quiz, answers: RunAnswer[]): RunScore {
   let penalty = 0;
   let prev = 0;
   for (const a of answers) {
-    if (quiz.mode === 'find') penalty += findPenalty(a.mistakes ?? 0);
+    if (quiz.mode !== 'name') penalty += findPenalty(a.mistakes ?? 0);
     pace += paceBonus(a.t - prev);
     prev = a.t;
   }
@@ -232,7 +237,7 @@ export function checkRun(quiz: Quiz, raw: unknown, durationRaw: unknown, serverE
     if (t > limitMs + CLOCK_SLACK_MS) return { ok: false, reason: 'after the time limit' };
     seen.add(id);
     const mistakes = (a as RunAnswer).mistakes;
-    if (mistakes !== undefined && (quiz.mode !== 'find' || !Number.isSafeInteger(mistakes) || mistakes < 0)) {
+    if (mistakes !== undefined && (quiz.mode === 'name' || !Number.isSafeInteger(mistakes) || mistakes < 0)) {
       return { ok: false, reason: 'bad mistake count' };
     }
     answers.push(mistakes ? { id, t: Math.round(t), mistakes } : { id, t: Math.round(t) });

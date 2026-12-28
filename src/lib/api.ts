@@ -1,3 +1,4 @@
+import type { FlagEvent } from './flag-quiz';
 /** Browser client for the Worker API (worker/index.ts). */
 import type {
   AdminUsers,
@@ -78,6 +79,8 @@ export const api = {
   startRun: (quiz: QuizId) => call<StartedRun>('runs', { quiz }, 4000),
   finishRun: (runId: string, answers: RunAnswer[], durationMs: number) =>
     call<FinishedRun>(`runs/${runId}/finish`, { answers, durationMs }),
+  finishFlagRun: (runId: string, events: FlagEvent[], durationMs: number) =>
+    call<FinishedRun>(`runs/${runId}/finish`, { events, durationMs }),
   claimRun: (runId: string) => call<FinishedRun>(`runs/${runId}/claim`, {}),
   dailyDays: () => call<DailyDays>('daily'),
   /** Returns the stored day, which is an earlier one if this date was already saved (first save wins). */

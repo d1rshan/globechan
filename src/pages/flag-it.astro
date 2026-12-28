@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import QuizGame from '../components/QuizGame.astro';
+import '../styles/flag-it.css';
+
+const description =
+  'Name the country behind each flag before time runs out. Play the world or a region, plant flags on a 3D globe, and compare your score on the leaderboard.';
+---
+
+<Base title="Timed Country Flag Quiz – Flag It" description={description} og="flag-it" app>
+  <main>
+    <h1 class="visually-hidden">globechan Flag It</h1>
+    <QuizGame mode="flag" />
+  </main>
+</Base>
