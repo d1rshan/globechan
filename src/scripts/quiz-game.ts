@@ -330,11 +330,9 @@ function begin(): void {
   const input = panel.querySelector<HTMLInputElement>('#answer');
   // Focus inside the tap itself, or phones won't open the keyboard.
   input?.focus({ preventScroll: true });
-  const go = (order?: string[]) => {
+  const go = () => {
     if (quiz.mode === 'flag') {
-      if (!order) runStart = Promise.resolve(null);
-      flagDeck = new FlagDeck(quiz, order ?? shuffleFlags(quiz, (length) => Math.floor(Math.random() * length)));
-      flagStage!.show(flagDeck.prompt, flagDeck.following);
+      flagStage!.show(flagDeck!.prompt, flagDeck!.following);
       updateFlagControls();
     }
     phase = 'play';
@@ -348,12 +346,19 @@ function begin(): void {
     input.placeholder = 'Type a country…';
     input.focus({ preventScroll: true });
   };
-  if (quiz.mode === 'flag') void started.then((run) => countdown(() => go(run?.order)));
-  else countdown(() => go());
+  if (quiz.mode === 'flag') {
+    void started.then((run) => {
+      const order = run?.order;
+      if (!order) runStart = Promise.resolve(null);
+      flagDeck = new FlagDeck(quiz, order ?? shuffleFlags(quiz, (length) => Math.floor(Math.random() * length)));
+      flagStage!.prepare(flagDeck.prompt!);
+      countdown(go, () => flagStage!.reach());
+    });
+  } else countdown(go);
 }
 
 /** Race start: three lights and beeps, then "Go!" (the run starts on the go). */
-function countdown(then: () => void): void {
+function countdown(then: () => void, onOne?: () => void): void {
   const el = $('countdown');
   const lights = [...el.querySelectorAll('.lights i')];
   const lightsBox = el.querySelector('.lights')!;
@@ -376,6 +381,7 @@ function countdown(then: () => void): void {
       setTimeout(() => (el.hidden = true), 700);
       return;
     }
+    if (i === 2) onOne?.();
     lights[i].classList.add('on');
     sfx.count();
     i++;
@@ -418,7 +424,7 @@ function renderPlay(): void {
     </div>` : `
     <form class="answer sr-answer" id="answer-form" autocomplete="off">
       <label class="visually-hidden" for="answer">Country name</label>
-      <input id="answer" type="text" placeholder="Get ready…" spellcheck="false" autocapitalize="words"
+      <input id="answer" type="text" placeholder="${flag ? '' : 'Get ready…'}" spellcheck="false" autocapitalize="words"
         autocorrect="off" autocomplete="off" enterkeyhint="done"${flag ? ` maxlength="${FLAG_MAX_TEXT}"` : ''} />
       <span class="sr-badge" id="sr-badge" aria-live="polite"></span>
     </form>`;

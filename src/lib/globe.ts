@@ -340,7 +340,7 @@ export class GameGlobe {
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
   private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
-  private flagPosts: (Group & { dispose(): void })[] = [];
+  private flagPosts: { post: Group & { dispose(): void }; spacing: number }[] = [];
   private bursts: Burst[] = [];
   private floats: Float[] = [];
   private ringMat: ShaderMaterial;
@@ -931,13 +931,18 @@ export class GameGlobe {
     post.position.set(...toXYZ(lat, lng, LAND_TOP * (1 + LIFT.correct)));
     // Local Y follows the surface normal and X points east.
     post.rotation.set(Math.PI / 2 - lat * Math.PI / 180, lng * Math.PI / 180, 0, 'YXZ');
-    this.flagPosts.push(post);
+    // Reserve space for newer solves in globe units. Screen-space overlap changes
+    // on every drag and used to make older flags blink in and out.
+    for (const older of this.flagPosts) {
+      older.spacing = Math.min(older.spacing, older.post.position.distanceTo(post.position));
+    }
+    this.flagPosts.push({ post, spacing: Infinity });
     this.root.add(post);
     this.dirty = true;
   }
 
   clearFlagPosts(): void {
-    for (const post of this.flagPosts) {
+    for (const { post } of this.flagPosts) {
       this.root.remove(post);
       post.dispose();
     }
@@ -947,7 +952,7 @@ export class GameGlobe {
 
   private projectFlag(position: Vector3): { x: number; y: number } | null {
     const v = this.flagProjection.copy(position).multiplyScalar(this.root.scale.x);
-    // Only draw posts on the visible surface, including near the limb in perspective.
+    // Only steer an incoming flight toward a visible landing point.
     if (v.dot(this.camera.position) <= v.lengthSq()) return null;
     v.project(this.camera);
     if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return null;
@@ -957,20 +962,15 @@ export class GameGlobe {
   private readonly flagProjection = new Vector3();
 
   private placeFlagPosts(): void {
-    // Project against the camera for this frame, including the last step of a flight.
+    // Leave clipping to the depth buffer. Even with the base behind the
+    // horizon or outside the viewport, the cloth can still be in sight.
     this.camera.updateMatrixWorld();
-    const visible: { x: number; y: number }[] = [];
-    // The latest answer gets the space when flags overlap. Older posts come back on zoom.
-    for (let i = this.flagPosts.length - 1; i >= 0; i--) {
-      const post = this.flagPosts[i];
-      const point = visible.length < 30 ? this.projectFlag(post.position) : null;
-      post.visible = !!point && visible.every(other => Math.hypot(other.x - point.x, other.y - point.y) > 46);
-      if (point && post.visible) {
-        visible.push(point);
-        const depth = -this.flagProjection.copy(post.position).applyMatrix4(this.camera.matrixWorldInverse).z;
-        const perPixel = 2 * depth * Math.tan(this.camera.fov * Math.PI / 360) / this.size.h;
-        post.scale.setScalar(Math.min(12, perPixel * 13));
-      }
+    const pixelAngle = 2 * Math.tan(this.camera.fov * Math.PI / 360) / this.size.h;
+    for (const { post, spacing } of this.flagPosts) {
+      const depth = -this.flagProjection.copy(post.position).applyMatrix4(this.camera.matrixWorldInverse).z;
+      const size = Math.min(12, depth * pixelAngle * 13);
+      // A crowded post keeps a readable minimum and grows as we zoom in.
+      post.scale.setScalar(clamp(spacing / 3.6, size * 0.45, size));
     }
   }
 

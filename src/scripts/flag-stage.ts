@@ -16,7 +16,7 @@ export function flagStageHtml(): string {
   return `<div class="fi-stage" id="fi-stage">
     <h2>Name this flag</h2>
     <div class="fi-scene" role="img" aria-label="Flag to identify"></div>
-    <span class="fi-loading">Get ready…</span>
+    <span class="fi-loading" hidden></span>
   </div>`;
 }
 
@@ -41,6 +41,9 @@ export class FlagStage {
   private readonly status: HTMLElement;
   private readonly resize: ResizeObserver;
   private image?: HTMLImageElement;
+  private first?: HTMLImageElement;
+  private reachAt = Infinity;
+  private liftAt = Infinity;
   private model?: FlagModel;
   private celebrate = -1000;
   private frame = 0;
@@ -69,24 +72,38 @@ export class FlagStage {
 
   get ready(): boolean { return !!this.model; }
 
+  // Warm the first texture during the lights, but leave it out of the scene until Go.
+  prepare(country: CountryMeta): void {
+    this.first = new Image();
+    this.first.src = promptUrl(country);
+  }
+
+  reach(): void {
+    this.reachAt = performance.now();
+  }
+
   show(country?: CountryMeta, next?: CountryMeta): void {
     if (!country) return;
     this.model?.removeFromParent();
     this.model?.dispose();
     this.model = undefined;
-    this.status.hidden = false;
-    this.status.textContent = 'Loading flag…';
-    const image = this.image = new Image();
-    image.src = promptUrl(country);
+    const first = this.first;
+    this.first = undefined;
+    this.status.hidden = true;
+    const image = this.image = first ?? new Image();
+    if (!first) image.src = promptUrl(country);
     const current = () => this.image === image && !this.disposed;
     void image.decode().then(() => {
       if (!current()) return;
+      if (this.liftAt === Infinity) this.liftAt = performance.now();
       this.model = new FlagModel(image);
       this.scene.add(this.model);
       this.status.hidden = true;
       this.draw(performance.now());
     }, () => {
-      if (current()) this.status.textContent = 'Flag unavailable';
+      if (!current()) return;
+      this.status.textContent = 'Flag unavailable';
+      this.status.hidden = false;
     });
     if (next) new Image().src = promptUrl(next);
   }
@@ -109,30 +126,37 @@ export class FlagStage {
     const t = still ? 0 : now / 1000;
     this.last = now;
     const jump = still ? 0 : Math.sin(Math.PI * Math.min(1, (now - this.celebrate) / 490));
+    // Wave from centre stage, step aside on "1", then swing the staff
+    // around the mitten on Go. The clock and input never wait for the lift.
+    const step = still ? Number(!!this.image) : Math.max(0, Math.min(1, (now - this.reachAt) / 730));
+    const reach = step * step * (3 - 2 * step);
+    const lift = still ? Number(!!this.image) : 1 - Math.pow(1 - Math.max(0, Math.min(1, (now - this.liftAt) / 320)), 3);
     const host = this.host;
     // Drive only the joints we need. Explore's idle routine would turn
     // around and launch a toy plane in the middle of a question.
     host.part('torso').scale.y = 1 + 0.025 * Math.sin(t * 3);
-    host.inner.position.y = 0.12 + jump * 0.33;
+    host.inner.position.y = 0.12 + jump * 0.33 + Math.sin(step * Math.PI) * 0.2;
+    host.part('foot1').rotation.x = Math.sin(step * Math.PI) * 0.55;
     host.inner.rotation.z = 0.036 * Math.sin(t * 2.7) + jump * 0.09;
     host.part('head').rotation.set(-0.11, 0.16 + 0.19 * Math.sin(t * 1.7), 0.08 * Math.sin(t * 2.7));
     host.part('sprout').rotation.z = 0.24 * Math.sin(t * 3.5) - jump * 0.42;
-    host.part('arm-1').rotation.z = -0.48 - 0.25 * Math.sin(t * 3.7) - jump * 1.8;
+    host.part('arm-1').rotation.z = -0.48 - 0.25 * Math.sin(t * 3.7) - jump * 1.8
+      - (1 - reach) * (1.68 + 0.45 * Math.sin(t * 8));
     const arm = host.part('arm1');
-    arm.rotation.set(-0.4, 0, 1.37 + 0.13 * Math.sin(t * 3.2));
+    arm.rotation.set(-0.4, 0, 0.32 + 0.13 * Math.sin(t * 3.2) + lift * 1.05);
     for (const side of [-1, 1]) {
       host.part(`eye${side}`).scale.y = Math.min(1, 0.08 + 12 * Math.abs(t % 3.1 - 2.6));
       host.part(`eye${side}`).visible = jump < 0.12;
       host.part(`glad${side}`).scale.setScalar(jump >= 0.12 ? 1 : 0.001);
     }
-    const width = this.model?.width ?? 2.8;
+    const width = 2.8 + lift * ((this.model?.width ?? 2.8) - 2.8);
     const span = Math.max(width + 1.47, 2.87 * w / h);
-    const cx = (width - 0.1) / 2;
+    const cx = reach * (width - 0.1) / 2;
     if (this.model) {
       const grip = arm.localToWorld(new Vector3(0, -0.245, 0));
+      this.model.rotation.z = 0.018 * Math.sin(t * 2.7) - (1 - lift) * 1.32;
       this.model.position.copy(grip);
-      this.model.position.y -= 0.5 + jump * 0.25;
-      this.model.rotation.z = 0.018 * Math.sin(t * 2.7);
+      this.model.translateY(-0.5 - jump * 0.25);
       this.model.wave(t);
     }
     for (const flight of this.flights) this.fly(flight, now);
