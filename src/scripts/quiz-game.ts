@@ -317,7 +317,8 @@ function begin(): void {
   flyToQuiz(quiz, 900);
   rememberQuiz();
 
-  // Ask the server for a run now; the countdown gives it time to answer.
+  // Flag It starts its countdown after the server creates the deck so the server
+  // can account for all of it. The other quizzes keep their concurrent startup.
   const started = api.startRun(quiz.id).catch(() => null);
   runStart = started.then((r) => r?.runId ?? null);
 
@@ -325,11 +326,10 @@ function begin(): void {
   const input = panel.querySelector<HTMLInputElement>('#answer');
   // Focus inside the tap itself, or phones won't open the keyboard.
   input?.focus({ preventScroll: true });
-  countdown(async () => {
+  const go = (order?: string[]) => {
     if (quiz.mode === 'flag') {
-      const run = await started;
-      if (!run?.order) runStart = Promise.resolve(null);
-      flagDeck = new FlagDeck(quiz, run?.order ?? shuffleFlags(quiz, (length) => Math.floor(Math.random() * length)));
+      if (!order) runStart = Promise.resolve(null);
+      flagDeck = new FlagDeck(quiz, order ?? shuffleFlags(quiz, (length) => Math.floor(Math.random() * length)));
       flagStage!.show(flagDeck.prompt, flagDeck.following);
       updateFlagControls();
     }
@@ -343,7 +343,9 @@ function begin(): void {
     input.value = '';
     input.placeholder = 'Type a country…';
     input.focus({ preventScroll: true });
-  });
+  };
+  if (quiz.mode === 'flag') void started.then((run) => countdown(() => go(run?.order)));
+  else countdown(() => go());
 }
 
 /** Race start: three lights and beeps, then "Go!" (the run starts on the go). */
