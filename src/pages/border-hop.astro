@@ -1,42 +1,141 @@
 ---
 import Base from '../layouts/Base.astro';
 import GameShell from '../components/GameShell.astro';
+import { icon } from '../lib/icons';
 ---
 <Base title="Border Hop – a land border puzzle" description="Find your own route across land borders on a playful 3D globe." og="border-hop" app>
   <main>
-    <h1 class="visually-hidden">Border Hop</h1>
     <GameShell label="Border Hop: travel across land borders">
-      <div class="hud" slot="hud"><span class="kicker primary">Border Hop</span><span id="hop-count">0 crossings</span></div>
+      <div class="hud hop-hud" slot="hud">
+        <h1><Fragment set:html={icon('compass', 21)} /> Border Hop</h1>
+        <span id="hop-count">0 crossings</span>
+      </div>
       <div class="panel-inner hop" slot="card">
-        <div class="hop-top"><h2>Find your way</h2><label>Difficulty <select id="hop-difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>
-        <p class="muted">Cross mainland land borders to reach your destination. No overseas jumps.</p>
-        <div class="hop-endpoints"><div><small>START</small><strong id="hop-start">Getting ready…</strong></div><div><small>DESTINATION</small><strong id="hop-end">Getting ready…</strong></div></div>
-        <p id="hop-current"></p><p id="hop-route" class="hop-route"></p>
-        <form id="hop-form" class="answer"><label class="visually-hidden" for="hop-input">Next neighbouring country</label><input id="hop-input" placeholder="Neighbouring country" autocomplete="off" autocapitalize="words" /><button class="btn enter" type="submit">Hop</button></form>
+        <fieldset class="hop-level">
+          <legend class="visually-hidden">Difficulty</legend>
+          {(['Easy', 'Medium', 'Hard'] as const).map((label) => (
+            <label>
+              <input class="visually-hidden" type="radio" name="hop-level" value={label.toLowerCase()} checked={label === 'Easy'} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="hop-endpoints">
+          <div class="hop-place">
+            <span class="hop-pin"><Fragment set:html={icon('pin', 18)} /></span>
+            <div><small>Start</small><strong id="hop-start">Getting ready…</strong></div>
+          </div>
+          <div class="hop-place">
+            <span class="hop-pin"><Fragment set:html={icon('flag', 18)} /></span>
+            <div><small>Destination</small><strong id="hop-end">Getting ready…</strong></div>
+          </div>
+        </div>
+        <div id="hop-trail" class="hop-trail" hidden>
+          <h2 id="hop-current"></h2>
+          <p id="hop-route"></p>
+        </div>
+        <form id="hop-form" class="answer">
+          <label class="visually-hidden" for="hop-input">Next neighbouring country</label>
+          <input id="hop-input" placeholder="Neighbouring country" autocomplete="off" autocapitalize="words" aria-describedby="hop-rule hop-feedback" />
+          <button class="btn enter" type="submit">Hop <Fragment set:html={icon('arrow', 16)} /></button>
+        </form>
+        <p id="hop-rule" class="hop-rule">Cross mainland borders. No overseas jumps.</p>
         <p id="hop-feedback" class="hop-feedback" role="status"></p>
-        <div class="hop-actions"><button class="btn secondary small" id="hop-undo" type="button">Undo</button><button class="btn secondary small" id="hop-solution" type="button">Show route</button><button class="btn secondary small" id="hop-new" type="button">New route</button></div>
         <p id="hop-answer" class="hop-answer" hidden></p>
+        <div class="hop-actions">
+          <button class="btn small secondary" id="hop-undo" type="button"><Fragment set:html={icon('reset', 16)} /> Undo</button>
+          <button class="btn small secondary" id="hop-solution" type="button" aria-controls="hop-answer" aria-expanded="false"><Fragment set:html={icon('eye', 16)} /> <span>Show route</span></button>
+          <button class="btn small secondary" id="hop-new" type="button"><Fragment set:html={icon('plus', 16)} /> New route</button>
+        </div>
       </div>
     </GameShell>
   </main>
 </Base>
 <script>import '../scripts/border-hop-game';</script>
 <style is:global>
-.hop-top { display:flex; align-items:center; justify-content:space-between; gap:8px }
-.hop-top h2 { white-space:nowrap }
-.hop-top label { font-weight:800; font-size:.8rem; color:var(--ink-soft) }
-.hop-top select { border:0; border-radius:10px; padding:8px; color:var(--ink); background:#f1f3f7; font:700 .9rem var(--font-body) }
-.hop-endpoints { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 }
-.hop-endpoints div { min-width:0; padding:8px 10px; border-radius:14px; background:#e9f7f2 }
-.hop-endpoints div+div { background:#f0efff }
-.hop-endpoints small,.hop-endpoints strong { display:block }
-.hop-endpoints small { font-size:.65rem; font-weight:900; letter-spacing:.05em; color:var(--ink-soft) }
-.hop-endpoints strong { font:600 1rem var(--font-fun); overflow-wrap:anywhere }
-.hop-route { color:var(--primary-deep); font-size:.85rem; font-weight:800; max-height:3.5em; overflow:auto; overflow-wrap:anywhere }
-.hop-feedback { font-size:.85rem; color:var(--ink-soft); font-weight:800 }
-.hop-actions { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px }
-.hop-actions .btn { min-width:0; white-space:nowrap; padding-inline:4px; font-size:.8rem }
-.hop-feedback:empty { display:none }
-.hop-answer { margin-top:10px!important; padding:10px; border-radius:12px; background:#f0efff; font-size:.86rem; font-weight:800 }
-body.kb .hop-endpoints, body.kb .hop-route { display:none }
+  .hop-hud { justify-content: space-between; gap: 8px }
+  .hop-hud h1 {
+    display: flex; align-items: center; gap: 7px;
+    margin: 0; font: 600 1.35rem var(--font-fun);
+  }
+  .hop-hud h1 svg { color: var(--primary-deep) }
+  #hop-count {
+    padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    background: #edf8f5; color: #236e63; font-size: .79rem; font-weight: 850;
+    box-shadow: inset 0 -2px #d9eee8;
+  }
+  .hop-level {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    margin: 0; padding: 4px; border: 0; min-width: 0; border-radius: 15px;
+    background: #eef0f6; box-shadow: inset 0 2px 0 #e0e4ee;
+  }
+  .hop-level label { position: relative; cursor: pointer }
+  .hop-level span {
+    display: grid; place-items: center; min-height: 40px; border-radius: 11px;
+    font: 600 .95rem var(--font-fun); color: #52617a;
+    transition: color .16s, background .16s, transform .16s;
+  }
+  .hop-level input:checked + span {
+    color: #315867; background: linear-gradient(#fff, #e1f6ef);
+    box-shadow: 0 2px 0 #a7d9cb, inset 0 1px 0 white;
+  }
+  .hop-level label:hover span { background-color: #ffffff92 }
+  .hop-level label:active span { transform: translateY(1px) }
+  .hop-level input:focus-visible + span { outline: 2px solid var(--lilac-deep); outline-offset: 1px }
+  .hop-endpoints { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px }
+  .hop-place {
+    --tile: #e6f6ef; --tile-edge: #d3ece1; --pin: #ceeade; --pin-ink: #267b68;
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    padding: 8px; border-radius: 14px; background: var(--tile); box-shadow: inset 0 -3px 0 var(--tile-edge);
+  }
+  .hop-place + .hop-place { --tile: #eeedff; --tile-edge: #e1dff7; --pin: #ddd9fc; --pin-ink: #5a55a9 }
+  .hop-pin {
+    display: grid; place-items: center; flex: none; width: 28px; height: 29px; border-radius: 10px;
+    background: var(--pin); color: var(--pin-ink); box-shadow: inset 0 -2px 0 #34405a19;
+  }
+  .hop-place small, .hop-place strong { display: block }
+  .hop-place small { color: var(--pin-ink); font-size: .69rem; font-weight: 850 }
+  .hop-place strong { font: 600 .97rem/1.12 var(--font-fun); overflow-wrap: anywhere }
+  .hop-trail {
+    margin-top: 10px; padding: 7px 10px; border-radius: 12px;
+    background: #f4f5f9; border-inline-start: 3px solid #a9b5f2;
+  }
+  .hop .hop-trail h2 { margin: 0; font-size: .99rem }
+  .hop .hop-trail p {
+    margin: 2px 0 0; font-size: .78rem; font-weight: 750; color: #566580;
+    max-height: 2.9em; overflow: auto; overflow-wrap: anywhere;
+  }
+  .hop .answer { margin-top: 12px }
+  .panel .hop .enter { gap: 4px; height: 40px; padding-inline: 9px }
+  .hop .answer input { padding-right: 76px }
+  .hop .hop-rule, .hop .hop-feedback { margin: 5px 1px 0; font-size: .76rem; font-weight: 750 }
+  .hop .hop-rule { color: #596780 }
+  .hop .hop-feedback { color: #a44739 }
+  .hop[data-done] .hop-rule, .hop-feedback:empty, .hop:has(.hop-feedback:not(:empty)) .hop-rule { display: none }
+  .hop-actions { display: grid; grid-template-columns: .82fr 1.09fr 1.09fr; gap: 6px; margin-top: 12px }
+  .panel .hop-actions .btn {
+    gap: 3px; min-width: 0; padding-inline: 3px; font-size: .81rem; white-space: nowrap;
+  }
+  .hop-actions svg { flex: none }
+  .panel .hop-actions #hop-new { background: #eaf7f2; border-color: #d3e9e0; color: #276d61 }
+  .panel .hop-actions #hop-solution { background: #f0effb; border-color: #e4e0f5; color: #584f91 }
+  .hop .hop-answer { margin: 10px 0 0; padding: 8px 10px; border-radius: 12px; background: #eeedff; font-size: .84rem; font-weight: 800 }
+  .hop[data-done] .hop-trail { background: #e7f7ef; border-color: #67bd9d }
+  .panel .hop[data-done] #hop-new {
+    grid-column: 2 / -1; background: linear-gradient(#76dbcb, #45bead); border-color: #3faf9e;
+    box-shadow: 0 3px 0 #2d978b; color: #173f3b;
+  }
+  .game:has(.hop) .globe-marker span { animation: none }
+  .globe-marker-hop span {
+    left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid white; transform: none; animation: none;
+    box-shadow: 0 2px 0 #374f8d, 0 3px 8px #354d7d55;
+  }
+  .globe-marker-hop span::after { inset: 2px auto auto 3px; width: 4px; height: 4px; opacity: .8 }
+  @media (max-width: 370px) { .hop-pin { width: 23px; height: 25px } .hop-place { gap: 5px } }
+  body.kb .hop-level, body.kb .hop-endpoints, body.kb #hop-route, body.kb .hop-actions { display: none }
+  @media (prefers-reduced-motion: reduce) {
+    .hop-level span { transition: none }
+    .hop-level label:active span { transform: none }
+  }
 </style>

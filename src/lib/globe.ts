@@ -128,6 +128,11 @@ interface Marker {
   lat: number;
   lng: number;
   color: string;
+  kind?: 'hop';
+}
+interface MarkerTravel {
+  from: { lat: number; lng: number };
+  start?: number;
 }
 interface Arc {
   startLat: number;
@@ -339,7 +344,8 @@ export class GameGlobe {
   private dots: InstancedMesh;
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
-  private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
+  private animateArcs = true;
+  private markers: (Marker & { el: HTMLElement; pos: Vector3; travel?: MarkerTravel })[] = [];
   private bursts: Burst[] = [];
   private floats: Float[] = [];
   private ringMat: ShaderMaterial;
@@ -569,9 +575,11 @@ export class GameGlobe {
 
     if (this.stepOffset(dt)) active = true;
     if (this.stepStates(dt)) active = true;
-    if (this.rings.length || this.arcs.length) {
+    if (this.rings.length || (this.animateArcs && this.arcs.length)) {
       this.ringMat.uniforms.uTime.value = this.time;
-      for (const a of this.arcs) (a.material as ShaderMaterial).uniforms.uTime.value += dt;
+      if (this.animateArcs) {
+        for (const a of this.arcs) (a.material as ShaderMaterial).uniforms.uTime.value += dt;
+      }
       active = true;
     }
     if (this.bursts.length) {
@@ -582,7 +590,7 @@ export class GameGlobe {
       this.placeFloats(now);
       active = true;
     }
-    if (this.markers.length && (active || this.dirty)) this.placeMarkers();
+    if (this.markers.length && (active || this.dirty || this.markers.some(m => m.travel))) this.placeMarkers(now);
 
     if (active || this.dirty) {
       this.renderer.render(this.scene, this.camera);
@@ -672,12 +680,23 @@ export class GameGlobe {
     this.dots.instanceMatrix.needsUpdate = true;
   }
 
-  private placeMarkers(): void {
+  private placeMarkers(now: number): void {
     const { w, h } = this.size;
     const camDir = this.camera.position.clone().normalize();
     for (const m of this.markers) {
-      const facing = m.pos.clone().normalize().dot(camDir);
-      const v = m.pos.clone().multiplyScalar(this.root.scale.x).project(this.camera);
+      let point = m.pos;
+      if (m.travel) {
+        m.travel.start ??= now;
+        const t = clamp((now - m.travel.start) / 420, 0, 1);
+        const from = new Vector3(...toXYZ(m.travel.from.lat, m.travel.from.lng, 1));
+        const to = m.pos.clone().normalize();
+        const angle = from.angleTo(to);
+        const lift = 2 + Math.min(3, angle * 6);
+        point = slerp(from, to, angle, t).multiplyScalar(m.pos.length() + Math.sin(Math.PI * t) * lift);
+        if (t === 1) m.travel = undefined;
+      }
+      const facing = point.clone().normalize().dot(camDir);
+      const v = point.clone().multiplyScalar(this.root.scale.x).project(this.camera);
       m.el.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`;
       m.el.style.opacity = facing > 0.08 ? '1' : '0';
     }
@@ -905,21 +924,25 @@ export class GameGlobe {
     this.dirty = true;
   }
 
-  setMarkers(markers: Marker[]): void {
+  setMarkers(markers: Marker[], from?: MarkerTravel['from']): void {
     this.markerLayer.replaceChildren();
     this.markers = markers.map((m) => {
       const el = document.createElement('div');
-      el.className = 'globe-marker';
+      el.className = m.kind === 'hop' ? 'globe-marker globe-marker-hop' : 'globe-marker';
       el.style.setProperty('--c', m.color);
       el.innerHTML = '<span></span>';
       this.markerLayer.appendChild(el);
       const [x, y, z] = toXYZ(m.lat, m.lng, LAND_TOP + 0.3);
-      return { ...m, el, pos: new Vector3(x, y, z) };
+      const travel = from && m.kind === 'hop' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? { from }
+        : undefined;
+      return { ...m, el, pos: new Vector3(x, y, z), travel };
     });
     this.dirty = true;
   }
 
-  setArcs(arcs: Arc[]): void {
+  setArcs(arcs: Arc[], animate = true): void {
+    this.animateArcs = animate;
     for (const a of this.arcs) {
       this.root.remove(a);
       a.geometry.dispose();
@@ -946,7 +969,7 @@ export class GameGlobe {
           transparent: true,
           depthWrite: false,
           uniforms: {
-            uTime: { value: 0 },
+            uTime: { value: animate ? 0 : 4 },
             uA: { value: new Color(PALETTE.selected) },
             uB: { value: new Color(PALETTE.target) },
           },
