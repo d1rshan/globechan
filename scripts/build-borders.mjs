@@ -17,4 +17,6 @@ for (const [i, feature] of geometries.entries()) {
   if (!graph[feature.id]) continue;
   graph[feature.id] = adjacent[i].map(j => geometries[j].id).filter(id => id in graph && !overseas.has([id, feature.id].sort().join(':'))).sort();
 }
+// Natural Earth separates Kashmir; India and China also share mainland borders outside it.
+for (const [a, b] of [['IND', 'CHN']]) { if (!graph[a].includes(b)) graph[a].push(b); if (!graph[b].includes(a)) graph[b].push(a); graph[a].sort(); graph[b].sort(); }
 writeFileSync('src/data/borders.json', JSON.stringify(graph, null, 2) + '\n');

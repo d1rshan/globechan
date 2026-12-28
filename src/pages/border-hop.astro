@@ -9,7 +9,7 @@ import GameShell from '../components/GameShell.astro';
       <div class="hud" slot="hud"><span class="kicker primary">Border Hop</span><span id="hop-count">0 crossings</span></div>
       <div class="panel-inner hop" slot="card">
         <div class="hop-top"><h2>Find your way</h2><label>Difficulty <select id="hop-difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>
-        <p class="muted">Cross land borders to reach your destination.</p>
+        <p class="muted">Cross mainland land borders to reach your destination. No overseas jumps.</p>
         <div class="hop-endpoints"><div><small>START</small><strong id="hop-start">Getting ready…</strong></div><div><small>DESTINATION</small><strong id="hop-end">Getting ready…</strong></div></div>
         <p id="hop-current"></p><p id="hop-route" class="hop-route"></p>
         <form id="hop-form" class="answer"><label class="visually-hidden" for="hop-input">Next neighbouring country</label><input id="hop-input" placeholder="Neighbouring country" autocomplete="off" autocapitalize="words" /><button class="btn enter" type="submit">Hop</button></form>

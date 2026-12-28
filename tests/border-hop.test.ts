@@ -10,6 +10,7 @@ describe('land borders', () => {
   });
   it('keeps land borders and enclaves but not seas', () => {
     expect(BORDER_GRAPH.FRA).toContain('DEU');
+    expect(BORDER_GRAPH.IND).toContain('CHN');
     expect(BORDER_GRAPH.ZAF).toContain('LSO');
     expect(BORDER_GRAPH.ITA).toContain('VAT');
     expect(BORDER_GRAPH.GBR).not.toContain('FRA');
