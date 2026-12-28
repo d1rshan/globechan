@@ -17,6 +17,11 @@ describe('land borders', () => {
     expect(BORDER_GRAPH.USA).not.toContain('RUS');
     expect(BORDER_GRAPH.FRA).not.toContain('BRA');
     expect(BORDER_GRAPH.FRA).not.toContain('SUR');
+    expect(BORDER_GRAPH.MYS).not.toContain('BRN');
+    expect(BORDER_GRAPH.MYS).not.toContain('IDN');
+    expect(BORDER_GRAPH.RUS).not.toContain('POL');
+    expect(BORDER_GRAPH.AZE).not.toContain('TUR');
+    expect(shortestRoute('THA', 'BRN')).toBeNull();
   });
   it('finds a shortest path without cycling and handles disconnected or unknown nodes', () => {
     const graph = { A: ['B', 'C'], B: ['A', 'C', 'D'], C: ['A', 'B'], D: ['B'], E: [] };

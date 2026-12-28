@@ -80,7 +80,6 @@
   ],
   "TUR": [
     "ARM",
-    "AZE",
     "BGR",
     "GEO",
     "GRC",
@@ -255,11 +254,9 @@
     "FIN",
     "GEO",
     "KAZ",
-    "LTU",
     "LVA",
     "MNG",
     "NOR",
-    "POL",
     "PRK",
     "UKR"
   ],
@@ -281,7 +278,6 @@
     "CZE",
     "DEU",
     "LTU",
-    "RUS",
     "SVK",
     "UKR"
   ],
@@ -413,8 +409,6 @@
   ],
   "MDV": [],
   "MYS": [
-    "BRN",
-    "IDN",
     "THA"
   ],
   "MWI": [
@@ -437,8 +431,7 @@
   "LTU": [
     "BLR",
     "LVA",
-    "POL",
-    "RUS"
+    "POL"
   ],
   "LIE": [
     "AUT",
@@ -552,7 +545,6 @@
     "TUR"
   ],
   "IDN": [
-    "MYS",
     "PNG",
     "TLS"
   ],
@@ -837,9 +829,7 @@
     "SRB",
     "TUR"
   ],
-  "BRN": [
-    "MYS"
-  ],
+  "BRN": [],
   "BRA": [
     "ARG",
     "BOL",
@@ -906,8 +896,7 @@
     "ARM",
     "GEO",
     "IRN",
-    "RUS",
-    "TUR"
+    "RUS"
   ],
   "AUT": [
     "CHE",

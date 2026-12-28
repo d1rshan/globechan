@@ -10,8 +10,9 @@ const pool = new Set(JSON.parse(readFileSync('src/data/countries.json', 'utf8'))
 const geometries = topology.objects.in.geometries;
 const adjacent = neighbors(geometries);
 // Country-level nodes cannot distinguish metropolitan France from French Guiana.
-// Exclude those overseas edges to avoid teleporting between disconnected landmasses.
-const overseas = new Set(['BRA:FRA', 'FRA:SUR']);
+// Exclude edges on disconnected territory to avoid teleporting between landmasses:
+// French Guiana, Malaysian Borneo, Kaliningrad and Nakhchivan.
+const overseas = new Set(['BRA:FRA', 'FRA:SUR', 'BRN:MYS', 'IDN:MYS', 'LTU:RUS', 'POL:RUS', 'AZE:TUR']);
 const graph = Object.fromEntries(geometries.filter(g => pool.has(g.id)).map(g => [g.id, []]));
 for (const [i, feature] of geometries.entries()) {
   if (!graph[feature.id]) continue;
