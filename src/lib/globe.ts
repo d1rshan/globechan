@@ -933,8 +933,20 @@ export class GameGlobe {
     post.rotation.set(Math.PI / 2 - lat * Math.PI / 180, lng * Math.PI / 180, 0, 'YXZ');
     // Reserve space for newer solves in globe units. Screen-space overlap changes
     // on every drag and used to make older flags blink in and out.
+    let nearest: Vector3 | undefined;
+    let gap = 24;
     for (const older of this.flagPosts) {
-      older.spacing = Math.min(older.spacing, older.post.position.distanceTo(post.position));
+      const distance = older.post.position.distanceTo(post.position);
+      older.spacing = Math.min(older.spacing, distance);
+      if (distance < gap) {
+        nearest = older.post.position;
+        gap = distance;
+      }
+    }
+    // Fly the cloth away from a nearby pole. Decide once at planting so
+    // the flag never flips sides while the player moves the camera.
+    if (nearest && nearest.dot(new Vector3(1, 0, 0).applyQuaternion(post.quaternion)) > 0) {
+      post.rotateY(Math.PI);
     }
     this.flagPosts.push({ post, spacing: Infinity });
     this.root.add(post);
