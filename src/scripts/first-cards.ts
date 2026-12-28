@@ -4,7 +4,7 @@
  * centred in the right place from the start; the controllers then redraw the same HTML
  * (without the entrance animation) once they take over. No DOM use here: runs at build time.
  */
-import { FIND_QUIZZES, QUIZZES, formatClock, type Quiz, type QuizMode, type RegionQuizId } from '../lib/quiz';
+import { QUIZZES_BY_MODE, QUIZZES, formatClock, type Quiz, type QuizMode, type RegionQuizId } from '../lib/quiz';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 import type { LearnMode } from '../lib/learn';
 
@@ -35,11 +35,11 @@ function quizTile(q: Quiz, selected: RegionQuizId, best: string): string {
 }
 
 export function quizMenuHtml(mode: QuizMode, selected: RegionQuizId, best: (q: Quiz) => string = () => ''): string {
-  const quizzes = mode === 'find' ? FIND_QUIZZES : QUIZZES;
+  const quizzes = QUIZZES_BY_MODE[mode];
   return `
     <div class="head-row">
-      <h2>${mode === 'find' ? 'Find' : 'Name'} every country you can</h2>
-      <a class="icon-btn" href="/how-to-play/#timed" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
+      <h2>${mode === 'flag' ? 'Name countries by flag' : `${mode === 'find' ? 'Find' : 'Name'} every country you can`}</h2>
+      <a class="icon-btn" href="/how-to-play/#${mode === 'flag' ? 'flag-it' : 'timed'}" aria-label="How to play" title="How to play">${icon('help', 22)}</a>
     </div>
     <div class="quiz-grid" role="group" aria-label="Pick a quiz">${quizzes.map((q) => quizTile(q, selected, best(q))).join('')}</div>
     <div class="row"><button class="btn" id="go" data-enter disabled>Loading…</button></div>`;

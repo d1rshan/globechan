@@ -16,4 +16,12 @@ export const games = [
     art: '/find-it.svg',
     tint: 'var(--accent)',
   },
+  {
+    id: 'flag-it',
+    mode: 'flag',
+    title: 'Flag It',
+    description: 'Name the country behind each flag before time runs out.',
+    art: '/flag-it.webp',
+    tint: 'var(--mint)',
+  },
 ];

@@ -1,0 +1,85 @@
+.fi-stage {
+  position: relative;
+  margin: 10px 0 14px;
+  padding: 12px 0 5px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 66% 24% at 18% 103%, #b6ead4 98%, transparent 100%),
+    radial-gradient(ellipse 76% 26% at 91% 109%, #9edec9 98%, transparent 100%),
+    linear-gradient(#cceefc, #effbfa 80%);
+  box-shadow: inset 0 0 0 2px #bce5ed;
+}
+.fi-stage h2 {
+  margin: 0;
+  text-align: center;
+  font: 600 1.24rem var(--font-fun);
+}
+.fi-scene {
+  height: clamp(170px, 24vh, 224px);
+  background: radial-gradient(ellipse 33% 6% at 46% 94%, #26797738, transparent);
+}
+.fi-scene canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 5px 2px #32548124);
+}
+.fi-loading {
+  position: absolute;
+  inset: 50% 6px auto 44%;
+  font: 600 1.05rem var(--font-fun);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.fi-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: .84rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+#fi-points.reduced { color: #a44750; }
+.fi-flight {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 12;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+@media (max-width: 760px), (max-height: 650px) {
+  .fi-stage { margin: 6px 0 10px; padding-top: 7px; }
+  .fi-stage h2 { font-size: 1.06rem; }
+  .fi-scene { height: clamp(135px, 42vw, 169px); }
+  body.kb .panel:has(.fi-stage) { max-height: calc(100% - 24px); }
+  body.kb .fi-scene { height: 108px; }
+  body.kb .fi-stage h2 { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fi-wrong .fi-scene { animation: fi-wobble .28s ease-out; }
+  @keyframes fi-wobble {
+    25%, 75% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+  }
+}
+/* Small cloud banks frame the sky without obscuring the cloth. */
+.fi-stage::before, .fi-stage::after {
+  content: '';
+  position: absolute;
+  width: 85px;
+  height: 20px;
+  border-radius: 24px;
+  background: #ffffffa8;
+  box-shadow: 20px -12px 0 -2px #ffffffa8;
+  left: -44px;
+  top: 27%;
+}
+.fi-stage::after {
+  left: auto;
+  right: -60px;
+  top: 17%;
+  transform: scaleX(-1);
+}
+.fi-scene { position: relative; z-index: 1; }

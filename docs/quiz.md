@@ -1,6 +1,6 @@
-# Name It and Find It
+# Name It, Find It, and Flag It
 
-Name or find every country you can, in the world or one region, against the clock. Anyone can play; signed-in players' runs go on the [leaderboard](leaderboard.md).
+Name, find, or recognize the flags of as many countries as you can, in the world or one region, against the clock. Anyone can play; signed-in players' runs go on the [leaderboard](leaderboard.md).
 
 **Files:** `src/lib/quiz.ts` (quizzes, scoring, validation, auto-enter; shared with the Worker), `src/scripts/quiz-game.ts` (controller), `src/components/QuizGame.astro` (status bar, menu, countdown, CSS), `src/lib/icons.ts` (`regionIcon`)
 
@@ -35,6 +35,14 @@ Name It (`/name-it/`) keeps the ids below. Find It (`/find-it/`) shares the same
 - Wrong taps show a floating deduction and update the remaining base points. Retry immediately, or use Skip or Enter to send the target to the back of the queue. Skip is disabled for the last remaining target.
 - A wrong country resets the combo. Water, previously found countries and skips are free. Accuracy is hits divided by hits plus all wrong country taps, including on unfinished targets. The minimum answer gap for taps is 200 ms regardless of spelling.
 
+## Flag It
+
+`/flag-it/` has separate `flag-` boards for the same seven complete pools and fixed limits above. The menu and opening globe show the region from a neutral overview. During the countdown the traveller waves, then steps aside on one. The first flag is preloaded and lifted into view on Go, when typing and the timer start. A correct answer turns its country green and sends the flag to that point on the globe. Small 3D flagposts stay for the run. Each staff points along the surface normal and its cloth faces outward along the local tangent. The globe occludes posts in depth. Older posts shrink near newer neighbours according to their distance on the globe, without disappearing during a drag or zoom. The flag moves on to the next country while the previous animation finishes. With reduced motion, the traveller and fabric hold still and the posts appear directly. Only Flag It loads the traveller and cloth modules (`src/scripts/flag-stage.ts` and `flag-model.ts`).
+
+Type an accepted name or alias. An exact name that starts a longer country's name waits briefly if correct and needs Enter if wrong. Enter also settles a correct name immediately. Unknown text costs nothing, and an accepted wrong guess resets the combo and reduces that flag's base by 20, down to zero. Skip moves the flag to the back with its mistakes intact. The game applies the same answer, pace, and clear bonuses as the other timed quizzes. It can be played offline with a locally shuffled deck and a guest best. Ranked play starts its countdown once the server issues the deck.
+
+The prompt and flagposts preserve each flag's proportions and transparency, including Switzerland's square and Nepal's double pennant. `scripts/build-flag-prompts.mjs` bakes the [country-flags reference SVGs](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad) into lossless local WebP assets. See [design.md](design.md#social-image) for the mascot and share art builder.
+
 ## Name It auto-enter (`matchTyped`)
 
 There is no Enter key: a name is accepted the moment it matches, using the same exact-match check as the daily game.
@@ -49,7 +57,7 @@ There is no Enter key: a name is accepted the moment it matches, using the same 
 | Part        | Rule                                                                          |
 | ----------- | ----------------------------------------------------------------------------- |
 | Base        | 100 per country                                                               |
-| Find It penalty | Deduct 20 per wrong country from the target’s base when found, up to 100. Skipping keeps that target’s mistakes. |
+| Find It and Flag It penalty | Deduct 20 per wrong country from the target’s base when found, up to 100. Skipping keeps that target’s mistakes. |
 | Pace        | `round(50 × e^(−gap/8 s))` per answer; gap = time since the previous answer (or since Go) |
 | Clear       | Only for completing the quiz: `round(n × 50 × (0.5 + 0.5 × timeLeft))`, `timeLeft` as a 0–1 fraction at the last answer |
 
@@ -71,7 +79,7 @@ The score only goes up during a run, so stopping early never costs points.
 
 ## Local bests (`globechan:blitz`)
 
-`{ bests: { [quizId]: { score, found } }, last: regionId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone and shared across both modes.
+`{ bests: { [quizId]: { score, found } }, last: regionId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone and shared across timed modes.
 
 ## Decisions
 
