@@ -1,5 +1,5 @@
 // Cloudflare Worker: serves the static site from dist/ and the small API under /api/.
-// Setup and deploy steps are in CLAUDE.md ("Deploy").
+// Setup and deploy steps are in AGENTS.md.
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "globechan",
