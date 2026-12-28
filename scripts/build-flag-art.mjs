@@ -20,10 +20,8 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage();
   await page.addScriptTag({ content: bundle.text });
-  const [rest, happy] = (await page.evaluate(() => window.renderFlagHost())).map(png => Buffer.from(png, 'base64'));
+  const rest = Buffer.from(await page.evaluate(() => window.renderFlagHost()), 'base64');
   const path = (file) => fileURLToPath(new URL(file, import.meta.url));
-  await sharp(rest).webp({ quality: 92 }).toFile(path('../public/flag-it/host.webp'));
-  await sharp(happy).webp({ quality: 92 }).toFile(path('../public/flag-it/host-happy.webp'));
 
   // A little pennant in the game's palette represents the category without spoiling a quiz flag.
   const pennant = Buffer.from(`<svg width="390" height="390" viewBox="0 0 390 390" xmlns="http://www.w3.org/2000/svg">

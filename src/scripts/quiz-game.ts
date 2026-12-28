@@ -34,7 +34,7 @@ import {
   type TypedMatch,
 } from '../lib/quiz';
 import { FlagDeck, FLAG_MAX_TEXT, flagGap, longerFlagName, shuffleFlags, type FlagEvent } from '../lib/flag-quiz';
-import { FlagStage, flagStageHtml } from './flag-stage';
+import type { FlagStage } from './flag-stage';
 import { sfx } from '../lib/sound';
 import { icon, regionIcon } from '../lib/icons';
 import { account } from './account';
@@ -72,6 +72,7 @@ let combo = 0;
 let bestCombo = 0;
 let findQueue: FindQueue | null = null;
 let flagDeck: FlagDeck | null = null;
+let flags: typeof import('./flag-stage');
 let flagStage: FlagStage | null = null;
 let flagEvents: FlagEvent[] = [];
 let flagEventTimer = 0;
@@ -140,7 +141,10 @@ export function start(): void {
   const region = new URLSearchParams(location.search).get('quiz');
   const last = lastQuiz();
   quiz = quizzes.find((q) => q.region === region) ?? quizzes.find((q) => q.region === last) ?? quizzes[0];
-  globeReady = bootGlobe().then((g) => (globe = g));
+  globeReady = bootGlobe().then(async (g) => {
+    if (quiz.mode === 'flag') flags = await import('./flag-stage');
+    return (globe = g);
+  });
 
   window.addEventListener('beforeunload', (e) => {
     if (phase === 'play' && answers.length) e.preventDefault();
@@ -420,7 +424,7 @@ function renderPlay(): void {
     </form>`;
   render(`
     <div class="sr-progress" aria-hidden="true"><span id="sr-bar"></span></div>
-    ${flag ? flagStageHtml() : ''}
+    ${flag ? flags.flagStageHtml() : ''}
     ${prompt}
     ${flag ? `<div class="fi-controls"><button class="btn secondary small" id="end" type="button">End</button><span id="fi-points">100 pts + speed</span><button class="btn lilac small" id="skip" type="button" disabled>Skip</button></div>` : find ? '' : `<div class="foot">
       <div class="sr-recent" id="sr-recent" aria-label="Recent answers"
@@ -431,7 +435,7 @@ function renderPlay(): void {
 
   if (!find) bindTyping();
   if (flag) {
-    flagStage = new FlagStage($('fi-stage'), globe!);
+    flagStage = new flags.FlagStage($('fi-stage'), globe!);
     const skip = $<HTMLButtonElement>('skip');
     skip.addEventListener('pointerdown', (e) => e.preventDefault());
     skip.addEventListener('click', skipFlag);

@@ -340,7 +340,7 @@ export class GameGlobe {
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
   private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
-  private flagPosts: { position: Vector3; node: HTMLElement }[] = [];
+  private flagPosts: (Group & { dispose(): void })[] = [];
   private bursts: Burst[] = [];
   private floats: Float[] = [];
   private ringMat: ShaderMaterial;
@@ -927,15 +927,22 @@ export class GameGlobe {
     return this.projectFlag(this.tmp);
   }
 
-  addFlagPost(lat: number, lng: number, node: HTMLElement): void {
-    this.flagPosts.push({ position: new Vector3(...toXYZ(lat, lng, LAND_TOP * (1 + LIFT.correct))), node });
-    this.markerLayer.appendChild(node);
+  addFlagPost(lat: number, lng: number, post: Group & { dispose(): void }): void {
+    post.position.set(...toXYZ(lat, lng, LAND_TOP * (1 + LIFT.correct)));
+    // Local Y follows the surface normal and X points east.
+    post.rotation.set(Math.PI / 2 - lat * Math.PI / 180, lng * Math.PI / 180, 0, 'YXZ');
+    this.flagPosts.push(post);
+    this.root.add(post);
     this.dirty = true;
   }
 
   clearFlagPosts(): void {
-    for (const { node } of this.flagPosts) node.remove();
+    for (const post of this.flagPosts) {
+      this.root.remove(post);
+      post.dispose();
+    }
     this.flagPosts = [];
+    this.dirty = true;
   }
 
   private projectFlag(position: Vector3): { x: number; y: number } | null {
@@ -955,13 +962,14 @@ export class GameGlobe {
     const visible: { x: number; y: number }[] = [];
     // The latest answer gets the space when flags overlap. Older posts come back on zoom.
     for (let i = this.flagPosts.length - 1; i >= 0; i--) {
-      const { position, node } = this.flagPosts[i];
-      const point = visible.length < 36 ? this.projectFlag(position) : null;
-      const show = point && visible.every(other => Math.abs(other.x - point.x) >= 30 || Math.abs(other.y - point.y) >= 26);
-      node.hidden = !show;
-      if (show) {
+      const post = this.flagPosts[i];
+      const point = visible.length < 30 ? this.projectFlag(post.position) : null;
+      post.visible = !!point && visible.every(other => Math.hypot(other.x - point.x, other.y - point.y) > 46);
+      if (point && post.visible) {
         visible.push(point);
-        node.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
+        const depth = -this.flagProjection.copy(post.position).applyMatrix4(this.camera.matrixWorldInverse).z;
+        const perPixel = 2 * depth * Math.tan(this.camera.fov * Math.PI / 360) / this.size.h;
+        post.scale.setScalar(Math.min(12, perPixel * 13));
       }
     }
   }
@@ -1109,6 +1117,7 @@ export class GameGlobe {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.controls.dispose();
+    this.clearFlagPosts();
     this.renderer.dispose();
     this.canvas.remove();
     this.markerLayer.remove();

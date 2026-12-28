@@ -1,85 +1,28 @@
-/* The flag is large enough to study, with the sprout mascot supporting it from the side. */
 .fi-stage {
   position: relative;
-  display: grid;
-  justify-items: center;
-  margin: 8px 0 10px;
-  padding: 8px 10px 5px;
-  border-radius: 20px;
-  background: radial-gradient(ellipse at 65% 68%, #fff 0%, transparent 66%), linear-gradient(150deg, #e3f5fb, #ecf8ed);
-  box-shadow: inset 0 0 0 1px #dcefed, inset 0 -3px #dcefed;
+  margin: 10px 0 14px;
+  padding: 12px 0 5px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 66% 24% at 18% 103%, #b6ead4 98%, transparent 100%),
+    radial-gradient(ellipse 76% 26% at 91% 109%, #9edec9 98%, transparent 100%),
+    linear-gradient(#cceefc, #effbfa 80%);
+  box-shadow: inset 0 0 0 2px #bce5ed;
 }
-.fi-heading h2 {
+.fi-stage h2 {
   margin: 0;
-  font: 600 1.25rem var(--font-fun);
+  text-align: center;
+  font: 600 1.24rem var(--font-fun);
 }
 .fi-scene {
-  position: relative;
-  width: min(100%, 360px);
-  height: 164px;
-  --mascot: 137px;
-  --flag-height: 118px;
+  height: clamp(170px, 24vh, 224px);
+  background: radial-gradient(ellipse 33% 6% at 46% 94%, #26797738, transparent);
 }
-.fi-scene::after {
-  content: '';
-  position: absolute;
-  bottom: 5%;
-  left: 8%;
-  width: 78%;
-  height: 12%;
-  border-radius: 50%;
-  background: #91c4bb;
-  opacity: .23;
-  filter: blur(5px);
-}
-.fi-host {
-  position: absolute;
-  z-index: 2;
-  width: var(--mascot);
-  height: var(--mascot);
-  bottom: 0;
-  left: 0;
-  filter: drop-shadow(0 5px 3px #87a5a445);
-}
-.fi-pennant {
-  position: absolute;
-  z-index: 1;
-  top: 8%;
-  left: calc(var(--mascot) * .73);
-  height: calc(100% - 17%);
-  width: calc(100% - var(--mascot) * .73);
-  padding: 0 2px 0 8px;
-}
-.fi-pennant::before,
-.fi-pin::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: -4px;
-  bottom: 0;
-  width: 7px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #c89368, #ffe0ac 47%, #d5a57a);
-  box-shadow: 0 2px 3px #60727538;
-}
-.fi-pennant::after {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 0;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff0d0, #d5a57a 73%);
-}
-.fi-cloth {
-  display: block;
-  height: var(--flag-height);
-  max-width: 100%;
-  object-fit: contain;
-  object-position: left top;
-  filter: drop-shadow(1px 4px 2px #384b6539);
-  transform-origin: left center;
+.fi-scene canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 5px 2px #32548124);
 }
 .fi-loading {
   position: absolute;
@@ -93,78 +36,50 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 9px;
-  font-size: .81rem;
+  margin-top: 10px;
+  font-size: .84rem;
   font-weight: 800;
   color: var(--ink-soft);
 }
 #fi-points.reduced { color: #a44750; }
 .fi-flight {
   position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 5;
+  inset: 0 auto auto 0;
+  z-index: 12;
   pointer-events: none;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 3px #34405a40);
+  transform-origin: 0 0;
 }
-.fi-post {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-}
-.fi-pin {
-  position: absolute;
-  bottom: 0;
-  left: -2px;
-  width: 24px;
-  height: 25px;
-  transform-origin: 2px 100%;
-}
-.fi-pin::before {
-  left: 0;
-  top: 0;
-  width: 4px;
-}
-.fi-pin img {
-  position: absolute;
-  left: 4px;
-  top: 0;
-  width: 19px;
-  height: 14.25px;
-  object-fit: contain;
-  object-position: left top;
-  filter: drop-shadow(0 2px 2px #34405a45);
-}
-@media (max-width: 899px) {
-  .fi-stage { margin: 6px 0 8px; padding-top: 6px; }
-  .fi-heading h2 { font-size: 1.05rem; }
-  .fi-scene { height: 137px; --mascot: 110px; --flag-height: 101px; }
+@media (max-width: 760px), (max-height: 650px) {
+  .fi-stage { margin: 6px 0 10px; padding-top: 7px; }
+  .fi-stage h2 { font-size: 1.06rem; }
+  .fi-scene { height: clamp(135px, 42vw, 169px); }
   body.kb .panel:has(.fi-stage) { max-height: calc(100% - 24px); }
-  body.kb .fi-scene { height: 93px; --mascot: 80px; --flag-height: 69px; }
-  body.kb .fi-stage { margin-top: 4px; }
+  body.kb .fi-scene { height: 108px; }
+  body.kb .fi-stage h2 { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fi-cloth { animation: fi-wave 3.8s ease-in-out infinite; }
-  .fi-happy .fi-host { animation: fi-hop .46s ease-out; }
-  .fi-wrong .fi-pennant { animation: fi-wobble .28s ease-out; }
-  .fi-pin { animation: fi-plant .3s var(--spring) both; }
-  @keyframes fi-wave {
-    50% { transform: perspective(240px) rotateY(-9deg) skewY(1deg); }
-  }
-  @keyframes fi-hop {
-    37% { transform: translateY(-13px) rotate(4deg); }
-    75% { transform: scale(1.02, .96); }
-  }
+  .fi-wrong .fi-scene { animation: fi-wobble .28s ease-out; }
   @keyframes fi-wobble {
-    30% { transform: rotate(-4deg); }
-    65% { transform: rotate(3deg); }
-  }
-  @keyframes fi-plant {
-    from { transform: translateY(-5px) scale(.86, 1.1); }
-    72% { transform: scale(1.1, .88); }
-    to { transform: none; }
+    25%, 75% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
   }
 }
+/* Small cloud banks frame the sky without obscuring the cloth. */
+.fi-stage::before, .fi-stage::after {
+  content: '';
+  position: absolute;
+  width: 85px;
+  height: 20px;
+  border-radius: 24px;
+  background: #ffffffa8;
+  box-shadow: 20px -12px 0 -2px #ffffffa8;
+  left: -44px;
+  top: 27%;
+}
+.fi-stage::after {
+  left: auto;
+  right: -60px;
+  top: 17%;
+  transform: scaleX(-1);
+}
+.fi-scene { position: relative; z-index: 1; }
