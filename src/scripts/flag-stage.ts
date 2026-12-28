@@ -1,11 +1,9 @@
 import type { CountryMeta } from '../lib/countries';
-import { flagCell, flagUrl, preloadFlag } from '../lib/flags';
 import type { GameGlobe } from '../lib/globe';
 import { $, reducedMotion, replay } from './ui';
 
 function promptUrl(country: CountryMeta): string {
-  const code = country.iso2?.toLowerCase();
-  return code === 'ch' || code === 'np' ? `/flag-it/${code}.svg` : flagUrl(country.id);
+  return `/flag-it/flags/${country.iso2?.toLowerCase()}.webp`;
 }
 
 export function flagStageHtml(): string {
@@ -59,10 +57,7 @@ export class FlagStage {
     }, () => {
       if (current()) this.status.textContent = 'Flag unavailable';
     });
-    if (next) {
-      if (next.iso2 === 'CH' || next.iso2 === 'NP') new Image().src = promptUrl(next);
-      else preloadFlag(next.id);
-    }
+    if (next) new Image().src = promptUrl(next);
   }
 
   wrong(): void { replay(this.stage, 'fi-wrong'); }
@@ -118,7 +113,7 @@ export class FlagStage {
     node.hidden = true;
     node.setAttribute('aria-hidden', 'true');
     node.title = country.name;
-    node.innerHTML = `<span class="fi-pin">${flagCell(country.id)}</span>`;
+    node.innerHTML = `<span class="fi-pin"><img src="${promptUrl(country)}" alt=""></span>`;
     this.globe.addFlagPost(country.lat, country.lng, node);
   }
 

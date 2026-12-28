@@ -41,7 +41,7 @@ Name It (`/name-it/`) keeps the ids below. Find It (`/find-it/`) shares the same
 
 Type an accepted name or alias. An exact name that starts a longer country's name waits briefly if correct and needs Enter if wrong. Enter also settles a correct name immediately. Unknown text costs nothing, and an accepted wrong guess resets the combo and reduces that flag's base by 20, down to zero. Skip moves the flag to the back with its mistakes intact. The game applies the same answer, pace, and clear bonuses as the other timed quizzes. It can be played offline with a locally shuffled deck and a guest best. The board needs a server-issued order.
 
-The flag stands use the shipped flag artwork. Switzerland uses the package's square variant, and Nepal's double pennant keeps its transparent contour. See [design.md](design.md#social-image) for the art builder.
+The prompt and flagposts preserve each flag's proportions and transparency, including Switzerland's square and Nepal's double pennant. `scripts/build-flag-prompts.mjs` bakes the [country-flags reference SVGs](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad) into lossless local WebP assets. See [design.md](design.md#social-image) for the mascot and share art builder.
 
 ## Name It auto-enter (`matchTyped`)
 

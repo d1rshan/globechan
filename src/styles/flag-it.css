@@ -128,14 +128,15 @@
   top: 0;
   width: 4px;
 }
-.fi-pin .fl {
+.fi-pin img {
   position: absolute;
   left: 4px;
   top: 0;
   width: 19px;
   height: 14.25px;
-  border-radius: 2px;
-  box-shadow: 0 2px 2px #34405a45;
+  object-fit: contain;
+  object-position: left top;
+  filter: drop-shadow(0 2px 2px #34405a45);
 }
 @media (max-width: 899px) {
   .fi-stage { margin: 6px 0 8px; padding-top: 6px; }

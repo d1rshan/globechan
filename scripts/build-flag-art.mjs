@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Optional art bake. Set PLAYWRIGHT_MODULE and CHROMIUM as for build-traveller.mjs.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -23,9 +22,6 @@ try {
   await page.addScriptTag({ content: bundle.text });
   const [rest, happy] = (await page.evaluate(() => window.renderFlagHost())).map(png => Buffer.from(png, 'base64'));
   const path = (file) => fileURLToPath(new URL(file, import.meta.url));
-  copyFileSync(path('../node_modules/flag-icons/flags/1x1/ch.svg'), path('../public/flag-it/ch.svg'));
-  const nepal = readFileSync(path('../public/flags/np.svg'), 'utf8');
-  writeFileSync(path('../public/flag-it/np.svg'), nepal.replace('viewBox="0 0 640 480"', 'viewBox="0 0 372 480"'));
   await sharp(rest).webp({ quality: 92 }).toFile(path('../public/flag-it/host.webp'));
   await sharp(happy).webp({ quality: 92 }).toFile(path('../public/flag-it/host-happy.webp'));
 
