@@ -21,6 +21,7 @@ const description =
           {([
             ['daily', 'calendar', 'Daily', '5 rounds today'],
             ['learn', 'book', 'Learn', 'Collect flags'],
+            ['explore', 'compass', 'Explore', 'Tiny 3D worlds'],
           ] as const).map(([id, symbol, label, hint]) => (
             <a href={`/${id}/`} class:list={['btn', 'secondary', id]}>
               <strong><Fragment set:html={icon(symbol, 22)} />{label}</strong>
@@ -112,13 +113,14 @@ const description =
     font-size: clamp(3rem, 7.7vw, 5.1rem);
     line-height: 1.12;
   }
-  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px }
-  .features a { flex-direction: column; gap: 3px; padding: 13px 2px }
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+  .features a { min-width: 0; flex-direction: column; gap: 3px; padding: 13px 2px; text-decoration: none }
   .daily :global(svg) { color: var(--accent-deep) }
   .learn :global(svg) { color: var(--primary-deep) }
-  .features strong, h2 { display: flex; align-items: center; gap: 8px }
-  .features strong { font: 600 1.25rem var(--font-fun) }
-  small { display: block; font: 750 .85rem var(--font-body); letter-spacing: normal }
+  .explore :global(svg) { color: var(--lilac) }
+  .features strong, h2 { display: flex; align-items: center; gap: 5px }
+  .features strong { font: 600 clamp(.94rem, 1.8vw, 1.16rem) var(--font-fun) }
+  small { display: block; font: 750 clamp(.67rem, 1.2vw, .8rem) var(--font-body); letter-spacing: normal }
   .features small, p { color: color-mix(in srgb, var(--ink-soft) 55%, var(--ink)) }
   h2 { margin: 30px 0 12px 8px; font-size: 1.65rem }
   h2 :global(svg) { color: var(--lilac) }
@@ -154,7 +156,7 @@ const description =
     .welcome { width: 100% }
     h1 { font-size: clamp(2.7rem, 13vw, 3.5rem); margin-top: -.15em }
     .features a { padding: 9px 0 }
-    .features { gap: 10px }
+    .features { gap: 6px }
     .game { padding-block: 17px 24px }
     h2 { margin: 20px 0 8px 6px; font-size: 1.4rem }
   }
