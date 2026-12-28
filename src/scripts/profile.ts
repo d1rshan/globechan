@@ -1,3 +1,4 @@
+import { games } from '../lib/games';
 /**
  * A player's public profile, /u/<username> (docs/profiles.md): header with the friend and
  * share buttons, learn stats with an activity chart and the passport, daily stats with a
@@ -6,7 +7,7 @@
  */
 import type { FriendState, Profile, ProfileDayDetail, ProfileRound } from '../lib/api-types';
 import { api, ApiError } from '../lib/api';
-import { FIND_QUIZZES, QUIZZES, type QuizMode, type RegionQuizId, formatClock, getQuiz, type QuizId } from '../lib/quiz';
+import { QUIZZES, QUIZZES_BY_MODE, type QuizMode, type RegionQuizId, formatClock, getQuiz, type QuizId } from '../lib/quiz';
 import { BY_ID } from '../lib/countries';
 import { localDateKey } from '../lib/daily';
 import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
@@ -360,14 +361,13 @@ async function showDay(date: string): Promise<void> {
 function quizSection(mode?: QuizMode): string {
   const recent = [...prof.quizzes].sort((a, b) => b.runs[b.runs.length - 1].at - a.runs[a.runs.length - 1].at);
   mode ??= getQuiz(quiz ?? recent[0]?.quiz ?? 'world')!.mode;
-  const quizzes = mode === 'find' ? FIND_QUIZZES : QUIZZES;
+  const quizzes = QUIZZES_BY_MODE[mode];
   const played = new Set(recent.filter((b) => getQuiz(b.quiz)!.mode === mode).map((b) => b.quiz));
   if (!quiz || !played.has(quiz)) quiz = played.values().next().value ?? null;
-  const title = mode === 'find' ? 'Find It' : 'Name It';
+  const title = games.find((game) => game.mode === mode)!.title;
   const head = `<div class="box-head"><h2>${icon('games', 22)} Games</h2>
     <div class="seg flat" role="radiogroup" aria-label="Game">
-      <button type="button" role="radio" data-game="name" aria-checked="${mode === 'name'}">Name It</button>
-      <button type="button" role="radio" data-game="find" aria-checked="${mode === 'find'}">Find It</button>
+      ${games.map(game => `<button type="button" role="radio" data-game="${game.mode}" aria-checked="${mode === game.mode}">${game.title}</button>`).join('')}
     </div></div>`;
   if (!quiz) {
     return `<section class="box" id="games">${head}${

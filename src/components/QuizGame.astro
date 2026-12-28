@@ -13,9 +13,10 @@ interface Props {
 }
 const { mode } = Astro.props;
 const find = mode === 'find';
+const flag = mode === 'flag';
 ---
 
-<GameShell label={find ? 'Find It: find every country you can' : 'Name It: name every country you can'}>
+<GameShell label={flag ? 'Flag It: name countries from their flags' : find ? 'Find It: find every country you can' : 'Name It: name every country you can'}>
   <div class="hud sr-hud" id="hud" data-mode={mode} slot="hud" hidden>
     <span class="sr-clock fun" aria-label="Time left"><Fragment set:html={icon('clock', 16)} /><span id="sr-time">0:00</span></span>
     <span class="sr-count fun" aria-label={find ? 'Countries found' : 'Countries named'}><b id="sr-found">0</b>/<span id="sr-total">0</span></span>

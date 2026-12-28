@@ -25,6 +25,7 @@
  */
 import type { DailyDays, FinishedRun, FriendAction, LearnData, Me, Scope } from '../src/lib/api-types';
 import { ALL_QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/quiz';
+import { checkFlagRun, shuffleFlags } from '../src/lib/flag-quiz';
 import { checkDay } from '../src/lib/daily-check';
 import { checkAnswers, checkGuestState } from '../src/lib/learn';
 import { listUsers } from './admin';
@@ -101,6 +102,7 @@ interface RunRow {
   duration_ms: number | null;
   score: number | null;
   answers: string | null;
+  flag_order: string | null;
 }
 
 async function getRun(env: Env, id: string): Promise<RunRow> {
@@ -254,10 +256,17 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (!quiz) throw new HttpError(400, 'Unknown quiz');
     const user = await currentUser(env, req);
     const runId = randomToken(18);
-    await env.DB.prepare('INSERT INTO blitz (id, user_id, quiz, started_at, total) VALUES (?, ?, ?, ?, ?)')
-      .bind(runId, user?.id ?? null, quiz.id, Date.now(), quiz.countries.length)
+    const order = quiz.mode === 'flag' ? shuffleFlags(quiz, (length) => {
+      // Reject the tail so every possible index has the same probability.
+      const sample = new Uint32Array(1);
+      const end = 2 ** 32 - (2 ** 32 % length);
+      do crypto.getRandomValues(sample); while (sample[0] >= end);
+      return sample[0] % length;
+    }) : null;
+    await env.DB.prepare('INSERT INTO blitz (id, user_id, quiz, started_at, total, flag_order) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(runId, user?.id ?? null, quiz.id, Date.now(), quiz.countries.length, order && JSON.stringify(order))
       .run();
-    return json({ runId }, 201);
+    return json(order ? { runId, order } : { runId }, 201);
   }
 
   const m = path.match(/^\/api\/runs\/([\w-]{10,40})\/(finish|claim)$/);
@@ -266,12 +275,17 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const quiz = getQuiz(run.quiz)!;
 
     if (m[2] === 'finish') {
+      if (quiz.mode === 'flag' && run.user_id !== null && (await currentUser(env, req))?.id !== run.user_id) {
+        throw new HttpError(403, 'This run belongs to someone else');
+      }
       if (run.finished_at !== null) throw new HttpError(409, 'This run is already finished');
       const now = Date.now();
       const elapsed = now - run.started_at;
       if (elapsed > quiz.limitS * 1000 + FINISH_GRACE_MS) throw new HttpError(410, 'This run has expired');
-      const { answers, durationMs } = await body<{ answers?: unknown; durationMs?: unknown }>(req);
-      const check = checkRun(quiz, answers, durationMs, elapsed);
+      const { answers, events, durationMs } = await body<{ answers?: unknown; events?: unknown; durationMs?: unknown }>(req);
+      const check = quiz.mode === 'flag'
+        ? checkFlagRun(quiz, JSON.parse(run.flag_order ?? '[]'), events, durationMs, elapsed)
+        : checkRun(quiz, answers, durationMs, elapsed);
       if (!check.ok) throw new HttpError(422, `Run rejected: ${check.reason}`);
       const s = check.score;
       // The WHERE makes a double submit harmless.
@@ -292,8 +306,12 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (run.finished_at === null) throw new HttpError(409, 'This run is not finished');
     if (run.user_id !== null && run.user_id !== user.id) throw new HttpError(409, 'This run belongs to someone else');
     if (run.user_id === null && Date.now() - run.finished_at > CLAIM_WINDOW_MS) throw new HttpError(410, 'This run is too old to save');
-    const write = run.user_id === null ? env.DB.prepare('UPDATE blitz SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(user.id, run.id) : null;
-    return json(runResult(run, quiz, await saveRun(env.DB, quiz.id, user.id, run.id, run.score ?? 0, write)));
+    const write = run.user_id === null ? env.DB.prepare('UPDATE blitz SET user_id = ? WHERE id = ? AND user_id IS NULL RETURNING user_id').bind(user.id, run.id) : null;
+    const saved = await saveRun<{ user_id: string }>(env.DB, quiz.id, user.id, run.id, run.score ?? 0, write);
+    if (write && !saved.written.length && (await getRun(env, run.id)).user_id !== user.id) {
+      throw new HttpError(409, 'This run belongs to someone else');
+    }
+    return json(runResult(run, quiz, saved));
   }
 
   if (path === '/api/leaderboard' && method === 'GET') {

@@ -1,6 +1,6 @@
-# Name It and Find It
+# Name It, Find It, and Flag It
 
-Name or find every country you can, in the world or one region, against the clock. Anyone can play; signed-in players' runs go on the [leaderboard](leaderboard.md).
+Name, find, or recognize the flags of as many countries as you can, in the world or one region, against the clock. Anyone can play; signed-in players' runs go on the [leaderboard](leaderboard.md).
 
 **Files:** `src/lib/quiz.ts` (quizzes, scoring, validation, auto-enter; shared with the Worker), `src/scripts/quiz-game.ts` (controller), `src/components/QuizGame.astro` (status bar, menu, countdown, CSS), `src/lib/icons.ts` (`regionIcon`)
 
@@ -35,6 +35,14 @@ Name It (`/name-it/`) keeps the ids below. Find It (`/find-it/`) shares the same
 - Wrong taps show a floating deduction and update the remaining base points. Retry immediately, or use Skip or Enter to send the target to the back of the queue. Skip is disabled for the last remaining target.
 - A wrong country resets the combo. Water, previously found countries and skips are free. Accuracy is hits divided by hits plus all wrong country taps, including on unfinished targets. The minimum answer gap for taps is 200 ms regardless of spelling.
 
+## Flag It
+
+`/flag-it/` has separate `flag-` boards for the same seven complete pools and fixed limits above. The menu and opening globe show the region from a neutral overview. During the run the traveller holds the only prompt. A correct answer turns its country green and sends the flag to that point on the globe. Small flagposts stay for the run. Their bases rotate with the globe, the far side hides them, and the newest visible posts get priority when they overlap. The flag moves on to the next country while the previous animation finishes. With reduced motion, the posts appear directly.
+
+Type an accepted name or alias. An exact name that starts a longer country's name waits briefly if correct and needs Enter if wrong. Enter also settles a correct name immediately. Unknown text costs nothing, and an accepted wrong guess resets the combo and reduces that flag's base by 20, down to zero. Skip moves the flag to the back with its mistakes intact. The game applies the same answer, pace, and clear bonuses as the other timed quizzes. It can be played offline with a locally shuffled deck and a guest best. The board needs a server-issued order.
+
+The flag stands use the shipped flag artwork. Switzerland uses the package's square variant, and Nepal's double pennant keeps its transparent contour. See [design.md](design.md#social-image) for the art builder.
+
 ## Name It auto-enter (`matchTyped`)
 
 There is no Enter key: a name is accepted the moment it matches, using the same exact-match check as the daily game.
@@ -49,7 +57,7 @@ There is no Enter key: a name is accepted the moment it matches, using the same 
 | Part        | Rule                                                                          |
 | ----------- | ----------------------------------------------------------------------------- |
 | Base        | 100 per country                                                               |
-| Find It penalty | Deduct 20 per wrong country from the target’s base when found, up to 100. Skipping keeps that target’s mistakes. |
+| Find It and Flag It penalty | Deduct 20 per wrong country from the target’s base when found, up to 100. Skipping keeps that target’s mistakes. |
 | Pace        | `round(50 × e^(−gap/8 s))` per answer; gap = time since the previous answer (or since Go) |
 | Clear       | Only for completing the quiz: `round(n × 50 × (0.5 + 0.5 × timeLeft))`, `timeLeft` as a 0–1 fraction at the last answer |
 
@@ -71,7 +79,7 @@ The score only goes up during a run, so stopping early never costs points.
 
 ## Local bests (`globechan:blitz`)
 
-`{ bests: { [quizId]: { score, found } }, last: regionId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone and shared across both modes.
+`{ bests: { [quizId]: { score, found } }, last: regionId }`. `bests` are for guests only: they see them on the menu and get "New personal best!". Signed-in players never read or write them, so a shared browser can't show someone else's best. `last` is kept for everyone and shared across timed modes.
 
 ## Decisions
 

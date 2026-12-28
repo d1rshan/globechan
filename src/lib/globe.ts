@@ -340,6 +340,7 @@ export class GameGlobe {
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
   private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
+  private flagPosts: { position: Vector3; node: HTMLElement }[] = [];
   private bursts: Burst[] = [];
   private floats: Float[] = [];
   private ringMat: ShaderMaterial;
@@ -583,6 +584,7 @@ export class GameGlobe {
       active = true;
     }
     if (this.markers.length && (active || this.dirty)) this.placeMarkers();
+    if (this.flagPosts.length && (active || this.dirty)) this.placeFlagPosts();
 
     if (active || this.dirty) {
       this.renderer.render(this.scene, this.camera);
@@ -917,6 +919,49 @@ export class GameGlobe {
       return { ...m, el, pos: new Vector3(x, y, z) };
     });
     this.dirty = true;
+  }
+
+  /** Screen coordinates within the globe for a raised, solved country. */
+  flagPoint(lat: number, lng: number): { x: number; y: number } | null {
+    this.tmp.set(...toXYZ(lat, lng, LAND_TOP * (1 + LIFT.correct)));
+    return this.projectFlag(this.tmp);
+  }
+
+  addFlagPost(lat: number, lng: number, node: HTMLElement): void {
+    this.flagPosts.push({ position: new Vector3(...toXYZ(lat, lng, LAND_TOP * (1 + LIFT.correct))), node });
+    this.markerLayer.appendChild(node);
+    this.dirty = true;
+  }
+
+  clearFlagPosts(): void {
+    for (const { node } of this.flagPosts) node.remove();
+    this.flagPosts = [];
+  }
+
+  private projectFlag(position: Vector3): { x: number; y: number } | null {
+    const v = this.flagProjection.copy(position).multiplyScalar(this.root.scale.x);
+    // Only draw posts on the visible surface, including near the limb in perspective.
+    if (v.dot(this.camera.position) <= v.lengthSq()) return null;
+    v.project(this.camera);
+    if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return null;
+    return { x: (v.x + 1) * this.size.w / 2, y: (1 - v.y) * this.size.h / 2 };
+  }
+
+  private readonly flagProjection = new Vector3();
+
+  private placeFlagPosts(): void {
+    const visible: { x: number; y: number }[] = [];
+    // The latest answer gets the space when flags overlap. Older posts come back on zoom.
+    for (let i = this.flagPosts.length - 1; i >= 0; i--) {
+      const { position, node } = this.flagPosts[i];
+      const point = visible.length < 36 ? this.projectFlag(position) : null;
+      const show = point && visible.every(other => Math.abs(other.x - point.x) >= 30 || Math.abs(other.y - point.y) >= 26);
+      node.hidden = !show;
+      if (show) {
+        visible.push(point);
+        node.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
+      }
+    }
   }
 
   setArcs(arcs: Arc[]): void {
