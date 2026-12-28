@@ -142,6 +142,7 @@
   .fi-stage { margin: 6px 0 8px; padding-top: 6px; }
   .fi-heading h2 { font-size: 1.05rem; }
   .fi-scene { height: 137px; --mascot: 110px; --flag-height: 101px; }
+  body.kb .panel:has(.fi-stage) { max-height: calc(100% - 24px); }
   body.kb .fi-scene { height: 93px; --mascot: 80px; --flag-height: 69px; }
   body.kb .fi-stage { margin-top: 4px; }
 }

@@ -950,6 +950,8 @@ export class GameGlobe {
   private readonly flagProjection = new Vector3();
 
   private placeFlagPosts(): void {
+    // Project against the camera for this frame, including the last step of a flight.
+    this.camera.updateMatrixWorld();
     const visible: { x: number; y: number }[] = [];
     // The latest answer gets the space when flags overlap. Older posts come back on zoom.
     for (let i = this.flagPosts.length - 1; i >= 0; i--) {
