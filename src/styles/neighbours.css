@@ -64,7 +64,7 @@
   pointer-events: none;
 }
 .neighbours-picker span { left: 15px }
-.neighbours-picker svg { right: 15px; rotate: 90deg; transform: translateX(-50%); color: #5868ba }
+.neighbours-picker svg { right: 15px; color: #5868ba }
 .neighbours-flag,
 .neighbours-mini-flag {
   display: block;

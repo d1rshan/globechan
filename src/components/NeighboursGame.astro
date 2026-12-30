@@ -26,7 +26,7 @@ import '../styles/neighbours.css';
         <select id="neighbours-country">
           {NEIGHBOURS_COUNTRIES.map(({ id, name }) => <option value={id} selected={id === STARTER_COUNTRY.id}>{name}</option>)}
         </select>
-        <Fragment set:html={icon('arrow', 20)} />
+        <Fragment set:html={icon('chevron-down', 20)} />
       </div>
       <button class="btn lilac" type="submit" id="neighbours-start" data-enter>Play <Fragment set:html={icon('arrow', 19)} /></button>
     </form>
