@@ -19,6 +19,7 @@ import type {
 import type { QuizId, RunAnswer } from './quiz';
 import type { LearnAnswer, LearnState } from './learn';
 import type { DayRecord, RoundResult } from './scoring';
+import type { BoardQuery, CommunityBoard, Idea, IdeaDraft, Moderation } from './community';
 
 export class ApiError extends Error {
   constructor(
@@ -98,6 +99,15 @@ export const api = {
   friend: (action: FriendAction, username: string) => call<{ state: FriendState }>(`friends/${action}`, { username }),
   profile: (username: string) => call<Profile>(`profile/${encodeURIComponent(username)}`),
   profileDay: (username: string, date: string) => call<ProfileDayDetail>(`profile/${encodeURIComponent(username)}/day/${date}`),
+  community: ({ category, sort, hidden, page }: BoardQuery) => {
+    const query = new URLSearchParams({ sort, page: String(page) });
+    if (category) query.set('category', category);
+    if (hidden) query.set('hidden', '1');
+    return call<CommunityBoard>(`community?${query}`);
+  },
+  postIdea: (draft: IdeaDraft, requestId: string) => call<{ id: string }>('community', { ...draft, requestId }),
+  voteOnIdea: (id: string, voted: boolean) => call<Pick<Idea, 'votes' | 'voted'>>(`community/${id}/vote`, { voted }),
+  moderateIdea: (id: string, action: Moderation) => call<{ updated: true }>(`community/${id}/moderate`, action),
   // Admin dashboard (docs/admin.md). The actions are Better Auth's admin plugin, owners only.
   adminUsers: (q: string, offset = 0) => call<AdminUsers>(`admin/users?q=${encodeURIComponent(q)}&offset=${offset}`),
   ban: (userId: string, banReason?: string) => call<unknown>('auth/admin/ban-user', banReason ? { userId, banReason } : { userId }),

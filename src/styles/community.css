@@ -1,0 +1,272 @@
+.community {
+  width: min(930px, calc(100% - 32px));
+  margin: clamp(20px, 4vw, 44px) auto 0;
+}
+
+.community-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 275px;
+  padding: 30px clamp(24px, 5vw, 56px) 34px;
+  border: 5px solid white;
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 81% 28%, #dceefa, transparent 56%),
+    linear-gradient(112deg, #f6fbfb, #e9f8ef 70%);
+  box-shadow: 0 6px var(--card-depth), 0 16px 36px #465a7819;
+}
+
+.community-intro { max-width: 59% }
+.community h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4.1rem);
+  line-height: 1.03;
+}
+.community-intro p {
+  margin: 12px 0 18px;
+  max-width: 32ch;
+  font-size: 1.1rem;
+  font-weight: 750;
+  color: #53637a;
+}
+.community-primary.btn {
+  --b: #7cd9c8;
+  --d: #50aa9d;
+  color: #204e4a;
+}
+
+.community-art {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: clamp(18px, 6vw, 78px);
+  width: clamp(180px, 32vw, 285px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+}
+.community-art img { width: 100%; height: auto }
+.art-bulb {
+  position: absolute;
+  right: 0;
+  top: 13%;
+  display: grid;
+  place-items: center;
+  width: 65px;
+  aspect-ratio: 1;
+  transform: rotate(12deg);
+  border: 3px solid #fff8dd;
+  border-radius: 20px;
+  background: linear-gradient(#fff2c4, #ffe7a2);
+  color: #785722;
+  box-shadow: 0 4px #ead18e, 0 8px 17px #917b4133;
+}
+
+.ideas { margin-top: 33px }
+.ideas-heading, .ideas-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ideas-heading h2 {
+  font-size: 1.8rem;
+  margin: 0;
+}
+.idea-sort { position: relative; flex: none }
+.idea-sort svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ideas-toolbar { margin: 12px 0 17px; flex-wrap: wrap }
+.idea-filters { display: flex; flex-wrap: wrap; gap: 8px }
+.idea-filters button, .idea-sort select {
+  min-height: 41px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px var(--card-depth);
+  cursor: pointer;
+  font: 750 .91rem var(--font-body);
+}
+.idea-sort select { appearance: none; padding-right: 34px; font-size: 1rem }
+.idea-filters button[aria-pressed="true"] {
+  background: #d9f4eb;
+  border-color: #bde5db;
+  box-shadow: 0 2px #afdace;
+  color: #235c53;
+}
+.idea-filters button:hover, .idea-sort select:hover { border-color: #8bbcb1 }
+#hidden-ideas, .idea-question { font-weight: 800 }
+#hidden-ideas input, .idea-question input {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  accent-color: #34877b;
+}
+
+#idea-list { display: grid; gap: 14px }
+.ideas-state, .idea-card, .idea-dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: 0 4px var(--card-depth), 0 8px 20px #465a780c;
+}
+.ideas-state {
+  padding: 26px 14px 29px;
+  text-align: center;
+}
+.ideas-state h3 { margin: 7px 0 0; font-size: 1.35rem }
+.ideas-state p { margin: 4px 0; color: #53637a; font-weight: 700 }
+.ideas-state .btn { margin-top: 13px }
+.idea-emblem {
+  display: inline-grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 15px;
+  background: #fff1cb;
+  box-shadow: 0 3px #f0dfac;
+  color: #785722;
+}
+
+.idea-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 21px);
+  align-items: start;
+  padding: 17px clamp(12px, 2.4vw, 23px);
+}
+.idea-card.is-pinned {
+  background: linear-gradient(105deg, #fff9e7, #fff 84%);
+  border-color: #f1e3c7;
+  box-shadow: 0 4px #eddfbf, 0 8px 20px #465a780c;
+}
+.idea-vote {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  min-width: 57px;
+  min-height: 59px;
+  padding: 2px 6px 5px;
+  border: 1px solid #dee3ff;
+  border-radius: 13px;
+  background: #efefff;
+  box-shadow: 0 3px #d9def8;
+  color: #485688;
+  cursor: pointer;
+  font: 600 1.13rem var(--font-fun);
+  transition: transform .14s var(--spring), background .2s;
+}
+.idea-vote svg { transform: rotate(180deg) }
+.idea-vote:hover { background: #e2e6ff }
+.idea-vote:active { transform: translateY(2px) }
+.idea-vote[aria-pressed="true"] {
+  background: #d9f4eb;
+  border-color: #bde5db;
+  box-shadow: 0 3px #afdace;
+  color: #235c53;
+}
+.idea-vote:disabled, .idea-vote[aria-disabled="true"] { cursor: default; opacity: .7 }
+.idea-vote-total { cursor: default }
+.idea-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
+.idea-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #edf0f6;
+  color: #46526b;
+  font-size: .75rem;
+  font-weight: 850;
+}
+.tag-feature, .status-planned { color: #464c87; background: #eaeaff }
+.tag-improvement, .status-shipped { color: #256759; background: #dcf4e9 }
+.tag-bug { color: #884c35; background: #ffecdf }
+.tag-country { color: #32617d; background: #e0f1fb }
+.tag-pin, .status-in-progress { color: #745324; background: #f9e8ba }
+.status-open { background: white; box-shadow: inset 0 0 0 1px #e3e7ef }
+.idea-content h3 { margin: 6px 0 3px; font-size: clamp(1.23rem, 3vw, 1.5rem); line-height: 1.15; overflow-wrap: anywhere }
+.idea-description { margin: 0; color: #53637a; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere }
+.idea-pages { display: flex; justify-content: space-between; gap: 12px; margin-top: 19px }
+.idea-pages[hidden] { display: none }
+.idea-moderation { margin-top: 8px }
+.idea-moderation summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 800;
+}
+.mod-actions, .mod-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.mod-status { font-size: .9rem; font-weight: 800 }
+.mod-status select { min-height: 40px; border: 1px solid var(--card-depth); border-radius: 10px; padding: 5px; font: inherit; font-size: 1rem; color: var(--ink) }
+
+.idea-dialog {
+  width: min(475px, calc(100% - 24px));
+  padding: clamp(16px, 4vw, 26px);
+  max-height: calc(100dvh - 24px);
+  color: var(--ink);
+}
+.idea-dialog::backdrop { background: #34405a66 }
+.idea-dialog-head { display: flex; align-items: start; justify-content: space-between }
+.idea-dialog h2 { margin: 12px 0 3px; font-size: 1.9rem; line-height: 1.1 }
+.idea-dialog h2 + p { margin: 0 0 12px; color: #53637a; font-weight: 750 }
+#idea-form { display: grid; gap: 5px }
+#idea-form label { font-weight: 850; font-size: .96rem }
+#idea-form :is(select, input:not([type="checkbox"]), textarea) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d8dee8;
+  border-radius: 12px;
+  background: #f8f9fb;
+  padding: 8px 11px;
+  color: var(--ink);
+  font: 700 1rem var(--font-body);
+  margin-bottom: 6px;
+}
+#idea-form textarea { resize: vertical }
+.idea-public-note { font-size: .87rem; color: #53637a; font-weight: 750; margin: 4px 0 8px }
+#post-idea { margin-bottom: 5px }
+.community-message { margin: 0; color: #46526b; font-weight: 800 }
+.community-message:not(:empty) { margin-bottom: 10px }
+#idea-error { color: #91413f }
+:is(.community, .idea-dialog) :is(button, select, textarea, summary):focus-visible {
+  outline: 3px solid #6374c8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 570px) {
+  .community { width: calc(100% - 24px) }
+  .community-hero { min-height: 194px; padding: 18px 13px 23px }
+  .community-intro { max-width: 70% }
+  .community h1 { font-size: clamp(2rem, 8vw, 2.65rem) }
+  .community-intro p { max-width: 22ch; font-size: .94rem; margin: 8px 0 14px }
+  .community-intro .btn { padding: 8px 11px; min-height: 42px; font-size: .95rem; gap: 5px; white-space: nowrap }
+  .community-art { right: 0; top: 46%; width: clamp(106px, 32vw, 172px) }
+  .art-bulb { width: 33px; right: 7%; border-width: 2px; border-radius: 11px }
+  .art-bulb svg { width: 17px; height: 17px }
+  .ideas { margin-top: 25px }
+  .ideas-heading h2 { font-size: 1.53rem }
+  .ideas-toolbar { margin: 11px 0 13px }
+  .idea-filters { gap: 6px }
+  .idea-filters button { padding-inline: 10px }
+  .idea-card { padding: 13px 11px }
+  .idea-vote { min-width: 46px; min-height: 51px; font-size: 1rem }
+  .idea-description { font-size: .94rem }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idea-vote { transition: none }
+}

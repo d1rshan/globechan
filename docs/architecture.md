@@ -6,7 +6,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 - **Static:** everything outside `/api/*` and `/u/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*", "/u/*"]`). The Worker code never runs for it.
 - **Profiles:** `/u/<username>` runs the Worker, which serves `dist/u/index.html`. See [how profiles are served](profiles.md#serving).
-- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [learn.md](learn.md) (learn), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile), [admin.md](admin.md) (admin) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
+- **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [learn.md](learn.md) (learn), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile), [admin.md](admin.md) (admin), [community.md](community.md) (ideas) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
 - **Shared code:** `src/lib/learn.ts`, `quiz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
 ## Pages
@@ -22,6 +22,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `u.astro`                | Profile, served for every `/u/<username>` (`src/scripts/profile.ts`) |
 | `friends.astro`          | Friends (`src/scripts/friends.ts`)                           |
 | `settings.astro`         | Settings: picture, sign-in methods, delete game data (`src/scripts/settings.ts`, [auth.md](auth.md#settings)) |
+| `community.astro`        | Public ideas board (`src/scripts/community.ts`, [community.md](community.md)) |
 | `admin.astro`            | Admin dashboard, owners and admins only (`src/scripts/admin.ts`, [admin.md](admin.md)) |
 | `how-to-play.astro`      | Rules                                                        |
 | `countries.astro`        | Country study guide ([countries.md](countries.md#study-guide)) |
@@ -29,7 +30,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `changelog.astro`        | Changelog from GitHub releases, fetched at build ([deploy.md](deploy.md#changelog)) |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Explore/Leaderboard tabs, account button) and `components/SiteFooter.astro`. With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json` (not with `globe={false}`: explore). With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Explore/Leaderboard/Community tabs, account button) and `components/SiteFooter.astro`. With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json` (not with `globe={false}`: explore). With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by the game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS (region tiles included).
 - `components/LearnGame.astro`, `DailyGame.astro`, `QuizGame.astro`: each mode's status bar and first card. LearnGame also has the layer for big moments and the learn CSS; QuizGame the race-light countdown and the quiz CSS.
 
@@ -108,6 +109,7 @@ These generated assets are committed. The site build fetches [release notes](dep
 | --------------------------------------------- | --------------------------------------- | ---------------------------------- |
 | `users`, `sessions`, `accounts`, `verifications` | Accounts and sign-in; roles, bans, country | [auth.md](auth.md), [admin.md](admin.md) |
 | `blitz`                                       | Timed runs                              | [leaderboard.md](leaderboard.md)   |
+| `community_ideas`, `community_votes`           | Public ideas and account upvotes       | [community.md](community.md)     |
 | `blitz_best`                                  | Each player's best run per quiz         | [leaderboard.md](leaderboard.md)   |
 | `learn`, `learn_days`, `learn_merges`         | Learn records per country and skill; per-day activity; guest merges applied | [learn.md](learn.md)  |
 | `daily`                                       | Signed-in players' finished daily games | [daily.md](daily.md)               |

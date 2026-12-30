@@ -41,6 +41,11 @@ const description =
         </a>
       ))}
     </div>
+    <a class="community-invite" href="/community/">
+      <span class="invite-icon"><Fragment set:html={icon('bulb', 26)} /></span>
+      <span><strong>Help globechan grow</strong><small>Share an idea or vote for what comes next.</small></span>
+      <Fragment set:html={icon('arrow', 20)} />
+    </a>
   </main>
 </Base>
 
@@ -143,6 +148,30 @@ const description =
   h3 { margin: 0; font-size: 2.25rem; line-height: 1.1 }
   p { margin: 6px 0; max-width: min(54%, 32ch); font-weight: 700 }
   .game .btn { margin-top: 12px; min-width: 120px }
+  .community-invite {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    box-shadow: 0 4px var(--card-depth);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .community-invite:hover { background: #f4fcf8 }
+  .community-invite strong { font: 600 1.18rem var(--font-fun) }
+  .invite-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #e0f5ec;
+    color: #26746a;
+  }
   @container (max-width: 440px) {
     .game p { font-size: .89rem }
     .game h3 { font-size: 2.1rem }

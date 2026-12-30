@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { CATEGORIES, IDEA_LIMITS } from '../lib/community';
+import { icon } from '../lib/icons';
+import '../styles/community.css';
+
+const description = 'Help shape globechan. Share ideas, suggest the next Explore country, and vote for what you’d like to see.';
+---
+
+<Base og="community" title="Community Ideas" description={description}>
+  <main class="community">
+    <section class="community-hero">
+      <div class="community-intro">
+        <h1>Community</h1>
+        <p>Help shape globechan. Share an idea or upvote what you’d love to see next.</p>
+        <button class="btn community-primary" id="share-idea" type="button" aria-haspopup="dialog" disabled>
+          <Fragment set:html={icon('plus', 21)} /> Share an idea
+        </button>
+      </div>
+      <div class="community-art" aria-hidden="true">
+        <span class="art-bulb"><Fragment set:html={icon('bulb', 34)} /></span>
+        <img src="/home-mascot.webp" alt="" width="640" height="640" />
+      </div>
+    </section>
+
+    <section class="ideas" aria-labelledby="ideas-title">
+      <div class="ideas-heading">
+        <h2 id="ideas-title" tabindex="-1">Ideas board</h2>
+        <div class="idea-sort">
+          <select id="idea-sort" aria-label="Sort ideas">
+            <option value="top">Most voted</option>
+            <option value="new">Newest</option>
+          </select>
+          <Fragment set:html={icon('chevron-down', 16)} />
+        </div>
+      </div>
+      <div class="ideas-toolbar">
+        <div class="idea-filters" role="group" aria-label="Filter ideas by category">
+          <button type="button" data-category="" aria-pressed="true">All ideas</button>
+          {Object.entries(CATEGORIES).map(([id, label]) =>
+            <button type="button" data-category={id} aria-pressed="false">{label}</button>
+          )}
+        </div>
+        <label id="hidden-ideas" hidden>
+          <input type="checkbox" /> Hidden ideas
+        </label>
+      </div>
+      <p id="board-message" class="community-message" role="status"></p>
+      <div id="idea-list" aria-busy="true">
+        <div class="ideas-state"><p>Finding ideas…</p></div>
+      </div>
+      <div class="idea-pages" id="idea-pages" hidden>
+        <button class="btn small secondary" id="ideas-prev" type="button">Previous</button>
+        <button class="btn small secondary" id="ideas-next" type="button">Next</button>
+      </div>
+      <noscript><p>Turn on JavaScript to browse the Community board.</p></noscript>
+    </section>
+  </main>
+
+  <dialog id="idea-dialog" class="idea-dialog" aria-labelledby="idea-dialog-title">
+    <div class="idea-dialog-head">
+      <span class="idea-emblem"><Fragment set:html={icon('bulb', 25)} /></span>
+      <button class="icon-btn" id="close-idea" type="button" aria-label="Close idea form">
+        <Fragment set:html={icon('close', 22)} />
+      </button>
+    </div>
+    <h2 id="idea-dialog-title" tabindex="-1">Share an idea</h2>
+    <p>What would make globechan better for you?</p>
+    <form id="idea-form">
+      <label for="idea-category">Category</label>
+      <select id="idea-category" name="category" required>
+        <option value="">Choose a category</option>
+        {Object.entries(CATEGORIES).map(([id, label]) => <option value={id}>{label}</option>)}
+      </select>
+      <label for="idea-title">Title</label>
+      <input id="idea-title" name="title" placeholder="Give your idea a short name" required
+        minlength={IDEA_LIMITS.titleMin} maxlength={IDEA_LIMITS.titleMax} />
+      <label for="idea-description">Details</label>
+      <textarea id="idea-description" name="description" rows="4" placeholder="Tell us a little more…" required
+        minlength={IDEA_LIMITS.descriptionMin} maxlength={IDEA_LIMITS.descriptionMax}></textarea>
+      <label class="idea-question" id="owner-question" hidden>
+        <input type="checkbox" name="question" /> Post as a community question
+      </label>
+      <p class="idea-public-note">Ideas appear on the public board. Leave out personal information.</p>
+      <p id="idea-error" class="community-message" role="alert"></p>
+      <button class="btn community-primary" id="post-idea" type="submit">Post idea</button>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  import '../scripts/community';
+</script>

@@ -20,6 +20,10 @@
  *   GET  /api/friends              friends, incoming and outgoing requests
  *   GET  /api/friends/search?q=    players by username prefix, with how each relates to you
  *   POST /api/friends/:action      { username }  request | cancel | accept | decline | remove
+ *   GET  /api/community           public ideas, optionally filtered or sorted
+ *   POST /api/community           submit an idea (a community question is owner-only)
+ *   POST /api/community/:id/vote  { voted }  set or clear your upvote
+ *   POST /api/community/:id/moderate   owner only: change status, visibility or pin
  *   GET  /api/profile/:username    a public profile: learn passport and stats, daily days and skill, personal bests, runs and ranks
  *   GET  /api/profile/:username/day/:date   one daily game's rounds (spoilers held back while it's live)
  */
@@ -38,6 +42,7 @@ import { FRIEND_ACTIONS, friendAction, incomingCount, listFriends, searchUsers }
 import { profileMeta, withMeta } from './og';
 import { HttpError, body, json, limit, type RateLimiter } from './http';
 import { profile, profileDay } from './profile';
+import { IDEA_ID, boardQuery, createIdea, listIdeas, moderateIdea, voteOnIdea } from './community';
 
 export interface Env extends AuthEnv {
   ASSETS: Fetcher;
@@ -88,6 +93,7 @@ const AUTH_ROUTES: Record<string, string> = {
 };
 /** Never rate limited: nobody should get stuck signed in, or stuck as someone else. */
 const UNLIMITED_AUTH = ['/api/auth/sign-out', '/api/auth/admin/stop-impersonating'];
+const COMMUNITY_ACTION = new RegExp(`^/api/community/(${IDEA_ID})/(vote|moderate)$`);
 
 // --- runs ------------------------------------------------------------------------
 
@@ -380,6 +386,37 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     const url = new URL(req.url);
     const offset = Math.max(0, Math.floor(Number(url.searchParams.get('offset')) || 0));
     return json(await listUsers(env, req, url.searchParams.get('q') ?? '', offset));
+  }
+
+  if (path === '/api/community' && method === 'GET') {
+    await limit(env.RUN_LIMITER, req, 'community-list');
+    const query = boardQuery(new URL(req.url));
+    const user = await sessionUser(env, req);
+    if (query.hidden && (user?.role !== 'owner' || !user.username || user.impersonating)) {
+      throw new HttpError(403, 'Only the owner can see hidden ideas');
+    }
+    return json(await listIdeas(env.DB, user?.username ? user.id : null, query));
+  }
+
+  const community = path.match(COMMUNITY_ACTION);
+  if (method === 'POST' && (path === '/api/community' || community)) {
+    const user = await sessionUser(env, req);
+    if (!user?.username) throw new HttpError(401, 'Sign in to join the community');
+    readOnlyWhileImpersonating(user, req);
+    if (!community) {
+      await limit(env.AUTH_LIMITER, req, 'community-post');
+      await limit(env.AUTH_LIMITER, req, 'community-author', user.id);
+      return json(await createIdea(env.DB, user.id, user.role === 'owner', req), 201);
+    }
+    const [, id, action] = community;
+    if (action === 'vote') {
+      await limit(env.RUN_LIMITER, req, 'community-vote', user.id);
+      return json(await voteOnIdea(env.DB, user.id, id, req));
+    }
+    if (user.role !== 'owner') throw new HttpError(403, 'Only the owner can moderate ideas');
+    await limit(env.RUN_LIMITER, req, 'community-moderate', user.id);
+    await moderateIdea(env.DB, id, req);
+    return json({ updated: true });
   }
 
   const p = path.match(/^\/api\/profile\/([A-Za-z0-9_]{3,20})(?:\/day\/([\d-]{10}))?$/);

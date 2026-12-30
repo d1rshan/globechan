@@ -36,6 +36,10 @@ export const OG_CARDS = {
     src: '/og-leaderboard.png',
     alt: 'globechan leaderboard: climb the leaderboard, global or just friends. A gold trophy over an empty podium, and a "See the rankings" button.',
   },
+  community: {
+    src: '/og-community.png',
+    alt: 'globechan Community. Share ideas and vote for what comes next, with the globe mascot and a lightbulb.',
+  },
   explore: {
     src: '/og-explore.png',
     alt: 'globechan. Explore tiny worlds. A smiling 3D traveller mascot with a scarf, backpack, and pinwheel.',
