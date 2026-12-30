@@ -33,7 +33,9 @@ class Stmt {
     return (this.db.prepare(this.sql).get(...this.params) ?? null) as T | null;
   }
   async all<T>() {
-    return { results: this.db.prepare(this.sql).all(...this.params) as T[] };
+    const statement = this.db.prepare(this.sql);
+    if (!statement.columns().length) return { results: [] as T[], ...(await this.run()) };
+    return { results: statement.all(...this.params) as T[], meta: { changes: 0 } };
   }
   async run() {
     const r = this.db.prepare(this.sql).run(...this.params);
@@ -44,6 +46,7 @@ class Stmt {
 export function d1(db: DatabaseSync): D1Database {
   return {
     prepare: (sql: string) => new Stmt(db, sql),
+    exec: (sql: string) => db.exec(sql),
     batch: async (stmts: Stmt[]) => {
       db.exec('BEGIN');
       try {

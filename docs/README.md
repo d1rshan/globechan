@@ -13,7 +13,7 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 | [leaderboard.md](leaderboard.md)     | Runs on the server, anti-cheat, the `blitz` and `blitz_best` tables, rankings (global, friends), paging, cleanup |
 | [profiles.md](profiles.md)           | Public profiles `/u/<name>`: learn, daily and timed quiz stats, charts, spoilers |
 | [friends.md](friends.md)             | Friend requests, the `friends` table, friends page and button          |
-| [auth.md](auth.md)                   | Social sign-in, usernames, sessions, auth tables and account settings  |
+| [auth.md](auth.md)                   | Password and social sign-in, verification, usernames, sessions and account settings |
 | [admin.md](admin.md)                 | Admin dashboard: roles, bans, impersonation, stored country            |
 | [countries.md](countries.md)         | Country data, tiers, regions, exact-match answer checking              |
 | [globe.md](globe.md)                 | The three.js globe: loading, picking, states, effects, camera, tools   |

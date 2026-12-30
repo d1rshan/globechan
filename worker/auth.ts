@@ -1,5 +1,5 @@
 /**
- * Accounts: social sign-in through Better Auth on D1.
+ * Accounts: social and password sign-in through Better Auth on D1.
  * Each linked account holds a private avatar option, separate from the public image.
  *
  * A first sign-in creates a user with no username. They pick one with POST /api/username
@@ -14,11 +14,14 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { admin } from 'better-auth/plugins/admin';
+import { emailOTP } from 'better-auth/plugins/email-otp';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { defaultStatements } from 'better-auth/plugins/admin/access';
 import type { StaffRole } from '../src/lib/api-types';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../src/lib/password-auth';
+import { authMailLink, mailConfig, RESET_MINUTES, sendAuthMail, VERIFY_MINUTES, type MailEnv } from './auth-mail';
 
-export interface AuthEnv {
+export interface AuthEnv extends MailEnv {
   DB: D1Database;
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET?: string;
@@ -28,6 +31,11 @@ export interface AuthEnv {
   DISCORD_CLIENT_SECRET?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
+}
+
+interface PasswordRequest {
+  waitUntil: (promise: Promise<unknown>) => void;
+  activation?: { id: string; username: string };
 }
 
 export const SESSION_COOKIE = 'globechan_session';
@@ -66,7 +74,7 @@ export const ROLES = {
 export const IMPERSONATION_SECONDS = 3600;
 
 /** Whether a Better Auth role string grants an action on users, as the admin plugin decides it. */
-function canDo(role: string | null | undefined, action: 'ban'): boolean {
+function canDo(role: string | null | undefined, action: 'ban' | 'impersonate'): boolean {
   return (role || 'user').split(',').some((r) => ROLES[r.trim() as keyof typeof ROLES]?.authorize({ user: [action] }).success);
 }
 
@@ -75,13 +83,18 @@ function canDo(role: string | null | undefined, action: 'ban'): boolean {
  * It only looks at the target for callers allowed to ban, so nobody else learns who's staff.
  */
 const protectStaff = createAuthMiddleware(async (ctx) => {
-  if (ctx.path !== '/admin/ban-user') return;
+  const action = ctx.path === '/admin/ban-user' ? 'ban' : ctx.path === '/admin/impersonate-user' ? 'impersonate' : null;
+  if (!action) return;
   const caller = await getSessionFromCtx(ctx);
-  if (!canDo((caller?.user as { role?: string | null } | undefined)?.role, 'ban')) return; // the plugin refuses them
+  if (!canDo((caller?.user as { role?: string | null } | undefined)?.role, action)) return; // the plugin refuses them
   const id = (ctx.body as { userId?: unknown } | undefined)?.userId;
-  const target = id == null ? null : await ctx.context.internalAdapter.findUserById(String(id));
-  if (staffRole((target as { role?: string | null } | null)?.role)) {
+  const target = (id == null ? null : await ctx.context.internalAdapter.findUserById(String(id))) as
+    { role?: string | null; pendingUsername?: string | null } | null;
+  if (action === 'ban' && staffRole(target?.role)) {
     throw APIError.from('FORBIDDEN', { message: 'Owners and admins can’t be banned', code: 'CANNOT_BAN_STAFF' });
+  }
+  if (action === 'impersonate' && target?.pendingUsername) {
+    throw APIError.from('FORBIDDEN', { message: 'This account is awaiting email verification', code: 'EMAIL_NOT_VERIFIED' });
   }
 });
 
@@ -123,7 +136,16 @@ export async function rememberCountry(
 }
 
 /** Better Auth's options. `database` is D1 in the Worker; tests pass a node:sqlite database. */
-export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
+export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }, passwordRequest?: PasswordRequest) {
+  const mail = mailConfig(env);
+  const activation = passwordRequest?.activation;
+  function send(email: string, kind: 'verify' | 'reset', token: string) {
+    if (!mail) return;
+    const link = authMailLink(env.BETTER_AUTH_URL, kind, token, kind === 'verify' ? email : undefined);
+    const delivery = sendAuthMail(mail, email, kind, link);
+    passwordRequest?.waitUntil(delivery);
+    return passwordRequest ? undefined : delivery;
+  }
   const getAccountFields = (_tokens: unknown, user: { image?: string | null }) => ({
     avatar: safeAvatar(user.image),
   });
@@ -136,6 +158,26 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
     basePath: '/api/auth',
     secret: env.BETTER_AUTH_SECRET,
     telemetry: { enabled: false },
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: !mail,
+      requireEmailVerification: true,
+      autoSignIn: false,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: MAX_PASSWORD_LENGTH,
+      resetPasswordTokenExpiresIn: RESET_MINUTES * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: mail ? async ({ user, token }) => send(user.email, 'reset', token) : undefined,
+    },
+    emailVerification: {
+      sendOnSignIn: false,
+      autoSignInAfterVerification: Boolean(activation),
+      async beforeEmailVerification(user) {
+        if (!activation || user.id !== activation.id || user.emailVerified) {
+          throw APIError.from('BAD_REQUEST', { code: 'INVALID_OTP', message: 'Invalid verification link' });
+        }
+      },
+    },
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID ?? '',
@@ -161,8 +203,10 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
       },
       fields: { emailVerified: 'email_verified', createdAt: 'created_at', updatedAt: 'updated_at' },
       additionalFields: {
-        // Set only by POST /api/username, never by sign-in or update-user.
+        // Set by the social username picker or when a password account verifies.
         username: { type: 'string', required: false, input: false, unique: true },
+        // Only the Worker's validated signup route passes this input to Better Auth.
+        pendingUsername: { type: 'string', fieldName: 'pending_username', required: false, returned: false },
         // Country at the last sign-in (rememberCountry); only staff see it (docs/admin.md).
         country: { type: 'string', required: false, input: false },
       },
@@ -206,12 +250,20 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
     verification: {
       modelName: 'verifications',
       fields: { expiresAt: 'expires_at', createdAt: 'created_at', updatedAt: 'updated_at' },
+      storeIdentifier: { default: 'plain', overrides: { 'reset-password:': 'hashed' } },
     },
     // We only need who someone is, not access to their provider account.
     databaseHooks: {
       user: {
         // Public image is opt-in at username selection, never copied on sign-in.
         create: { before: async (user) => ({ data: { ...user, image: null } }) },
+        update: {
+          async before(user, ctx) {
+            if (activation && ctx?.path === '/email-otp/verify-email') {
+              return { data: { ...user, username: activation.username, pendingUsername: null } };
+            }
+          },
+        },
       },
       account: {
         create: { before: async (a) => noTokens(a) },
@@ -223,6 +275,16 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
     },
     hooks: { before: protectStaff },
     plugins: [
+      emailOTP({
+        overrideDefaultEmailVerification: true,
+        disableSignUp: true,
+        expiresIn: VERIFY_MINUTES * 60,
+        otpLength: 32,
+        storeOTP: 'hashed',
+        async sendVerificationOTP({ email, otp, type }) {
+          if (type === 'email-verification') await send(email, 'verify', otp);
+        },
+      }),
       admin({
         ac,
         roles: ROLES,
@@ -242,6 +304,8 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
     // OAuth failures without a usable errorCallbackURL (e.g. a stale state) land on the home
     // page with ?error=…, where account.ts explains, instead of Better Auth's error page.
     onAPIError: { errorURL: '/' },
+    // Better Auth logs existing-email signup attempts at info level.
+    logger: passwordRequest ? { level: 'error' } : undefined,
     advanced: {
       cookiePrefix: 'globechan',
       // Secure + `__Secure-` prefix whenever BETTER_AUTH_URL is https (production).
@@ -252,20 +316,21 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }) {
   } satisfies BetterAuthOptions;
 }
 
-function createAuth(env: AuthEnv) {
+function createAuth(env: AuthEnv, passwordRequest?: PasswordRequest) {
   // Without a secret Better Auth falls back to a public default, which would let anyone
   // forge session cookies.
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
     throw new Error('BETTER_AUTH_SECRET is missing or shorter than 32 characters');
   }
-  return betterAuth(authOptions(env));
+  return betterAuth(authOptions(env, passwordRequest));
 }
 
 export type Auth = ReturnType<typeof createAuth>;
 
 // One instance per isolate: env is the same object for every request it handles.
 const instances = new WeakMap<AuthEnv, Auth>();
-export function getAuth(env: AuthEnv): Auth {
+export function getAuth(env: AuthEnv, passwordRequest?: PasswordRequest): Auth {
+  if (passwordRequest) return createAuth(env, passwordRequest);
   let auth = instances.get(env);
   if (!auth) instances.set(env, (auth = createAuth(env)));
   return auth;

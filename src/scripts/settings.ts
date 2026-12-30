@@ -37,7 +37,7 @@ export async function start() {
   await load();
 }
 
-function render(root: HTMLElement, player: Player, { providers, selected }: AvatarOptions) {
+function render(root: HTMLElement, player: Player, { providers, selected, password }: AvatarOptions) {
   const choices: { id: Provider | null; avatar: string | null }[] = [{ id: null, avatar: null }, ...providers.filter((p) => p.avatar)];
   const linked = new Set(providers.map((p) => p.id));
   root.innerHTML = `
@@ -65,12 +65,13 @@ function render(root: HTMLElement, player: Player, { providers, selected }: Avat
     <section class="box">
       <div class="box-head"><h2>Sign-in methods</h2></div>
       <ul class="providers">
+        ${password ? `<li><span class="logo-tile">${icon('lock', 22)}</span><b>Email and password</b><span class="state on">${icon('check', 16)} Linked</span></li>` : ''}
         ${(Object.keys(providerNames) as Provider[]).map((id) => `
           <li><span class="logo-tile">${providerLogo(id, 22)}</span><b>${providerNames[id]}</b>
             ${linked.has(id) ? `<span class="state on">${icon('check', 16)} Linked</span>` : '<span class="state">Not linked</span>'}
           </li>`).join('')}
       </ul>
-      <p class="note">Sign in with another one using the same email to link it.</p>
+      <p class="note">Sign in with a social provider using your verified email to link it.</p>
     </section>
     <section class="box danger-box">
       <div class="box-head"><h2>${icon('trash', 22)} Delete game data</h2></div>
