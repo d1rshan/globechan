@@ -16,7 +16,7 @@ interface Props {
   app?: boolean;
   /** The page shows the globe: fetch its map early (every `app` page but explore). */
   globe?: boolean;
-  /** Show the Games / Daily / Learn / Explore / Leaderboard switcher (off on reading pages: the brand shows instead). */
+  /** Show the main navigation (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
   noindex?: boolean;
@@ -37,6 +37,7 @@ const TABS = [
   { href: '/learn/', label: 'Learn', icon: 'book' },
   { href: '/explore/', label: 'Explore', icon: 'compass' },
   { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
+  { href: '/community/', label: 'Community', icon: 'users' },
 ] as const;
 /** The tab a page is inside of: Games for a game, Explore for a country. */
 const isInside = (href: string) => (href === '/' ? inGame : path.startsWith(href));

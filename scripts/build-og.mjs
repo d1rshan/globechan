@@ -97,6 +97,7 @@ const CARDS = [
     labels: { tagline: 'Flag It: name the country.', shadowX: '895', shadowY: '523', shadowWidth: '122' },
   },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
+  { svg: 'og-community.svg', out: 'og-community.png', mascot: 'mascot.png' },
   {
     svg: 'og-brand.svg', out: 'og-explore.png', mascot: 'traveller.png', logo: 'favicon.svg',
     labels: { tagline: 'Explore tiny worlds.', shadowX: '896', shadowY: '539', shadowWidth: '112' },

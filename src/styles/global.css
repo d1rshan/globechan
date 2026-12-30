@@ -174,14 +174,14 @@ h3,
   box-shadow: inset 0 -3px 0 var(--primary-deep);
 }
 
-/* No room for the wordmark beside five tabs. Pages without tabs (how to play, about) keep it. */
-@media (max-width: 900px) {
+/* Pages without tabs (how to play, about) keep the wordmark. */
+@media (max-width: 1050px) {
   .site-header:not(.no-tabs) .brand span {
     display: none;
   }
 }
 /* Phones: the logo alone on the left, icon-only tabs in the true centre, account on the right. */
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .site-header {
     padding: 0 10px;
     padding-top: env(safe-area-inset-top);
@@ -209,7 +209,17 @@ h3,
     height: 38px;
   }
 }
-/* The smallest phones: five tabs only just fit. */
+@media (max-width: 440px) {
+  .tab { width: 42px }
+}
+/* The logo already leads to Games and frees up room for the other destinations. */
+@media (max-width: 399px) {
+  .tab[href="/"] { display: none }
+  .site-header:has(.tab[href="/"][aria-current]) .brand img {
+    background: #dff7ee;
+    border-radius: 50%;
+  }
+}
 @media (max-width: 359px) {
   .tabs {
     gap: 0;
