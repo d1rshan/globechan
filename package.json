@@ -14,6 +14,7 @@
     "release": "node scripts/release.mjs",
     "deploy": "bun run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "build:data": "node scripts/build-data.mjs",
+    "build:neighbours-borders": "node scripts/build-neighbours-borders.mjs",
     "build:og": "node scripts/build-og.mjs",
     "build:icons": "node scripts/build-icons.mjs",
     "build:flags": "node scripts/build-flags.mjs"

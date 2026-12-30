@@ -8,6 +8,7 @@
  *   public/og-home.png           1200x630, homepage: scripts/og/og-brand.svg
  *   public/og.png                1200x630, daily game: scripts/og/og.svg
  *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
+ *   public/og-neighbours.png     1200x630, Neighbours: scripts/og/og.svg
  *   public/og-flag-it.png         1200x630, Flag It: scripts/og/og-brand.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
  *   public/og-explore.png        1200x630, Explore catalogue: scripts/og/og-brand.svg
@@ -97,6 +98,12 @@ const CARDS = [
     labels: { tagline: 'Flag It: name the country.', shadowX: '895', shadowY: '523', shadowWidth: '122' },
   },
   { svg: 'og.svg', out: 'og-border-hop.png', view: { lng: 14, lat: 45 }, target: 'DEU', labels: { headline: 'Hop across borders', status: 'Find your own route', action: 'Play Border Hop' } },
+  {
+    svg: 'og.svg', out: 'og-neighbours.png', view: { lng: 11, lat: 41 }, target: 'FRA', found: new Set(['ESP', 'ITA']),
+    labels: { headline: 'Guess the neighbours', action: 'Play Neighbours' },
+    subtitle: 'At your own pace',
+    preview: 'neighbours.webp',
+  },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
   {
     svg: 'og-brand.svg', out: 'og-explore.png', mascot: 'traveller.png', logo: 'favicon.svg',
@@ -186,6 +193,19 @@ async function buildCard(card) {
     if (!disc) throw new Error(`${card.svg}: missing <circle id="globe-ocean" cx cy r>`);
     const { land, target } = globeSvg(+disc[1], +disc[2], +disc[3], card);
     svg = svg.replace('<!--GLOBE_LAND-->', land).replace('<!--GLOBE_TARGET-->', target);
+  }
+  if (card.preview) {
+    const defs = svg.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
+    const globe = svg.match(/<!--GLOBE_ART_START-->([\s\S]*?)<!--GLOBE_ART_END-->/)?.[1];
+    if (!defs || !globe) throw new Error(`${card.svg}: missing globe artwork`);
+    await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="340" height="210" viewBox="605 35 600 530">${defs}${globe}</svg>`))
+      .webp({ quality: 92 })
+      .toFile(join(root, 'public', card.preview));
+  }
+  if (card.subtitle) {
+    svg = svg.replace(/<!--STATUS_START-->[\s\S]*?<!--STATUS_END-->/,
+      `<text x="4" y="416" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">${card.subtitle}</text>`);
+    svg = svg.replace(/<!--ANSWER_CARD_START-->[\s\S]*?<!--ANSWER_CARD_END-->/, '');
   }
   const out = join(root, 'public', card.out);
   await sharp(Buffer.from(svg)).flatten({ background: '#f7f5ef' }).png({ compressionLevel: 9 }).toFile(out);

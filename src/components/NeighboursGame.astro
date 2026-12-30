@@ -1,0 +1,85 @@
+---
+import GameShell from './GameShell.astro';
+import { flagImg } from '../lib/flags';
+import { icon } from '../lib/icons';
+import { NEIGHBOURS_COUNTRIES, STARTER_COUNTRY } from '../lib/neighbours';
+import '../styles/neighbours.css';
+---
+
+<GameShell label="Neighbours game">
+  <div class="panel-inner neighbours-card" slot="card" data-phase="ready" id="neighbours-card">
+    <form id="neighbours-ready" class="neighbours-section">
+      <header class="neighbours-heading">
+        <img src="/home-mascot.webp" alt="" width="68" height="68" />
+        <div>
+          <h2>Neighbours</h2>
+          <p>Guess who shares a land border.</p>
+        </div>
+      </header>
+
+      <div class="neighbours-label-row">
+        <label class="neighbours-label" for="neighbours-country">Choose a country</label>
+        <a class="btn small" href="/how-to-play/#neighbours"><Fragment set:html={icon('help', 17)} /> Border rules</a>
+      </div>
+      <div class="neighbours-picker">
+        <span id="neighbours-preview" set:html={flagImg(STARTER_COUNTRY.id, 'neighbours-flag', false)} />
+        <select id="neighbours-country">
+          {NEIGHBOURS_COUNTRIES.map(({ id, name }) => <option value={id} selected={id === STARTER_COUNTRY.id}>{name}</option>)}
+        </select>
+        <Fragment set:html={icon('arrow', 20)} />
+      </div>
+      <button class="btn lilac" type="submit" id="neighbours-start" data-enter>Play <Fragment set:html={icon('arrow', 19)} /></button>
+    </form>
+
+    <section id="neighbours-round" class="neighbours-section" aria-labelledby="neighbours-target-name" hidden>
+      <div class="neighbours-target">
+        <span id="neighbours-target-flag"></span>
+        <div>
+          <p class="neighbours-label">Neighbours of</p>
+          <h3 id="neighbours-target-name" tabindex="-1"></h3>
+        </div>
+      </div>
+
+      <div id="neighbours-progress-group" class="neighbours-progress">
+        <label class="neighbours-label" for="neighbours-progress" id="neighbours-count"></label>
+        <progress id="neighbours-progress" value="0" max="1"></progress>
+      </div>
+
+      <div id="neighbours-play">
+        <form id="neighbours-guess">
+          <label class="visually-hidden" for="neighbours-answer">Guess a country</label>
+          <div class="neighbours-input-row">
+            <div class="neighbours-entry">
+              <input id="neighbours-answer" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+                placeholder="Type a country" enterkeyhint="go" maxlength="100" role="combobox"
+                aria-autocomplete="list" aria-expanded="false" aria-controls="neighbours-options" />
+              <ul class="neighbours-options" id="neighbours-options" role="listbox" aria-label="Country suggestions" hidden></ul>
+            </div>
+            <button class="btn lilac" type="submit">Guess</button>
+          </div>
+        </form>
+        <p class="neighbours-feedback" id="neighbours-feedback" role="status"></p>
+      </div>
+
+      <div class="neighbours-results" id="neighbours-results" hidden>
+        <h4 id="neighbours-result-title" tabindex="-1"></h4>
+        <p id="neighbours-result-detail"></p>
+      </div>
+
+      <ul class="neighbours-list" id="neighbours-list" aria-label="Neighbours" hidden></ul>
+
+      <div class="neighbours-actions" id="neighbours-help">
+        <button class="btn small" id="neighbours-hint" type="button"><Fragment set:html={icon('bulb', 18)} /> Hint</button>
+        <button class="btn small" id="neighbours-reveal" type="button"><Fragment set:html={icon('eye', 18)} /> Reveal borders</button>
+      </div>
+      <div class="neighbours-actions" id="neighbours-next-actions" hidden>
+        <button class="btn small lilac" id="neighbours-next" type="button">Next country <Fragment set:html={icon('arrow', 16)} /></button>
+        <button class="btn small secondary" id="neighbours-change" type="button">Choose a country</button>
+      </div>
+    </section>
+  </div>
+</GameShell>
+
+<script>
+  import '../scripts/neighbours-game';
+</script>

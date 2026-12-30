@@ -33,6 +33,10 @@ export const OG_CARDS = {
     alt: 'globechan Flag It. The sprout mascot holds a teal pennant. Name the country.',
   },
   'border-hop': { src: '/og-border-hop.png', alt: 'globechan Border Hop. Find a route across land borders.' },
+  neighbours: {
+    src: '/og-neighbours.png',
+    alt: 'globechan Neighbours. France is highlighted in orange, with two land neighbours highlighted in green.',
+  },
   leaderboard: {
     src: '/og-leaderboard.png',
     alt: 'globechan leaderboard: climb the leaderboard, global or just friends. A gold trophy over an empty podium, and a "See the rankings" button.',

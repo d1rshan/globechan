@@ -1,0 +1,209 @@
+.neighbours-card [hidden] { display: none !important }
+.neighbours-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#neighbours-card :is(h2, h3, h4, p) { margin: 0 }
+.neighbours-heading,
+.neighbours-label-row,
+.neighbours-target,
+.neighbours-progress,
+.neighbours-actions,
+.neighbours-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.neighbours-heading img { object-fit: contain }
+#neighbours-card h2 { font-size: 1.85rem }
+.neighbours-heading p,
+.neighbours-results p {
+  color: #596580;
+  font-size: .94rem;
+  font-weight: 700;
+}
+.neighbours-label-row { justify-content: space-between }
+.neighbours-label { font: 600 1rem var(--font-fun) }
+.neighbours-label-row .btn,
+#neighbours-reveal {
+  --b: #e8ebff;
+  --d: #cfd6fa;
+  color: #4c58a3;
+}
+.neighbours-picker {
+  position: relative;
+  margin-block: 2px 4px;
+}
+.neighbours-picker select,
+.neighbours-entry input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 50px;
+  border: 2px solid #e1e5f2;
+  border-radius: 16px;
+  color: var(--ink);
+  background: #f7f8fd;
+  box-shadow: inset 0 3px 0 #eef0f8;
+  font: 800 1.06rem var(--font-body);
+  padding: 0 12px;
+}
+.neighbours-picker select {
+  cursor: pointer;
+  height: 60px;
+  font: 600 1.25rem var(--font-fun);
+  padding-inline: 68px 44px;
+  text-overflow: ellipsis;
+}
+.neighbours-picker :is(span, svg) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  pointer-events: none;
+}
+.neighbours-picker span { left: 15px }
+.neighbours-picker svg { right: 15px; rotate: 90deg; transform: translateX(-50%); color: #5868ba }
+.neighbours-flag,
+.neighbours-mini-flag {
+  display: block;
+  object-fit: cover;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #34405a2b, 0 0 0 1px #34405a10;
+}
+.neighbours-target > span {
+  padding: 10px;
+  background: #ffedce;
+  border-radius: 16px;
+  box-shadow: 0 4px #ffda9d;
+}
+.neighbours-target .neighbours-label { color: #955014; font-size: .95rem }
+.neighbours-target h3,
+.neighbours-results h4 { font: 600 1.6rem/1.1 var(--font-fun) }
+.neighbours-target h3:focus,
+.neighbours-results h4:focus { outline: none }
+.neighbours-progress { flex-direction: row-reverse }
+.neighbours-progress label { white-space: nowrap; font-size: .93rem }
+.neighbours-progress progress {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 12px;
+  border: 0;
+  border-radius: 1rem;
+  background: #eceef7;
+  box-shadow: inset 0 2px #dfe3f0;
+}
+.neighbours-progress progress::-webkit-progress-bar { background: transparent }
+.neighbours-progress progress::-webkit-progress-value { background: var(--mint); box-shadow: inset 0 -3px var(--mint-deep); border-radius: 1rem }
+.neighbours-progress progress::-moz-progress-bar { background: var(--mint); box-shadow: inset 0 -3px var(--mint-deep); border-radius: 1rem }
+.neighbours-entry { flex: 1; min-width: 0 }
+.neighbours-entry input::placeholder { color: #67728d; font-weight: 700 }
+.neighbours-entry input:focus {
+  outline: none;
+  background: white;
+  border-color: var(--lilac);
+}
+.neighbours-picker select:focus-visible {
+  outline: 3px solid var(--lilac);
+  outline-offset: 2px;
+}
+/* Open over the card so typing doesn't resize the globe or move the input. */
+.neighbours-input-row { position: relative }
+.neighbours-options {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 5px);
+  inset-inline: 0;
+  margin: 0;
+  max-height: 100px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 2px solid #dfe3fb;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 5px 14px #34405a20;
+  list-style: none;
+}
+.neighbours-options li {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.neighbours-options li:hover,
+.neighbours-options li[aria-selected='true'] { background: #e8ebff }
+#neighbours-card .neighbours-feedback {
+  margin-top: 9px;
+  color: var(--ink);
+  font: 800 .92rem var(--font-body);
+}
+#neighbours-card .neighbours-feedback:empty { margin: 0 }
+#neighbours-card [data-tone='correct'] { color: #19714e }
+#neighbours-card [data-tone='wrong'] { color: #96434b }
+.neighbours-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  max-height: 122px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 0 4px;
+  margin: 0;
+  list-style: none;
+}
+.neighbours-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border-radius: 11px;
+  background: #def8eb;
+  color: #226550;
+  box-shadow: 0 3px #bfead7;
+  font: 800 .86rem var(--font-body);
+}
+.neighbours-list .revealed { background: #eeeaff; color: #574c90; box-shadow: 0 3px #dcd5f9 }
+.neighbours-mini-flag { width: 20px; height: 15px; border-radius: 3px }
+@media (prefers-reduced-motion: no-preference) {
+  [data-phase='playing'] .found:last-child { animation: neighbour-pop .28s var(--spring) }
+}
+@keyframes neighbour-pop {
+  from { opacity: 0; transform: scale(.8) }
+}
+.neighbours-results { display: grid; gap: 5px }
+.neighbours-results h4 { font-size: 1.35rem }
+.neighbours-actions { align-items: stretch; margin-top: 4px }
+#neighbours-card .neighbours-actions .btn { flex: 1; padding-inline: 6px; gap: 5px }
+#neighbours-hint {
+  --b: #ffedbd;
+  --d: #f7d489;
+  color: #82501b;
+}
+@media (max-width: 899px) {
+  .neighbours-section { gap: 10px }
+  .neighbours-heading img { width: 54px; height: 54px }
+  #neighbours-card h2 { font-size: 1.56rem }
+  .neighbours-heading p, .neighbours-results p { font-size: .86rem }
+  .neighbours-picker select { height: 52px }
+  .neighbours-target > span { padding: 8px }
+  .neighbours-target h3 { font-size: 1.35rem }
+  .neighbours-target .neighbours-label { font-size: .85rem }
+  .neighbours-list { max-height: 82px }
+  .neighbours-options { max-height: 92px }
+  #neighbours-card .btn.small { padding-inline: 10px; gap: 5px }
+}
+@media (max-width: 359px) {
+  .neighbours-heading img { width: 44px; height: 44px }
+  .neighbours-heading p { font-size: .8rem }
+  #neighbours-card .btn.small { font-size: .86rem }
+  .neighbours-label { font-size: .93rem }
+  .neighbours-entry input { padding-inline: 8px; font-size: 1rem }
+  #neighbours-card .neighbours-input-row .btn { padding-inline: 13px }
+}

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import NeighboursGame from '../components/NeighboursGame.astro';
+
+const description = 'Pick a country and name the countries that share a land border with it. Discover its neighbours on a pastel 3D globe at your own pace.';
+---
+
+<Base title="Guess the Countries That Share a Border – Neighbours" description={description} og="neighbours" app>
+  <main>
+    <h1 class="visually-hidden">globechan Neighbours</h1>
+    <NeighboursGame />
+  </main>
+</Base>
