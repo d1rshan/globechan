@@ -23,7 +23,8 @@ import type { DayRecord, RoundResult } from './scoring';
 export class ApiError extends Error {
   constructor(
     readonly status: number,
-    message: string
+    message: string,
+    readonly code?: string
   ) {
     super(message);
   }
@@ -47,8 +48,8 @@ async function call<T>(path: string, body?: unknown, timeoutMs = 10000, keepaliv
   }
   const data = await res.json().catch(() => null);
   // Our routes answer { error }, Better Auth's { message }.
-  const err = data as { error?: string; message?: string } | null;
-  if (!res.ok) throw new ApiError(res.status, err?.error ?? err?.message ?? 'Something went wrong');
+  const err = data as { error?: string; message?: string; code?: string } | null;
+  if (!res.ok) throw new ApiError(res.status, err?.error ?? err?.message ?? 'Something went wrong', err?.code);
   return data as T;
 }
 
@@ -57,10 +58,18 @@ export type Provider = keyof typeof providerNames;
 export type AvatarOptions = {
   providers: { id: Provider; avatar: string | null }[];
   selected: Provider | null;
+  password: boolean;
 };
 
 export const api = {
   me: () => call<Me | null>('me'),
+  passwordMail: () => call<{ mail: boolean }>('auth/password/status'),
+  passwordSignIn: (login: string, password: string) => call('auth/password/sign-in', { login, password }),
+  passwordSignUp: (username: string, email: string, password: string) => call('auth/password/sign-up', { username, email, password }),
+  resendVerification: (email: string) => call('auth/password/resend', { email }),
+  verifyEmail: (email: string, token: string, password: string) => call('auth/password/verify', { email, token, password }),
+  forgotPassword: (email: string) => call('auth/password/forgot', { email }),
+  resetPassword: (token: string, password: string) => call('auth/password/reset', { token, password }),
   /** Where to send the browser to sign in; it comes back to `returnTo`. */
   socialSignIn: (provider: Provider, returnTo: string) =>
     call<{ url: string }>('auth/sign-in/social', {

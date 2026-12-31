@@ -91,7 +91,7 @@ describe('avatar endpoints', () => {
     const session = { id, username: null as string | null, image: null, role: null, impersonating: false };
     vi.spyOn(sessions, 'sessionUser').mockResolvedValue(session);
     const avatar = 'https://example.com/discord/1';
-    expect(await (await call('avatar-options')).json()).toEqual({ selected: null, providers: [{ id: 'discord', avatar }] });
+    expect(await (await call('avatar-options')).json()).toEqual({ selected: null, password: false, providers: [{ id: 'discord', avatar }] });
     expect((await call('username', { username: 'Alice', avatarProvider: 'github' })).status).toBe(400);
     const created = await call('username', { username: 'Alice', avatarProvider });
     expect(created.status).toBe(201);

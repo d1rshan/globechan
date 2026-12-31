@@ -1,12 +1,22 @@
 # Accounts and sign-in
 
-Google, Discord and GitHub sign-in, through Better Auth on D1, plus a compulsory, permanent username. No passwords and no emails sent. Accounts exist so timed runs can go on the leaderboard, daily games follow the player across devices, and players get a profile and friends.
+Email and password, Google, Discord and GitHub sign-in through Better Auth on D1. All players choose a permanent username. Accounts keep leaderboard runs, daily games and Learn progress, and give players a profile and friends.
 
-**Files:** `worker/auth.ts` (Better Auth setup, sessions, admin plugin), `worker/index.ts` (`/api/me`, `/api/username`, `/api/delete-data`, `AUTH_ROUTES`, CSRF, rate limits), `worker/game-data.ts`, `src/scripts/account.ts` (header button, dialog, picker), `src/scripts/settings.ts`, `src/lib/provider-logos.ts`, `tests/delete-data.test.ts`, `migrations/0002_google_auth.sql`, `0006_admin.sql`, `tests/auth.test.ts`
+**Files:** `worker/auth.ts` (Better Auth, sessions, admin), `worker/credentials.ts` (password routes), `worker/auth-mail.ts` (Resend and templates), `worker/index.ts` (auth route allowlist, player API), `src/scripts/account.ts` (header, menu, social username picker), `src/scripts/password-dialog.ts` (password forms and email links), `src/scripts/settings.ts`, `tests/auth.test.ts`, `tests/social.test.ts`, `tests/password-auth.test.ts`
 
 Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
 ## Flow
+
+### Password accounts
+
+1. Enter a username, email and password (15–128 characters). The username is reserved privately. Better Auth stores a password hash and sends a verification link through Resend. There is no session yet.
+2. Follow the link within an hour and enter the signup password. Better Auth consumes the one-time code, verifies the email, publishes the reserved username and starts a session. Requiring the signup password protects players who receive a link for an account somebody else tried to create.
+3. Sign in with email or the case-insensitive username and password. A correct password on an unverified account opens the resend option. Resending replaces the previous link.
+4. Forgot password sends a 30-minute, single-use link to verified password accounts. A reset revokes existing sessions. Social-only accounts continue to use their existing providers.
+5. Without Resend configuration, signup and requesting account emails are unavailable. Existing passwords and already-issued links continue to work. See [Resend setup](deploy.md#account-email-setup).
+
+### Social accounts
 
 1. Choose Google, Discord or GitHub. The client fires `globechan-before-auth` before leaving for the provider and returns to the same page.
 2. Better Auth validates verified email on registration, linking and returning sign-in. New provider identities link by matching verified email only. A different email starts a separate profile. Existing identities stay bound to their original player ID. No manual linking or unlinking endpoints are exposed.
@@ -21,13 +31,16 @@ Signed in, the button opens a small menu: the player, "Your profile" (`/u/<usern
 | Route                          | Notes                                                                              |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `GET /api/me`                  | `null` signed out; `{ username, avatar, bests, requests, role, impersonating }` (username null until picked; `requests` = waiting friend requests; `role` = your own `owner`/`admin` or null). Passes on session-refresh cookies |
-| `GET /api/avatar-options` | Private linked provider IDs, their available pictures and the selected provider |
+| `GET /api/avatar-options` | Private linked provider IDs, their available pictures, the selected provider and whether a password is linked |
 | `POST /api/avatar` | Publish a linked picture by `avatarProvider` or reset with null |
 | `POST /api/delete-data` | `{ confirm }` = the player's exact username, else 400. Deletes their game data in one batch (see [Settings](#settings)). 401 signed out, 403 while impersonating. Uses `AUTH_LIMITER` |
 | `POST /api/username`           | `{ username, avatarProvider? }`. 401 not signed in, 400 bad name, 409 taken or already set          |
 | `POST /api/auth/sign-in/social`| Better Auth                                                                        |
 | `GET /api/auth/callback/google`| Better Auth. Also `/discord` and `/github` under the same callback prefix  |
 | `POST /api/auth/sign-out`      | Better Auth                                                                        |
+| `GET /api/auth/password/status` | `{ mail }`, whether account email is configured |
+| `POST /api/auth/password/sign-up`, `sign-in`, `verify` | Signup, password sign-in and verification. Verification requires the signup password and a one-time code. Only sign-in and verification can set a session cookie |
+| `POST /api/auth/password/resend`, `forgot`, `reset` | Request verification or reset emails, or set a new password with a reset token |
 | `POST /api/auth/admin/*`       | ban-user, unban-user, impersonate-user, stop-impersonating: Better Auth's admin plugin, owners only ([admin.md](admin.md)) |
 
 Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-user, set-role and the rest can't be reached. Deleting game data is our own `/api/delete-data`, not Better Auth's delete-user.
@@ -37,26 +50,27 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 `/settings` (account menu → Settings), three cards:
 
 - **Profile:** username (permanent), and picture tiles (initial, then each linked provider's picture with its logo). Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
-- **Sign-in methods:** Google, Discord, GitHub with their logos, Linked or Not linked. Read-only: signing in with the same verified email links one.
+- **Sign-in methods:** Linked password, if present, and Google, Discord and GitHub with their logos. Signing in with the same verified email can link another social provider.
 - **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, timed runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
 ## Usernames
 
 - 3–20 characters of `[A-Za-z0-9_]` (`USERNAME_RE`), trimmed.
-- Unique ignoring case: the `UNIQUE COLLATE NOCASE` column is the real guard. A pre-check gives a friendlier 409, and a UNIQUE error is caught too.
-- Set once: `UPDATE … WHERE id = ? AND username IS NULL`. No rows changed (a second tab won) is a 409. There is no way to change it.
-- It's Better Auth `additionalFields.username` with `input: false`, so sign-in can't set it.
+- Both public names and pending reservations share a case-insensitive unique index. Display casing is preserved. Either signup path gives a 409 for a taken name.
+- Set once: the social picker sets `username` only where it is null. Password signup stores `pending_username` and moves it to `username` in the same update that verifies the email. Pending accounts have no public profile and the daily cleanup removes unfinished accounts older than two days.
+- Better Auth `additionalFields.username` is server-managed. The Worker controls the only input path for `pending_username`.
 
-## Tables (migrations 0002, 0006 and 0007)
+## Tables (migrations 0002, 0006, 0007 and 0012)
 
 Better Auth's core schema plus the admin plugin's fields, renamed to snake_case in `authOptions` (the plugin's in its `schema` option). Dates are ISO 8601 text, booleans 0/1.
 
 | Table           | Holds                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------- |
-| `users`         | `id`, `name`, `email` (unique), `email_verified`, `image`, `username` (unique NOCASE, nullable), timestamps. Index `users_pending` on users still picking a name. 0006 adds `role`, `banned`, `ban_reason`, `ban_expires`, `country` ([admin.md](admin.md)) |
+| `users`         | Identity, verified email, public profile, pending username and timestamps. Index `users_pending` covers unfinished profiles. Staff fields are in [admin.md](admin.md) |
 | `sessions`      | `token` (unique), `user_id`, `expires_at`, `ip_address`, `user_agent`, timestamps; 0006 adds `impersonated_by` |
-| `accounts`      | One row per sign-in method: `provider_id`, `account_id` (unique together), `user_id`. Token columns stay empty |
-| `verifications` | Short-lived OAuth state                                                                  |
+| `accounts`      | One row per sign-in method. Password hashes use Better Auth’s scrypt. Social access, refresh and ID tokens are dropped |
+| `verifications` | Short-lived OAuth state, hashed email verification codes and hashed password reset identifiers |
+| `auth_email_limits` | Hashed recipient and purpose, with a retry timestamp for verification resend and password recovery |
 
 All child rows cascade on user delete. `tests/auth.test.ts` checks the migrations against what Better Auth expects: run it after upgrading `better-auth`.
 
@@ -66,9 +80,11 @@ All child rows cascade on user delete. `tests/auth.test.ts` checks the migration
 - **No cookie, no Better Auth:** guest requests skip it entirely, so a broken secret can't break timed games for guests.
 - **Secret:** `createAuth` throws if `BETTER_AUTH_SECRET` is missing or under 32 characters (Better Auth would otherwise use a public default).
 - **CSRF:** every POST must be `application/json` (415 otherwise), and `Sec-Fetch-Site: cross-site` is refused (403). Better Auth also checks Origin and callback URLs against `BETTER_AUTH_URL`.
-- **Rate limits:** `AUTH_LIMITER`, 10/min per IP (`CF-Connecting-IP`), on sign-in, the callback and username picks (the owner actions count under their own key). Better Auth's own in-memory limiter is off (it's per isolate).
+- **Rate limits:** `AUTH_LIMITER`, 10/min per IP (`CF-Connecting-IP`), on auth writes and social callbacks (password and owner actions use separate keys). A D1 cooldown limits each address to one verification resend and one reset request per minute, regardless of account existence. Responses for requesting an email are generic and delivery runs in the Worker background.
+- **Email links:** The site origin is fixed by `BETTER_AUTH_URL`. Codes are in the URL fragment, which the client removes before its first API request. Raw Better Auth password and OTP endpoints are closed to the public. OAuth cannot link to a pending account, and account linking still requires verified email on both sides.
 - **Tokens dropped:** a database hook nulls the OAuth access, refresh and id tokens before they're stored. We only need who someone is.
 - Migration 0007 seeds private `accounts.avatar` and preserves completed profiles’ `users.image` and Google selection in `users.avatar_provider`.
+- Migration 0012 adds a nullable reservation and cooldown table. Existing account IDs, sessions, names, leaderboard rows and social links keep their values.
 
 ## Public data
 
