@@ -11,7 +11,7 @@ function tile({ id, name, url, provider }: Picture, selected?: string, username:
     <input class="visually-hidden" type="radio" name="profile-picture" value="${id}" ${id === selected ? 'checked' : ''} />
     <span class="pic-tile">
       <span class="pic-art">${avatar(username, url, 'big', true)}${provider ? `<span class="pic-logo">${providerLogo(provider, 14)}</span>` : ''}</span>
-      <span>${name}</span>
+      <span${provider ? '' : ' class="visually-hidden"'}>${name}</span>
       <span class="pic-check" aria-hidden="true">${icon('check', 13)}</span>
       ${provider ? '<small class="pic-unavailable" hidden>Unavailable</small>' : ''}
     </span>

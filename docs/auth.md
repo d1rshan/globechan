@@ -49,7 +49,7 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 
 `/settings` (account menu → Settings), three cards:
 
-- **Profile:** username (permanent), and picture tiles (seven Globe Faces, then available linked pictures with their logos). Broken provider pictures are disabled. Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
+- **Profile:** username (permanent), and picture tiles (seven image-only Globe Faces, then available linked pictures with their logos). Broken provider pictures are disabled. Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
 - **Sign-in methods:** Linked password, if present, and Google, Discord and GitHub with their logos. Signing in with the same verified email can link another social provider.
 - **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, timed runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
