@@ -85,8 +85,10 @@ After: showing all 311 ms with one long frame (133 ms); scrolling the grid and s
 | Route | Does |
 | --- | --- |
 | `GET /api/learn` | The player's records and days |
-| `POST /api/learn` `{answers}` | Applies up to 500 answers (`checkAnswers`: pool ids, real days within 2 days of `at`, `at` within the last 60 days, ms clamped). Rate-limited (`learn`). |
+| `POST /api/learn` `{answers}` | Applies up to 500 answers (`checkAnswers`: pool ids, real days within 2 days of `at`, `at` within the last 60 days, ms clamped). |
 | `POST /api/learn/merge` `{records, days, mergeId}` | Merges a guest state (`checkGuestState`) and returns the result |
+
+The two writes share a `RUN_LIMITER` allowance of 30/min per account.
 
 All 401 when signed out, 403 while impersonating ([admin.md](admin.md)). The server writes absolute values, guarded so an older record never overwrites a newer one. Two devices syncing at the same instant can lose an update: accepted.
 

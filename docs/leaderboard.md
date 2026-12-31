@@ -11,9 +11,9 @@ Runs are started and finished on the Worker, which re-checks and scores them, th
 | Route                          | Body                      | Returns          | Notes                                                    |
 | ------------------------------ | ------------------------- | ---------------- | -------------------------------------------------------- |
 | `POST /api/runs`               | `{ quiz }`                | `{ runId, order? }` 201  | Guests too. `RUN_LIMITER`: 30/min per IP                 |
-| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | Name It and Find It send `answers`. Flag It sends `events`. Time is measured from Go.             |
-| `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player          |
-| `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400 |
+| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | Name It and Find It send `answers`. Flag It sends `events`. Time is measured from Go. `BURST_LIMITER`: 120/min per IP before the run lookup. |
+| `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player. `RUN_LIMITER`: 30/min per account before the run lookup. |
+| `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400. `BURST_LIMITER`: 120/min per account or guest IP across quizzes and pages. |
 
 `FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, scope, entries, me, players, next }`:
 

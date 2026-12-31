@@ -14,7 +14,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: learn st
 
 | Route                                   | Returns            | Notes                                               |
 | --------------------------------------- | ------------------ | --------------------------------------------------- |
-| `GET /api/profile/:username`            | `Profile`          | Public. 404 for no such player. `RUN_LIMITER` 30/min per IP |
+| `GET /api/profile/:username`            | `Profile`          | Public. 404 for no such player. `RUN_LIMITER` 30/min per account or guest IP |
 | `GET /api/profile/:username/day/:date`  | `ProfileDayDetail` | One daily game's rounds. Spoilers held back (below) |
 
 `Profile` = `username`, `avatar`, `since` (`users.created_at`), `relation` (`self`, a `FriendState`, or null signed out), `learn` (`days`, `countries`: every met country's `PassportEntry` with levels worked out at request time, `tiles`, `skill`), `daily` (`days`: date, number, total; `skill`), `quizzes` (per played quiz: `best`, global `rank` of `players`, `runs` — the latest `PROFILE_RUNS` = 500 — `pbBefore`, the best score among older runs left out (null when none were), and `runCount`). `best` and its rank come from `blitz_best` through the leaderboard's own query (`rankStatement` in `worker/leaderboard.ts`), one batch for every quiz; `runs` and `runCount` from `blitz`.
@@ -43,7 +43,7 @@ The static page's title and description are generic, so `profilePage` rewrites t
 
 - **Title:** `<username> | globechan`.
 - **Description:** `<username> on globechan.`, then daily puzzles played with the current streak (or the best one, once it's over), then one quiz best with its global rank: World if played, else the quiz they got furthest through. With no games: `<username> plays globechan, a geography game on a 3D globe.`
-- No such player, or a failed query: the page goes out unchanged. The template is fetched without conditional headers and a rewritten page drops the static ETag, so a 304 can neither skip the rewrite nor keep old stats.
+- No such player, a failed query or an exhausted `BURST_LIMITER` allowance (120 preview rewrites/min per IP): the page uses the generic metadata. The template is fetched without conditional headers and a rewritten page drops the static ETag, so a 304 can neither skip the rewrite nor keep old stats.
 - `bun run dev` doesn't rewrite (the Vite middleware serves the static page); `bun run preview` does.
 
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
