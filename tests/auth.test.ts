@@ -47,8 +47,8 @@ describe('usernames and avatars', () => {
     expect(safeAvatar('javascript:alert(1)')).toBeNull();
     expect(safeAvatar('https://x.com/"onerror="x')).toBeNull();
     expect(safeAvatar(null)).toBeNull();
-    expect(safeAvatar('/avatars/moon.webp')).toBeNull();
-    expect(publicAvatar('/avatars/moon.webp')).toBe('/avatars/moon.webp');
+    expect(safeAvatar('/avatars/beanie.webp')).toBeNull();
+    expect(publicAvatar('/avatars/beanie.webp')).toBe('/avatars/beanie.webp');
     expect(publicAvatar('/avatars/unknown.webp')).toBeNull();
   });
 });

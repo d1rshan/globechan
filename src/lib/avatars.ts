@@ -1,16 +1,11 @@
 export const avatars = {
-  axolotl: 'Axolotl',
-  turtle: 'Turtle',
-  octopus: 'Octopus',
-  chick: 'Chick',
-  'red-panda': 'Red panda',
-  narwhal: 'Narwhal',
-  cactus: 'Cactus',
-  mushroom: 'Mushroom',
-  globe: 'Globe',
-  cloud: 'Cloud',
-  sprout: 'Sprout',
-  moon: 'Moon',
+  globe: 'Classic',
+  cap: 'Cap',
+  shades: 'Shades',
+  curious: 'Curious',
+  headphones: 'Sleepy',
+  beanie: 'Beanie',
+  bashful: 'Bashful',
 } as const;
 
 export type AvatarId = keyof typeof avatars;

@@ -10,7 +10,7 @@ Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
 ### Password accounts
 
-1. Enter a username, email and password (15–128 characters) and choose a built-in avatar. Globe is selected by default. The username is reserved privately. Better Auth stores a password hash and sends a verification link through Resend. There is no session yet.
+1. Enter a username, email and password (15–128 characters) and choose a built-in avatar. Classic is selected by default. The username is reserved privately. Better Auth stores a password hash and sends a verification link through Resend. There is no session yet.
 2. Follow the link within an hour and enter the signup password. Better Auth consumes the one-time code, verifies the email, publishes the reserved username and starts a session. Requiring the signup password protects players who receive a link for an account somebody else tried to create.
 3. Sign in with email or the case-insensitive username and password. A correct password on an unverified account opens the resend option. Resending replaces the previous link.
 4. Forgot password sends a 30-minute, single-use link to verified password accounts. A reset revokes existing sessions. Social-only accounts continue to use their existing providers.
@@ -20,7 +20,7 @@ Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
 1. Choose Google, Discord or GitHub. The client fires `globechan-before-auth` before leaving for the provider and returns to the same page.
 2. Better Auth validates verified email on registration, linking and returning sign-in. New provider identities link by matching verified email only. A different email starts a separate profile. Existing identities stay bound to their original player ID. No manual linking or unlinking endpoints are exposed.
-3. A new player has a null username and public image. Until they pick a permanent username, `currentUser` returns null. Username setup offers built-in avatars with Globe selected by default, plus available pictures from the linked providers. The picture is saved with the username.
+3. A new player has a null username and public image. Until they pick a permanent username, `currentUser` returns null. Username setup offers built-in avatars with Classic selected by default, plus available pictures from the linked providers. The picture is saved with the username.
 4. [/settings](#settings) lets players choose a built-in avatar or publish an available provider picture. Signing in refreshes the private candidate only. An external URL can still serve different image bytes.
 5. On OAuth failure the client removes the error parameters and reopens sign-in.
 
@@ -49,7 +49,7 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 
 `/settings` (account menu → Settings), three cards:
 
-- **Profile:** username (permanent), and picture tiles (12 built-ins, then available linked pictures with their logos). Broken provider pictures are disabled. Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
+- **Profile:** username (permanent), and picture tiles (seven Globe Faces, then available linked pictures with their logos). Broken provider pictures are disabled. Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
 - **Sign-in methods:** Linked password, if present, and Google, Discord and GitHub with their logos. Signing in with the same verified email can link another social provider.
 - **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, timed runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
