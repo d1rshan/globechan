@@ -8,6 +8,7 @@
  *   public/og-home.png           1200x630, homepage: scripts/og/og-brand.svg
  *   public/og.png                1200x630, daily game: scripts/og/og.svg
  *   public/og-{name,find}-it.png 1200x630, games: scripts/og/og-quiz.svg
+ *   public/og-flag-it.png         1200x630, Flag It: scripts/og/og-brand.svg
  *   public/og-leaderboard.png    1200x630, leaderboard: scripts/og/og-leaderboard.svg
  *   public/og-explore.png        1200x630, Explore catalogue: scripts/og/og-brand.svg
  *   public/og-explore-*.png      1200x630, country worlds: scripts/og/og-explore-country.svg
@@ -91,6 +92,10 @@ const CARDS = [
       'PRT ESP FRA ITA DEU AUT CHE BEL NLD LUX GBR IRL ISL NOR SWE FIN DNK POL CZE SVK HUN SVN HRV BIH SRB MNE ALB MKD GRC BGR ROU UKR BLR LTU LVA EST MDA TUR MAR DZA TUN LBY EGY SDN NGA NER MLI MRT TCD SAU IRN IRQ SYR ISR JOR'.split(' ')
     ),
   })),
+  {
+    svg: 'og-brand.svg', out: 'og-flag-it.png', mascot: 'flag-it.png', logo: 'favicon.svg',
+    labels: { tagline: 'Flag It: name the country.', shadowX: '895', shadowY: '523', shadowWidth: '122' },
+  },
   { svg: 'og.svg', out: 'og-border-hop.png', view: { lng: 14, lat: 45 }, target: 'DEU', labels: { headline: 'Hop across borders', status: 'Find your own route', action: 'Play Border Hop' } },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
   {

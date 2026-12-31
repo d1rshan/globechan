@@ -21,7 +21,7 @@ Just jump in, no account needed. Sign in to take your Learn progress and Daily s
 
 ## run it locally
 
-Curious how this little world works? It's built with Astro, TypeScript, and three.js, with a Cloudflare Worker and D1 for the API. The [local setup guide](docs/deploy.md#local-dev) gets the site and API running. Peek at the [feature specs](docs/README.md) and [contributor conventions](CLAUDE.md) before opening a pull request.
+Curious how this little world works? It's built with Astro, TypeScript, and three.js, with a Cloudflare Worker and D1 for the API. The [local setup guide](docs/deploy.md#local-dev) gets the site and API running. Peek at the [feature specs](docs/README.md) and [contributor conventions](AGENTS.md) before opening a pull request.
 
 ## a little thanks
 

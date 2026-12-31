@@ -28,7 +28,7 @@ The spec for every part of globechan. Each doc says what the feature does, how i
 - **Name files and functions**, so readers can jump to the code. Don't paste code.
 - **Each fact lives in one place.** Link to the doc that owns it.
 - **Update the doc in the same change** that changes the behaviour, refactors included.
-- **"Never change"** means "would break live data": changing one needs a migration plan the author agrees to (see CLAUDE.md).
+- **"Never change"** means "would break live data": changing one needs a migration plan the author agrees to (see AGENTS.md).
 
 Template (every section optional):
 

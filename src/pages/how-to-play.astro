@@ -7,12 +7,12 @@ import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
-<Base title="How to Play Learn, Daily, Name It and Find It" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, or race the clock in Name It or Find It.">
+<Base title="How to Play Globechan’s Geography Games" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, or race the clock in Name It, Find It, or Flag It.">
   <main class="prose">
     <h1>How to play</h1>
     <p>
       <a href="#learn">Learn</a> every country at your own pace, play <a href="#daily">the daily
-      puzzle</a>, or race the clock in <a href="#timed">Name It or Find It</a>.
+      puzzle</a>, or race the clock in <a href="#timed">Name It, Find It, or Flag It</a>.
     </p>
 
     <h2>The globe</h2>
@@ -100,9 +100,9 @@ const max = MAX_ROUND_POINTS * 5;
     <h2 id="border-hop">Border Hop</h2>
     <p>Find a route from the start to the destination by typing or tapping countries that share a mainland land border. Overseas jumps are excluded: for example, France and Brazil share a real border in French Guiana, but it is not a mainland hop. Undo a hop or ask to see a shortest route. Pick a difficulty or start a new route whenever you like; there is no timer or leaderboard.</p>
 
-    <h2 id="timed">Name It and Find It</h2>
+    <h2 id="timed">Timed games</h2>
     <p>
-      Pick the world or one region and race the clock. Both games use the same time limits and have separate leaderboards.
+      Pick the world or one region and race the clock. All three games use the same time limits and have separate leaderboards.
     </p>
     <p>
       In <strong>Name It</strong>, type countries in any order. There’s
@@ -112,8 +112,10 @@ const max = MAX_ROUND_POINTS * 5;
     <p>
       In <strong>Find It</strong>, tap the country shown in the prompt. Tap <strong>Skip</strong> or press <kbd>Enter</kbd>
       to move it to the back of the queue. Skipping is free and keeps any mistakes for that country.
-      You can end either game whenever you like.
+      You can end a timed run whenever you like.
     </p>
+    <h3 id="flag-it">Flag It</h3>
+    <p>Type the country that flies the flag. A wrong country costs up to 20 of that flag’s base points, and you can try again right away. Skip moves the flag to the back of the queue. Name it correctly to plant its flag on the globe.</p>
     <ul class="quiz-list">
       {
         QUIZZES.map((q) => (
@@ -149,6 +151,7 @@ const max = MAX_ROUND_POINTS * 5;
       <a class="btn" href="/daily/"><Fragment set:html={icon('calendar')} /> Today’s puzzle</a>
       <a class="btn lilac" href="/name-it/"><Fragment set:html={icon('keyboard')} /> Name It</a>
       <a class="btn lilac" href="/find-it/"><Fragment set:html={icon('pin')} /> Find It</a>
+      <a class="btn mint" href="/flag-it/"><Fragment set:html={icon('flag')} /> Flag It</a>
     </p>
   </main>
 </Base>

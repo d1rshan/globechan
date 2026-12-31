@@ -28,6 +28,10 @@ export const OG_CARDS = {
     src: '/og-find-it.png',
     alt: 'globechan Find It. Find every country against the clock.',
   },
+  'flag-it': {
+    src: '/og-flag-it.png',
+    alt: 'globechan Flag It. The sprout mascot holds a teal pennant. Name the country.',
+  },
   'border-hop': { src: '/og-border-hop.png', alt: 'globechan Border Hop. Find a route across land borders.' },
   leaderboard: {
     src: '/og-leaderboard.png',

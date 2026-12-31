@@ -24,6 +24,8 @@ Or `bun run preview`: builds, then serves everything through the Worker on :4321
 | `AUTH_LIMITER`     | 10 requests / 60 s per IP                                             |
 | `RUN_LIMITER`      | 30 requests / 60 s per IP                                             |
 | `BETTER_AUTH_URL`  | `https://globechan.lol` (overridden in `.dev.vars`)                   |
+| `RESEND_API_KEY`   | Optional sending-only Worker secret for signup verification and password resets |
+| `AUTH_EMAIL_FROM`  | Optional sender mailbox on the verified Resend domain, e.g. `play@mail.example.com` |
 | Cron               | `17 4 * * *` daily cleanup (see [leaderboard.md](leaderboard.md))     |
 
 Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. Keep it and the provider credentials listed in `.dev.vars.example` in `.dev.vars` locally and set them with `bun run wrangler secret put` in production. Worker secrets survive deploys.
@@ -39,6 +41,13 @@ Use a Google OAuth web client, a Discord OAuth2 app and a GitHub OAuth App. Regi
 | GitHub | `https://globechan.lol/api/auth/callback/github` | `http://localhost:4321/api/auth/callback/github` |
 
 After changing sign-in setup, try signing in with two providers that share a verified email. Check that a new account starts with its picture unchecked and that the picture can be changed in `/settings`.
+
+## Account email setup
+
+1. Verify a sending domain in Resend, preferably a dedicated subdomain. Add the requested SPF and DKIM records. [Resend DNS setup for Cloudflare](https://resend.com/docs/guides/dns/cloudflare)
+2. Create a sending-only Resend API key restricted to that domain. Store it with `bun run wrangler secret put RESEND_API_KEY`. Set `AUTH_EMAIL_FROM` to the sender mailbox via `bun run wrangler secret put AUTH_EMAIL_FROM` or a Worker variable. The app supplies the `globechan` display name. [Resend API key permissions](https://resend.com/docs/dashboard/api-keys/permissions)
+3. Apply migration 0012 through the normal release workflow before enabling signup. With either value absent, the dialog keeps social sign-in and existing password sign-in available, and disables signup and new email requests. Only use a disposable environment and test addresses for delivery checks.
+4. Keep click and open tracking off on this domain. Links should open the site directly with their original fragments. The Worker sends HTML and plain-text versions. Provider errors log a status or a transport failure, without addresses, link tokens or provider response bodies. [Resend tracking configuration](https://resend.com/blog/introducing-custom-tracking-domain), [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email)
 
 ## One-time setup
 

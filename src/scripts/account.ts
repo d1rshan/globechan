@@ -14,7 +14,7 @@
 import type { Me } from '../lib/api-types';
 import { api, ApiError, providerNames, type Provider } from '../lib/api';
 import { icon } from '../lib/icons';
-import { providerLogo } from '../lib/provider-logos';
+import { passwordDialog, takeAccountLink, type AccountLink } from './password-dialog';
 import { avatar, esc, profileUrl } from './ui';
 
 /** Set just before the provider redirect, so the page we come back to knows to finish up. */
@@ -155,8 +155,8 @@ let dialog: HTMLDialogElement | null = null;
  * or null if they closed it. (Continuing with a provider leaves the page, so that path never
  * resolves; the page we come back to picks up from there.)
  */
-export function openAuth(error = ''): Promise<Me | null> {
-  dialog?.remove();
+export function openAuth(error = '', link?: AccountLink): Promise<Me | null> {
+  dialog?.close();
   const d = document.createElement('dialog');
   d.className = 'auth';
   dialog = d;
@@ -167,33 +167,22 @@ export function openAuth(error = ''): Promise<Me | null> {
 
     const close = `<button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>`;
 
-    const drawProviders = () => {
-      d.setAttribute('aria-label', 'Sign in');
-      d.innerHTML = `
-        <div class="auth-card">
-          ${close}
-          <p class="auth-brand"><img class="auth-art" src="/favicon.svg" alt="" width="52" height="52" /><span class="wordmark">globe<b>chan</b></span></p>
-          ${(Object.keys(providerNames) as Provider[]).map((id, i) => `
-            <button class="btn secondary social" type="button" data-act="${id}"${i ? '' : ' autofocus'}>${providerLogo(id)}<span>Continue with ${providerNames[id]}</span></button>`).join('')}
-          <p class="auth-err" role="alert">${esc(error)}</p>
-        </div>`;
-    };
-
     const drawUsername = () => {
+      d.classList.add('credentials');
       d.setAttribute('aria-label', 'Pick a username');
       d.innerHTML = `
-        <form class="auth-card" novalidate>
+        <form class="auth-card credential-card credential-form" novalidate>
           ${close}
           <div id="avatar-preview">${avatar(null, null, 'big')}</div>
           <h2>Pick a username</h2>
           <label class="visually-hidden" for="auth-username">Username</label>
           <input id="auth-username" autofocus name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
-            minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="username" enterkeyhint="done" />
+            minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Choose a username" enterkeyhint="done" />
           <p class="auth-note">3–20 letters, numbers or _ · can’t be changed</p>
           <div id="avatar-choice"></div>
           <p class="auth-note">Your initial is public by default. If you choose a picture, it will be public instead.</p>
           <p class="auth-err" role="alert"></p>
-          <button class="btn" type="submit">Save</button>
+          <button class="btn auth-submit" type="submit">Save username</button>
         </form>`;
       const form = d.querySelector('form')!;
       const input = form.elements.namedItem('username') as HTMLInputElement;
@@ -273,9 +262,17 @@ export function openAuth(error = ''): Promise<Me | null> {
       if (dialog === d) dialog = null;
       resolve(done);
     });
-    if (pending) drawUsername();
-    else drawProviders();
+    if (pending && !link) drawUsername();
+    else {
+      d.classList.add('credentials');
+      passwordDialog(d, close, async () => {
+        done = await api.me();
+        set(done);
+        if (d.open) d.close();
+      }, error, link);
+    }
     d.showModal();
+    d.querySelector<HTMLElement>('#credential-title')?.focus();
   });
 }
 
@@ -358,13 +355,19 @@ function init(): void {
       }
     });
   }
+  const link = takeAccountLink();
+  window.addEventListener('hashchange', () => {
+    const next = takeAccountLink();
+    if (next) void openAuth('', next);
+  });
   api
     .me()
     .then((m) => set(m, false))
     .catch(() => set(null, false))
     .finally(() => {
       resolveReady(me);
-      afterRedirect();
+      if (link) void openAuth('', link);
+      else afterRedirect();
     });
 }
 

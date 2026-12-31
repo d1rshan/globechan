@@ -13,7 +13,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 
 | Page                     | What it is                                                   |
 | ------------------------ | ------------------------------------------------------------ |
-| `index.astro`            | Home with Daily and Learn shortcuts and a game grid from `src/lib/games.ts` |
+| `index.astro`            | Home with Daily, Learn, and Explore shortcuts and a game grid from `src/lib/games.ts` |
 | `learn.astro` | Learn, full-screen ([learn.md](learn.md))             |
 | `daily.astro`            | The daily game, full-screen, at `/daily/`                    |
 | `name-it.astro`, `find-it.astro` | Name It and Find It, full-screen                         |
@@ -49,6 +49,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/globe-boot.ts`      | Starts the globe, measures insets, phone keyboard, card fold             |
 | `src/scripts/globe-controls.ts`  | Globe tools: settings popover, sound, zoom/reset                         |
 | `src/scripts/account.ts`         | Header account button and menu, sign-in dialog, username picker, "Viewing as" bar (every page) |
+| `src/scripts/password-dialog.ts` | Password forms and verification and reset links ([auth.md](auth.md)) |
 | `src/scripts/settings.ts`        | Settings page and the delete-game-data dialog ([auth.md](auth.md#settings)) |
 | `src/scripts/admin.ts`           | Admin dashboard ([admin.md](admin.md))                                   |
 | `src/scripts/leaderboard.ts`     | Leaderboard page                                                         |
@@ -73,6 +74,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/og.ts`                   | Profile link previews: per-player title and description ([profiles.md](profiles.md#link-previews)) |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
+| `worker/credentials.ts`, `worker/auth-mail.ts` | Password routes, verification and recovery, Resend transport and templates ([auth.md](auth.md)) |
 | `worker/auth.ts`, `learn.ts`, `daily.ts`, `leaderboard.ts`, `friends.ts`, `profile.ts`, `admin.ts`, `game-data.ts` | Better Auth setup (with the admin plugin and roles); learn, daily, quiz bests and ranking, friends and profile queries; the admin user list; deleting a player's game data |
 | `migrations/`                    | D1 schema migrations                                                     |
 | `tests/`                         | Vitest: `game`, `learn`, `learn-sync`, `flags`, `quiz`, `leaderboard`, `auth`, `daily-sync`, `friends`, `profile`, `og`, `admin`, `social`, `delete-data`, `changelog`, `explore`; `helpers/d1.ts` runs Worker queries on node:sqlite |
@@ -106,7 +108,7 @@ These generated assets are committed. The site build fetches [release notes](dep
 
 | Table                                         | Holds                                   | Owner                              |
 | --------------------------------------------- | --------------------------------------- | ---------------------------------- |
-| `users`, `sessions`, `accounts`, `verifications` | Accounts and sign-in; roles, bans, country | [auth.md](auth.md), [admin.md](admin.md) |
+| `users`, `sessions`, `accounts`, `verifications`, `auth_email_limits` | Accounts, sign-in and email cooldowns; roles, bans, country | [auth.md](auth.md), [admin.md](admin.md) |
 | `blitz`                                       | Timed runs                              | [leaderboard.md](leaderboard.md)   |
 | `blitz_best`                                  | Each player's best run per quiz         | [leaderboard.md](leaderboard.md)   |
 | `learn`, `learn_days`, `learn_merges`         | Learn records per country and skill; per-day activity; guest merges applied | [learn.md](learn.md)  |

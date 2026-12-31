@@ -10,3 +10,6 @@ DISCORD_CLIENT_ID=
 DISCORD_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
+# Optional. Both values are required to enable signup, verification emails and password recovery.
+RESEND_API_KEY=
+AUTH_EMAIL_FROM=

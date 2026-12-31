@@ -54,6 +54,7 @@ export interface Board {
 
 export interface StartedRun {
   runId: string;
+  order?: string[];
 }
 
 export interface FinishedRun extends RunScore {
