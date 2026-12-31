@@ -168,20 +168,21 @@ export function openAuth(error = '', link?: AccountLink): Promise<Me | null> {
     const close = `<button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>`;
 
     const drawUsername = () => {
+      d.classList.add('credentials');
       d.setAttribute('aria-label', 'Pick a username');
       d.innerHTML = `
-        <form class="auth-card" novalidate>
+        <form class="auth-card credential-card credential-form" novalidate>
           ${close}
           <div id="avatar-preview">${avatar(null, null, 'big')}</div>
           <h2>Pick a username</h2>
           <label class="visually-hidden" for="auth-username">Username</label>
           <input id="auth-username" autofocus name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
-            minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="username" enterkeyhint="done" />
+            minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Choose a username" enterkeyhint="done" />
           <p class="auth-note">3–20 letters, numbers or _ · can’t be changed</p>
           <div id="avatar-choice"></div>
           <p class="auth-note">Your initial is public by default. If you choose a picture, it will be public instead.</p>
           <p class="auth-err" role="alert"></p>
-          <button class="btn" type="submit">Save</button>
+          <button class="btn auth-submit" type="submit">Save username</button>
         </form>`;
       const form = d.querySelector('form')!;
       const input = form.elements.namedItem('username') as HTMLInputElement;

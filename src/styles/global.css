@@ -601,28 +601,49 @@ dialog.credentials[open] .credential-card {
   gap: 10px;
   min-width: 0;
 }
-.credential-form label {
-  display: grid;
-  gap: 4px;
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 0.92rem;
-  text-align: left;
+.auth-field {
+  display: block;
+  min-width: 0;
 }
-.credential-form input {
+.credential-form input:not([type="checkbox"]) {
   width: 100%;
-  min-height: 44px;
-  border: 2px solid #d6dce7;
-  border-radius: 12px;
-  padding: 7px 10px;
-  background: #f7f8fa;
+  min-height: 47px;
+  border: 2px solid #dce3ed;
+  border-radius: 14px;
+  padding: 8px 12px;
+  background: #f6f8fc;
   color: var(--ink);
-  font: 700 1rem var(--font-body);
+  font: 750 1rem var(--font-body);
+}
+.credential-form input::placeholder,
+.credential-card #auth-username::placeholder {
+  color: #596782;
+  opacity: 1;
 }
 .credential-form input:focus {
   border-color: #267d73;
   outline: 3px solid #c9eee5;
   background: white;
+}
+.auth-password {
+  position: relative;
+}
+.credential-form .auth-password input:not([type="checkbox"]) {
+  padding-right: 58px;
+}
+.credential-card .auth-peek {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  min-height: 40px;
+  min-width: 42px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--d);
+}
+.credential-card .auth-peek.is-visible {
+  box-shadow: inset 0 0 0 2px #236c65, 0 2px 0 var(--d);
 }
 .credential-form .auth-note,
 .auth-field-note,
@@ -630,39 +651,60 @@ dialog.credentials[open] .credential-card {
 .credential-card .auth-mail-off {
   margin: 0;
   color: #55627a;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .auth-field-note {
-  margin-top: -6px;
+  margin-top: -5px;
+  padding-inline: 3px;
   text-align: left;
 }
-.credential-form .auth-submit {
-  min-height: 44px;
-  margin-top: 2px;
+.credential-card :is(.auth-submit, .auth-peek) {
   color: #173b39;
+  --b: #a6e3d4;
+  --d: #77b8a8;
+}
+.credential-form .auth-submit {
+  min-height: 46px;
+  margin: 2px 0 4px;
+  border-radius: 14px;
 }
 .auth-actions {
   display: flex;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.auth-actions > :not(:only-child) {
+  flex: 1;
 }
 .auth-text-btn {
   min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   border: 0;
-  border-radius: 9px;
-  padding: 3px 7px;
+  border-radius: 8px;
+  padding: 4px;
   background: transparent;
-  font: 800 0.87rem var(--font-body);
   color: #236c65;
+  font: 800 0.9rem var(--font-body);
+  text-decoration: none;
   cursor: pointer;
 }
 .auth-text-btn:hover:not(:disabled) {
-  background: #e6f7f2;
+  color: #134b47;
 }
 .auth-text-btn:disabled {
-  color: #6b7689;
+  color: #647087;
   cursor: default;
+}
+.credential-card .auth-mail-off {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #fff3df;
+  color: #69583d;
 }
 .credential-card :is(.btn, .icon-btn, .auth-text-btn):focus-visible {
   outline: 3px solid #236c65;
@@ -686,9 +728,9 @@ dialog.credentials[open] .credential-card {
   gap: 8px;
 }
 .auth-providers .btn.social {
-  flex-direction: column;
-  min-height: 55px;
-  gap: 3px;
+  flex-wrap: wrap;
+  min-height: 45px;
+  gap: 5px;
   padding: 5px 3px;
   border-radius: 12px;
   font: 800 0.78rem var(--font-body);
@@ -702,6 +744,10 @@ dialog.credentials[open] .credential-card {
   color: #a32f3e;
 }
 .auth-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   margin: 0;
   padding: 8px 10px;
   background: #e6f7f2;
