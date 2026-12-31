@@ -14,6 +14,10 @@
     </radialGradient>
     <path id="flag" d="M103 44C157 13 221 66 287 38L257 81 289 120C217 148 161 95 103 131Z"/>
     <clipPath id="edge"><use href="#flag"/></clipPath>
+    <g id="question">
+      <path d="M167 76C167 65 175 59 186 59c11 0 18 6 18 15 0 7-4 11-10 15-4 2-5 4-5 7h-11c0-7 2-11 8-15 4-3 6-4 6-7 0-3-2-5-6-5-5 0-8 3-8 7Z"/>
+      <circle cx="183.5" cy="107" r="5.8"/>
+    </g>
     <path id="spark" d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="white"/>
   </defs>
   <ellipse cx="166" cy="194" rx="98" ry="8" fill="#408f8c" opacity=".15"/>
@@ -30,8 +34,8 @@
       <path d="M110 51C160 24 213 72 274 49" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".32"/>
     </g>
     <use href="#flag" fill="none" stroke="white" stroke-width="7"/>
-    <path d="m186 65 5 16 17 6-17 5-5 17-6-17-16-5 16-6Z" fill="#6950bd" opacity=".44" transform="translate(0 4)"/>
-    <path d="m186 65 5 16 17 6-17 5-5 17-6-17-16-5 16-6Z" fill="url(#finial)" stroke="#fff6c1" stroke-width="2.5"/>
+    <use href="#question" y="3" fill="#624cbb" stroke="#624cbb" stroke-width="2" opacity=".5"/>
+    <use href="#question" fill="url(#finial)" stroke="#fff6cf" stroke-width="2.5"/>
     <rect x="88" y="31" width="15" height="158" rx="7.5" fill="url(#pole)" stroke="white" stroke-width="5"/>
     <circle cx="95.5" cy="29" r="13" fill="url(#finial)" stroke="white" stroke-width="5"/>
   </g>
