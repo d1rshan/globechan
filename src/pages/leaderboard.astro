@@ -10,29 +10,32 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
     <div class="page-head">
       <h1><span class="page-badge" set:html={icon('trophy', 24)} /> Leaderboard</h1>
     </div>
-    <div class="lb-filters">
-      <label class="lb-game">
-        <img id="lb-art" src={games[0].art} alt="" width="44" height="36" />
-        <select id="lb-mode" aria-label="Game">
-          {games.map(game => <option value={game.mode} data-art={game.art}>{game.title}</option>)}
-        </select>
-        <Fragment set:html={icon('chevron-down', 18)} />
-      </label>
-      <div class="seg" role="radiogroup" aria-label="Players">
-        <button type="button" role="radio" data-scope="global" aria-checked="true">Global</button>
-        <button type="button" role="radio" data-scope="friends" aria-checked="false">Friends</button>
+    <div class="lb-games" aria-label="Choose a game">
+      <button class="lb-arrow" type="button" hidden data-games-scroll="-1" aria-label="Previous games" disabled set:html={icon('chevron-left', 20)} />
+      <div class="lb-game-strip" role="radiogroup" aria-label="Game">
+        {games.map(game => (
+          <button type="button" class="lb-game" role="radio" data-mode={game.mode} aria-checked="false">
+            <span>{game.title}</span>
+            <img src={game.art} alt="" width="88" height="72" />
+          </button>
+        ))}
       </div>
+      <button class="lb-arrow" type="button" hidden data-games-scroll="1" aria-label="Next games" disabled set:html={icon('chevron-right', 20)} />
     </div>
 
-    <div class="quiz-strip" role="radiogroup" aria-label="Quiz">
-      {
-        QUIZZES.map((q) => (
+    <div class="lb-filters">
+      <div class="quiz-strip" role="radiogroup" aria-label="Region">
+        {QUIZZES.map((q) => (
           <button type="button" role="radio" class="quiz-chip" data-quiz={q.id} aria-checked="false" title={q.name} style={`--tile-bg:${REGION_COLORS[q.id].bg}`}>
             <span class="quiz-chip-art" set:html={regionIcon(q.id, 26)} />
             <span class="quiz-chip-name">{q.name}</span>
           </button>
-        ))
-      }
+        ))}
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Players">
+        <button type="button" role="radio" data-scope="global" aria-checked="true">Global</button>
+        <button type="button" role="radio" data-scope="friends" aria-checked="false">Friends</button>
+      </div>
     </div>
 
     <section class="box lb-card" aria-live="polite">
@@ -44,42 +47,48 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 </Base>
 
 <style is:global>
-  .lb-filters {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
+  .lb-games { position: relative; display: flex; align-items: center; margin-bottom: 16px; }
+  .lb-game-strip { display: flex; flex: 1; min-width: 0; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 3px 2px 8px; }
+  .lb-game-strip::-webkit-scrollbar { display: none; }
   .lb-game {
-    display: flex;
-    align-items: center;
     position: relative;
+    flex: 1 0 160px;
     min-width: 0;
-    width: min(230px, 50%);
-  }
-  .lb-game img, .lb-game .ic { position: absolute; pointer-events: none }
-  .lb-game img { left: 6px }
-  .lb-game .ic { right: 12px; color: var(--ink-soft) }
-  #lb-mode {
-    width: 100%;
-    height: 48px;
-    padding: 0 34px 0 54px;
-    border: none;
-    appearance: none;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px var(--card-depth);
-    font: 600 1.15rem var(--font-fun);
+    min-height: 74px;
+    overflow: hidden;
+    padding: 12px 14px;
+    border: 4px solid var(--card);
+    border-radius: 18px;
+    background: linear-gradient(105deg, var(--card) 28%, #edf8f5);
+    box-shadow: 0 4px var(--card-depth), 0 8px 18px rgba(70, 90, 120, .08);
     color: var(--ink);
+    text-align: left;
+    font: 600 1.12rem/1.1 var(--font-fun);
     cursor: pointer;
-    text-overflow: ellipsis;
+    scroll-snap-align: start;
+    transition: transform .2s var(--spring), box-shadow .2s;
+  }
+  .lb-game span { position: relative; z-index: 1; white-space: nowrap; }
+  .lb-game img { position: absolute; right: 3%; top: 50%; transform: translateY(-50%); width: 43%; height: 90%; object-fit: contain; }
+  .lb-game:hover { transform: translateY(-2px); }
+  .lb-game[aria-checked='true'] { box-shadow: 0 4px var(--primary-deep), 0 0 0 2px var(--primary); }
+  .lb-game:focus-visible, .lb-arrow:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; }
+  .lb-arrow { position: absolute; z-index: 2; display: grid; place-items: center; width: 32px; height: 40px; border: 0; border-radius: 14px; background: white; color: var(--ink); box-shadow: 0 4px var(--card-depth); cursor: pointer; }
+  .lb-arrow[hidden] { display: none; }
+  .lb-arrow[data-games-scroll='-1'] { left: 0; transform: translateX(-45%); }
+  .lb-arrow[data-games-scroll='1'] { right: 0; transform: translateX(45%); }
+  .lb-arrow:disabled { opacity: .4; cursor: default; }
+  .lb-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .lb-filters .quiz-strip { margin: 0; }
+  @media (max-width: 700px) {
+    .lb-filters { flex-wrap: wrap; }
+    .lb-filters .quiz-strip { width: 100%; }
+    .lb-filters .seg { width: 100%; }
+    .lb-filters .seg button { flex: 1; }
   }
   @media (max-width: 420px) {
-    .lb-filters .seg button { padding: 0 10px }
-    #lb-mode { padding-left: 42px; padding-right: 25px; font-size: 1rem }
-    .lb-game img { width: 33px }
-    .lb-game .ic { right: 5px }
+    .lb-game { flex-basis: 145px; min-height: 66px; padding-left: 10px; font-size: 1rem; }
+    .lb-arrow { width: 28px; height: 38px; }
   }
   .lb-card {
     min-height: 320px;
