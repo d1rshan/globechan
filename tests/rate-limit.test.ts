@@ -83,7 +83,7 @@ describe('Worker rate limits', () => {
     expect((await call('/api/runs/missing-run/claim', {}, alice.headers)).status).toBe(404);
     prepare.mockClear();
     expect((await call(`${path}/claim`, {}, alice.headers)).status).toBe(429);
-    expect(prepare.mock.calls.some(([sql]) => sql.includes('FROM blitz'))).toBe(false);
+    expect(prepare.mock.calls.some(([sql]: [string]) => sql.includes('FROM blitz'))).toBe(false);
     const claimed = await call(`${path}/claim`, {}, bob.headers);
     expect(claimed.status).toBe(200);
     expect(await claimed.json()).toMatchObject({ saved: true });
