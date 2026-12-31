@@ -1,9 +1,10 @@
 import { BORDER_GRAPH, difficulty, shortestRoutesFrom, type Difficulty } from '../lib/border-hop';
 import { getCountry, resolveAnswer } from '../lib/countries';
+import { flagCell } from '../lib/flags';
 import type { GameGlobe, HighlightState } from '../lib/globe';
 import { sfx } from '../lib/sound';
 import { bootGlobe } from './globe-boot';
-import { $ } from './ui';
+import { $, esc } from './ui';
 
 const input = $<HTMLInputElement>('hop-input');
 const form = $('hop-form');
@@ -12,6 +13,12 @@ const levels = document.querySelectorAll<HTMLInputElement>('[name="hop-level"]')
 const show = $<HTMLButtonElement>('hop-solution');
 const next = $<HTMLButtonElement>('hop-new');
 const feedback = $('hop-feedback');
+const solutionLabel = show.querySelector('span')!;
+const trail = $('hop-route');
+const trailViewport = $('hop-route-viewport');
+const answer = $('hop-answer');
+const answerTrail = $('hop-answer-route');
+const answerViewport = $('hop-answer-viewport');
 
 let globe: GameGlobe | null = null;
 let level: Difficulty = 'easy';
@@ -20,7 +27,34 @@ let solution: string[] = [];
 let revealed = false;
 let previousPair = '';
 
-const names = (ids: string[]) => ids.map(id => getCountry(id).name).join(' → ');
+const crossings = (count: number) => `${count} ${count === 1 ? 'crossing' : 'crossings'}`;
+const sameTrail = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, i) => id === b[i]);
+
+function stopMarkup(id: string, index: number, length: number, playing: boolean): string {
+  const last = index === length - 1;
+  const name = esc(getCountry(id).name);
+  return `<li class="hop-stop${last && !playing ? ' hop-finish' : ''}" data-country="${esc(id)}"${last && playing ? ' aria-current="step"' : ''}>
+    <span class="hop-stamp" aria-hidden="true">${flagCell(id)}</span>
+    <strong${index === 0 && playing ? ' id="hop-start"' : ''}>${name}</strong>
+  </li>`;
+}
+
+function renderStops(
+  list: HTMLElement,
+  viewport: HTMLElement,
+  ids: readonly string[],
+  playing: boolean,
+  follow: boolean,
+) {
+  const key = `${ids.join(',')}:${playing}`;
+  if (list.dataset.route !== key) {
+    list.dataset.route = key;
+    list.innerHTML = ids.map((id, index) => stopMarkup(id, index, ids.length, playing)).join('');
+    viewport.scrollLeft = follow ? viewport.scrollWidth : 0;
+  }
+  viewport.tabIndex = viewport.scrollWidth > viewport.clientWidth ? 0 : -1;
+}
 const countries = Object.keys(BORDER_GRAPH);
 const pairs = countries.flatMap(start => {
   const pathTo = shortestRoutesFrom(start);
@@ -33,25 +67,38 @@ const pairs = countries.flatMap(start => {
 
 function renderCard() {
   const current = route.at(-1)!;
-  const done = current === solution.at(-1);
+  const destination = solution.at(-1)!;
+  const done = current === destination;
   const hadInputFocus = form.contains(document.activeElement);
-  $('hop-start').textContent = getCountry(route[0]).name;
-  $('hop-end').textContent = getCountry(solution.at(-1)!).name;
-  $('hop-trail').hidden = route.length === 1;
-  $('hop-current').textContent = done ? 'You made it!' : `Now in ${getCountry(current).name}`;
-  $('hop-route').textContent = names(route);
-  $('hop-count').textContent = `${route.length - 1} ${route.length === 2 ? 'crossing' : 'crossings'}`;
+  const shortest = route.length === solution.length;
+  const hasOtherRoute = !sameTrail(route, solution);
+
   card.toggleAttribute('data-done', done);
+  if ($('hop-end-flag').dataset.country !== destination) {
+    $('hop-end-flag').dataset.country = destination;
+    $('hop-end-flag').innerHTML = flagCell(destination);
+    $('hop-end').textContent = getCountry(destination).name;
+  }
+  renderStops(trail, trailViewport, route, !done, !done);
+  $('hop-current').textContent = done ? `Destination reached in ${crossings(route.length - 1)}.` : `Now in ${getCountry(current).name}.`;
+  $('hop-count').textContent = crossings(route.length - 1);
+  $('hop-result').hidden = !done;
+  $('hop-result-title').textContent = shortest ? 'Shortest route found!' : 'Destination reached!';
+  $('hop-player-score').textContent = String(route.length - 1);
+  $('hop-best-score').textContent = String(solution.length - 1);
+
   form.hidden = done;
   input.disabled = done;
   if (done && hadInputFocus) next.focus();
   $<HTMLButtonElement>('hop-undo').disabled = route.length <= 1;
   show.hidden = done;
-  show.setAttribute('aria-expanded', String(revealed));
-  show.querySelector('span')!.textContent = revealed ? 'Hide route' : 'Show route';
-  const answer = $('hop-answer');
-  answer.hidden = !revealed && !done;
-  answer.textContent = answer.hidden ? '' : `Shortest: ${solution.length - 1} crossings · ${names(solution)}`;
+  show.setAttribute('aria-expanded', String(!done && revealed));
+  solutionLabel.textContent = revealed ? 'Hide route' : 'Show route';
+  answer.hidden = done ? !hasOtherRoute : !revealed;
+  if (!answer.hidden) {
+    $('hop-answer-count').textContent = crossings(solution.length - 1);
+    renderStops(answerTrail, answerViewport, solution, false, false);
+  }
 }
 
 function renderGlobe(from?: string) {
@@ -69,11 +116,11 @@ function renderGlobe(from?: string) {
     { lat: end.lat, lng: end.lng, color: '#7f93ff' },
     ...(route.length > 1 ? [{ lat: current.lat, lng: current.lng, color: '#7f93ff', kind: 'hop' as const }] : []),
   ], from ? getCountry(from) : undefined);
-  globe.setArcs(route.slice(1).map((id, i) => {
+  globe.setRouteDots(route.slice(1).map((id, i) => {
     const a = getCountry(route[i]);
     const b = getCountry(id);
     return { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng };
-  }), false);
+  }));
 }
 
 function frameStart() {

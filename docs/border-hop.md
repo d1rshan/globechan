@@ -6,4 +6,4 @@ The graph is generated from shared arcs in the committed Natural Earth topology,
 
 `shortestRoutesFrom` runs breadth-first search once per start and reuses it for all destinations. It returns no route for disconnected countries. Difficulty is based on the shortest crossing count: 2–3 easy, 4–5 medium, and 6 or more hard.
 
-Choose Easy, Medium or Hard above the route. Enter a neighbouring country or tap it on the globe. The travelling dot follows a short arc on each valid hop, with an immediate update when reduced motion is enabled. Undo and reveal work while a route is in progress. On arrival, the card shows the travelled route and one shortest route.
+Choose Easy, Medium or Hard above the route. Enter a neighbouring country or tap it on the globe. A travelling dot follows each hop and the globe marks completed hops with a trail of cream dots. Reduced motion places the dot immediately. The card shows country flag stamps in travel order. Show route reveals a separate shortest-route trail. On arrival, compare your crossing count with the minimum and choose Next route to keep playing.

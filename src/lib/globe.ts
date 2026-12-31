@@ -344,7 +344,7 @@ export class GameGlobe {
   private dots: InstancedMesh;
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
-  private animateArcs = true;
+  private routeDots: InstancedMesh | null = null;
   private markers: (Marker & { el: HTMLElement; pos: Vector3; travel?: MarkerTravel })[] = [];
   private flagPosts: { post: Group & { dispose(): void }; spacing: number }[] = [];
   private bursts: Burst[] = [];
@@ -576,11 +576,9 @@ export class GameGlobe {
 
     if (this.stepOffset(dt)) active = true;
     if (this.stepStates(dt)) active = true;
-    if (this.rings.length || (this.animateArcs && this.arcs.length)) {
+    if (this.rings.length || this.arcs.length) {
       this.ringMat.uniforms.uTime.value = this.time;
-      if (this.animateArcs) {
-        for (const a of this.arcs) (a.material as ShaderMaterial).uniforms.uTime.value += dt;
-      }
+      for (const a of this.arcs) (a.material as ShaderMaterial).uniforms.uTime.value += dt;
       active = true;
     }
     if (this.bursts.length) {
@@ -693,7 +691,7 @@ export class GameGlobe {
         const from = new Vector3(...toXYZ(m.travel.from.lat, m.travel.from.lng, 1));
         const to = m.pos.clone().normalize();
         const angle = from.angleTo(to);
-        const lift = 2 + Math.min(3, angle * 6);
+        const lift = hopLift(angle);
         point = slerp(from, to, angle, t).multiplyScalar(m.pos.length() + Math.sin(Math.PI * t) * lift);
         if (t === 1) m.travel = undefined;
       }
@@ -1008,8 +1006,7 @@ export class GameGlobe {
     }
   }
 
-  setArcs(arcs: Arc[], animate = true): void {
-    this.animateArcs = animate;
+  setArcs(arcs: Arc[]): void {
     for (const a of this.arcs) {
       this.root.remove(a);
       a.geometry.dispose();
@@ -1036,7 +1033,7 @@ export class GameGlobe {
           transparent: true,
           depthWrite: false,
           uniforms: {
-            uTime: { value: animate ? 0 : 4 },
+            uTime: { value: 0 },
             uA: { value: new Color(PALETTE.selected) },
             uB: { value: new Color(PALETTE.target) },
           },
@@ -1045,6 +1042,47 @@ export class GameGlobe {
       this.root.add(mesh);
       return mesh;
     });
+    this.dirty = true;
+  }
+
+  /** A trail of raised cream dots. Geometry depth hides the back of the route behind the globe. */
+  setRouteDots(arcs: Arc[]): void {
+    if (this.routeDots) {
+      this.root.remove(this.routeDots);
+      this.routeDots.geometry.dispose();
+      (this.routeDots.material as ShaderMaterial).dispose();
+      this.routeDots.dispose();
+      this.routeDots = null;
+    }
+
+    const beads = arcs.flatMap(arc => {
+      const from = new Vector3(...toXYZ(arc.startLat, arc.startLng, 1));
+      const to = new Vector3(...toXYZ(arc.endLat, arc.endLng, 1));
+      const angle = from.angleTo(to);
+      const distance = angle * LAND_TOP;
+      const count = Math.max(1, Math.round(distance / 3.7));
+      const radius = clamp(distance / count * 0.31, 0.65, 1.35);
+      return Array.from({ length: count }, (_, i) => {
+        const t = (i + 0.5) / count;
+        const center = slerp(from, to, angle, t)
+          .multiplyScalar(LAND_TOP + 0.6 + Math.sin(Math.PI * t) * hopLift(angle));
+        return { center, radius };
+      });
+    });
+
+    if (beads.length) {
+      // A single draw call keeps long trails cheap to render while dragging the globe.
+      const dots = new InstancedMesh(new SphereGeometry(1, 12, 8), new ShaderMaterial(dotShader), beads.length);
+      dots.name = 'border-hop-trail';
+      const matrix = new Matrix4();
+      const cream = new Color('#fffdf0');
+      beads.forEach(({ center, radius }, i) => {
+        dots.setMatrixAt(i, matrix.makeScale(radius, radius, radius).setPosition(center));
+        dots.setColorAt(i, cream);
+      });
+      this.routeDots = dots;
+      this.root.add(dots);
+    }
     this.dirty = true;
   }
 
@@ -1237,6 +1275,10 @@ export class GameGlobe {
     }
     return best;
   }
+}
+
+function hopLift(angle: number): number {
+  return 2 + Math.min(3, angle * 6);
 }
 
 function slerp(a: Vector3, b: Vector3, ang: number, t: number): Vector3 {
