@@ -1,3 +1,4 @@
+import { avatarPath, defaultAvatar } from '../lib/avatars';
 import { icon } from '../lib/icons';
 
 /** Small DOM helpers shared by the game modes: rendering the card, shakes, confetti, count-ups. */
@@ -136,15 +137,10 @@ export async function copyText(text: string, btn: HTMLElement, toast: HTMLElemen
   }
 }
 
-/**
- * A player's picture or, without one, their initial in a circle.
- * account.ts swaps a picture that fails to load for the initial.
- */
-export function avatar(username: string | null, url: string | null, cls = ''): string {
-  const initial = esc((username?.[0] ?? '?').toUpperCase());
-  return url
-    ? `<img class="av ${cls}" src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-initial="${initial}" />`
-    : `<span class="av av-letter ${cls}" aria-hidden="true">${initial}</span>`;
+/** A player's picture with a stable built-in fallback, also used if an external image fails. */
+export function avatar(username: string | null, url: string | null, cls = '', eager = false): string {
+  const fallback = avatarPath(defaultAvatar(username));
+  return `<img class="av ${cls}" src="${esc(url ?? fallback)}" alt="" referrerpolicy="no-referrer" loading="${eager ? 'eager' : 'lazy'}" decoding="async" data-avatar-fallback="${fallback}" />`;
 }
 
 /** A player's profile page. */

@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { getMigrations } from 'better-auth/db/migration';
 import { describe, expect, it } from 'vitest';
-import { USERNAME_RE, authOptions, hasSessionCookie, safeAvatar, sessionUser, type AuthEnv } from '../worker/auth';
+import { USERNAME_RE, authOptions, hasSessionCookie, sessionUser, type AuthEnv } from '../worker/auth';
+import { publicAvatar, safeAvatar } from '../worker/avatars';
 
 /** The D1 schema after every migration in migrations/, in an in-memory SQLite. */
 function migratedDb(): DatabaseSync {
@@ -46,6 +47,9 @@ describe('usernames and avatars', () => {
     expect(safeAvatar('javascript:alert(1)')).toBeNull();
     expect(safeAvatar('https://x.com/"onerror="x')).toBeNull();
     expect(safeAvatar(null)).toBeNull();
+    expect(safeAvatar('/avatars/moon.webp')).toBeNull();
+    expect(publicAvatar('/avatars/moon.webp')).toBe('/avatars/moon.webp');
+    expect(publicAvatar('/avatars/unknown.webp')).toBeNull();
   });
 });
 

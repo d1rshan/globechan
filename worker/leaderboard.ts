@@ -5,7 +5,7 @@
  */
 import type { Board, BoardEntry, Scope } from '../src/lib/api-types';
 import type { Quiz } from '../src/lib/quiz';
-import { safeAvatar } from './auth';
+import { publicAvatar } from './avatars';
 import { HttpError } from './http';
 
 export const BOARD_SIZE = 50;
@@ -80,7 +80,7 @@ export interface RankRow extends BestRow {
 const toEntry = (r: BestRow, rank: number): BoardEntry => ({
   rank,
   username: r.username,
-  avatar: safeAvatar(r.image),
+  avatar: publicAvatar(r.image),
   score: r.score,
   found: r.found,
   total: r.total,

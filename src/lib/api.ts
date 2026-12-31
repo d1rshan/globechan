@@ -1,3 +1,4 @@
+import type { AvatarId } from './avatars';
 import type { FlagEvent } from './flag-quiz';
 /** Browser client for the Worker API (worker/index.ts). */
 import type {
@@ -55,6 +56,7 @@ async function call<T>(path: string, body?: unknown, timeoutMs = 10000, keepaliv
 
 export const providerNames = { google: 'Google', discord: 'Discord', github: 'GitHub' } as const;
 export type Provider = keyof typeof providerNames;
+export type AvatarChoice = { avatarId: AvatarId } | { avatarProvider: Provider };
 export type AvatarOptions = {
   providers: { id: Provider; avatar: string | null }[];
   selected: Provider | null;
@@ -65,7 +67,8 @@ export const api = {
   me: () => call<Me | null>('me'),
   passwordMail: () => call<{ mail: boolean }>('auth/password/status'),
   passwordSignIn: (login: string, password: string) => call('auth/password/sign-in', { login, password }),
-  passwordSignUp: (username: string, email: string, password: string) => call('auth/password/sign-up', { username, email, password }),
+  passwordSignUp: (username: string, email: string, password: string, avatarId?: AvatarId) =>
+    call('auth/password/sign-up', { username, email, password, avatarId }),
   resendVerification: (email: string) => call('auth/password/resend', { email }),
   verifyEmail: (email: string, token: string, password: string) => call('auth/password/verify', { email, token, password }),
   forgotPassword: (email: string) => call('auth/password/forgot', { email }),
@@ -78,9 +81,9 @@ export const api = {
       errorCallbackURL: returnTo,
       disableRedirect: true,
     }),
-  pickUsername: (username: string, avatarProvider: Provider | null) => call<Me>('username', { username, avatarProvider }),
+  pickUsername: (username: string, choice: AvatarChoice) => call<Me>('username', { username, ...choice }),
   avatarOptions: () => call<AvatarOptions>('avatar-options'),
-  setAvatar: (avatarProvider: Provider | null) => call<{ avatar: string | null }>('avatar', { avatarProvider }),
+  setAvatar: (choice: AvatarChoice) => call<{ avatar: string | null }>('avatar', choice),
   /** Permanently deletes the player's daily games, timed runs and bests. `confirm` is their username. */
   deleteData: (confirm: string) => call<{ deleted: true }>('delete-data', { confirm }),
   logout: () => call<{ success: boolean }>('auth/sign-out', {}),

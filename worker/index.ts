@@ -23,13 +23,14 @@
  *   GET  /api/profile/:username    a public profile: learn passport and stats, daily days and skill, personal bests, runs and ranks
  *   GET  /api/profile/:username/day/:date   one daily game's rounds (spoilers held back while it's live)
  */
+import { builtInChoice, publicAvatar, safeAvatar } from './avatars';
 import type { DailyDays, FinishedRun, FriendAction, LearnData, Me, Scope } from '../src/lib/api-types';
 import { ALL_QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/quiz';
 import { checkFlagRun, shuffleFlags } from '../src/lib/flag-quiz';
 import { checkDay } from '../src/lib/daily-check';
 import { checkAnswers, checkGuestState } from '../src/lib/learn';
 import { listUsers } from './admin';
-import { USERNAME_RE, authRequest, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
+import { USERNAME_RE, authRequest, getAuth, sessionUser, type AuthEnv } from './auth';
 import { credentials, PASSWORD_PREFIX, usernameTaken } from './credentials';
 import { board, saveRun } from './leaderboard';
 import { listDays, saveDay } from './daily';
@@ -139,9 +140,15 @@ async function avatarOptions(db: D1Database, userId: string) {
   return { providers, selected: results[0]?.selected ?? null, password: results.some((r) => r.id === 'credential') };
 }
 
-async function avatarChoice(db: D1Database, userId: string, provider: unknown) {
-  if (provider === null) return { id: null, avatar: null };
-  const option = (await avatarOptions(db, userId)).providers.find((p) => p.id === provider);
+type AvatarInput = { avatarId?: unknown; avatarProvider?: unknown };
+
+async function avatarChoice(db: D1Database, userId: string, { avatarId, avatarProvider }: AvatarInput) {
+  if (avatarId !== undefined) {
+    if (avatarProvider != null) throw new HttpError(400, 'Choose one picture');
+    return { id: null, avatar: builtInChoice(avatarId) };
+  }
+  if (avatarProvider === null) return { id: null, avatar: null };
+  const option = (await avatarOptions(db, userId)).providers.find((p) => p.id === avatarProvider);
   if (!option?.avatar) throw new HttpError(400, 'Choose an available picture');
   return option;
 }
@@ -176,7 +183,7 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     const cookies = new Headers();
     const user = await sessionUser(env, req, cookies);
     if (!user) return json(null, 200, cookies);
-    const who = { avatar: safeAvatar(user.image), role: user.role, impersonating: user.impersonating };
+    const who = { avatar: publicAvatar(user.image), role: user.role, impersonating: user.impersonating };
     if (!user.username) return json({ username: null, bests: {}, requests: 0, ...who } satisfies Me, 200, cookies);
     // One stored best per quiz (blitz_best): no leaderboard ranking on every page load.
     const bestsQuery = env.DB.prepare('SELECT quiz, score, found, total, duration_ms, finished_at FROM blitz_best WHERE user_id = ?')
@@ -202,8 +209,8 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     await limit(env.AUTH_LIMITER, req, 'auth');
     const user = await currentUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in first');
-    const choice = await body<{ avatarProvider?: unknown }>(req);
-    const { id, avatar } = await avatarChoice(env.DB, user.id, choice?.avatarProvider);
+    const choice = await body<AvatarInput>(req);
+    const { id, avatar } = await avatarChoice(env.DB, user.id, choice ?? {});
     await env.DB.prepare('UPDATE users SET image = ?, avatar_provider = ?, updated_at = ? WHERE id = ?')
       .bind(avatar, id, new Date().toISOString(), user.id).run();
     return json({ avatar });
@@ -227,13 +234,13 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     if (!user) throw new HttpError(401, 'Sign in first');
     readOnlyWhileImpersonating(user, req);
     if (user.username) throw new HttpError(409, 'You already have a username');
-    const { username, avatarProvider = null } = (await body<{ username?: unknown; avatarProvider?: unknown }>(req)) ?? {};
+    const { username, avatarId, avatarProvider = null } = (await body<AvatarInput & { username?: unknown }>(req)) ?? {};
     const name = typeof username === 'string' ? username.trim() : '';
     if (!USERNAME_RE.test(name)) throw new HttpError(400, 'Usernames are 3–20 letters, numbers or _');
     // The UNIQUE NOCASE index is the real guard; this just gives a friendlier answer.
     const taken = await usernameTaken(env.DB, name);
     if (taken) throw new HttpError(409, 'That username is taken');
-    const { id, avatar } = await avatarChoice(env.DB, user.id, avatarProvider);
+    const { id, avatar } = await avatarChoice(env.DB, user.id, { avatarId, avatarProvider });
     let changes: number;
     try {
       const res = await env.DB.prepare('UPDATE users SET username = ?, image = ?, avatar_provider = ?, updated_at = ? WHERE id = ? AND username IS NULL')

@@ -3,7 +3,7 @@ import type { Profile, ProfileDayDetail, ProfileQuiz, ProfileRun } from '../src/
 import { getQuiz } from '../src/lib/quiz';
 import { dailySkill, puzzleMayBeLive } from '../src/lib/profile';
 import type { RoundResult } from '../src/lib/scoring';
-import { safeAvatar } from './auth';
+import { publicAvatar } from './avatars';
 import { rankStatement, type RankRow } from './leaderboard';
 import { getPair, stateFor } from './friends';
 import { profileLearn } from './learn';
@@ -86,7 +86,7 @@ export async function profile(db: D1Database, username: string, viewerId: string
 
   return {
     username: user.username,
-    avatar: safeAvatar(user.image),
+    avatar: publicAvatar(user.image),
     since: Date.parse(user.created_at) || 0,
     relation: viewerId === null ? null : viewerId === user.id ? 'self' : stateFor(pair, viewerId),
     learn,

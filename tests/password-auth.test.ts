@@ -72,7 +72,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('password accounts through the Worker', () => {
   it('reserves a name privately and verifies once before granting access', async () => {
     const { auth, call, db, emails, oauth, token } = setup();
-    const opened = await auth('sign-up', { ...signup, username: ' Globe_Kid ', email: 'Player@Example.test ', role: 'owner', callbackURL: 'https://other.test' });
+    expect((await auth('sign-up', { ...signup, avatarId: '/avatars/moon.webp' })).status).toBe(400);
+    const opened = await auth('sign-up', { ...signup, avatarId: 'moon', username: ' Globe_Kid ', email: 'Player@Example.test ', role: 'owner', callbackURL: 'https://other.test' });
     expect(opened.status).toBe(200);
     expect(await opened.json()).toEqual({ ok: true });
     expect(opened.headers.getSetCookie()).toEqual([]);
@@ -99,8 +100,9 @@ describe('password accounts through the Worker', () => {
     const attempts = await Promise.all([1, 2].map(() => auth('verify', { email, token: firstToken, password })));
     expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
     const session = cookie(attempts.find((r) => r.ok)!);
-    expect(await (await call('me', undefined, { Cookie: session })).json()).toMatchObject({ username: 'Globe_Kid' });
+    expect(await (await call('me', undefined, { Cookie: session })).json()).toMatchObject({ username: 'Globe_Kid', avatar: '/avatars/moon.webp' });
     expect((await call('friends', undefined, { Cookie: session })).status).toBe(200);
+    expect(await (await call('profile/Globe_Kid')).json()).toMatchObject({ avatar: '/avatars/moon.webp' });
     expect((await auth('verify', { email, token: firstToken, password })).status).toBe(400);
     for (const login of [' PLAYER@example.test ', 'globe_kid']) expect(cookie(await auth('sign-in', { login, password }))).toBeTruthy();
     expect((await oauth()).ok).toBe(true);

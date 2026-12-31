@@ -10,7 +10,7 @@ Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
 ### Password accounts
 
-1. Enter a username, email and password (15–128 characters). The username is reserved privately. Better Auth stores a password hash and sends a verification link through Resend. There is no session yet.
+1. Enter a username, email and password (15–128 characters) and choose a built-in avatar. Globe is selected by default. The username is reserved privately. Better Auth stores a password hash and sends a verification link through Resend. There is no session yet.
 2. Follow the link within an hour and enter the signup password. Better Auth consumes the one-time code, verifies the email, publishes the reserved username and starts a session. Requiring the signup password protects players who receive a link for an account somebody else tried to create.
 3. Sign in with email or the case-insensitive username and password. A correct password on an unverified account opens the resend option. Resending replaces the previous link.
 4. Forgot password sends a 30-minute, single-use link to verified password accounts. A reset revokes existing sessions. Social-only accounts continue to use their existing providers.
@@ -20,8 +20,8 @@ Roles, bans, impersonation and the stored country are in [admin.md](admin.md).
 
 1. Choose Google, Discord or GitHub. The client fires `globechan-before-auth` before leaving for the provider and returns to the same page.
 2. Better Auth validates verified email on registration, linking and returning sign-in. New provider identities link by matching verified email only. A different email starts a separate profile. Existing identities stay bound to their original player ID. No manual linking or unlinking endpoints are exposed.
-3. A new player has a null username and public image. Until they pick a permanent username, `currentUser` returns null. The optional picture checkbox starts unchecked.
-4. [/settings](#settings) lets players publish an available provider picture or return to their initial. Signing in refreshes the private candidate only. An external URL can still serve different image bytes.
+3. A new player has a null username and public image. Until they pick a permanent username, `currentUser` returns null. Username setup offers built-in avatars with Globe selected by default, plus available pictures from the linked providers. The picture is saved with the username.
+4. [/settings](#settings) lets players choose a built-in avatar or publish an available provider picture. Signing in refreshes the private candidate only. An external URL can still serve different image bytes.
 5. On OAuth failure the client removes the error parameters and reopens sign-in.
 
 Signed in, the button opens a small menu: the player, "Your profile" (`/u/<username>`), "Friends" (with a count of waiting requests, and a small dot on the button; see [friends.md](friends.md)), "Settings" (not while impersonating), "Admin" for owners and admins ([admin.md](admin.md)) and "Sign out" (`POST /api/auth/sign-out`). account.ts fires `globechan-account` whenever the player changes. Other scripts read `account.me` (a player with a username) and `account.ready`.
@@ -32,14 +32,14 @@ Signed in, the button opens a small menu: the player, "Your profile" (`/u/<usern
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `GET /api/me`                  | `null` signed out; `{ username, avatar, bests, requests, role, impersonating }` (username null until picked; `requests` = waiting friend requests; `role` = your own `owner`/`admin` or null). Passes on session-refresh cookies |
 | `GET /api/avatar-options` | Private linked provider IDs, their available pictures, the selected provider and whether a password is linked |
-| `POST /api/avatar` | Publish a linked picture by `avatarProvider` or reset with null |
+| `POST /api/avatar` | Publish `{ avatarId }` or `{ avatarProvider }` from a linked account. `{ avatarProvider: null }` restores the default |
 | `POST /api/delete-data` | `{ confirm }` = the player's exact username, else 400. Deletes their game data in one batch (see [Settings](#settings)). 401 signed out, 403 while impersonating. Uses `AUTH_LIMITER` |
-| `POST /api/username`           | `{ username, avatarProvider? }`. 401 not signed in, 400 bad name, 409 taken or already set          |
+| `POST /api/username`           | `{ username, avatarId? }` or `{ username, avatarProvider? }`. 401 not signed in, 400 bad name, 409 taken or already set          |
 | `POST /api/auth/sign-in/social`| Better Auth                                                                        |
 | `GET /api/auth/callback/google`| Better Auth. Also `/discord` and `/github` under the same callback prefix  |
 | `POST /api/auth/sign-out`      | Better Auth                                                                        |
 | `GET /api/auth/password/status` | `{ mail }`, whether account email is configured |
-| `POST /api/auth/password/sign-up`, `sign-in`, `verify` | Signup, password sign-in and verification. Verification requires the signup password and a one-time code. Only sign-in and verification can set a session cookie |
+| `POST /api/auth/password/sign-up`, `sign-in`, `verify` | Signup accepts an optional `avatarId`. Password sign-in and verification are separate. Verification requires the signup password and a one-time code. Only sign-in and verification can set a session cookie |
 | `POST /api/auth/password/resend`, `forgot`, `reset` | Request verification or reset emails, or set a new password with a reset token |
 | `POST /api/auth/admin/*`       | ban-user, unban-user, impersonate-user, stop-impersonating: Better Auth's admin plugin, owners only ([admin.md](admin.md)) |
 
@@ -49,7 +49,7 @@ Every other `/api/auth/*` path is a 404 (`AUTH_ROUTES`), so update-user, delete-
 
 `/settings` (account menu → Settings), three cards:
 
-- **Profile:** username (permanent), and picture tiles (initial, then each linked provider's picture with its logo). Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
+- **Profile:** username (permanent), and picture tiles (12 built-ins, then available linked pictures with their logos). Broken provider pictures are disabled. Choosing one shows Save; a selected provider whose picture changed since it was published offers "Use new picture".
 - **Sign-in methods:** Linked password, if present, and Google, Discord and GitHub with their logos. Signing in with the same verified email can link another social provider.
 - **Delete game data:** permanently deletes the player's learn progress (passport included), daily games, timed runs and bests (so their leaderboard spots and profile stats). The account, username, picture, sign-in methods and friends stay. A dialog lists what goes, says it can't be undone and enables "Delete forever" only once the username is typed; the server checks it again. Afterwards the browser drops `globechan:learn`, `globechan:v1`, `globechan:blitz` and `globechan:claim` (`clearLocalGameData` in storage.ts) so nothing re-syncs; globe settings and mute stay.
 
@@ -88,7 +88,7 @@ All child rows cascade on user delete. `tests/auth.test.ts` checks the migration
 
 ## Public data
 
-The username, the chosen picture (`users.image`, shown as the avatar, with the initial as fallback), and the public profile built from them: when the account was made, finished daily games and timed runs ([profiles.md](profiles.md)). Friends are never public. Avatars are sent only if they're plain `https://` URLs (`safeAvatar`). Provider name and email are stored but never sent to the browser, except to owners and admins on the admin dashboard, who also see the country of each player's last sign-in ([admin.md](admin.md)).
+The username, the chosen picture (`users.image`), and the public profile built from them: when the account was made, finished daily games and timed runs ([profiles.md](profiles.md)). Friends are never public. Published pictures are allowlisted local WebP paths or HTTPS provider URLs (`publicAvatar` in `worker/avatars.ts`). The same name-based illustration appears wherever a picture is missing or fails to load (`defaultAvatar` in `src/lib/avatars.ts`). Built-in selections use the existing image column and require no migration. Provider name and email are stored but never sent to the browser, except to owners and admins on the admin dashboard, who also see the country of each player's last sign-in ([admin.md](admin.md)).
 
 ## Never change
 
