@@ -64,6 +64,20 @@ describe('world scale', () => {
   });
 });
 
+describe('nearest point', () => {
+  it('checks the closing segment first and keeps the first match on a tie', () => {
+    expect(nearest([-60, 0], field, true)).toEqual({ x: -50, z: 0, d: 10 });
+    expect(nearest([0, 0], field, true)).toEqual({ x: -50, z: 0, d: 50 });
+    expect(nearest([0, 0], field, false)).toEqual({ x: 0, z: -50, d: 50 });
+  });
+
+  it('retains the exact distance for diagonal offsets and duplicate endpoints', () => {
+    const line: Vec2[] = [[0, 0], [0, 0], [1, 1]];
+    expect(nearest([-3, -4], line, false)).toEqual({ x: 0, z: 0, d: Math.hypot(3, 4) });
+    expect(nearest([1, 0], line, false)).toEqual({ x: 0.5, z: 0.5, d: Math.hypot(0.5, 0.5) });
+  });
+});
+
 describe('China regional weather', () => {
   it('blends seven regional skies and uses localized drizzle in the humid south', () => {
     const { regions } = china.atmosphere!;
