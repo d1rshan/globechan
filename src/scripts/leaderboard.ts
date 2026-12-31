@@ -39,8 +39,10 @@ export function start(): void {
   const gamesStrip = document.querySelector<HTMLElement>('.lb-game-strip')!;
   const arrows = document.querySelectorAll<HTMLButtonElement>('[data-games-scroll]');
   const updateArrows = () => {
-    arrows[0].disabled = gamesStrip.scrollLeft <= 1;
-    arrows[1].disabled = gamesStrip.scrollLeft + gamesStrip.clientWidth >= gamesStrip.scrollWidth - 1;
+    const overflowing = gamesStrip.scrollWidth > gamesStrip.clientWidth + 1;
+    arrows[0].hidden = !overflowing || gamesStrip.scrollLeft <= 4;
+    arrows[1].hidden = !overflowing || gamesStrip.scrollLeft + gamesStrip.clientWidth >= gamesStrip.scrollWidth - 1;
+    arrows.forEach((arrow) => { arrow.disabled = arrow.hasAttribute('hidden'); });
   };
   gamesStrip.addEventListener('scroll', updateArrows);
   new ResizeObserver(updateArrows).observe(gamesStrip);
