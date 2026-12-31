@@ -16,7 +16,7 @@ interface Props {
   app?: boolean;
   /** The page shows the globe: fetch its map early (every `app` page but explore). */
   globe?: boolean;
-  /** Show the Games / Daily / Learn / Explore / Leaderboard switcher (off on reading pages: the brand shows instead). */
+  /** Show the Home / Daily / Learn / Explore / Leaderboard switcher (off on reading pages: the brand shows instead). */
   tabs?: boolean;
   /** Keep out of search engines, with no canonical URL (profiles: one page serves every /u/<name>). */
   noindex?: boolean;
@@ -32,13 +32,13 @@ const ogImageAlt = OG_CARDS[og].alt;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const inGame = games.some(game => path === `/${game.id}/`);
 const TABS = [
-  { href: '/', label: 'Games', icon: 'games' },
+  { href: '/', label: 'Home', icon: 'home' },
   { href: '/daily/', label: 'Daily', icon: 'calendar' },
   { href: '/learn/', label: 'Learn', icon: 'book' },
   { href: '/explore/', label: 'Explore', icon: 'compass' },
   { href: '/leaderboard/', label: 'Leaderboard', icon: 'trophy' },
 ] as const;
-/** The tab a page is inside of: Games for a game, Explore for a country. */
+/** The tab a page is inside of: Home for a game, Explore for a country. */
 const isInside = (href: string) => (href === '/' ? inGame : path.startsWith(href));
 const fullTitle = `${title} | globechan`;
 const game = TABS.find((tab) => tab.href === path)?.label ?? games.find((item) => path === `/${item.id}/`)?.title;
