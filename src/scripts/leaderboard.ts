@@ -36,11 +36,22 @@ export function start(): void {
     b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     void load();
   });
-  const picker = document.querySelector<HTMLSelectElement>('#lb-mode')!;
-  picker.addEventListener('change', () => {
+  const gamesStrip = document.querySelector<HTMLElement>('.lb-game-strip')!;
+  const arrows = document.querySelectorAll<HTMLButtonElement>('[data-games-scroll]');
+  const updateArrows = () => {
+    arrows[0].disabled = gamesStrip.scrollLeft <= 1;
+    arrows[1].disabled = gamesStrip.scrollLeft + gamesStrip.clientWidth >= gamesStrip.scrollWidth - 1;
+  };
+  gamesStrip.addEventListener('scroll', updateArrows);
+  new ResizeObserver(updateArrows).observe(gamesStrip);
+  arrows.forEach((arrow) => arrow.addEventListener('click', () => {
+    gamesStrip.scrollBy({ left: Number(arrow.dataset.gamesScroll) * gamesStrip.clientWidth, behavior: 'smooth' });
+  }));
+  gamesStrip.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
     const { region } = getQuiz(quiz)!;
-    const selected = ALL_QUIZZES.find((q) => q.mode === picker.value && q.region === region);
-    if (!selected) return;
+    const selected = ALL_QUIZZES.find((q) => q.mode === button?.dataset.mode && q.region === region);
+    if (!selected || selected.id === quiz) return;
     quiz = selected.id;
     void load();
   });
@@ -51,11 +62,15 @@ export function start(): void {
       void load();
     }
   });
-  window.addEventListener('globechan-account', () => void load());
+  document.getElementById('board')!.innerHTML = boardSkeleton();
+  void account.ready.then(() => {
+    window.addEventListener('globechan-account', () => void load());
+    void load();
+  });
   // Phones: the chosen quiz may be off to the side of the swipeable row.
   const on = strip.querySelector<HTMLElement>(`[data-quiz="${getQuiz(quiz)!.region}"]`);
   if (on) strip.scrollLeft = on.offsetLeft - 14;
-  void load();
+  updateArrows();
 }
 
 const meta = (e: BoardEntry) => `${e.found}/${e.total} · ${formatClock(e.durationMs)}`;
@@ -97,9 +112,11 @@ async function load(): Promise<void> {
   document
     .querySelectorAll<HTMLElement>('[data-quiz]')
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.quiz === q.region)));
-  const picker = document.querySelector<HTMLSelectElement>('#lb-mode')!;
-  picker.value = q.mode;
-  document.querySelector<HTMLImageElement>('#lb-art')!.src = picker.selectedOptions[0].dataset.art!;
+  document.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => {
+    const selected = b.dataset.mode === q.mode;
+    b.setAttribute('aria-checked', String(selected));
+    if (selected) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   document
     .querySelectorAll<HTMLElement>('[data-scope]')
     .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.scope === scope)));
@@ -166,22 +183,10 @@ async function load(): Promise<void> {
           : ''
       }
       <div class="lb-more" id="lb-more"></div>
-      <p class="lb-foot">${
-        friends
-          ? friendsFoot(board.players, !!board.me, findFriends)
-          : `${fmt(board.players)} player${board.players === 1 ? '' : 's'}`
-      }</p>`;
+      ${friends ? `<p class="lb-foot">${findFriends}</p>` : ''}`;
   }
   renderMore(false);
   renderMe(me);
-}
-
-/** The friends footer: `players` counts you only when you have a run on this quiz. */
-function friendsFoot(players: number, onBoard: boolean, findFriends: string): string {
-  const others = onBoard ? players - 1 : players;
-  const n = `${fmt(others)} friend${others === 1 ? '' : 's'}`;
-  if (!onBoard) return `${n} · ${findFriends}`;
-  return `${others ? `You and ${n}` : 'Just you so far'} · ${findFriends}`;
 }
 
 /** "Show more" under the list while the global board has another page; after a failed fetch, a retry. */
