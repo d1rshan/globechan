@@ -40,8 +40,6 @@ try {
   const mascot = await sharp(rest).resize(215).png().toBuffer();
   const art = await sharp(pennant).composite([{ input: mascot, left: 17, top: 135 }]).png().toBuffer();
   await sharp(art).toFile(path('./og/flag-it.png'));
-  await sharp(art).resize(340, 210, { fit: 'contain', background: '#00000000' })
-    .webp({ quality: 92 }).toFile(path('../public/flag-it.webp'));
 } finally {
   await browser.close();
 }
