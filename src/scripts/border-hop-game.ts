@@ -1,4 +1,4 @@
-import { BORDER_GRAPH, difficulty, shortestRoute, type Difficulty } from '../lib/border-hop';
+import { BORDER_GRAPH, difficulty, shortestRoutesFrom, type Difficulty } from '../lib/border-hop';
 import { getCountry, resolveAnswer } from '../lib/countries';
 import type { GameGlobe, HighlightState } from '../lib/globe';
 import { sfx } from '../lib/sound';
@@ -22,11 +22,14 @@ let previousPair = '';
 
 const names = (ids: string[]) => ids.map(id => getCountry(id).name).join(' → ');
 const countries = Object.keys(BORDER_GRAPH);
-const pairs = countries.flatMap(start => countries.flatMap(end => {
-  const path = shortestRoute(start, end);
-  const tier = path && difficulty(path.length - 1);
-  return tier ? [{ start, end, path, tier }] : [];
-}));
+const pairs = countries.flatMap(start => {
+  const pathTo = shortestRoutesFrom(start);
+  return countries.flatMap(end => {
+    const path = pathTo(end);
+    const tier = path && difficulty(path.length - 1);
+    return tier ? [{ start, end, path, tier }] : [];
+  });
+});
 
 function renderCard() {
   const current = route.at(-1)!;

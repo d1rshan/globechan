@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BORDER_GRAPH, difficulty, shortestRoute } from '../src/lib/border-hop';
+import { BORDER_GRAPH, difficulty, shortestRoutesFrom } from '../src/lib/border-hop';
 
 describe('land borders', () => {
   it('is symmetric and has no self edges', () => {
@@ -21,14 +21,17 @@ describe('land borders', () => {
     expect(BORDER_GRAPH.MYS).not.toContain('IDN');
     expect(BORDER_GRAPH.RUS).not.toContain('POL');
     expect(BORDER_GRAPH.AZE).not.toContain('TUR');
-    expect(shortestRoute('THA', 'BRN')).toBeNull();
+    expect(shortestRoutesFrom('THA')('BRN')).toBeNull();
   });
   it('finds a shortest path without cycling and handles disconnected or unknown nodes', () => {
     const graph = { A: ['B', 'C'], B: ['A', 'C', 'D'], C: ['A', 'B'], D: ['B'], E: [] };
-    expect(shortestRoute('A', 'D', graph)).toEqual(['A', 'B', 'D']);
-    expect(shortestRoute('A', 'A', graph)).toEqual(['A']);
-    expect(shortestRoute('A', 'E', graph)).toBeNull();
-    expect(shortestRoute('A', 'Z', graph)).toBeNull();
+    const pathTo = shortestRoutesFrom('A', graph);
+    expect(pathTo('D')).toEqual(['A', 'B', 'D']);
+    expect(pathTo('C')).toEqual(['A', 'C']);
+    expect(pathTo('A')).toEqual(['A']);
+    expect(pathTo('E')).toBeNull();
+    expect(pathTo('Z')).toBeNull();
+    expect(shortestRoutesFrom('Z', graph)('A')).toBeNull();
     expect([2, 3, 4, 5, 6].map(difficulty)).toEqual(['easy', 'easy', 'medium', 'medium', 'hard']);
   });
 });

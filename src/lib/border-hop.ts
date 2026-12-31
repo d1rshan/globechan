@@ -3,18 +3,13 @@ import borders from '../data/borders.json';
 /** Shared land-border arcs in the committed Natural Earth topology. */
 export const BORDER_GRAPH: Readonly<Record<string, readonly string[]>> = borders;
 
-/** Breadth-first search returns one minimum-crossing route, or null when disconnected. */
-export function shortestRoute(start: string, destination: string, graph = BORDER_GRAPH): string[] | null {
-  if (!graph[start] || !graph[destination]) return null;
+/** Reuse one search for every destination reachable from this start. */
+export function shortestRoutesFrom(start: string, graph = BORDER_GRAPH): (destination: string) => string[] | null {
+  if (!Object.hasOwn(graph, start)) return () => null;
   const previous = new Map<string, string | null>([[start, null]]);
   const queue = [start];
   for (let i = 0; i < queue.length; i++) {
     const current = queue[i];
-    if (current === destination) {
-      const route: string[] = [];
-      for (let step: string | null = current; step !== null; step = previous.get(step) ?? null) route.push(step);
-      return route.reverse();
-    }
     for (const next of graph[current] ?? []) {
       if (!previous.has(next)) {
         previous.set(next, current);
@@ -22,7 +17,13 @@ export function shortestRoute(start: string, destination: string, graph = BORDER
       }
     }
   }
-  return null;
+
+  return destination => {
+    if (!previous.has(destination) || !Object.hasOwn(graph, destination)) return null;
+    const route: string[] = [];
+    for (let step: string | null = destination; step !== null; step = previous.get(step) ?? null) route.push(step);
+    return route.reverse();
+  };
 }
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
