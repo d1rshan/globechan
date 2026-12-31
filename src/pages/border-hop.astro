@@ -228,6 +228,12 @@ import { icon } from '../lib/icons';
     .hop-stop { width: 77px }
     .hop-stops .hop-stop + .hop-stop::before { width: 55px; left: -34px }
   }
+  @media (max-width: 350px) {
+    .hop-stops { gap: 6px }
+    .hop-stop { width: 58px }
+    .hop-stops .hop-stop + .hop-stop::before { left: -19px; width: 30px }
+    .hop-destination { width: 100% }
+  }
   body.kb .hop-level, body.kb .hop-ticket, body.kb .hop-actions { display: none }
   @media (prefers-reduced-motion: reduce) {
     .hop-level span { transition: none }
