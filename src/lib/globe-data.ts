@@ -12,6 +12,7 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { feature as topoFeature, neighbors } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { LandBuffers } from './globe-coords';
+import { TOPO_URL } from './globe-topo-url';
 // The worker's bundled, content-hashed URL: it changes whenever the mesh code does.
 import workerUrl from './globe-worker.ts?worker&url';
 
@@ -24,8 +25,6 @@ export interface LandData {
   land: LandBuffers;
 }
 
-/** Must match the preload in Base.astro (same URL, mode and credentials) so it is reused. */
-export const TOPO_URL = '/data/countries.topo.json';
 const CACHE = 'globechan-globe';
 
 let landPromise: Promise<LandData> | null = null;
