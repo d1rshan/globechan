@@ -7,6 +7,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 - **Static:** everything outside `/api/*` and `/u/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*", "/u/*"]`). The Worker code never runs for it.
 - **Profiles:** `/u/<username>` runs the Worker, which serves `dist/u/index.html`. See [how profiles are served](profiles.md#serving).
 - **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [learn.md](learn.md) (learn), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile), [admin.md](admin.md) (admin) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
+- **Rate limits:** Cloudflare's `ratelimits` bindings in `wrangler.jsonc` count by route group and caller, using the verified account where available. The counters are approximate per Cloudflare location. Limited API requests return 429 with `Retry-After: 60`.
 - **Shared code:** `src/lib/learn.ts`, `quiz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
 ## Pages

@@ -66,8 +66,11 @@ export async function credentials(req: Request, env: CredentialsEnv, action: str
   if (req.method !== 'POST' || !actions.some((allowed) => allowed === action)) throw new HttpError(404, 'Not found');
   const origin = req.headers.get('Origin');
   if (origin && origin !== new URL(env.BETTER_AUTH_URL).origin) throw new HttpError(403, 'Forbidden');
-  if (!mail && ['sign-up', 'resend', 'forgot'].includes(action)) throw new HttpError(503, 'Account emails are temporarily unavailable.');
-  await limit(env.AUTH_LIMITER, req, 'password');
+  const sendsEmail = ['sign-up', 'resend', 'forgot'].includes(action);
+  if (!mail && sendsEmail) throw new HttpError(503, 'Account emails are temporarily unavailable.');
+  // Requests that can send an email share a budget so they can't exhaust password sign-in or link completion.
+  const bucket = sendsEmail ? 'password-email' : action === 'sign-in' ? 'password-sign-in' : 'password-complete';
+  await limit(env.AUTH_LIMITER, req, bucket);
 
   const withCountry = authRequest(req);
   const headers = new Headers(withCountry.headers);
