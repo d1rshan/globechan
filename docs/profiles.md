@@ -50,6 +50,8 @@ The static page's title and description are generic, so `profilePage` rewrites t
 
 A date may still be someone's today until it ends at UTC−12: noon UTC the next day. Until then `profileDay` sends `countryId` and `guessId` as null (`hidden: true`) unless the viewer is signed in and has a `daily` row for that date (the owner always has). Rounds show as "Round 1 · Name it" instead.
 
+`profile.ts` fetches the summary alongside the account check and waits for both before showing the friend controls. It shares pending day lookups within the same view and refetches settled ones when a day is reopened. Changing accounts clears the open day and discards its pending results.
+
 ## Streak on a profile (`streakToday`)
 
 Dates are the owner's local dates and the server doesn't know their time zone. The streak is alive while its last day could still be the owner's today or yesterday somewhere: on or after the day before the UTC date 12 hours ago. It's counted back from that last day.
