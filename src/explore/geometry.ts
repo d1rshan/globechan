@@ -45,19 +45,29 @@ export function inside(p: Vec2, poly: readonly Vec2[]): boolean {
 
 /** The nearest point on a line of points, and how far it is. */
 export function nearest(p: Vec2, line: readonly Vec2[], closed: boolean): { x: number; z: number; d: number } {
-  let best = { x: line[0][0], z: line[0][1], d: Infinity };
+  let [bestX, bestZ] = line[0];
+  let bestD = Infinity;
+  let a = closed ? line[line.length - 1] : line[0];
   for (let i = closed ? 0 : 1; i < line.length; i++) {
-    const a = line[(i + line.length - 1) % line.length];
-    const b = line[i];
-    const dx = b[0] - a[0];
-    const dz = b[1] - a[1];
-    const t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
-    const x = a[0] + dx * t;
-    const z = a[1] + dz * t;
-    const d = Math.hypot(p[0] - x, p[1] - z);
-    if (d < best.d) best = { x, z, d };
+    const [ax, az] = a;
+    a = line[i];
+    const dx = a[0] - ax;
+    const dz = a[1] - az;
+    const t = clamp(((p[0] - ax) * dx + (p[1] - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+    const x = ax + dx * t;
+    const z = az + dz * t;
+    const ex = p[0] - x;
+    const ez = p[1] - z;
+    // Either axis alone can rule out a segment without computing its Euclidean distance.
+    if (Math.abs(ex) > bestD || Math.abs(ez) > bestD) continue;
+    const d = Math.hypot(ex, ez);
+    if (d < bestD) {
+      bestX = x;
+      bestZ = z;
+      bestD = d;
+    }
   }
-  return best;
+  return { x: bestX, z: bestZ, d: bestD };
 }
 
 export function bounds(points: readonly Vec2[]) {
