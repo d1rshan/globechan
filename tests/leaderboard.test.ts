@@ -1,9 +1,12 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { makeSignature } from 'better-auth/crypto';
 import { describe, expect, it } from 'vitest';
 import type { BoardEntry } from '../src/lib/api-types';
 import { QUIZ_BY_ID } from '../src/lib/quiz';
 import { board, encodeCursor, parseCursor, rankStatement, saveRun } from '../worker/leaderboard';
 import { friendAction } from '../worker/friends';
+import { getAuth } from '../worker/auth';
+import worker, { type Env } from '../worker/index';
 import { addRun, addUser, d1, migrateFrom, migratedDb } from './helpers/d1';
 
 const europe = QUIZ_BY_ID.get('europe')!;
@@ -203,4 +206,34 @@ describe('friends leaderboard on blitz_best', () => {
     ]);
     expect(f).toMatchObject({ players: 3, next: null, me: { username: 'ana', rank: 1, globalRank: 2 } });
   });
+});
+
+it('returns each player count and rank through the signed-in Worker routes', async () => {
+  const raw = migratedDb();
+  const ana = addUser(raw, 'ana');
+  addRun(raw, addUser(raw, 'bo'), 'europe', 1000, 50_000, 1);
+  const origin = 'http://localhost:4321';
+  const secret = 'leaderboard-test-secret'.repeat(2);
+  const env = { DB: d1(raw), BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret } as Env;
+  const auth = await getAuth(env).$context;
+  const session = await auth.internalAdapter.createSession(ana);
+  const cookie = `globechan_session=${encodeURIComponent(`${session.token}.${await makeSignature(session.token, secret)}`)}`;
+  const request = async (path: string, body?: object) => {
+    const response = await worker.fetch(new Request(origin + '/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }) as never, env);
+    expect(response.ok).toBe(true);
+    return response.json();
+  };
+
+  const { runId } = await request('runs', { quiz: 'europe' }) as { runId: string };
+  expect(await request(`runs/${runId}/finish`, { answers: [], durationMs: 0 })).toMatchObject({ saved: true, rank: 2 });
+  expect(await request('leaderboard?quiz=europe')).toMatchObject({ players: 2, me: { username: 'ana', rank: 2 } });
+  expect(await request('leaderboard?quiz=europe&scope=friends')).toMatchObject({
+    players: 1,
+    me: { username: 'ana', rank: 1, globalRank: 2 },
+  });
+  expect(await request('profile/ana')).toMatchObject({ quizzes: [{ quiz: 'europe', rank: 2, players: 2 }] });
 });
