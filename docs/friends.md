@@ -6,7 +6,7 @@ Mutual friends, made with requests. Friends get their own leaderboard view; noth
 
 ## API
 
-Signed-in players with a username only (401 otherwise). Writes follow the usual CSRF rules ([auth.md](auth.md)). Writes and search use `RUN_LIMITER` (30/min per IP, each its own key).
+Signed-in players with a username only (401 otherwise). Writes follow the usual CSRF rules ([auth.md](auth.md)). Writes and search each have their own `RUN_LIMITER` allowance (30/min per account).
 
 | Route                        | Body           | Returns                              | Notes                                         |
 | ---------------------------- | -------------- | ------------------------------------ | --------------------------------------------- |

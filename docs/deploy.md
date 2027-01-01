@@ -85,6 +85,6 @@ After deploying, verify the production property in Google Search Console and sub
 
 ## Caching
 
-- `public/_headers`: `/_astro/*` immutable for a year; `/data/*` and `/flags/*` one day, stale-while-revalidate a week.
+- `public/_headers`: content-hashed `/_astro/*` and flag sprites are immutable for a year. Stable `/data/*` URLs, individual flags and Flag It prompts have a one-day TTL and can be served stale for a week while they revalidate.
 - API responses are `no-store`.
 - `SITE_URL` sets canonical URLs, OG tags, robots.txt and the sitemap; it falls back to `https://globechan.lol`.

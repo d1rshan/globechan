@@ -13,7 +13,7 @@ export class HttpError extends Error {
   }
 }
 
-export function json(data: unknown, status = 200, extra?: Headers): Response {
+export function json(data: unknown, status = 200, extra?: HeadersInit): Response {
   const headers = new Headers(extra);
   headers.set('Content-Type', 'application/json; charset=utf-8');
   headers.set('Cache-Control', 'no-store');
@@ -28,9 +28,10 @@ export async function body<T>(req: Request): Promise<T> {
   }
 }
 
-export async function limit(limiter: RateLimiter | undefined, req: Request, what: string): Promise<void> {
+export async function limit(limiter: RateLimiter | undefined, req: Request, what: string, userId?: string): Promise<void> {
   if (!limiter) return;
-  const ip = req.headers.get('CF-Connecting-IP') ?? 'local';
-  const { success } = await limiter.limit({ key: `${what}:${ip}` });
+  // Use a verified account where available so players on the same network get their own allowance.
+  const caller = userId ? `user:${userId}` : `ip:${req.headers.get('CF-Connecting-IP') ?? 'local'}`;
+  const { success } = await limiter.limit({ key: `${what}:${caller}` });
   if (!success) throw new HttpError(429, 'Slow down a little and try again in a minute');
 }

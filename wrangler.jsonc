@@ -30,7 +30,7 @@
 			"migrations_dir": "migrations"
 		}
 	],
-	// Per-IP limits; namespace ids just need to be unique within the Cloudflare account.
+	// Route-specific limits keyed by account or IP; namespace ids are unique within the Cloudflare account.
 	"ratelimits": [
 		{
 			"name": "AUTH_LIMITER",
@@ -45,6 +45,14 @@
 			"namespace_id": "4202",
 			"simple": {
 				"limit": 30,
+				"period": 60
+			}
+		},
+		{
+			"name": "BURST_LIMITER",
+			"namespace_id": "4203",
+			"simple": {
+				"limit": 120,
 				"period": 60
 			}
 		}

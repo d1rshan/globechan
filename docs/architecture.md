@@ -7,6 +7,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 - **Static:** everything outside `/api/*` and `/u/*` is served from `dist/` by Cloudflare's asset handler (`wrangler.jsonc`, `run_worker_first: ["/api/*", "/u/*"]`). The Worker code never runs for it.
 - **Profiles:** `/u/<username>` runs the Worker, which serves `dist/u/index.html`. See [how profiles are served](profiles.md#serving).
 - **API:** `worker/index.ts` handles `/api/*`. Routes are in [leaderboard.md](leaderboard.md) (runs, board), [learn.md](learn.md) (learn), [daily.md](daily.md) (daily), [friends.md](friends.md) (friends), [profiles.md](profiles.md) (profile), [admin.md](admin.md) (admin) and [auth.md](auth.md) (me, username, `/api/auth/*`). Every response is JSON with `Cache-Control: no-store`. Errors are `{ error }` with an HTTP status.
+- **Rate limits:** Cloudflare's `ratelimits` bindings in `wrangler.jsonc` count by route group and caller, using the verified account where available. The counters are approximate per Cloudflare location. Limited API requests return 429 with `Retry-After: 60`.
 - **Shared code:** `src/lib/learn.ts`, `quiz.ts`, `daily-check.ts` (with `daily.ts`, `scoring.ts`), `countries.ts` and `api-types.ts` are imported by both the browser and the Worker, so scoring and validation are identical on both sides.
 
 ## Pages
@@ -29,7 +30,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `changelog.astro`        | Changelog from GitHub releases, fetched at build ([deploy.md](deploy.md#changelog)) |
 | `404.astro`, `robots.txt.ts` | Not found page, robots (uses `SITE_URL`)                 |
 
-- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Explore/Leaderboard tabs, account button) and `components/SiteFooter.astro`. With `app`, the page is a full-screen game with no footer, and it preloads `/data/countries.topo.json` (not with `globe={false}`: explore). With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
+- `layouts/Base.astro`: `<head>`, SEO/OG tags, the header (logo, Games/Daily/Learn/Explore/Leaderboard tabs, account button) and `components/SiteFooter.astro`. With `app`, the page is a full-screen game with no footer, and it preloads the globe's map (not with `globe={false}`: explore). With `tabs={false}` (reading pages, profile, friends, admin), the tabs are dropped and phones keep the full wordmark. With `noindex` (profile, friends, admin), no canonical URL and a robots `noindex`.
 - `components/GameShell.astro`: the shell shared by the game modes: globe, globe tools, the card with a status-bar slot, confetti, and the shared game CSS (region tiles included).
 - `components/LearnGame.astro`, `DailyGame.astro`, `QuizGame.astro`: each mode's status bar and first card. LearnGame also has the layer for big moments and the learn CSS; QuizGame the race-light countdown and the quiz CSS.
 
