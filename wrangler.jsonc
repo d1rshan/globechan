@@ -20,7 +20,8 @@
 	// via `wrangler secret put`, and in .dev.vars for local dev, which also overrides
 	// BETTER_AUTH_URL with the local origin.
 	"vars": {
-		"BETTER_AUTH_URL": "https://globechan.lol"
+		"BETTER_AUTH_URL": "https://globechan.lol",
+		"AUTH_EMAIL_FROM": "hello@mail.globechan.lol"
 	},
 	"d1_databases": [
 		{
