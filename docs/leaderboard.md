@@ -78,8 +78,10 @@ Everything reads `blitz_best` (`worker/leaderboard.ts`), so the board, a run's r
 | Query | Returns |
 | ----- | ------- |
 | `PAGE_SQL` | One global page straight off the index, after the cursor (keyset, never `OFFSET`, so page N costs what page 1 does), joined to `users`. Fetches 51 to know if there's a next page |
-| `RANK_OF_SQL` (`rankStatement`) | One player's best, global rank = 1 + bests with a higher score + bests with the same score and less time, and the quiz's player count (`me`, run results, profiles) |
-| `FRIENDS_SQL` | You and your accepted friends' bests ([friends.md](friends.md)), at most 1 + `FRIEND_CAP` = 201, ranked among yourselves in code; `globalRank` from `RANK_OF_SQL` |
+| `RANK_ONLY_SQL` | One player's global rank = 1 + bests with a higher score + bests with the same score and less time (friends `me.globalRank` and run results) |
+| `RANKED_BEST_SQL` | The global board's `me`: one player's best and global rank |
+| `RANK_OF_SQL` (`rankStatement`) | One player's best, global rank and quiz player count (profiles and link previews) |
+| `FRIENDS_SQL` | You and your accepted friends' bests ([friends.md](friends.md)), at most 1 + `FRIEND_CAP` = 201, ranked among yourselves in code |
 
 `players` (global) is `COUNT(*)` of the quiz's bests. Ranks on a page are counted in code (`rankRows`) from the sorted rows, carrying on from the cursor.
 

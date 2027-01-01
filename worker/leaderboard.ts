@@ -27,16 +27,19 @@ export const UPSERT_BEST_SQL = `INSERT INTO blitz_best (user_id, quiz, run_id, s
     OR (excluded.score = blitz_best.score AND (excluded.duration_ms < blitz_best.duration_ms
       OR (excluded.duration_ms = blitz_best.duration_ms AND excluded.finished_at < blitz_best.finished_at)))`;
 
-/**
- * Player ?2's best for quiz ?1 with its global rank: 1 + the bests strictly better (two range
- * counts on the board index, so ties share a rank like RANK()), and the quiz's player count.
- */
-const RANK_OF_SQL = `SELECT b.user_id, b.score, b.found, b.total, b.duration_ms, b.finished_at, u.username, u.image,
-    1 + (SELECT COUNT(*) FROM blitz_best o WHERE o.quiz = b.quiz AND o.score > b.score)
-      + (SELECT COUNT(*) FROM blitz_best o WHERE o.quiz = b.quiz AND o.score = b.score AND o.duration_ms < b.duration_ms) AS rank,
-    (SELECT COUNT(*) FROM blitz_best o WHERE o.quiz = b.quiz) AS players
-  FROM blitz_best b JOIN users u ON u.id = b.user_id
+/** Ties share a rank: count strictly better runs using two ranges on the board index. */
+const GLOBAL_RANK = `1 + (SELECT COUNT(*) FROM blitz_best o WHERE o.quiz = b.quiz AND o.score > b.score)
+  + (SELECT COUNT(*) FROM blitz_best o WHERE o.quiz = b.quiz AND o.score = b.score AND o.duration_ms < b.duration_ms) AS rank`;
+
+const PLAYER_BEST = `FROM blitz_best b JOIN users u ON u.id = b.user_id
   WHERE b.quiz = ?1 AND b.user_id = ?2 AND u.username IS NOT NULL`;
+
+const BEST_FIELDS = 'b.user_id, b.score, b.found, b.total, b.duration_ms, b.finished_at, u.username, u.image';
+const RANK_ONLY_SQL = `SELECT ${GLOBAL_RANK} ${PLAYER_BEST}`;
+const RANKED_BEST_SQL = `SELECT ${BEST_FIELDS}, ${GLOBAL_RANK} ${PLAYER_BEST}`;
+// Profiles and link previews show rank out of the entire quiz.
+const RANK_OF_SQL = `SELECT ${BEST_FIELDS}, ${GLOBAL_RANK},
+  (SELECT COUNT(*) FROM blitz_best o WHERE o.quiz = b.quiz) AS players ${PLAYER_BEST}`;
 
 const PAGE_SQL = (after: boolean) => `SELECT b.user_id, b.score, b.found, b.total, b.duration_ms, b.finished_at, u.username, u.image
   FROM blitz_best b JOIN users u ON u.id = b.user_id
@@ -72,8 +75,13 @@ interface BestRow {
   finished_at: number;
 }
 
-export interface RankRow extends BestRow {
+interface RankOnlyRow {
   rank: number;
+}
+
+type RankedBestRow = BestRow & RankOnlyRow;
+
+export interface RankRow extends RankedBestRow {
   players: number;
 }
 
@@ -148,9 +156,9 @@ export async function board(
   pageSize = BOARD_SIZE
 ): Promise<Board> {
   if (scope === 'friends' && userId) {
-    const [circle, mine] = (await db.batch([db.prepare(FRIENDS_SQL).bind(quiz.id, userId), rankStatement(db, quiz.id, userId)])) as [
+    const [circle, mine] = (await db.batch([db.prepare(FRIENDS_SQL).bind(quiz.id, userId), db.prepare(RANK_ONLY_SQL).bind(quiz.id, userId)])) as [
       D1Result<BestRow>,
-      D1Result<RankRow>,
+      D1Result<RankOnlyRow>,
     ];
     const { entries } = rankRows(circle.results, null);
     const me = entries[circle.results.findIndex((r) => r.user_id === userId)];
@@ -169,10 +177,10 @@ export async function board(
     ? db.prepare(PAGE_SQL(true)).bind(quiz.id, pageSize + 1, after.s, after.d, after.f, after.u)
     : db.prepare(PAGE_SQL(false)).bind(quiz.id, pageSize + 1);
   const count = db.prepare('SELECT COUNT(*) AS n FROM blitz_best WHERE quiz = ?').bind(quiz.id);
-  const [rows, players, mine] = (await db.batch(userId ? [page, count, rankStatement(db, quiz.id, userId)] : [page, count])) as [
+  const [rows, players, mine] = (await db.batch(userId ? [page, count, db.prepare(RANKED_BEST_SQL).bind(quiz.id, userId)] : [page, count])) as [
     D1Result<BestRow>,
     D1Result<{ n: number }>,
-    D1Result<RankRow> | undefined,
+    D1Result<RankedBestRow> | undefined,
   ];
   // One extra row says whether there's another page.
   const { entries, end } = rankRows(rows.results.slice(0, pageSize), after);
@@ -205,11 +213,11 @@ export async function saveRun<T>(
     db.prepare('SELECT run_id, score FROM blitz_best WHERE user_id = ? AND quiz = ?').bind(userId, quiz),
     ...(write ? [write] : []),
     db.prepare(UPSERT_BEST_SQL).bind(runId, userId),
-    rankStatement(db, quiz, userId),
+    db.prepare(RANK_ONLY_SQL).bind(quiz, userId),
   ];
   const out = await db.batch(stmts);
   const prev = out[0].results[0] as { run_id: string; score: number } | undefined;
-  const rank = (out.at(-1)!.results[0] as RankRow | undefined)?.rank ?? null;
+  const rank = (out.at(-1)!.results[0] as RankOnlyRow | undefined)?.rank ?? null;
   return {
     written: write ? (out[1].results as T[]) : [],
     // Claiming a run that's already your best (a second claim) still counts as the best.
