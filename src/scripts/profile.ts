@@ -92,12 +92,17 @@ function failed(message: string): void {
 
 async function load(): Promise<void> {
   const id = ++seq;
+  days.clear();
+  if (dayDate) {
+    dayDate = null;
+    drawDaily();
+  }
   const name = nameFromPath();
   if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return notFound();
   let p: Profile;
   try {
-    await account.ready; // so the friend button knows who's looking
-    p = await api.profile(name);
+    // The request uses the current cookie. The friend button waits for the header's session check.
+    [p] = await Promise.all([api.profile(name), account.ready]);
   } catch (e) {
     if (id !== seq) return;
     if (e instanceof ApiError && e.status === 404) return notFound();
@@ -105,7 +110,6 @@ async function load(): Promise<void> {
   }
   if (id !== seq) return;
   prof = p;
-  days.clear();
   dayDate = null;
   runSel = null;
   learnSel = null;
@@ -325,6 +329,7 @@ function stepper(kind: 'day' | 'run', prev: boolean, next: boolean, title: strin
 }
 
 async function showDay(date: string): Promise<void> {
+  const id = seq;
   dayDate = date;
   drawDaily();
   const list = playedDates();
@@ -335,19 +340,21 @@ async function showDay(date: string): Promise<void> {
   el.innerHTML = `<div class="sheet">${head}${daySkeleton()}</div>`;
   let p = days.get(date);
   if (!p) {
-    p = api.profileDay(prof.username, date);
+    // Share an in-flight lookup only. Spoiler access can change with the viewer or the date.
+    p = api.profileDay(prof.username, date).finally(() => {
+      if (days.get(date) === p) days.delete(date);
+    });
     days.set(date, p);
-    p.catch(() => days.delete(date));
   }
   let d: ProfileDayDetail;
   try {
     d = await p;
   } catch (e) {
-    if (dayDate !== date) return;
+    if (id !== seq || dayDate !== date) return;
     el.innerHTML = `<div class="sheet">${head}<p class="sheet-note">${esc(e instanceof ApiError ? e.message : 'Couldn’t load that day')}</p></div>`;
     return;
   }
-  if (dayDate !== date) return;
+  if (id !== seq || dayDate !== date) return;
   const squares = `<span class="squares" aria-hidden="true">${d.rounds.map((r) => `<i class="${roundGrade(r)}"></i>`).join('')}</span>`;
   el.innerHTML = `<div class="sheet">
     ${stepper('day', i > 0, i < list.length - 1, `#${d.number} · ${shortDate(date, thisYear)}`, `${fmt(d.total)} / ${fmt(DAY_MAX)}`, squares)}

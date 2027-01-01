@@ -22,6 +22,8 @@ Runs are started and finished on the Worker, which re-checks and scores them, th
 - `players`: players with a run in the scope.
 - `next`: global only, the cursor for the next page, or null on the last page (always null among friends).
 
+The global board loads alongside the header's account check. The page waits for both before highlighting your row. The friends view checks sign-in first. Changing accounts clears the displayed board and rank before loading the new viewer's results.
+
 Run ids are 18 random bytes, base64url; they're secret and never shown.
 
 ## `blitz` table (migrations/0002, renamed from `runs` in 0003)

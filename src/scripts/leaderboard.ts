@@ -64,11 +64,16 @@ export function start(): void {
       void load();
     }
   });
-  document.getElementById('board')!.innerHTML = boardSkeleton();
-  void account.ready.then(() => {
-    window.addEventListener('globechan-account', () => void load());
+  const board = document.getElementById('board')!;
+  board.innerHTML = boardSkeleton();
+  void account.ready.then(() => window.addEventListener('globechan-account', () => {
+    // Never retain the previous viewer's friends or rank while a new board loads.
+    last = null;
+    board.innerHTML = boardSkeleton();
+    document.getElementById('lb-me')!.replaceChildren();
     void load();
-  });
+  }));
+  void load();
   // Phones: the chosen quiz may be off to the side of the swipeable row.
   const on = strip.querySelector<HTMLElement>(`[data-quiz="${getQuiz(quiz)!.region}"]`);
   if (on) strip.scrollLeft = on.offsetLeft - 14;
@@ -146,8 +151,10 @@ async function load(): Promise<void> {
 
   let board: Board;
   try {
-    board = await api.leaderboard(quiz, scope);
+    // Global results can load while the header checks the session. Wait for both to mark "you".
+    [board] = await Promise.all([api.leaderboard(quiz, scope), account.ready]);
   } catch (e) {
+    await account.ready;
     clearTimeout(skel);
     if (id !== seq) return;
     el.innerHTML = `<div class="empty"><h2>Couldn’t load the leaderboard</h2>
@@ -162,7 +169,7 @@ async function load(): Promise<void> {
   last = board;
 
   const mine = account.me?.username;
-  const me = account.me ? board.me : null;
+  const me = board.me?.username === mine ? board.me : null;
   const friends = board.scope === 'friends';
   const findFriends = `<a href="/friends/">Find friends</a>`;
   if (!board.entries.length) {
