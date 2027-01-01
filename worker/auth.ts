@@ -11,6 +11,7 @@
  * Roles (docs/admin.md) come from Better Auth's admin plugin with our own access control:
  * owner > admin > user. They are set by hand in D1, never through the API.
  */
+import { safeAvatar } from './avatars';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { admin } from 'better-auth/plugins/admin';
@@ -36,6 +37,7 @@ export interface AuthEnv extends MailEnv {
 interface PasswordRequest {
   waitUntil: (promise: Promise<unknown>) => void;
   activation?: { id: string; username: string };
+  signupAvatar?: string;
 }
 
 export const SESSION_COOKIE = 'globechan_session';
@@ -255,8 +257,12 @@ export function authOptions(env: Omit<AuthEnv, 'DB'> & { DB: unknown }, password
     // We only need who someone is, not access to their provider account.
     databaseHooks: {
       user: {
-        // Public image is opt-in at username selection, never copied on sign-in.
-        create: { before: async (user) => ({ data: { ...user, image: null } }) },
+        // Provider pictures stay private until chosen. Password signup can supply a validated built-in.
+        create: {
+          before: async (user, ctx) => ({
+            data: { ...user, image: ctx?.path === '/sign-up/email' ? passwordRequest?.signupAvatar ?? null : null },
+          }),
+        },
         update: {
           async before(user, ctx) {
             if (activation && ctx?.path === '/email-otp/verify-email') {
@@ -366,9 +372,4 @@ export async function sessionUser(env: AuthEnv, req: Request, out?: Headers): Pr
   const u = response.user as typeof response.user & { username?: string | null; role?: string | null };
   const s = response.session as typeof response.session & { impersonatedBy?: string | null };
   return { id: u.id, username: u.username ?? null, image: u.image ?? null, role: staffRole(u.role), impersonating: Boolean(s.impersonatedBy) };
-}
-
-/** Only https avatars go out (they come from social providers, but be strict about what reaches an <img>). */
-export function safeAvatar(url: string | null | undefined): string | null {
-  return url && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : null;
 }

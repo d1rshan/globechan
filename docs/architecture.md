@@ -50,6 +50,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/globe-boot.ts`      | Starts the globe, measures insets, phone keyboard, card fold             |
 | `src/scripts/globe-controls.ts`  | Globe tools: settings popover, sound, zoom/reset                         |
 | `src/scripts/account.ts`         | Header account button and menu, sign-in dialog, username picker, "Viewing as" bar (every page) |
+| `src/scripts/avatar-picker.ts`   | Avatar choices shared by account setup and Settings ([auth.md](auth.md)) |
 | `src/scripts/password-dialog.ts` | Password forms and verification and reset links ([auth.md](auth.md)) |
 | `src/scripts/settings.ts`        | Settings page and the delete-game-data dialog ([auth.md](auth.md#settings)) |
 | `src/scripts/admin.ts`           | Admin dashboard ([admin.md](admin.md))                                   |
@@ -64,6 +65,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/lib/flags.ts`               | Flags: one SVG (`flagImg`) or a sprite-sheet cell (`flagCell`) ([learn.md](learn.md#performance)) |
 | `src/lib/quiz.ts`               | Timed quizzes, scoring, validation, auto-enter (browser and Worker)      |
 | `src/lib/api.ts`, `api-types.ts` | API client and response types                                            |
+| `src/lib/avatars.ts`              | Built-in avatar IDs, asset paths and deterministic defaults              |
 | `src/lib/settings.ts`            | Globe settings (`globechan:settings`)                                    |
 | `src/lib/sound.ts`               | Synthesized sound effects, mute                                          |
 | `src/lib/icons.ts`               | Line icons and region silhouettes as SVG strings                         |
@@ -75,6 +77,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `worker/index.ts`                | The Worker: routing, auth checks, runs, cron (own `tsconfig`)            |
 | `worker/og.ts`                   | Profile link previews: per-player title and description ([profiles.md](profiles.md#link-previews)) |
 | `worker/http.ts`                 | `HttpError`, `json`, `body`, `limit`                                     |
+| `worker/avatars.ts`              | Validates built-in avatar choices and filters public and provider images |
 | `worker/credentials.ts`, `worker/auth-mail.ts` | Password routes, verification and recovery, Resend transport and templates ([auth.md](auth.md)) |
 | `worker/auth.ts`, `learn.ts`, `daily.ts`, `leaderboard.ts`, `friends.ts`, `profile.ts`, `admin.ts`, `game-data.ts` | Better Auth setup (with the admin plugin and roles); learn, daily, quiz bests and ranking, friends and profile queries; the admin user list; deleting a player's game data |
 | `migrations/`                    | D1 schema migrations                                                     |

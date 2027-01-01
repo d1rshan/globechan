@@ -6,7 +6,7 @@
  * decline answers as if it worked but changes nothing, so the sender can't tell.
  */
 import type { FriendAction, FriendState, FriendsList, Person, UserSearch } from '../src/lib/api-types';
-import { safeAvatar } from './auth';
+import { publicAvatar } from './avatars';
 import { HttpError } from './http';
 
 export const FRIEND_CAP = 200;
@@ -103,7 +103,7 @@ export async function listFriends(db: D1Database, me: string): Promise<FriendsLi
     .all<{ from_user: string; status: FriendRow['status']; username: string; image: string | null }>();
   const out: FriendsList = { friends: [], incoming: [], outgoing: [] };
   for (const r of results) {
-    const p: Person = { username: r.username, avatar: safeAvatar(r.image) };
+    const p: Person = { username: r.username, avatar: publicAvatar(r.image) };
     const s = stateFor(r, me);
     if (s === 'friends') out.friends.push(p);
     else if (s === 'incoming') out.incoming.push(p);
@@ -122,7 +122,7 @@ export async function searchUsers(db: D1Database, me: string, q: string): Promis
   return {
     users: results.map((r) => ({
       username: r.username,
-      avatar: safeAvatar(r.image),
+      avatar: publicAvatar(r.image),
       state: stateFor(r.status ? { from_user: r.from_user!, status: r.status } : null, me),
     })),
   };

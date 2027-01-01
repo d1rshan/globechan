@@ -13,6 +13,7 @@
  */
 import type { Me } from '../lib/api-types';
 import { api, ApiError, providerNames, type Provider } from '../lib/api';
+import { addProviderPictures, avatarPicker, avatarPickerValue } from './avatar-picker';
 import { icon } from '../lib/icons';
 import { passwordDialog, takeAccountLink, type AccountLink } from './password-dialog';
 import { avatar, esc, profileUrl } from './ui';
@@ -168,19 +169,18 @@ export function openAuth(error = '', link?: AccountLink): Promise<Me | null> {
     const close = `<button class="icon-btn auth-x" type="button" data-act="close" aria-label="Close">${icon('close', 22)}</button>`;
 
     const drawUsername = () => {
-      d.classList.add('credentials');
+      d.classList.add('credentials', 'avatar-auth');
       d.setAttribute('aria-label', 'Pick a username');
       d.innerHTML = `
         <form class="auth-card credential-card credential-form" novalidate>
           ${close}
-          <div id="avatar-preview">${avatar(null, null, 'big')}</div>
-          <h2>Pick a username</h2>
+          <h2 id="credential-title" tabindex="-1">Pick a username</h2>
           <label class="visually-hidden" for="auth-username">Username</label>
-          <input id="auth-username" autofocus name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
+          <input id="auth-username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required
             minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Choose a username" enterkeyhint="done" />
           <p class="auth-note">3–20 letters, numbers or _ · can’t be changed</p>
-          <div id="avatar-choice"></div>
-          <p class="auth-note">Your initial is public by default. If you choose a picture, it will be public instead.</p>
+          ${avatarPicker('globe')}
+          <p class="auth-note">Your picture is public. You can change it in Settings.</p>
           <p class="auth-err" role="alert"></p>
           <button class="btn auth-submit" type="submit">Save username</button>
         </form>`;
@@ -188,32 +188,11 @@ export function openAuth(error = '', link?: AccountLink): Promise<Me | null> {
       const input = form.elements.namedItem('username') as HTMLInputElement;
       const err = d.querySelector<HTMLElement>('.auth-err')!;
       const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-      let selected: Provider | null = null;
-      const preview = form.querySelector<HTMLElement>('#avatar-preview')!;
-      const choice = form.querySelector<HTMLElement>('#avatar-choice')!;
-      const showPreview = (url: string | null) => {
-        preview.innerHTML = avatar(input.value.trim(), url, 'big');
-      };
-      void api.avatarOptions().then(({ providers }) => {
-        const available = providers.filter((p) => p.avatar);
-        if (!available.length) return;
-        choice.innerHTML = available.map(({ id }) =>
-          `<label class="auth-picture"><input type="checkbox" value="${id}" /> Use my ${providerNames[id]} picture</label>`
-        ).join('');
-        const boxes = choice.querySelectorAll('input');
-        boxes.forEach((box, index) => box.addEventListener('change', () => {
-          boxes.forEach((other) => { if (other !== box) other.checked = false; });
-          selected = box.checked ? available[index].id : null;
-          showPreview(selected ? available[index].avatar : null);
-        }));
-      }).catch(() => {
-        choice.textContent = 'Pictures unavailable. You can choose one later.';
+      void api.avatarOptions().then(({ providers }) => addProviderPictures(form, providers)).catch(() => {});
+      form.addEventListener('change', () => {
+        if (!avatarPickerValue(form)) form.querySelector<HTMLInputElement>('input[value="globe"]')!.checked = true;
       });
-      input.focus();
-      input.addEventListener('input', () => {
-        err.textContent = '';
-        if (!selected) showPreview(null);
-      });
+      input.addEventListener('input', () => { err.textContent = ''; });
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const username = input.value.trim();
@@ -221,7 +200,7 @@ export function openAuth(error = '', link?: AccountLink): Promise<Me | null> {
         submit.disabled = true;
         err.textContent = '';
         try {
-          await api.pickUsername(username, selected);
+          await api.pickUsername(username, avatarPickerValue(form) ?? { avatarId: 'globe' });
           done = await api.me();
           set(done);
           d.close();
@@ -313,17 +292,14 @@ function afterRedirect(): void {
 // --- boot --------------------------------------------------------------------------
 
 function init(): void {
-  // A profile picture that won't load (expired URL, offline) falls back to the initial.
+  // Keep failed provider images readable everywhere a player appears.
   document.addEventListener(
     'error',
     (e) => {
       const img = e.target;
       if (!(img instanceof HTMLImageElement) || !img.classList.contains('av')) return;
-      const s = document.createElement('span');
-      s.className = `${img.className} av-letter`;
-      s.setAttribute('aria-hidden', 'true');
-      s.textContent = img.dataset.initial ?? '?';
-      img.replaceWith(s);
+      const fallback = img.dataset.avatarFallback;
+      if (fallback && img.getAttribute('src') !== fallback) img.src = fallback;
     },
     true
   );

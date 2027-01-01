@@ -23,7 +23,7 @@ Every player has a public page, `/u/<username>`, the same for everyone: learn st
 
 The header has no Games / Daily / Learn / Explore / Leaderboard tabs here (`tabs={false}`), just the logo and account button.
 
-1. **Header:** avatar (initial fallback), username, "Playing since Mon YYYY", the friend button for signed-in visitors ([friends.md](friends.md)), Share (`navigator.share`, else copy the link).
+1. **Header:** avatar (built-in fallback), username, "Playing since Mon YYYY", the friend button for signed-in visitors ([friends.md](friends.md)), Share (`navigator.share`, else copy the link).
 2. **Learn** (the `learn` and `learn_days` tables: signed-in progress, merged from the guest's on sign-in; [learn.md](learn.md)):
    - Tiles: unlocked of 195, stamped (gold included), gold, learning streak with best, total active time (`learnTiles`).
    - Chart: a bar per day for minutes learned, and a line for the unlocked count climbing on its own scale, its latest value labelled (`learnSlots`, `learnChart`; unlock days are UTC dates). 30 days / 90 days / All. Tapping a bar shows that day: rounds right, new countries, unlocked by then.
