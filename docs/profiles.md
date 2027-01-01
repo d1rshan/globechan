@@ -43,7 +43,7 @@ The static page's title and description are generic, so `profilePage` rewrites t
 
 - **Title:** `<username> | globechan`.
 - **Description:** `<username> on globechan.`, then daily puzzles played with the current streak (or the best one, once it's over), then one quiz best with its global rank: World if played, else the quiz they got furthest through. With no games: `<username> plays globechan, a geography game on a 3D globe.`
-- No such player, a failed query or an exhausted `BURST_LIMITER` allowance (120 preview rewrites/min per IP): the page uses the generic metadata. The template is fetched without conditional headers and a rewritten page drops the static ETag, so a 304 can neither skip the rewrite nor keep old stats.
+- The page uses generic metadata for a missing player, a failed query or an exhausted `BURST_LIMITER` allowance (120 previews/min per IP). Named profiles always send `Cache-Control: no-store` and drop template validators. The Worker strips conditional and range headers before fetching the full template.
 - `bun run dev` doesn't rewrite (the Vite middleware serves the static page); `bun run preview` does.
 
 ## Spoilers (`puzzleMayBeLive`, enforced in `profileDay`)
