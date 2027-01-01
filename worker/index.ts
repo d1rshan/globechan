@@ -413,10 +413,16 @@ async function profilePage(req: Request, env: Env): Promise<Response> {
   // Always the full template: a 304 from the static page's validator would skip the rewrite
   // (say a client cached the plain page while the player didn't exist yet).
   const asset = new Request(new URL('/u/', url), req);
-  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range']) asset.headers.delete(h);
-  const page = await env.ASSETS.fetch(asset);
+  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range', 'Range']) asset.headers.delete(h);
   const name = url.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})\/?$/)?.[1];
-  if (!name || !page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
+  const response = await env.ASSETS.fetch(asset);
+  if (!name) return response;
+  const page = new Response(response.body, response);
+  // Profile metadata changes with the player's stats. The asset's validators only describe the template.
+  page.headers.set('Cache-Control', 'no-store');
+  page.headers.delete('ETag');
+  page.headers.delete('Last-Modified');
+  if (!page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
   try {
     await limit(env.BURST_LIMITER, req, 'profile-preview');
     const meta = await profileMeta(env.DB, name, url.origin, Date.now());

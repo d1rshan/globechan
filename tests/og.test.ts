@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { profileMeta } from '../worker/og';
+import worker, { type Env } from '../worker/index';
 import { addRun, addUser, d1, migratedDb } from './helpers/d1';
 
 const NOW = Date.parse('2027-01-10T13:00:00Z');
@@ -12,6 +13,37 @@ function addDay(db: ReturnType<typeof migratedDb>, userId: string, date: string)
 describe('profile link previews', () => {
   it('is null for no such player', async () => {
     expect(await profileMeta(d1(migratedDb()), 'nobody', ORIGIN, NOW)).toBeNull();
+  });
+
+  it('does not reuse the static validator or cache a named profile with generic metadata', async () => {
+    const env = {
+      DB: d1(migratedDb()),
+      ASSETS: {
+        fetch(request: Request) {
+          expect(new URL(request.url).pathname).toBe('/u/');
+          expect(request.headers.has('If-None-Match')).toBe(false);
+          expect(request.headers.has('If-Modified-Since')).toBe(false);
+          expect(request.headers.has('Range')).toBe(false);
+          return new Response('<title>Profile | globechan</title>', {
+            headers: {
+              'Content-Type': 'text/html',
+              'Cache-Control': 'public, max-age=0',
+              ETag: '"template"',
+              'Last-Modified': 'Wed, 30 Dec 2026 12:00:00 GMT',
+            },
+          });
+        },
+      },
+    } as unknown as Env;
+    const request = new Request(`${ORIGIN}/u/nobody`, {
+      headers: { 'If-None-Match': '"template"', 'If-Modified-Since': 'Wed, 30 Dec 2026 12:00:00 GMT', Range: 'bytes=0-15' },
+    });
+    const response = await worker.fetch(request as never, env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(response.headers.has('ETag')).toBe(false);
+    expect(response.headers.has('Last-Modified')).toBe(false);
+    expect(await response.text()).toBe('<title>Profile | globechan</title>');
   });
 
   it('names a new player with no games', async () => {
