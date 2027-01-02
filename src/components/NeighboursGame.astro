@@ -1,0 +1,81 @@
+---
+import GameShell from './GameShell.astro';
+import { icon } from '../lib/icons';
+import { NEIGHBOUR_LEVELS } from '../lib/neighbours';
+import '../styles/neighbours.css';
+---
+
+<GameShell label="Neighbours game">
+  <div class="hud neighbours-hud" slot="hud">
+    <h1><Fragment set:html={icon('borders', 21)} /> Neighbours</h1>
+    <span id="neighbours-level-badge" hidden></span>
+  </div>
+  <div class="panel-inner neighbours-card" slot="card" data-phase="ready" id="neighbours-card">
+    <form id="neighbours-ready" class="neighbours-section">
+      <div class="neighbours-intro">
+        <p>Name the countries that share a land border.</p>
+        <a class="btn small secondary" href="/how-to-play/#neighbours" aria-label="Border rules" title="Border rules"><Fragment set:html={icon('help', 19)} /></a>
+      </div>
+      <fieldset class="neighbours-level">
+        <legend class="visually-hidden">Difficulty</legend>
+        {Object.entries(NEIGHBOUR_LEVELS).map(([value, { label, range }]) => (
+          <label>
+            <input class="visually-hidden" type="radio" name="neighbour-level" value={value} checked={value === 'easy'} />
+            <span>{label}<small>{range}</small></span>
+          </label>
+        ))}
+      </fieldset>
+      <button class="btn" type="submit" id="neighbours-start" data-enter>Start round <Fragment set:html={icon('arrow', 19)} /></button>
+    </form>
+
+    <section id="neighbours-round" class="neighbours-section" aria-labelledby="neighbours-target-name" hidden>
+      <div class="neighbours-ticket">
+        <div class="neighbours-target">
+          <span id="neighbours-target-flag"></span>
+          <div>
+            <p class="neighbours-label">Neighbours of</p>
+            <h2 id="neighbours-target-name" tabindex="-1"></h2>
+          </div>
+        </div>
+        <div class="neighbours-progress">
+          <progress id="neighbours-progress" value="0" max="1"></progress>
+          <label class="neighbours-label" for="neighbours-progress" id="neighbours-count"></label>
+        </div>
+      </div>
+
+      <div id="neighbours-play">
+        <form id="neighbours-guess">
+          <label class="visually-hidden" for="neighbours-answer">Guess a country</label>
+          <div class="neighbours-input-row">
+            <div class="neighbours-entry">
+              <input id="neighbours-answer" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+                placeholder="Type a country" enterkeyhint="go" maxlength="100" role="combobox"
+                aria-autocomplete="list" aria-expanded="false" aria-controls="neighbours-options" />
+              <ul class="neighbours-options" id="neighbours-options" role="listbox" aria-label="Country suggestions" hidden></ul>
+            </div>
+            <button class="btn" type="submit">Guess</button>
+          </div>
+        </form>
+        <p class="neighbours-feedback" id="neighbours-feedback" role="status"></p>
+      </div>
+
+      <div class="neighbours-results" id="neighbours-results" hidden>
+        <h3 id="neighbours-result-title" tabindex="-1"></h3>
+        <p id="neighbours-result-detail"></p>
+      </div>
+
+      <ul class="neighbours-list" id="neighbours-list" aria-label="Neighbours" hidden></ul>
+
+      <div class="neighbours-actions">
+        <button class="btn small" id="neighbours-hint" type="button"><Fragment set:html={icon('bulb', 18)} /> Hint</button>
+        <button class="btn small" id="neighbours-reveal" type="button"><Fragment set:html={icon('eye', 18)} /> Reveal</button>
+        <button class="btn small secondary" id="neighbours-change" type="button" hidden>Change difficulty</button>
+        <button class="btn small" id="neighbours-next" type="button">Next country <Fragment set:html={icon('arrow', 16)} /></button>
+      </div>
+    </section>
+  </div>
+</GameShell>
+
+<script>
+  import '../scripts/neighbours-game';
+</script>

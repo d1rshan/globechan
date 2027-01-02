@@ -27,4 +27,13 @@ export const games = [
 ];
 
 /** Casual modes do not participate in ranked leaderboards. */
-export const casualGames = [{ id: 'border-hop', title: 'Border Hop', description: 'Find your way across land borders, one country at a time.', art: '/border-hop.svg', tint: 'var(--primary)' }];
+export const casualGames = [
+  { id: 'border-hop', title: 'Border Hop', description: 'Find your way across land borders, one country at a time.', art: '/border-hop.svg', tint: 'var(--primary)' },
+  {
+    id: 'neighbours',
+    title: 'Neighbours',
+    description: 'Guess which countries share a land border at your own pace.',
+    art: '/neighbours.webp',
+    tint: 'var(--lilac)',
+  },
+];

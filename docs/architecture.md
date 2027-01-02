@@ -1,6 +1,6 @@
 # Architecture
 
-An Astro + TypeScript static site with a hand-written three.js globe, served by one Cloudflare Worker that also runs a small JSON API on D1 (SQLite). Learn and the daily game work without a backend; the API holds timed runs, accounts, the leaderboard and signed-in players' learn progress and daily games.
+An Astro + TypeScript static site with a hand-written three.js globe, served by one Cloudflare Worker that also runs a small JSON API on D1 (SQLite). Learn, Neighbours and the daily game work without a backend; the API holds timed runs, accounts, the leaderboard and signed-in players' learn progress and daily games.
 
 ## Request flow
 
@@ -18,6 +18,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `learn.astro` | Learn, full-screen ([learn.md](learn.md))             |
 | `daily.astro`            | The daily game, full-screen, at `/daily/`                    |
 | `name-it.astro`, `find-it.astro` | Name It and Find It, full-screen                         |
+| `neighbours.astro`       | Casual land-border game ([neighbours.md](neighbours.md)) |
 | `explore/index.astro`, `explore/[country].astro` | Explore: what's there and what's coming, and a country's world ([explore.md](explore.md)) |
 | `leaderboard.astro`      | Leaderboard (`src/scripts/leaderboard.ts`)                   |
 | `u.astro`                | Profile, served for every `/u/<username>` (`src/scripts/profile.ts`) |
@@ -42,6 +43,7 @@ An Astro + TypeScript static site with a hand-written three.js globe, served by 
 | `src/scripts/learn-moments.ts`   | Learn's big moments: unlocked / stamped / gold flag cards over the globe ([learn.md](learn.md#passport)) |
 | `src/scripts/passport.ts`        | Passport grid, region chips with rings, country detail dialog (learn and profiles) |
 | `src/scripts/daily-game.ts`      | Daily controller: rounds, scoring, saving, cards                         |
+| `src/scripts/neighbours-game.ts`, `src/lib/neighbours.ts` | Neighbours rounds, country guesses and border lookup |
 | `src/scripts/quiz-game.ts`      | Timed quiz controller                                                         |
 | `src/explore/`, `src/scripts/explore-game.ts`, `exhibit-card.ts`, `src/lib/explore-storage.ts` | Explore: engine, kit, countries; its page, cards and `globechan:explore` ([explore.md](explore.md)) |
 | `src/scripts/first-cards.ts`     | HTML of each mode's first card, rendered at build time, redrawn by controllers |

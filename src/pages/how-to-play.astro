@@ -7,12 +7,12 @@ import { icon, regionIcon } from '../lib/icons';
 const max = MAX_ROUND_POINTS * 5;
 ---
 
-<Base title="How to Play Globechan’s Geography Games" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, or race the clock in Name It, Find It, or Flag It.">
+<Base title="How to Play Globechan’s Geography Games" tabs={false} description="How globechan works: learn every country's name, flag and place on a 3D globe, play the daily puzzle with speed bonuses and streaks, guess land borders in Neighbours, or race the clock in Name It, Find It, or Flag It.">
   <main class="prose">
     <h1>How to play</h1>
     <p>
       <a href="#learn">Learn</a> every country at your own pace, play <a href="#daily">the daily
-      puzzle</a>, or race the clock in <a href="#timed">Name It, Find It, or Flag It</a>.
+      puzzle</a>, find <a href="#neighbours">land neighbours</a>, or race the clock in <a href="#timed">Name It, Find It, or Flag It</a>.
     </p>
 
     <h2>The globe</h2>
@@ -99,6 +99,22 @@ const max = MAX_ROUND_POINTS * 5;
 
     <h2 id="border-hop">Border Hop</h2>
     <p>Find a route from the start to the destination by typing or tapping countries that share a mainland land border. Overseas jumps are excluded: for example, France and Brazil share a real border in French Guiana, but it is not a mainland hop. Undo a hop or ask to see a shortest route. Pick a difficulty or start a new route whenever you like; there is no timer or leaderboard.</p>
+    <h2 id="neighbours">Neighbours</h2>
+    <p>
+      Pick Easy (1–2 borders), Medium (3–4), or Hard (5 or more), then start a round. Every discovery
+      lights up on the globe. Play at your own pace, ask for a hint, or reveal the borders whenever you like.
+    </p>
+    <p>
+      Land borders count across a country’s regions, including borders along rivers or lakes.
+      For example, Malaysia borders Thailand on the peninsula and two more countries on Borneo.
+      Maritime boundaries and bridges are excluded. Enclaves such as Vatican City and Lesotho count.
+    </p>
+    <p>
+      Separately mapped territories outside the country list stay separate. For example, the
+      Canada–Greenland border on Hans Island does not count for Denmark. Rounds draw countries with at
+      least one neighbour. Choose Next country to keep the same difficulty, or change it after a round.
+    </p>
+    <p><a href="/neighbours/">Play Neighbours</a></p>
 
     <h2 id="timed">Timed games</h2>
     <p>

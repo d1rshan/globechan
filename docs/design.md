@@ -97,6 +97,7 @@ Link preview cards (1200×630), drawn by `bun run build:og` from SVGs in `script
 | `public/og.png`        | `og.svg`      | Daily                            |
 | `public/og-learn.png`  | `og.svg`      | Learn and default preview        |
 | `public/og-{name,find}-it.png`  | `og-quiz.svg`| Name It and Find It     |
+| `public/og-neighbours.png` | `og.svg` | Neighbours with France highlighted and two discoveries |
 | `public/og-flag-it.png` | `og-brand.svg`, `flag-it.png` | Flag It with the sprout mascot and a teal pennant |
 | `public/og-leaderboard.png` | `og-leaderboard.svg` | Leaderboard (an empty podium under a trophy) |
 | `public/og-explore.png` | `og-brand.svg`, `traveller.png`, `public/favicon.svg` | Explore catalogue and fallback for future worlds without art |

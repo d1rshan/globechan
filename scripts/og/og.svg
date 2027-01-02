@@ -81,6 +81,7 @@
       <tspan x="4" y="348">on a 3D globe</tspan>
     </text>
 
+    <!--STATUS_START-->
     <!-- round pips, like the in-game HUD -->
     <g transform="translate(4 386)">
       <g transform="translate(20 22)">
@@ -105,6 +106,7 @@
       </g>
       <text x="262" y="32" font-family="Nunito" font-weight="800" font-size="30" fill="#7b8499">{{status}}</text>
     </g>
+    <!--STATUS_END-->
 
     <!-- "Play today's puzzle" chip -->
     <g transform="translate(4 470)">
@@ -118,6 +120,7 @@
   </g>
 
   <!-- ===== right: the pastel globe ===== -->
+  <!--GLOBE_ART_START-->
   <circle cx="905" cy="300" r="282" fill="url(#halo)"/>
   <circle id="globe-ocean" cx="905" cy="300" r="232" fill="url(#ocean)"/>
   <g clip-path="url(#globe-clip)">
@@ -126,7 +129,9 @@
     <circle cx="905" cy="300" r="232" fill="url(#rim)"/>
   </g>
   <!--GLOBE_TARGET-->
+  <!--GLOBE_ART_END-->
 
+  <!--ANSWER_CARD_START-->
   <!-- floating answer card -->
   <g transform="translate(782 498)">
     <rect x="4" y="22" width="356" height="84" rx="24" fill="#465a78" opacity="0.22" filter="url(#soft-shadow)"/>
@@ -139,4 +144,5 @@
     <text x="80" y="38" font-family="Nunito" font-weight="800" font-size="16" letter-spacing="1.5" fill="#7b8499">ROUND 4 OF 5</text>
     <text x="80" y="66" font-family="Fredoka" font-weight="600" font-size="26" fill="#34405a">Which country is this?</text>
   </g>
+  <!--ANSWER_CARD_END-->
 </svg>
