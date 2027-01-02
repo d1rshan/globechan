@@ -114,7 +114,7 @@ function renderGlobe(from?: string) {
   globe.setMarkers([
     { lat: start.lat, lng: start.lng, color: '#3fbfae' },
     { lat: end.lat, lng: end.lng, color: '#7f93ff' },
-    ...(route.length > 1 ? [{ lat: current.lat, lng: current.lng, color: '#7f93ff', kind: 'hop' as const }] : []),
+    ...(route.length > 1 ? [{ lat: current.lat, lng: current.lng, color: '#3fbfae', kind: 'hop' as const }] : []),
   ], from ? getCountry(from) : undefined);
   globe.setRouteDots(route.slice(1).map((id, i) => {
     const a = getCountry(route[i]);
@@ -185,6 +185,7 @@ fresh();
 void bootGlobe().then(g => {
   globe = g;
   if (!g) return;
+  g.setStateColors({ selected: '#6bcfba', correct: '#a2dfcc', target: '#b1a4ed' });
   renderGlobe();
   frameStart();
   g.setPicking(true, hit => { if (hit.id) hop(hit.id); });

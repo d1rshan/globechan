@@ -336,6 +336,7 @@ export class GameGlobe {
   private tgt: Float32Array;
   private stateTex: DataTexture;
   private states = new Map<string, HighlightState>();
+  private stateColors: Partial<Record<HighlightState, string>> = {};
   private hoverId: string | null = null;
   private picking = false;
   private clickHandler: ((hit: CountryHit) => void) | null = null;
@@ -635,7 +636,7 @@ export class GameGlobe {
       const s = this.states.get(id);
       let lift = 0;
       if (s) {
-        c.set(PALETTE[s]);
+        c.set(this.stateColors[s] ?? PALETTE[s]);
         lift = LIFT[s];
       } else {
         c.setRGB(this.baseColor[i * 3], this.baseColor[i * 3 + 1], this.baseColor[i * 3 + 2]);
@@ -649,7 +650,7 @@ export class GameGlobe {
     const dc = new Color();
     this.small.forEach((m, i) => {
       const s = this.states.get(m.id);
-      if (s) dc.set(PALETTE[s]);
+      if (s) dc.set(this.stateColors[s] ?? PALETTE[s]);
       else if (this.picking && m.id === this.hoverId) dc.set(PALETTE.selected);
       else dc.set(PALETTE.dot);
       this.dots.setColorAt(i, dc);
@@ -899,6 +900,12 @@ export class GameGlobe {
   }
 
   // --- public API --------------------------------------------------------------
+
+  /** Override highlight colors for a single game without changing the shared palette. */
+  setStateColors(colors: Partial<Record<HighlightState, string>>): void {
+    this.stateColors = { ...colors };
+    this.recomputeTargets();
+  }
 
   setStates(states: Record<string, HighlightState>): void {
     this.states = new Map(Object.entries(states));
