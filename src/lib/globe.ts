@@ -128,6 +128,11 @@ interface Marker {
   lat: number;
   lng: number;
   color: string;
+  kind?: 'hop';
+}
+interface MarkerTravel {
+  from: { lat: number; lng: number };
+  start?: number;
 }
 interface Arc {
   startLat: number;
@@ -331,6 +336,7 @@ export class GameGlobe {
   private tgt: Float32Array;
   private stateTex: DataTexture;
   private states = new Map<string, HighlightState>();
+  private stateColors: Partial<Record<HighlightState, string>> = {};
   private hoverId: string | null = null;
   private picking = false;
   private clickHandler: ((hit: CountryHit) => void) | null = null;
@@ -339,7 +345,8 @@ export class GameGlobe {
   private dots: InstancedMesh;
   private rings: Mesh[] = [];
   private arcs: Mesh[] = [];
-  private markers: (Marker & { el: HTMLElement; pos: Vector3 })[] = [];
+  private routeDots: InstancedMesh | null = null;
+  private markers: (Marker & { el: HTMLElement; pos: Vector3; travel?: MarkerTravel })[] = [];
   private flagPosts: { post: Group & { dispose(): void }; spacing: number }[] = [];
   private bursts: Burst[] = [];
   private floats: Float[] = [];
@@ -583,7 +590,7 @@ export class GameGlobe {
       this.placeFloats(now);
       active = true;
     }
-    if (this.markers.length && (active || this.dirty)) this.placeMarkers();
+    if (this.markers.length && (active || this.dirty || this.markers.some(m => m.travel))) this.placeMarkers(now);
     if (this.flagPosts.length && (active || this.dirty)) this.placeFlagPosts();
 
     if (active || this.dirty) {
@@ -629,7 +636,7 @@ export class GameGlobe {
       const s = this.states.get(id);
       let lift = 0;
       if (s) {
-        c.set(PALETTE[s]);
+        c.set(this.stateColors[s] ?? PALETTE[s]);
         lift = LIFT[s];
       } else {
         c.setRGB(this.baseColor[i * 3], this.baseColor[i * 3 + 1], this.baseColor[i * 3 + 2]);
@@ -643,7 +650,7 @@ export class GameGlobe {
     const dc = new Color();
     this.small.forEach((m, i) => {
       const s = this.states.get(m.id);
-      if (s) dc.set(PALETTE[s]);
+      if (s) dc.set(this.stateColors[s] ?? PALETTE[s]);
       else if (this.picking && m.id === this.hoverId) dc.set(PALETTE.selected);
       else dc.set(PALETTE.dot);
       this.dots.setColorAt(i, dc);
@@ -674,12 +681,23 @@ export class GameGlobe {
     this.dots.instanceMatrix.needsUpdate = true;
   }
 
-  private placeMarkers(): void {
+  private placeMarkers(now: number): void {
     const { w, h } = this.size;
     const camDir = this.camera.position.clone().normalize();
     for (const m of this.markers) {
-      const facing = m.pos.clone().normalize().dot(camDir);
-      const v = m.pos.clone().multiplyScalar(this.root.scale.x).project(this.camera);
+      let point = m.pos;
+      if (m.travel) {
+        m.travel.start ??= now;
+        const t = clamp((now - m.travel.start) / 420, 0, 1);
+        const from = new Vector3(...toXYZ(m.travel.from.lat, m.travel.from.lng, 1));
+        const to = m.pos.clone().normalize();
+        const angle = from.angleTo(to);
+        const lift = hopLift(angle);
+        point = slerp(from, to, angle, t).multiplyScalar(m.pos.length() + Math.sin(Math.PI * t) * lift);
+        if (t === 1) m.travel = undefined;
+      }
+      const facing = point.clone().normalize().dot(camDir);
+      const v = point.clone().multiplyScalar(this.root.scale.x).project(this.camera);
       m.el.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`;
       m.el.style.opacity = facing > 0.08 ? '1' : '0';
     }
@@ -883,6 +901,12 @@ export class GameGlobe {
 
   // --- public API --------------------------------------------------------------
 
+  /** Override highlight colors for a single game without changing the shared palette. */
+  setStateColors(colors: Partial<Record<HighlightState, string>>): void {
+    this.stateColors = { ...colors };
+    this.recomputeTargets();
+  }
+
   setStates(states: Record<string, HighlightState>): void {
     this.states = new Map(Object.entries(states));
     this.recomputeTargets();
@@ -907,16 +931,19 @@ export class GameGlobe {
     this.dirty = true;
   }
 
-  setMarkers(markers: Marker[]): void {
+  setMarkers(markers: Marker[], from?: MarkerTravel['from']): void {
     this.markerLayer.replaceChildren();
     this.markers = markers.map((m) => {
       const el = document.createElement('div');
-      el.className = 'globe-marker';
+      el.className = m.kind === 'hop' ? 'globe-marker globe-marker-hop' : 'globe-marker';
       el.style.setProperty('--c', m.color);
       el.innerHTML = '<span></span>';
       this.markerLayer.appendChild(el);
       const [x, y, z] = toXYZ(m.lat, m.lng, LAND_TOP + 0.3);
-      return { ...m, el, pos: new Vector3(x, y, z) };
+      const travel = from && m.kind === 'hop' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? { from }
+        : undefined;
+      return { ...m, el, pos: new Vector3(x, y, z), travel };
     });
     this.dirty = true;
   }
@@ -1022,6 +1049,47 @@ export class GameGlobe {
       this.root.add(mesh);
       return mesh;
     });
+    this.dirty = true;
+  }
+
+  /** A trail of raised cream dots. Geometry depth hides the back of the route behind the globe. */
+  setRouteDots(arcs: Arc[]): void {
+    if (this.routeDots) {
+      this.root.remove(this.routeDots);
+      this.routeDots.geometry.dispose();
+      (this.routeDots.material as ShaderMaterial).dispose();
+      this.routeDots.dispose();
+      this.routeDots = null;
+    }
+
+    const beads = arcs.flatMap(arc => {
+      const from = new Vector3(...toXYZ(arc.startLat, arc.startLng, 1));
+      const to = new Vector3(...toXYZ(arc.endLat, arc.endLng, 1));
+      const angle = from.angleTo(to);
+      const distance = angle * LAND_TOP;
+      const count = Math.max(1, Math.round(distance / 3.7));
+      const radius = clamp(distance / count * 0.31, 0.65, 1.35);
+      return Array.from({ length: count }, (_, i) => {
+        const t = (i + 0.5) / count;
+        const center = slerp(from, to, angle, t)
+          .multiplyScalar(LAND_TOP + 0.6 + Math.sin(Math.PI * t) * hopLift(angle));
+        return { center, radius };
+      });
+    });
+
+    if (beads.length) {
+      // A single draw call keeps long trails cheap to render while dragging the globe.
+      const dots = new InstancedMesh(new SphereGeometry(1, 12, 8), new ShaderMaterial(dotShader), beads.length);
+      dots.name = 'border-hop-trail';
+      const matrix = new Matrix4();
+      const cream = new Color('#fffdf0');
+      beads.forEach(({ center, radius }, i) => {
+        dots.setMatrixAt(i, matrix.makeScale(radius, radius, radius).setPosition(center));
+        dots.setColorAt(i, cream);
+      });
+      this.routeDots = dots;
+      this.root.add(dots);
+    }
     this.dirty = true;
   }
 
@@ -1214,6 +1282,10 @@ export class GameGlobe {
     }
     return best;
   }
+}
+
+function hopLift(angle: number): number {
+  return 2 + Math.min(3, angle * 6);
 }
 
 function slerp(a: Vector3, b: Vector3, ang: number, t: number): Vector3 {

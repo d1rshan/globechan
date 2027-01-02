@@ -1,0 +1,247 @@
+---
+import Base from '../layouts/Base.astro';
+import GameShell from '../components/GameShell.astro';
+import { icon } from '../lib/icons';
+---
+<Base title="Border Hop – a land border puzzle" description="Find your own route across land borders on a playful 3D globe." og="border-hop" app>
+  <main>
+    <GameShell label="Border Hop: travel across land borders">
+      <div class="hud hop-hud" slot="hud">
+        <h1><Fragment set:html={icon('compass', 21)} /> Border Hop</h1>
+        <span id="hop-count">0 crossings</span>
+      </div>
+      <div class="panel-inner hop" slot="card">
+        <fieldset class="hop-level">
+          <legend class="visually-hidden">Difficulty</legend>
+          {(['Easy', 'Medium', 'Hard'] as const).map((label) => (
+            <label>
+              <input class="visually-hidden" type="radio" name="hop-level" value={label.toLowerCase()} checked={label === 'Easy'} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div id="hop-result" class="hop-result" hidden>
+          <div class="hop-result-lead">
+            <span class="hop-medal"><Fragment set:html={icon('trophy', 25)} /></span>
+            <h2 id="hop-result-title">Destination reached!</h2>
+          </div>
+          <dl>
+            <div><dt>Your crossings</dt><dd id="hop-player-score"></dd></div>
+            <div><dt>Fewest possible</dt><dd id="hop-best-score"></dd></div>
+          </dl>
+        </div>
+
+        <section id="hop-trail" class="hop-ticket" aria-labelledby="hop-trail-title">
+          <div class="hop-ticket-head">
+            <h2 id="hop-trail-title"><Fragment set:html={icon('pin', 16)} /> Your trail</h2>
+            <span id="hop-destination-label" aria-hidden="true">Destination</span>
+          </div>
+          <div class="hop-journey">
+            <div id="hop-route-viewport" class="hop-viewport" role="region" aria-label="Countries visited">
+              <ol id="hop-route" class="hop-stops" role="list"></ol>
+            </div>
+            <div id="hop-destination" class="hop-stop hop-destination" aria-label="Destination">
+              <span id="hop-end-flag" class="hop-stamp" aria-hidden="true"><Fragment set:html={icon('flag', 18)} /></span>
+              <strong id="hop-end">Getting ready…</strong>
+            </div>
+          </div>
+        </section>
+
+        <div id="hop-current" class="visually-hidden" role="status"></div>
+        <form id="hop-form" class="answer">
+          <label class="visually-hidden" for="hop-input">Next neighbouring country</label>
+          <input id="hop-input" placeholder="Neighbouring country" autocomplete="off" autocapitalize="words" aria-describedby="hop-rule hop-feedback" />
+          <button class="btn enter" type="submit">Hop <Fragment set:html={icon('arrow', 16)} /></button>
+        </form>
+        <p id="hop-rule" class="hop-rule">Cross mainland borders. No overseas jumps.</p>
+        <p id="hop-feedback" class="hop-feedback" role="status"></p>
+
+        <section id="hop-answer" class="hop-ticket hop-ticket-best" aria-labelledby="hop-answer-title" hidden>
+          <div class="hop-ticket-head">
+            <h2 id="hop-answer-title"><Fragment set:html={icon('bolt', 16)} /> Shortest route</h2>
+            <span id="hop-answer-count"></span>
+          </div>
+          <div id="hop-answer-viewport" class="hop-viewport" role="region" aria-label="Countries on the shortest route">
+            <ol id="hop-answer-route" class="hop-stops" role="list"></ol>
+          </div>
+        </section>
+
+        <div class="hop-actions">
+          <button class="btn small secondary" id="hop-undo" type="button"><Fragment set:html={icon('reset', 16)} /> Undo</button>
+          <button class="btn small lilac" id="hop-solution" type="button" aria-controls="hop-answer" aria-expanded="false"><Fragment set:html={icon('eye', 16)} /> <span>Show route</span></button>
+          <button class="btn small" id="hop-new" type="button">Next route <Fragment set:html={icon('arrow', 16)} /></button>
+        </div>
+      </div>
+    </GameShell>
+  </main>
+</Base>
+<script>import '../scripts/border-hop-game';</script>
+<style is:global>
+  .hop-hud { justify-content: space-between; gap: 8px }
+  .hop-hud h1 {
+    display: flex; align-items: center; gap: 7px;
+    margin: 0; font: 600 1.35rem var(--font-fun);
+  }
+  .hop-hud h1 svg { color: #27786c }
+  #hop-count {
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    background: #e8e7fa; color: #454875; font-size: .79rem; font-weight: 850;
+    box-shadow: inset 0 -2px #cbc9e9;
+  }
+  .hop-level {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    margin: 0; padding: 4px; border: 0; min-width: 0; border-radius: 15px;
+    background: #f0f1f7; box-shadow: inset 0 2px 0 #e0e3ec;
+  }
+  .hop-level label { position: relative; cursor: pointer }
+  .hop-level span {
+    display: grid; place-items: center; min-height: 40px; border-radius: 11px;
+    font: 600 .95rem var(--font-fun); color: #536078; background: #f8f9fc;
+    box-shadow: inset 0 -2px #dce1eb;
+    transition: transform .16s;
+  }
+  .hop-level input:checked + span {
+    color: #225a53; background: linear-gradient(#c8f2e8, #a6e3d4 70%);
+    box-shadow: 0 2px #83c8ba, inset 0 -3px #83c8ba, inset 0 1px #fff;
+  }
+  .hop-level label:has(input:not(:checked)):hover span { background: #e5e9f3 }
+  .hop-level label:active span { transform: translateY(1px) }
+  .hop-level input:focus-visible + span { outline: 2px solid #6459a7; outline-offset: 1px }
+
+  .hop-ticket {
+    --paper: #e4f3f0; --edge: #a5d7ce; --detail: #285f58; --thread: #4e9d92;
+    --stamp: #a6e3d4; --stamp-edge: #72bcae;
+    margin-top: 12px; border-radius: 16px; padding: 7px 8px 6px;
+    color: var(--detail); background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--edge), inset 0 -3px var(--edge);
+  }
+  .hop-ticket-best {
+    --paper: #eeedff; --edge: #ccc8eb; --detail: #51447b; --thread: #8a7dbd;
+    --stamp: #dcd9fa; --stamp-edge: #aaa5d8;
+  }
+  .hop-ticket-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 4px; padding: 0 3px 5px;
+  }
+  .hop .hop-ticket-head h2 {
+    display: flex; align-items: center; gap: 3px; margin: 0;
+    font: 600 .95rem var(--font-fun);
+  }
+  .hop-ticket-head > span { font-size: .7rem; font-weight: 850; white-space: nowrap }
+  .hop-journey { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 26%); column-gap: 5px }
+  .hop[data-done] .hop-journey { grid-template-columns: minmax(0, 1fr) }
+  .hop-viewport {
+    overflow: auto hidden; padding: 3px 3px 6px;
+    scrollbar-width: thin; scrollbar-color: var(--thread) transparent;
+    touch-action: pan-x;
+  }
+  .hop-viewport:focus-visible { outline: 2px solid var(--detail); outline-offset: -2px; border-radius: 7px }
+  .hop-stops {
+    display: flex; align-items: flex-start; gap: 12px; width: max-content;
+    padding: 0; margin: 0; list-style: none;
+  }
+  .hop-stop {
+    position: relative; display: flex; flex: none; flex-direction: column;
+    align-items: center; text-align: center; gap: 4px; padding: 0 3px; width: 82px;
+  }
+  .hop-stops .hop-stop + .hop-stop::before {
+    content: ''; position: absolute; top: 18px; left: -36px; width: 60px;
+    border-top: 3px dotted var(--thread);
+  }
+  .hop-stop strong {
+    font: 600 .81rem/1.13 var(--font-fun); color: #2e3f55;
+    overflow-wrap: anywhere;
+  }
+  .hop-stamp {
+    position: relative; display: grid; place-items: center; width: 42px; height: 37px;
+    border: 2px solid var(--stamp); border-radius: 11px; background: var(--stamp);
+    color: #fff; box-shadow: 0 2px 0 var(--stamp-edge), inset 0 1px #ffffff65;
+  }
+  .hop-stamp .fl {
+    width: 31px; height: auto; aspect-ratio: 4 / 3; border-radius: 4px;
+    box-shadow: 0 1px 3px #18234255;
+  }
+  .hop-stop[aria-current] .hop-stamp {
+    --stamp: #a6e3d4; --stamp-edge: #72bcae;
+    outline: 2px solid #3b9f91; outline-offset: 1px;
+  }
+  .hop-stop[aria-current] strong { color: #285f58 }
+  .hop-destination {
+    --stamp: #dcd9fa; --stamp-edge: #aaa5d8;
+    width: 100%; margin-top: 3px; padding-inline-start: 5px;
+    border-inline-start: 2px dotted var(--edge);
+  }
+  .hop-stop.hop-finish .hop-stamp { --stamp: #dcd9fa; --stamp-edge: #aaa5d8 }
+  .hop[data-done] #hop-destination, .hop[data-done] #hop-destination-label { display: none }
+
+  .hop-result {
+    margin-top: 11px; padding: 8px 10px 9px; border-radius: 15px;
+    background: #fae2a5; color: #54350f; box-shadow: inset 0 -3px 0 #ebc46f;
+  }
+  .hop-result-lead { display: flex; align-items: center; gap: 8px }
+  .hop-medal {
+    display: grid; place-items: center; flex: none; width: 35px; height: 34px;
+    color: #694416; background: #ffcb5b; border-radius: 11px;
+    box-shadow: inset 0 -3px #dca43d, inset 0 1px #ffe9ab;
+  }
+  .hop .hop-result h2 { margin: 0; font: 600 1.21rem var(--font-fun) }
+  .hop-result dl {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    margin: 7px 0 0;
+  }
+  .hop-result dl > div {
+    display: flex; justify-content: space-between; align-items: center; gap: 3px;
+    padding: 3px 7px; border-radius: 8px; background: #f7d385;
+  }
+  .hop-result dt { font-size: .72rem; font-weight: 800 }
+  .hop-result dd { margin: 0; font: 600 1.18rem var(--font-fun); font-variant-numeric: tabular-nums }
+  .hop[data-done] .hop-ticket { margin-top: 8px }
+
+  .hop .answer { margin-top: 12px }
+  .panel .hop .enter { gap: 4px; height: 40px; padding-inline: 9px }
+  .hop .answer input { padding-right: 76px }
+  .hop .answer input::placeholder { color: #67748b }
+  .hop .hop-rule, .hop .hop-feedback { margin: 5px 1px 0; font-size: .76rem; font-weight: 750 }
+  .hop .hop-rule { color: #596780 }
+  .hop .hop-feedback { color: #a44739 }
+  .hop[data-done] .hop-rule, .hop-feedback:empty, .hop:has(.hop-feedback:not(:empty)) .hop-rule { display: none }
+  .hop-actions { display: grid; grid-template-columns: .76fr 1.12fr 1.12fr; gap: 6px; margin-top: 11px }
+  .panel .hop-actions .btn {
+    gap: 4px; min-width: 0; padding-inline: 3px; font-size: .85rem; white-space: nowrap;
+  }
+  .panel .hop-actions .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--d) }
+  .panel .hop-actions .btn.secondary:active:not(:disabled) { box-shadow: 0 1px 0 var(--card-depth), inset 0 0 0 2px var(--line) }
+  .panel .hop-actions .btn[hidden] { display: none }
+  .hop-actions svg { flex: none }
+  .panel .hop .btn { text-decoration: none }
+  .panel .hop-actions .lilac { color: #273452 }
+  #hop-solution[aria-expanded="true"] { --b: #a6b4fa; --d: #7d90df }
+  .panel .hop .btn:focus:not(:focus-visible) { outline: none }
+  .panel .hop .btn:focus-visible { outline: 3px solid #6459a7; outline-offset: 3px }
+  .hop[data-done] #hop-new { grid-column: 2 / -1 }
+  .game:has(.hop) .globe-marker span { animation: none }
+  .globe-marker-hop span {
+    left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid white; transform: none; animation: none;
+    box-shadow: 0 2px 0 #374f8d, 0 3px 8px #354d7d55;
+  }
+  .globe-marker-hop span::after { inset: 2px auto auto 3px; width: 4px; height: 4px; opacity: .8 }
+
+  @media (min-width: 900px) {
+    .hop-stop { width: 84px }
+    .hop-stops .hop-stop + .hop-stop::before { width: 62px; left: -38px }
+  }
+  @media (max-width: 350px) {
+    .hop-stops { gap: 6px }
+    .hop-stop { width: 64px; padding-inline: 1px }
+    .hop-stop strong { font-size: .76rem }
+    .hop-stops .hop-stop + .hop-stop::before { left: -20px; width: 34px }
+    .hop-destination { width: 100% }
+  }
+  body.kb .hop-level, body.kb .hop-ticket, body.kb .hop-actions { display: none }
+  @media (prefers-reduced-motion: reduce) {
+    .hop-level span { transition: none }
+    .hop-level label:active span { transform: none }
+  }
+</style>

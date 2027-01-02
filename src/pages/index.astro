@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { games } from '../lib/games';
+import { games, casualGames } from '../lib/games';
 import { icon } from '../lib/icons';
 
 const description =
@@ -31,13 +31,23 @@ const description =
         </div>
       </div>
     </section>
-    <h2><Fragment set:html={icon('games', 30)} /> Game modes</h2>
+    <h2><Fragment set:html={icon('games', 30)} /> Ranked games</h2>
     <div class="catalogue">
       {games.map(game => (
         <a class="game" href={`/${game.id}/`} style={{'--tint':game.tint}}>
           <img src={game.art} alt="" width="340" height="210" />
           <h3>{game.title}</h3>
           <p>{game.description}</p>
+          <strong class="btn">Play <Fragment set:html={icon('arrow', 20)} /></strong>
+        </a>
+      ))}
+    </div>
+    <h2>Casual games</h2>
+    <div class="catalogue">
+      {casualGames.map(game => (
+        <a class="game" href={`/${game.id}/`} style={{'--tint':game.tint}}>
+          <img src={game.art} alt="" width="340" height="210" />
+          <h3>{game.title}</h3><p>{game.description}</p>
           <strong class="btn">Play <Fragment set:html={icon('arrow', 20)} /></strong>
         </a>
       ))}

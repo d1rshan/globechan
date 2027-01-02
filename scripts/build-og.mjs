@@ -96,6 +96,7 @@ const CARDS = [
     svg: 'og-brand.svg', out: 'og-flag-it.png', mascot: 'flag-it.png', logo: 'favicon.svg',
     labels: { tagline: 'Flag It: name the country.', shadowX: '895', shadowY: '523', shadowWidth: '122' },
   },
+  { svg: 'og.svg', out: 'og-border-hop.png', view: { lng: 14, lat: 45 }, target: 'DEU', labels: { headline: 'Hop across borders', status: 'Find your own route', action: 'Play Border Hop' } },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
   {
     svg: 'og-brand.svg', out: 'og-explore.png', mascot: 'traveller.png', logo: 'favicon.svg',

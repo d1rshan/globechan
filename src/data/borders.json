@@ -1,0 +1,958 @@
+{
+  "ZWE": [
+    "BWA",
+    "MOZ",
+    "ZAF",
+    "ZMB"
+  ],
+  "ZMB": [
+    "AGO",
+    "COD",
+    "MOZ",
+    "MWI",
+    "NAM",
+    "TZA",
+    "ZWE"
+  ],
+  "YEM": [
+    "OMN",
+    "SAU"
+  ],
+  "VNM": [
+    "CHN",
+    "KHM",
+    "LAO"
+  ],
+  "VEN": [
+    "BRA",
+    "COL",
+    "GUY"
+  ],
+  "VAT": [
+    "ITA"
+  ],
+  "VUT": [],
+  "UZB": [
+    "AFG",
+    "KAZ",
+    "KGZ",
+    "TJK",
+    "TKM"
+  ],
+  "URY": [
+    "ARG",
+    "BRA"
+  ],
+  "FSM": [],
+  "MHL": [],
+  "USA": [
+    "CAN",
+    "MEX"
+  ],
+  "GBR": [
+    "IRL"
+  ],
+  "ARE": [
+    "OMN",
+    "SAU"
+  ],
+  "UKR": [
+    "BLR",
+    "HUN",
+    "MDA",
+    "POL",
+    "ROU",
+    "RUS",
+    "SVK"
+  ],
+  "UGA": [
+    "COD",
+    "KEN",
+    "RWA",
+    "SDS",
+    "TZA"
+  ],
+  "TKM": [
+    "AFG",
+    "IRN",
+    "KAZ",
+    "UZB"
+  ],
+  "TUR": [
+    "ARM",
+    "BGR",
+    "GEO",
+    "GRC",
+    "IRN",
+    "IRQ",
+    "SYR"
+  ],
+  "TUN": [
+    "DZA",
+    "LBY"
+  ],
+  "TTO": [],
+  "TON": [],
+  "TGO": [
+    "BEN",
+    "BFA",
+    "GHA"
+  ],
+  "TLS": [
+    "IDN"
+  ],
+  "THA": [
+    "KHM",
+    "LAO",
+    "MMR",
+    "MYS"
+  ],
+  "TZA": [
+    "BDI",
+    "COD",
+    "KEN",
+    "MOZ",
+    "MWI",
+    "RWA",
+    "UGA",
+    "ZMB"
+  ],
+  "TJK": [
+    "AFG",
+    "CHN",
+    "KGZ",
+    "UZB"
+  ],
+  "SYR": [
+    "IRQ",
+    "ISR",
+    "JOR",
+    "LBN",
+    "TUR"
+  ],
+  "CHE": [
+    "AUT",
+    "DEU",
+    "FRA",
+    "ITA",
+    "LIE"
+  ],
+  "SWE": [
+    "FIN",
+    "NOR"
+  ],
+  "SWZ": [
+    "MOZ",
+    "ZAF"
+  ],
+  "SUR": [
+    "BRA",
+    "GUY"
+  ],
+  "SDS": [
+    "CAF",
+    "COD",
+    "ETH",
+    "KEN",
+    "SDN",
+    "UGA"
+  ],
+  "SDN": [
+    "CAF",
+    "EGY",
+    "ERI",
+    "ETH",
+    "LBY",
+    "SDS",
+    "TCD"
+  ],
+  "LKA": [],
+  "ESP": [
+    "AND",
+    "FRA",
+    "PRT"
+  ],
+  "KOR": [
+    "PRK"
+  ],
+  "ZAF": [
+    "BWA",
+    "LSO",
+    "MOZ",
+    "NAM",
+    "SWZ",
+    "ZWE"
+  ],
+  "SOM": [
+    "ETH",
+    "KEN"
+  ],
+  "SLB": [],
+  "SVK": [
+    "AUT",
+    "CZE",
+    "HUN",
+    "POL",
+    "UKR"
+  ],
+  "SVN": [
+    "AUT",
+    "HRV",
+    "HUN",
+    "ITA"
+  ],
+  "SGP": [],
+  "SLE": [
+    "GIN",
+    "LBR"
+  ],
+  "SYC": [],
+  "SRB": [
+    "BGR",
+    "BIH",
+    "HRV",
+    "HUN",
+    "MKD",
+    "MNE",
+    "ROU"
+  ],
+  "SEN": [
+    "GIN",
+    "GMB",
+    "GNB",
+    "MLI",
+    "MRT"
+  ],
+  "SAU": [
+    "ARE",
+    "IRQ",
+    "JOR",
+    "KWT",
+    "OMN",
+    "QAT",
+    "YEM"
+  ],
+  "STP": [],
+  "SMR": [
+    "ITA"
+  ],
+  "WSM": [],
+  "VCT": [],
+  "LCA": [],
+  "KNA": [],
+  "RWA": [
+    "BDI",
+    "COD",
+    "TZA",
+    "UGA"
+  ],
+  "RUS": [
+    "AZE",
+    "BLR",
+    "CHN",
+    "EST",
+    "FIN",
+    "GEO",
+    "KAZ",
+    "LVA",
+    "MNG",
+    "NOR",
+    "PRK",
+    "UKR"
+  ],
+  "ROU": [
+    "BGR",
+    "HUN",
+    "MDA",
+    "SRB",
+    "UKR"
+  ],
+  "QAT": [
+    "SAU"
+  ],
+  "PRT": [
+    "ESP"
+  ],
+  "POL": [
+    "BLR",
+    "CZE",
+    "DEU",
+    "LTU",
+    "SVK",
+    "UKR"
+  ],
+  "PHL": [],
+  "PER": [
+    "BOL",
+    "BRA",
+    "CHL",
+    "COL",
+    "ECU"
+  ],
+  "PRY": [
+    "ARG",
+    "BOL",
+    "BRA"
+  ],
+  "PNG": [
+    "IDN"
+  ],
+  "PAN": [
+    "COL",
+    "CRI"
+  ],
+  "PLW": [],
+  "PAK": [
+    "AFG",
+    "CHN",
+    "IND",
+    "IRN"
+  ],
+  "OMN": [
+    "ARE",
+    "SAU",
+    "YEM"
+  ],
+  "NOR": [
+    "FIN",
+    "RUS",
+    "SWE"
+  ],
+  "PRK": [
+    "CHN",
+    "KOR",
+    "RUS"
+  ],
+  "NGA": [
+    "BEN",
+    "CMR",
+    "NER",
+    "TCD"
+  ],
+  "NER": [
+    "BEN",
+    "BFA",
+    "DZA",
+    "LBY",
+    "MLI",
+    "NGA",
+    "TCD"
+  ],
+  "NIC": [
+    "CRI",
+    "HND"
+  ],
+  "NZL": [],
+  "NLD": [
+    "BEL",
+    "DEU"
+  ],
+  "NPL": [
+    "CHN",
+    "IND"
+  ],
+  "NRU": [],
+  "NAM": [
+    "AGO",
+    "BWA",
+    "ZAF",
+    "ZMB"
+  ],
+  "MOZ": [
+    "MWI",
+    "SWZ",
+    "TZA",
+    "ZAF",
+    "ZMB",
+    "ZWE"
+  ],
+  "MAR": [
+    "DZA"
+  ],
+  "MNE": [
+    "ALB",
+    "BIH",
+    "HRV",
+    "SRB"
+  ],
+  "MNG": [
+    "CHN",
+    "RUS"
+  ],
+  "MDA": [
+    "ROU",
+    "UKR"
+  ],
+  "MCO": [
+    "FRA"
+  ],
+  "MEX": [
+    "BLZ",
+    "GTM",
+    "USA"
+  ],
+  "MUS": [],
+  "MRT": [
+    "DZA",
+    "MLI",
+    "SEN"
+  ],
+  "MLT": [],
+  "MLI": [
+    "BFA",
+    "CIV",
+    "DZA",
+    "GIN",
+    "MRT",
+    "NER",
+    "SEN"
+  ],
+  "MDV": [],
+  "MYS": [
+    "THA"
+  ],
+  "MWI": [
+    "MOZ",
+    "TZA",
+    "ZMB"
+  ],
+  "MDG": [],
+  "MKD": [
+    "ALB",
+    "BGR",
+    "GRC",
+    "SRB"
+  ],
+  "LUX": [
+    "BEL",
+    "DEU",
+    "FRA"
+  ],
+  "LTU": [
+    "BLR",
+    "LVA",
+    "POL"
+  ],
+  "LIE": [
+    "AUT",
+    "CHE"
+  ],
+  "LBY": [
+    "DZA",
+    "EGY",
+    "NER",
+    "SDN",
+    "TCD",
+    "TUN"
+  ],
+  "LBR": [
+    "CIV",
+    "GIN",
+    "SLE"
+  ],
+  "LSO": [
+    "ZAF"
+  ],
+  "LBN": [
+    "ISR",
+    "SYR"
+  ],
+  "LVA": [
+    "BLR",
+    "EST",
+    "LTU",
+    "RUS"
+  ],
+  "LAO": [
+    "CHN",
+    "KHM",
+    "MMR",
+    "THA",
+    "VNM"
+  ],
+  "KGZ": [
+    "CHN",
+    "KAZ",
+    "TJK",
+    "UZB"
+  ],
+  "KWT": [
+    "IRQ",
+    "SAU"
+  ],
+  "KIR": [],
+  "KEN": [
+    "ETH",
+    "SDS",
+    "SOM",
+    "TZA",
+    "UGA"
+  ],
+  "KAZ": [
+    "CHN",
+    "KGZ",
+    "RUS",
+    "TKM",
+    "UZB"
+  ],
+  "JOR": [
+    "IRQ",
+    "ISR",
+    "PSX",
+    "SAU",
+    "SYR"
+  ],
+  "JPN": [],
+  "JAM": [],
+  "ITA": [
+    "AUT",
+    "CHE",
+    "FRA",
+    "SMR",
+    "SVN",
+    "VAT"
+  ],
+  "ISR": [
+    "EGY",
+    "JOR",
+    "LBN",
+    "PSX",
+    "SYR"
+  ],
+  "PSX": [
+    "EGY",
+    "ISR",
+    "JOR"
+  ],
+  "IRL": [
+    "GBR"
+  ],
+  "IRQ": [
+    "IRN",
+    "JOR",
+    "KWT",
+    "SAU",
+    "SYR",
+    "TUR"
+  ],
+  "IRN": [
+    "AFG",
+    "ARM",
+    "AZE",
+    "IRQ",
+    "PAK",
+    "TKM",
+    "TUR"
+  ],
+  "IDN": [
+    "PNG",
+    "TLS"
+  ],
+  "IND": [
+    "BGD",
+    "BTN",
+    "CHN",
+    "MMR",
+    "NPL",
+    "PAK"
+  ],
+  "ISL": [],
+  "HUN": [
+    "AUT",
+    "HRV",
+    "ROU",
+    "SRB",
+    "SVK",
+    "SVN",
+    "UKR"
+  ],
+  "HND": [
+    "GTM",
+    "NIC",
+    "SLV"
+  ],
+  "HTI": [
+    "DOM"
+  ],
+  "GUY": [
+    "BRA",
+    "SUR",
+    "VEN"
+  ],
+  "GNB": [
+    "GIN",
+    "SEN"
+  ],
+  "GIN": [
+    "CIV",
+    "GNB",
+    "LBR",
+    "MLI",
+    "SEN",
+    "SLE"
+  ],
+  "GTM": [
+    "BLZ",
+    "HND",
+    "MEX",
+    "SLV"
+  ],
+  "GRD": [],
+  "GRC": [
+    "ALB",
+    "BGR",
+    "MKD",
+    "TUR"
+  ],
+  "GHA": [
+    "BFA",
+    "CIV",
+    "TGO"
+  ],
+  "DEU": [
+    "AUT",
+    "BEL",
+    "CHE",
+    "CZE",
+    "DNK",
+    "FRA",
+    "LUX",
+    "NLD",
+    "POL"
+  ],
+  "GEO": [
+    "ARM",
+    "AZE",
+    "RUS",
+    "TUR"
+  ],
+  "GMB": [
+    "SEN"
+  ],
+  "GAB": [
+    "CMR",
+    "COG",
+    "GNQ"
+  ],
+  "FRA": [
+    "AND",
+    "BEL",
+    "CHE",
+    "DEU",
+    "ESP",
+    "ITA",
+    "LUX",
+    "MCO"
+  ],
+  "FIN": [
+    "NOR",
+    "RUS",
+    "SWE"
+  ],
+  "FJI": [],
+  "ETH": [
+    "DJI",
+    "ERI",
+    "KEN",
+    "SDN",
+    "SDS",
+    "SOM"
+  ],
+  "EST": [
+    "LVA",
+    "RUS"
+  ],
+  "ERI": [
+    "DJI",
+    "ETH",
+    "SDN"
+  ],
+  "GNQ": [
+    "CMR",
+    "GAB"
+  ],
+  "SLV": [
+    "GTM",
+    "HND"
+  ],
+  "EGY": [
+    "ISR",
+    "LBY",
+    "PSX",
+    "SDN"
+  ],
+  "ECU": [
+    "COL",
+    "PER"
+  ],
+  "DOM": [
+    "HTI"
+  ],
+  "DMA": [],
+  "DJI": [
+    "ERI",
+    "ETH"
+  ],
+  "DNK": [
+    "DEU"
+  ],
+  "CZE": [
+    "AUT",
+    "DEU",
+    "POL",
+    "SVK"
+  ],
+  "CYP": [],
+  "CUB": [],
+  "HRV": [
+    "BIH",
+    "HUN",
+    "MNE",
+    "SRB",
+    "SVN"
+  ],
+  "CIV": [
+    "BFA",
+    "GHA",
+    "GIN",
+    "LBR",
+    "MLI"
+  ],
+  "CRI": [
+    "NIC",
+    "PAN"
+  ],
+  "COD": [
+    "AGO",
+    "BDI",
+    "CAF",
+    "COG",
+    "RWA",
+    "SDS",
+    "TZA",
+    "UGA",
+    "ZMB"
+  ],
+  "COG": [
+    "AGO",
+    "CAF",
+    "CMR",
+    "COD",
+    "GAB"
+  ],
+  "COM": [],
+  "COL": [
+    "BRA",
+    "ECU",
+    "PAN",
+    "PER",
+    "VEN"
+  ],
+  "CHN": [
+    "AFG",
+    "BTN",
+    "IND",
+    "KAZ",
+    "KGZ",
+    "LAO",
+    "MMR",
+    "MNG",
+    "NPL",
+    "PAK",
+    "PRK",
+    "RUS",
+    "TJK",
+    "VNM"
+  ],
+  "CHL": [
+    "ARG",
+    "BOL",
+    "PER"
+  ],
+  "TCD": [
+    "CAF",
+    "CMR",
+    "LBY",
+    "NER",
+    "NGA",
+    "SDN"
+  ],
+  "CAF": [
+    "CMR",
+    "COD",
+    "COG",
+    "SDN",
+    "SDS",
+    "TCD"
+  ],
+  "CPV": [],
+  "CAN": [
+    "USA"
+  ],
+  "CMR": [
+    "CAF",
+    "COG",
+    "GAB",
+    "GNQ",
+    "NGA",
+    "TCD"
+  ],
+  "KHM": [
+    "LAO",
+    "THA",
+    "VNM"
+  ],
+  "MMR": [
+    "BGD",
+    "CHN",
+    "IND",
+    "LAO",
+    "THA"
+  ],
+  "BDI": [
+    "COD",
+    "RWA",
+    "TZA"
+  ],
+  "BFA": [
+    "BEN",
+    "CIV",
+    "GHA",
+    "MLI",
+    "NER",
+    "TGO"
+  ],
+  "BGR": [
+    "GRC",
+    "MKD",
+    "ROU",
+    "SRB",
+    "TUR"
+  ],
+  "BRN": [],
+  "BRA": [
+    "ARG",
+    "BOL",
+    "COL",
+    "GUY",
+    "PER",
+    "PRY",
+    "SUR",
+    "URY",
+    "VEN"
+  ],
+  "BWA": [
+    "NAM",
+    "ZAF",
+    "ZWE"
+  ],
+  "BIH": [
+    "HRV",
+    "MNE",
+    "SRB"
+  ],
+  "BOL": [
+    "ARG",
+    "BRA",
+    "CHL",
+    "PER",
+    "PRY"
+  ],
+  "BTN": [
+    "CHN",
+    "IND"
+  ],
+  "BEN": [
+    "BFA",
+    "NER",
+    "NGA",
+    "TGO"
+  ],
+  "BLZ": [
+    "GTM",
+    "MEX"
+  ],
+  "BEL": [
+    "DEU",
+    "FRA",
+    "LUX",
+    "NLD"
+  ],
+  "BLR": [
+    "LTU",
+    "LVA",
+    "POL",
+    "RUS",
+    "UKR"
+  ],
+  "BRB": [],
+  "BGD": [
+    "IND",
+    "MMR"
+  ],
+  "BHR": [],
+  "BHS": [],
+  "AZE": [
+    "ARM",
+    "GEO",
+    "IRN",
+    "RUS"
+  ],
+  "AUT": [
+    "CHE",
+    "CZE",
+    "DEU",
+    "HUN",
+    "ITA",
+    "LIE",
+    "SVK",
+    "SVN"
+  ],
+  "AUS": [],
+  "ARM": [
+    "AZE",
+    "GEO",
+    "IRN",
+    "TUR"
+  ],
+  "ARG": [
+    "BOL",
+    "BRA",
+    "CHL",
+    "PRY",
+    "URY"
+  ],
+  "ATG": [],
+  "AGO": [
+    "COD",
+    "COG",
+    "NAM",
+    "ZMB"
+  ],
+  "AND": [
+    "ESP",
+    "FRA"
+  ],
+  "DZA": [
+    "LBY",
+    "MAR",
+    "MLI",
+    "MRT",
+    "NER",
+    "TUN"
+  ],
+  "ALB": [
+    "GRC",
+    "MKD",
+    "MNE"
+  ],
+  "AFG": [
+    "CHN",
+    "IRN",
+    "PAK",
+    "TJK",
+    "TKM",
+    "UZB"
+  ],
+  "TUV": []
+}
