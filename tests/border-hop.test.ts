@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BORDER_GRAPH, difficulty, shortestRoutesFrom } from '../src/lib/border-hop';
 
 describe('land borders', () => {
-  it('is symmetric and has no self edges', () => {
+  it('keeps the 303-edge route graph symmetric and free of self edges', () => {
+    expect(Object.values(BORDER_GRAPH).reduce((sum, neighbours) => sum + neighbours.length, 0) / 2).toBe(303);
     for (const [id, neighbours] of Object.entries(BORDER_GRAPH)) {
       expect(neighbours).not.toContain(id);
       for (const neighbour of neighbours) expect(BORDER_GRAPH[neighbour]).toContain(id);
