@@ -37,23 +37,25 @@ export function start(): void {
     void load();
   });
   const gamesStrip = document.querySelector<HTMLElement>('.lb-game-strip')!;
-  const arrows = document.querySelectorAll<HTMLButtonElement>('[data-games-scroll]');
-  const updateArrows = () => {
-    const overflowing = gamesStrip.scrollWidth > gamesStrip.clientWidth + 1;
-    arrows[0].hidden = !overflowing || gamesStrip.scrollLeft <= 4;
-    arrows[1].hidden = !overflowing || gamesStrip.scrollLeft + gamesStrip.clientWidth >= gamesStrip.scrollWidth - 1;
-    arrows.forEach((arrow) => { arrow.disabled = arrow.hasAttribute('hidden'); });
+  const gamesContainer = document.querySelector<HTMLElement>('.lb-games')!;
+  const updateEdges = () => {
+    const max = gamesStrip.scrollWidth - gamesStrip.clientWidth;
+    gamesContainer.classList.toggle('has-prev', gamesStrip.scrollLeft > 1);
+    gamesContainer.classList.toggle('has-next', gamesStrip.scrollLeft < max - 1);
   };
-  gamesStrip.addEventListener('scroll', updateArrows);
-  new ResizeObserver(updateArrows).observe(gamesStrip);
-  arrows.forEach((arrow) => arrow.addEventListener('click', () => {
-    gamesStrip.scrollBy({ left: Number(arrow.dataset.gamesScroll) * gamesStrip.clientWidth, behavior: 'smooth' });
-  }));
+  gamesStrip.addEventListener('scroll', updateEdges, { passive: true });
+  new ResizeObserver(updateEdges).observe(gamesStrip);
+  gamesStrip.addEventListener('focusin', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
+    button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   gamesStrip.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
     const { region } = getQuiz(quiz)!;
     const selected = ALL_QUIZZES.find((q) => q.mode === button?.dataset.mode && q.region === region);
-    if (!selected || selected.id === quiz) return;
+    if (!selected) return;
+    button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (selected.id === quiz) return;
     quiz = selected.id;
     void load();
   });
@@ -77,7 +79,7 @@ export function start(): void {
   // Phones: the chosen quiz may be off to the side of the swipeable row.
   const on = strip.querySelector<HTMLElement>(`[data-quiz="${getQuiz(quiz)!.region}"]`);
   if (on) strip.scrollLeft = on.offsetLeft - 14;
-  updateArrows();
+  updateEdges();
 }
 
 const meta = (e: BoardEntry) => `${e.found}/${e.total} · ${formatClock(e.durationMs)}`;
