@@ -3,6 +3,8 @@
  * (docs/auth.md#settings).
  */
 import { api, ApiError, providerNames, type Provider, type AvatarOptions } from '../lib/api';
+import { avatarPath, builtInAvatar, defaultAvatar } from '../lib/avatars';
+import { addProviderPictures, avatarPicker, avatarPickerValue } from './avatar-picker';
 import { icon, type IconName } from '../lib/icons';
 import { providerLogo } from '../lib/provider-logos';
 import { clearLocalGameData } from '../lib/storage';
@@ -38,7 +40,6 @@ export async function start() {
 }
 
 function render(root: HTMLElement, player: Player, { providers, selected, password }: AvatarOptions) {
-  const choices: { id: Provider | null; avatar: string | null }[] = [{ id: null, avatar: null }, ...providers.filter((p) => p.avatar)];
   const linked = new Set(providers.map((p) => p.id));
   root.innerHTML = `
     <form class="box">
@@ -49,14 +50,7 @@ function render(root: HTMLElement, player: Player, { providers, selected, passwo
           <span class="chip">${icon('lock', 14)} Username can’t change</span>
         </div>
       </div>
-      <h3 id="picture-title">Profile picture</h3>
-      <div class="pics" role="radiogroup" aria-labelledby="picture-title">
-        ${choices.map(({ id, avatar: url }, i) => `
-          <button type="button" class="pic" role="radio" aria-checked="${id === selected}" data-i="${i}">
-            <span class="pic-art">${avatar(player.username, url, 'big')}${id ? `<span class="pic-logo">${providerLogo(id, 14)}</span>` : ''}</span>
-            <span>${id ? providerNames[id] : 'Initial'}</span>
-          </button>`).join('')}
-      </div>
+      ${avatarPicker(selected ? undefined : builtInAvatar(player.avatar) ?? (player.avatar ? undefined : defaultAvatar(player.username)))}
       <div class="pic-save" hidden>
         <button type="submit" class="btn small">Save picture</button>
         <p role="status"></p>
@@ -81,46 +75,49 @@ function render(root: HTMLElement, player: Player, { providers, selected, passwo
 
   // --- picture ---
   const form = root.querySelector('form')!;
-  const pics = [...form.querySelectorAll<HTMLButtonElement>('.pic')];
+  const picker = form.querySelector<HTMLFieldSetElement>('.avatar-picker')!;
   const saveRow = form.querySelector<HTMLElement>('.pic-save')!;
   const save = saveRow.querySelector('button')!;
   const status = saveRow.querySelector<HTMLElement>('[role=status]')!;
   const preview = $('picture-preview');
-  let saved = player.avatar;
-  let choice = choices.find((p) => p.id === selected) ?? choices[0];
+  let saved = player.avatar ?? avatarPath(defaultAvatar(player.username));
+  addProviderPictures(form, providers, selected, player.username);
 
-  // A provider picture can be newer than the published copy (it refreshes on sign-in): then
-  // the selected tile shows the new one and the button publishes it.
   const update = () => {
-    const changed = choice.id !== selected || choice.avatar !== saved;
+    const choice = avatarPickerValue(form);
+    const provider = choice && 'avatarProvider' in choice ? choice.avatarProvider : null;
+    const url = choice && 'avatarId' in choice
+      ? avatarPath(choice.avatarId)
+      : providers.find((p) => p.id === provider)?.avatar;
+    const changed = Boolean(url && (provider !== selected || url !== saved));
     saveRow.hidden = !changed && !status.textContent;
     save.hidden = !changed;
-    save.textContent = choice.id === selected ? 'Use new picture' : 'Save picture';
-    pics.forEach((b, i) => b.setAttribute('aria-checked', String(choices[i] === choice)));
-    preview.innerHTML = avatar(player.username, choice.avatar, 'huge');
+    save.textContent = provider && provider === selected ? 'Use new picture' : 'Save picture';
+    const next = url ?? saved;
+    if (preview.querySelector('img')?.getAttribute('src') !== next) {
+      preview.innerHTML = avatar(player.username, next, 'huge');
+    }
   };
-  pics.forEach((b, i) => (b.onclick = () => {
-    choice = choices[i];
+  form.addEventListener('change', () => {
     status.textContent = '';
     update();
-  }));
+  });
   update();
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (save.hidden || save.disabled) return;
-    save.disabled = true;
-    pics.forEach((b) => (b.disabled = true));
+    const choice = avatarPickerValue(form);
+    if (!choice || save.hidden || save.disabled) return;
+    save.disabled = picker.disabled = true;
     try {
-      const result = await api.setAvatar(choice.id);
-      saved = result.avatar;
-      selected = choice.id;
+      const result = await api.setAvatar(choice);
+      saved = result.avatar ?? avatarPath(defaultAvatar(player.username));
+      selected = 'avatarProvider' in choice ? choice.avatarProvider : null;
       status.textContent = 'Saved';
       await account.refresh();
     } catch (e) {
       status.textContent = e instanceof ApiError ? e.message : 'Couldn’t save your picture';
     } finally {
-      save.disabled = false;
-      pics.forEach((b) => (b.disabled = false));
+      save.disabled = picker.disabled = false;
       update();
     }
   });

@@ -71,7 +71,7 @@ Share squares (`roundGrade`, `roundEmoji`): name 🟩 first try, 🟨 later try,
 | Route             | Body                | Returns       | Notes                                          |
 | ----------------- | ------------------- | ------------- | ---------------------------------------------- |
 | `GET /api/daily`  | –                   | `{ days }`    | Every finished day, oldest first. 401 signed out |
-| `POST /api/daily` | `{ date, rounds }`  | `DayRecord`   | 401 signed out, 422 rejected. `RUN_LIMITER` 30/min per IP. Returns the stored day |
+| `POST /api/daily` | `{ date, rounds }`  | `DayRecord`   | 401 signed out, 422 rejected. `RUN_LIMITER` 30/min per account. Returns the stored day |
 
 `checkDay` (422 otherwise): `date` is a real YYYY-MM-DD from puzzle #1 to tomorrow in UTC (the furthest-ahead time zone); `rounds` has one entry per round with that date's mode and country; `points`, `base`, `speedBonus` are integers in range and add up; `seconds`, `distanceKm` ≥ 0; `attempt` 0–3. Only known fields are kept. The server computes `number` and `total`, and `finishedAt` is server time.
 

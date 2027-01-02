@@ -21,7 +21,7 @@ export const games = [
     mode: 'flag',
     title: 'Flag It',
     description: 'Name the country behind each flag before time runs out.',
-    art: '/flag-it.webp',
+    art: '/flag-it.svg',
     tint: 'var(--mint)',
   },
 ];

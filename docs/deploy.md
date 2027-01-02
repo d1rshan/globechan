@@ -45,7 +45,7 @@ After changing sign-in setup, try signing in with two providers that share a ver
 ## Account email setup
 
 1. Verify a sending domain in Resend, preferably a dedicated subdomain. Add the requested SPF and DKIM records. [Resend DNS setup for Cloudflare](https://resend.com/docs/guides/dns/cloudflare)
-2. Create a sending-only Resend API key restricted to that domain. Store it with `bun run wrangler secret put RESEND_API_KEY`. Set `AUTH_EMAIL_FROM` to the sender mailbox via `bun run wrangler secret put AUTH_EMAIL_FROM` or a Worker variable. The app supplies the `globechan` display name. [Resend API key permissions](https://resend.com/docs/dashboard/api-keys/permissions)
+2. Create a sending-only Resend API key restricted to that domain. Store it with `bun run wrangler secret put RESEND_API_KEY`. Set `AUTH_EMAIL_FROM` in `wrangler.jsonc` for production so Wrangler retains the sender on deploy. Override it in `.dev.vars` for local testing. The app supplies the `globechan` display name. [Resend API key permissions](https://resend.com/docs/dashboard/api-keys/permissions)
 3. Apply migration 0012 through the normal release workflow before enabling signup. With either value absent, the dialog keeps social sign-in and existing password sign-in available, and disables signup and new email requests. Only use a disposable environment and test addresses for delivery checks.
 4. Keep click and open tracking off on this domain. Links should open the site directly with their original fragments. The Worker sends HTML and plain-text versions. Provider errors log a status or a transport failure, without addresses, link tokens or provider response bodies. [Resend tracking configuration](https://resend.com/blog/introducing-custom-tracking-domain), [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email)
 
@@ -85,6 +85,6 @@ After deploying, verify the production property in Google Search Console and sub
 
 ## Caching
 
-- `public/_headers`: `/_astro/*` immutable for a year; `/data/*` and `/flags/*` one day, stale-while-revalidate a week.
+- `public/_headers`: content-hashed `/_astro/*` and flag sprites are immutable for a year. Stable `/data/*` URLs, individual flags and Flag It prompts have a one-day TTL and can be served stale for a week while they revalidate.
 - API responses are `no-store`.
 - `SITE_URL` sets canonical URLs, OG tags, robots.txt and the sitemap; it falls back to `https://globechan.lol`.

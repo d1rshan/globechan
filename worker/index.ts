@@ -23,13 +23,14 @@
  *   GET  /api/profile/:username    a public profile: learn passport and stats, daily days and skill, personal bests, runs and ranks
  *   GET  /api/profile/:username/day/:date   one daily game's rounds (spoilers held back while it's live)
  */
+import { builtInChoice, publicAvatar, safeAvatar } from './avatars';
 import type { DailyDays, FinishedRun, FriendAction, LearnData, Me, Scope } from '../src/lib/api-types';
 import { ALL_QUIZZES, checkRun, getQuiz, type Quiz } from '../src/lib/quiz';
 import { checkFlagRun, shuffleFlags } from '../src/lib/flag-quiz';
 import { checkDay } from '../src/lib/daily-check';
 import { checkAnswers, checkGuestState } from '../src/lib/learn';
 import { listUsers } from './admin';
-import { USERNAME_RE, authRequest, getAuth, safeAvatar, sessionUser, type AuthEnv } from './auth';
+import { USERNAME_RE, authRequest, getAuth, sessionUser, type AuthEnv } from './auth';
 import { credentials, PASSWORD_PREFIX, usernameTaken } from './credentials';
 import { board, saveRun } from './leaderboard';
 import { listDays, saveDay } from './daily';
@@ -44,6 +45,7 @@ export interface Env extends AuthEnv {
   ASSETS: Fetcher;
   AUTH_LIMITER?: RateLimiter;
   RUN_LIMITER?: RateLimiter;
+  BURST_LIMITER?: RateLimiter;
 }
 
 interface User {
@@ -75,20 +77,19 @@ function randomToken(bytes = 32): string {
 }
 
 /** Better Auth routes the site uses. Everything else under /api/auth (update-user, delete-user, …) is refused. */
-const AUTH_ROUTES: Record<string, string> = {
-  '/api/auth/sign-in/social': 'POST',
-  '/api/auth/callback/google': 'GET',
-  '/api/auth/callback/github': 'GET',
-  '/api/auth/callback/discord': 'GET',
-  '/api/auth/sign-out': 'POST',
+const AUTH_ROUTES: Record<string, { method: string; bucket?: string }> = {
+  '/api/auth/sign-in/social': { method: 'POST', bucket: 'social-sign-in' },
+  '/api/auth/callback/google': { method: 'GET', bucket: 'social-callback' },
+  '/api/auth/callback/github': { method: 'GET', bucket: 'social-callback' },
+  '/api/auth/callback/discord': { method: 'GET', bucket: 'social-callback' },
   // The admin dashboard's owner actions. The admin plugin checks the caller's role itself.
-  '/api/auth/admin/ban-user': 'POST',
-  '/api/auth/admin/unban-user': 'POST',
-  '/api/auth/admin/impersonate-user': 'POST',
-  '/api/auth/admin/stop-impersonating': 'POST',
+  '/api/auth/admin/ban-user': { method: 'POST', bucket: 'admin' },
+  '/api/auth/admin/unban-user': { method: 'POST', bucket: 'admin' },
+  '/api/auth/admin/impersonate-user': { method: 'POST', bucket: 'admin' },
+  // Leaving a session must always work, even after exhausting the allowance.
+  '/api/auth/sign-out': { method: 'POST' },
+  '/api/auth/admin/stop-impersonating': { method: 'POST' },
 };
-/** Never rate limited: nobody should get stuck signed in, or stuck as someone else. */
-const UNLIMITED_AUTH = ['/api/auth/sign-out', '/api/auth/admin/stop-impersonating'];
 
 // --- runs ------------------------------------------------------------------------
 
@@ -139,9 +140,15 @@ async function avatarOptions(db: D1Database, userId: string) {
   return { providers, selected: results[0]?.selected ?? null, password: results.some((r) => r.id === 'credential') };
 }
 
-async function avatarChoice(db: D1Database, userId: string, provider: unknown) {
-  if (provider === null) return { id: null, avatar: null };
-  const option = (await avatarOptions(db, userId)).providers.find((p) => p.id === provider);
+type AvatarInput = { avatarId?: unknown; avatarProvider?: unknown };
+
+async function avatarChoice(db: D1Database, userId: string, { avatarId, avatarProvider }: AvatarInput) {
+  if (avatarId !== undefined) {
+    if (avatarProvider != null) throw new HttpError(400, 'Choose one picture');
+    return { id: null, avatar: builtInChoice(avatarId) };
+  }
+  if (avatarProvider === null) return { id: null, avatar: null };
+  const option = (await avatarOptions(db, userId)).providers.find((p) => p.id === avatarProvider);
   if (!option?.avatar) throw new HttpError(400, 'Choose an available picture');
   return option;
 }
@@ -162,9 +169,9 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
   if (path.startsWith(PASSWORD_PREFIX)) return credentials(req, env, path.slice(PASSWORD_PREFIX.length), ctx);
 
   if (path.startsWith('/api/auth/')) {
-    if (AUTH_ROUTES[path] !== method) throw new HttpError(404, 'Not found');
-    // Owner actions count separately, so a few bans don't block the owner's own sign-in.
-    if (!UNLIMITED_AUTH.includes(path)) await limit(env.AUTH_LIMITER, req, path.startsWith('/api/auth/admin/') ? 'admin' : 'auth');
+    const route = AUTH_ROUTES[path];
+    if (route?.method !== method) throw new HttpError(404, 'Not found');
+    if (route.bucket) await limit(env.AUTH_LIMITER, req, route.bucket);
     const res = await getAuth(env).handler(authRequest(req));
     const out = new Response(res.body, res);
     out.headers.set('Cache-Control', 'no-store');
@@ -176,7 +183,7 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     const cookies = new Headers();
     const user = await sessionUser(env, req, cookies);
     if (!user) return json(null, 200, cookies);
-    const who = { avatar: safeAvatar(user.image), role: user.role, impersonating: user.impersonating };
+    const who = { avatar: publicAvatar(user.image), role: user.role, impersonating: user.impersonating };
     if (!user.username) return json({ username: null, bests: {}, requests: 0, ...who } satisfies Me, 200, cookies);
     // One stored best per quiz (blitz_best): no leaderboard ranking on every page load.
     const bestsQuery = env.DB.prepare('SELECT quiz, score, found, total, duration_ms, finished_at FROM blitz_best WHERE user_id = ?')
@@ -199,21 +206,21 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
   }
 
   if (path === '/api/avatar' && method === 'POST') {
-    await limit(env.AUTH_LIMITER, req, 'auth');
     const user = await currentUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in first');
-    const choice = await body<{ avatarProvider?: unknown }>(req);
-    const { id, avatar } = await avatarChoice(env.DB, user.id, choice?.avatarProvider);
+    await limit(env.AUTH_LIMITER, req, 'account', user.id);
+    const choice = await body<AvatarInput>(req);
+    const { id, avatar } = await avatarChoice(env.DB, user.id, choice ?? {});
     await env.DB.prepare('UPDATE users SET image = ?, avatar_provider = ?, updated_at = ? WHERE id = ?')
       .bind(avatar, id, new Date().toISOString(), user.id).run();
     return json({ avatar });
   }
 
   if (path === '/api/delete-data' && method === 'POST') {
-    await limit(env.AUTH_LIMITER, req, 'auth');
     // currentUser refuses a POST while impersonating, so an owner can't wipe someone else.
     const user = await currentUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in first');
+    await limit(env.AUTH_LIMITER, req, 'account', user.id);
     // The typed username is the confirmation: a stray or replayed call without it does nothing.
     const { confirm } = (await body<{ confirm?: unknown }>(req)) ?? {};
     if (confirm !== user.username) throw new HttpError(400, 'Type your username to confirm');
@@ -222,18 +229,18 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
   }
 
   if (path === '/api/username' && method === 'POST') {
-    await limit(env.AUTH_LIMITER, req, 'auth');
     const user = await sessionUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in first');
     readOnlyWhileImpersonating(user, req);
+    await limit(env.AUTH_LIMITER, req, 'account', user.id);
     if (user.username) throw new HttpError(409, 'You already have a username');
-    const { username, avatarProvider = null } = (await body<{ username?: unknown; avatarProvider?: unknown }>(req)) ?? {};
+    const { username, avatarId, avatarProvider = null } = (await body<AvatarInput & { username?: unknown }>(req)) ?? {};
     const name = typeof username === 'string' ? username.trim() : '';
     if (!USERNAME_RE.test(name)) throw new HttpError(400, 'Usernames are 3–20 letters, numbers or _');
     // The UNIQUE NOCASE index is the real guard; this just gives a friendlier answer.
     const taken = await usernameTaken(env.DB, name);
     if (taken) throw new HttpError(409, 'That username is taken');
-    const { id, avatar } = await avatarChoice(env.DB, user.id, avatarProvider);
+    const { id, avatar } = await avatarChoice(env.DB, user.id, { avatarId, avatarProvider });
     let changes: number;
     try {
       const res = await env.DB.prepare('UPDATE users SET username = ?, image = ?, avatar_provider = ?, updated_at = ? WHERE id = ? AND username IS NULL')
@@ -274,10 +281,11 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
 
   const m = path.match(/^\/api\/runs\/([\w-]{10,40})\/(finish|claim)$/);
   if (m && method === 'POST') {
-    const run = await getRun(env, m[1]);
-    const quiz = getQuiz(run.quiz)!;
-
     if (m[2] === 'finish') {
+      // Guests can finish too. Count requests before any run lookup, even for unknown IDs.
+      await limit(env.BURST_LIMITER, req, 'run-finish');
+      const run = await getRun(env, m[1]);
+      const quiz = getQuiz(run.quiz)!;
       if (quiz.mode === 'flag' && run.user_id !== null && (await currentUser(env, req))?.id !== run.user_id) {
         throw new HttpError(403, 'This run belongs to someone else');
       }
@@ -306,6 +314,9 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     // claim
     const user = await currentUser(env, req);
     if (!user) throw new HttpError(401, 'Sign in to save this run');
+    await limit(env.RUN_LIMITER, req, 'run-claim', user.id);
+    const run = await getRun(env, m[1]);
+    const quiz = getQuiz(run.quiz)!;
     if (run.finished_at === null) throw new HttpError(409, 'This run is not finished');
     if (run.user_id !== null && run.user_id !== user.id) throw new HttpError(409, 'This run belongs to someone else');
     if (run.user_id === null && Date.now() - run.finished_at > CLAIM_WINDOW_MS) throw new HttpError(410, 'This run is too old to save');
@@ -324,6 +335,7 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     const scope: Scope = url.searchParams.get('scope') === 'friends' ? 'friends' : 'global';
     const user = await currentUser(env, req);
     if (scope === 'friends' && !user) throw new HttpError(401, 'Sign in to see your friends');
+    await limit(env.BURST_LIMITER, req, 'leaderboard', user?.id);
     return json(await board(env.DB, quiz, scope, user?.id ?? null, url.searchParams.get('cursor')));
   }
 
@@ -334,8 +346,8 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
       return json({ days: await listDays(env.DB, user.id) } satisfies DailyDays);
     }
     if (method === 'POST') {
-      await limit(env.RUN_LIMITER, req, 'daily');
       if (!user) throw new HttpError(401, 'Sign in to save your game');
+      await limit(env.RUN_LIMITER, req, 'daily', user.id);
       // Light checks only: the daily game has no anti-cheat (docs/daily.md).
       const check = checkDay(await body<unknown>(req));
       if (!check.ok) throw new HttpError(422, `Game rejected: ${check.reason}`);
@@ -348,7 +360,7 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     if (!user) throw new HttpError(401, 'Sign in first');
     if (path === '/api/learn' && method === 'GET') return json((await loadLearn(env.DB, user.id)) satisfies LearnData);
     if (method === 'POST') {
-      await limit(env.RUN_LIMITER, req, 'learn');
+      await limit(env.RUN_LIMITER, req, 'learn', user.id);
       const now = Date.now();
       if (path === '/api/learn') {
         // Light checks only, like the daily game: answers are checked in the browser (docs/learn.md).
@@ -367,12 +379,12 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     if (!user) throw new HttpError(401, 'Sign in first');
     if (path === '/api/friends' && method === 'GET') return json(await listFriends(env.DB, user.id));
     if (path === '/api/friends/search' && method === 'GET') {
-      await limit(env.RUN_LIMITER, req, 'search');
+      await limit(env.RUN_LIMITER, req, 'search', user.id);
       return json(await searchUsers(env.DB, user.id, new URL(req.url).searchParams.get('q') ?? ''));
     }
     const action = path.slice('/api/friends/'.length) as FriendAction;
     if (method === 'POST' && FRIEND_ACTIONS.includes(action)) {
-      await limit(env.RUN_LIMITER, req, 'friends');
+      await limit(env.RUN_LIMITER, req, 'friends', user.id);
       const { username } = await body<{ username?: unknown }>(req);
       if (typeof username !== 'string' || !USERNAME_RE.test(username)) throw new HttpError(400, 'Bad username');
       return json({ state: await friendAction(env.DB, user.id, username, action, Date.now()) });
@@ -392,7 +404,7 @@ async function api(req: Request, env: Env, path: string, ctx?: ExecutionContext)
     if (p[2]) return json(await profileDay(env.DB, p[1], p[2], viewer?.id ?? null, Date.now()));
     // A summary ranks every quiz the player has played, and anyone can ask: throttle it.
     // (Day taps are one cheap row each, and stepping through days shouldn't hit a limit.)
-    await limit(env.RUN_LIMITER, req, 'profile');
+    await limit(env.RUN_LIMITER, req, 'profile', viewer?.id);
     return json(await profile(env.DB, p[1], viewer?.id ?? null));
   }
 
@@ -408,16 +420,23 @@ async function profilePage(req: Request, env: Env): Promise<Response> {
   // Always the full template: a 304 from the static page's validator would skip the rewrite
   // (say a client cached the plain page while the player didn't exist yet).
   const asset = new Request(new URL('/u/', url), req);
-  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range']) asset.headers.delete(h);
-  const page = await env.ASSETS.fetch(asset);
+  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range', 'Range']) asset.headers.delete(h);
   const name = url.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})\/?$/)?.[1];
-  if (!name || !page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
+  const response = await env.ASSETS.fetch(asset);
+  if (!name) return response;
+  const page = new Response(response.body, response);
+  // Profile metadata changes with the player's stats. The asset's validators only describe the template.
+  page.headers.set('Cache-Control', 'no-store');
+  page.headers.delete('ETag');
+  page.headers.delete('Last-Modified');
+  if (!page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
   try {
+    await limit(env.BURST_LIMITER, req, 'profile-preview');
     const meta = await profileMeta(env.DB, name, url.origin, Date.now());
     return meta ? withMeta(page, meta) : page;
   } catch (e) {
     // The page works without them: a preview falls back to the generic tags.
-    console.error(e);
+    if (!(e instanceof HttpError && e.status === 429)) console.error(e);
     return page;
   }
 }
@@ -430,7 +449,7 @@ export default {
     try {
       return await api(req, env, path, ctx);
     } catch (e) {
-      if (e instanceof HttpError) return json({ error: e.message }, e.status);
+      if (e instanceof HttpError) return json({ error: e.message }, e.status, e.status === 429 ? { 'Retry-After': '60' } : undefined);
       console.error(e);
       return json({ error: 'Something went wrong' }, 500);
     }

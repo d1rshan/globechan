@@ -11,9 +11,9 @@ Runs are started and finished on the Worker, which re-checks and scores them, th
 | Route                          | Body                      | Returns          | Notes                                                    |
 | ------------------------------ | ------------------------- | ---------------- | -------------------------------------------------------- |
 | `POST /api/runs`               | `{ quiz }`                | `{ runId, order? }` 201  | Guests too. `RUN_LIMITER`: 30/min per IP                 |
-| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | Name It and Find It send `answers`. Flag It sends `events`. Time is measured from Go.             |
-| `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player          |
-| `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400 |
+| `POST /api/runs/:id/finish`    | `{ answers, durationMs }` | `FinishedRun`    | Name It and Find It send `answers`. Flag It sends `events`. Time is measured from Go. `BURST_LIMITER`: 120/min per IP before the run lookup. |
+| `POST /api/runs/:id/claim`     | `{}`                      | `FinishedRun`    | Signed in only. Gives a guest run to the player. `RUN_LIMITER`: 30/min per account before the run lookup. |
+| `GET /api/leaderboard?quiz=&scope=global\|friends&cursor=` | – | `Board`       | Defaults: `world`, `global`. `friends`: 401 signed out. Bad `cursor`: 400. `BURST_LIMITER`: 120/min per account or guest IP across quizzes and pages. |
 
 `FinishedRun` = the `RunScore` (found, total, base, pace, clear, score) + `durationMs`, `saved`, `rank` (all-time, or null), `newBest`. `Board` = `{ quiz, scope, entries, me, players, next }`:
 
@@ -21,6 +21,8 @@ Runs are started and finished on the Worker, which re-checks and scores them, th
 - `me`: your best wherever it is, `rank` within the scope; in the friends scope also `globalRank`. Sent with every page.
 - `players`: players with a run in the scope.
 - `next`: global only, the cursor for the next page, or null on the last page (always null among friends).
+
+The global board loads alongside the header's account check. The page waits for both before highlighting your row. The friends view checks sign-in first. Changing accounts clears the displayed board and rank before loading the new viewer's results.
 
 Run ids are 18 random bytes, base64url; they're secret and never shown.
 
@@ -78,8 +80,10 @@ Everything reads `blitz_best` (`worker/leaderboard.ts`), so the board, a run's r
 | Query | Returns |
 | ----- | ------- |
 | `PAGE_SQL` | One global page straight off the index, after the cursor (keyset, never `OFFSET`, so page N costs what page 1 does), joined to `users`. Fetches 51 to know if there's a next page |
-| `RANK_OF_SQL` (`rankStatement`) | One player's best, global rank = 1 + bests with a higher score + bests with the same score and less time, and the quiz's player count (`me`, run results, profiles) |
-| `FRIENDS_SQL` | You and your accepted friends' bests ([friends.md](friends.md)), at most 1 + `FRIEND_CAP` = 201, ranked among yourselves in code; `globalRank` from `RANK_OF_SQL` |
+| `RANK_ONLY_SQL` | One player's global rank = 1 + bests with a higher score + bests with the same score and less time (friends `me.globalRank` and run results) |
+| `RANKED_BEST_SQL` | The global board's `me`: one player's best and global rank |
+| `RANK_OF_SQL` (`rankStatement`) | One player's best, global rank and quiz player count (profiles and link previews) |
+| `FRIENDS_SQL` | You and your accepted friends' bests ([friends.md](friends.md)), at most 1 + `FRIEND_CAP` = 201, ranked among yourselves in code |
 
 `players` (global) is `COUNT(*)` of the quiz's bests. Ranks on a page are counted in code (`rankRows`) from the sorted rows, carrying on from the cursor.
 
@@ -89,7 +93,7 @@ Everything reads `blitz_best` (`worker/leaderboard.ts`), so the board, a run's r
 
 ## Leaderboard page
 
-Game dropdown populated from the home catalogue, quiz strip (region icons and colours), Global / Friends, a top-3 podium, the rest as a list (avatar or initial, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Global shows 50 at a time; "Show more" (`loadMore`) appends the next page (a retry if it fails) and goes away on the last page. Switching quiz or scope starts over; the page isn't in the URL. While you're below everything loaded, your own row is appended after a "···" gap, with the scope's rank; once the list reaches you, your row in it is highlighted instead. The friends view has the whole circle and no "Show more". Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends footer links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
+Scrollable game cards populated from the home catalogue, quiz strip (region icons and colours) beside Global / Friends, a top-3 podium, the rest as a list (avatar, username, score, found/total, time), and a bar pinned to the bottom with your own global rank (in the friends view too, from `me.globalRank`), or a sign-in prompt. Global shows 50 at a time; "Show more" (`loadMore`) appends the next page (a retry if it fails) and goes away on the last page. Switching quiz or scope starts over; the page isn't in the URL. While you're below everything loaded, your own row is appended after a "···" gap, with the scope's rank; once the list reaches you, your row in it is highlighted instead. The friends view has the whole circle and no "Show more". Every player, your own bar included, links to their profile (`/u/<username>`, [profiles.md](profiles.md)). Friends signed out shows a sign-in prompt; the friends view links to `/friends/`. `?quiz=` and `?scope=friends` deep-link; an old `?period=` is ignored.
 
 ## Cleanup cron
 

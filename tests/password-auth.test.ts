@@ -56,7 +56,7 @@ function setup(configured = true) {
     });
     return model.api.signInSocial({ body: { provider: 'google', idToken: { token: 'mock' } }, asResponse: true });
   }
-  return { auth, call, db, emails, token, oauth, rejectMail: () => { rejectMail = true; } };
+  return { auth, call, db, emails, env, token, oauth, rejectMail: () => { rejectMail = true; } };
 }
 
 function cookie(res: Response) {
@@ -72,7 +72,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('password accounts through the Worker', () => {
   it('reserves a name privately and verifies once before granting access', async () => {
     const { auth, call, db, emails, oauth, token } = setup();
-    const opened = await auth('sign-up', { ...signup, username: ' Globe_Kid ', email: 'Player@Example.test ', role: 'owner', callbackURL: 'https://other.test' });
+    expect((await auth('sign-up', { ...signup, avatarId: '/avatars/beanie.webp' })).status).toBe(400);
+    const opened = await auth('sign-up', { ...signup, avatarId: 'beanie', username: ' Globe_Kid ', email: 'Player@Example.test ', role: 'owner', callbackURL: 'https://other.test' });
     expect(opened.status).toBe(200);
     expect(await opened.json()).toEqual({ ok: true });
     expect(opened.headers.getSetCookie()).toEqual([]);
@@ -99,8 +100,9 @@ describe('password accounts through the Worker', () => {
     const attempts = await Promise.all([1, 2].map(() => auth('verify', { email, token: firstToken, password })));
     expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
     const session = cookie(attempts.find((r) => r.ok)!);
-    expect(await (await call('me', undefined, { Cookie: session })).json()).toMatchObject({ username: 'Globe_Kid' });
+    expect(await (await call('me', undefined, { Cookie: session })).json()).toMatchObject({ username: 'Globe_Kid', avatar: '/avatars/beanie.webp' });
     expect((await call('friends', undefined, { Cookie: session })).status).toBe(200);
+    expect(await (await call('profile/Globe_Kid')).json()).toMatchObject({ avatar: '/avatars/beanie.webp' });
     expect((await auth('verify', { email, token: firstToken, password })).status).toBe(400);
     for (const login of [' PLAYER@example.test ', 'globe_kid']) expect(cookie(await auth('sign-in', { login, password }))).toBeTruthy();
     expect((await oauth()).ok).toBe(true);
@@ -121,6 +123,38 @@ describe('password accounts through the Worker', () => {
     expect(emails).toHaveLength(2);
     expect(token()).not.toBe(expired);
     expect((await auth('verify', { email, token: token(), password })).status).toBe(200);
+  });
+
+  it('allows signing in and completing verification after the shared email allowance is exhausted', async () => {
+    const { auth, call, env, token } = setup();
+    const headers = { 'CF-Connecting-IP': '192.0.2.1' };
+    const spent = new Set<string>();
+    const limit = vi.fn(async ({ key }: { key: string }) => {
+      const success = !spent.has(key);
+      spent.add(key);
+      return { success };
+    });
+    env.AUTH_LIMITER = { limit };
+    expect((await auth('sign-up', signup, headers)).status).toBe(200);
+    expect((await auth('forgot', { email }, headers)).status).toBe(429);
+    expect((await auth('sign-in', { login: email, password }, headers)).status).toBe(403);
+    expect((await auth('sign-in', { login: email, password }, headers)).status).toBe(429);
+    const session = cookie(await auth('verify', { email, token: token(), password }, headers));
+    limit.mockClear();
+    expect((await call('auth/sign-out', {}, { ...headers, Cookie: session })).status).toBe(200);
+    expect(limit).not.toHaveBeenCalled();
+  });
+
+  it('keeps social callbacks separate from sign-in starts and leaves stop-impersonating exempt', async () => {
+    const { call, env } = setup();
+    const headers = { 'CF-Connecting-IP': '192.0.2.1' };
+    const limit = vi.fn(async ({ key }: { key: string }) => ({ success: key.startsWith('social-callback:') }));
+    env.AUTH_LIMITER = { limit };
+    expect((await call('auth/sign-in/social', { provider: 'google' }, headers)).status).toBe(429);
+    expect((await call('auth/callback/google', undefined, headers)).status).toBe(302);
+    limit.mockClear();
+    expect((await call('auth/admin/stop-impersonating', {}, headers)).status).toBe(401);
+    expect(limit).not.toHaveBeenCalled();
   });
 
   it('uses single-use reset links and revokes previous sessions', async () => {

@@ -78,7 +78,11 @@ describe('social identities', () => {
 describe('avatar endpoints', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it.each([null, 'discord'])('publishes only the chosen picture at onboarding (%s)', async (avatarProvider) => {
+  it.each([
+    [{ avatarProvider: null }, null],
+    [{ avatarProvider: 'discord' }, 'https://example.com/discord/1'],
+    [{ avatarId: 'curious' }, '/avatars/curious.webp'],
+  ])('publishes only the chosen picture at onboarding (%j)', async (choice, expected) => {
     const { login, db } = await setup();
     await login('discord');
     const { id } = db.prepare('SELECT id FROM users').get() as { id: string };
@@ -93,12 +97,16 @@ describe('avatar endpoints', () => {
     const avatar = 'https://example.com/discord/1';
     expect(await (await call('avatar-options')).json()).toEqual({ selected: null, password: false, providers: [{ id: 'discord', avatar }] });
     expect((await call('username', { username: 'Alice', avatarProvider: 'github' })).status).toBe(400);
-    const created = await call('username', { username: 'Alice', avatarProvider });
+    expect((await call('username', { username: 'Alice', avatarId: 'constructor' })).status).toBe(400);
+    const created = await call('username', { username: 'Alice', ...choice });
     expect(created.status).toBe(201);
-    expect(await created.json()).toMatchObject({ username: 'Alice', avatar: avatarProvider ? avatar : null });
+    expect(await created.json()).toMatchObject({ username: 'Alice', avatar: expected });
     session.username = 'Alice';
     expect((await call('avatar', { avatarProvider: 'https://example.com/other' })).status).toBe(400);
+    expect((await call('avatar', { avatarId: 'cap', avatarProvider: 'discord' })).status).toBe(400);
     expect(await (await call('avatar', { avatarProvider: 'discord' })).json()).toEqual({ avatar });
+    expect(await (await call('avatar', { avatarId: 'cap' })).json()).toEqual({ avatar: '/avatars/cap.webp' });
+    expect(db.prepare('SELECT image, avatar_provider FROM users').get()).toEqual({ image: '/avatars/cap.webp', avatar_provider: null });
     expect(await (await call('avatar', { avatarProvider: null })).json()).toEqual({ avatar: null });
     expect(db.prepare('SELECT image, avatar_provider FROM users').get()).toEqual({ image: null, avatar_provider: null });
     session.impersonating = true;

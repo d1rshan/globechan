@@ -2,6 +2,8 @@ import { api, ApiError, providerNames, type Provider } from '../lib/api';
 import { icon } from '../lib/icons';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../lib/password-auth';
 import { providerLogo } from '../lib/provider-logos';
+import { avatarPicker } from './avatar-picker';
+import { isAvatarId } from '../lib/avatars';
 import { esc } from './ui';
 
 export type AccountLink = { mode: 'verify'; email: string; token: string } | { mode: 'reset'; token: string };
@@ -64,7 +66,7 @@ export function passwordDialog(
       <p class="auth-note auth-mail-off" hidden>Email signup and recovery are temporarily unavailable.</p>`,
     'sign-up': () => `<label class="auth-field"><span class="visually-hidden">Username</span><input name="username" placeholder="Choose a username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" aria-describedby="signup-username" /></label>
       <p class="auth-field-note" id="signup-username">3–20 letters, numbers or _. This is permanent.</p>
-      ${emailField()}${passwordField('password', 'Password', true)}${hint}${submit('Create account')}${actions(back)}`,
+      ${emailField()}${passwordField('password', 'Password', true)}${hint}${avatarPicker('globe')}${submit('Create account')}${actions(back)}`,
     forgot: () => `${emailField()}${submit('Send reset link')}${actions(back)}`,
     resend: () => `${emailField()}${submit('Send verification link')}${actions(back)}`,
     verify: () => `<p class="auth-note">Enter the password you chose at signup to verify <strong>${esc(email)}</strong>.</p>
@@ -82,7 +84,8 @@ export function passwordDialog(
   function draw(focus = true) {
     const heading = headings[mode];
     const form = forms[mode]?.();
-    const hideHeading = mode === 'sign-in' || mode === 'sign-up';
+    const hideHeading = mode === 'sign-in';
+    dialog.classList.toggle('avatar-auth', mode === 'sign-up');
     dialog.setAttribute('aria-labelledby', 'credential-title');
     dialog.innerHTML = `<div class="auth-card credential-card">
       ${close}${brand}
@@ -167,7 +170,10 @@ export function passwordDialog(
         case 'resend':
         case 'forgot':
           email = String(data.get('email')).trim();
-          if (mode === 'sign-up') await api.passwordSignUp(String(data.get('username')).trim(), email, password);
+          if (mode === 'sign-up') {
+            const picture = data.get('profile-picture');
+            await api.passwordSignUp(String(data.get('username')).trim(), email, password, isAvatarId(picture) ? picture : undefined);
+          }
           if (mode === 'resend') await api.resendVerification(email);
           if (mode === 'forgot') await api.forgotPassword(email);
           verificationSent = mode !== 'forgot';

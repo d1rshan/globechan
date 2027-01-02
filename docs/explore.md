@@ -93,6 +93,7 @@ Every model from all sides, in a world's own light, to compare with photos while
 
 - One `InstancedMesh` per kind of model and 45-unit cell of the map, so what's behind the camera isn't drawn; low things (flowers, grass) are left out far away. In India that is about 120,000 triangles in a typical view.
 - Tests cap a world’s placed models at 300,000 triangles and 60 kinds; India is about 280,000.
+- The sea makes a coast-distance texture at startup. The nearest-point search skips full distance calculations when one axis already exceeds the best distance, so the texture and collision logic keep the same distances.
 - Shadows are drawn once: nothing that casts one moves. Movers get a round blob.
 - The loop stops while the tab is hidden. Touch devices get a smaller ground painting, shadow map and pixel ratio.
 

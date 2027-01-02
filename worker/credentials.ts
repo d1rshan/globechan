@@ -1,4 +1,5 @@
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../src/lib/password-auth';
+import { builtInChoice } from './avatars';
 import { mailConfig } from './auth-mail';
 import { authRequest, getAuth, USERNAME_RE, type AuthEnv } from './auth';
 import { body, HttpError, json, limit, type RateLimiter } from './http';
@@ -66,16 +67,19 @@ export async function credentials(req: Request, env: CredentialsEnv, action: str
   if (req.method !== 'POST' || !actions.some((allowed) => allowed === action)) throw new HttpError(404, 'Not found');
   const origin = req.headers.get('Origin');
   if (origin && origin !== new URL(env.BETTER_AUTH_URL).origin) throw new HttpError(403, 'Forbidden');
-  if (!mail && ['sign-up', 'resend', 'forgot'].includes(action)) throw new HttpError(503, 'Account emails are temporarily unavailable.');
-  await limit(env.AUTH_LIMITER, req, 'password');
+  const sendsEmail = ['sign-up', 'resend', 'forgot'].includes(action);
+  if (!mail && sendsEmail) throw new HttpError(503, 'Account emails are temporarily unavailable.');
+  // Requests that can send an email share a budget so they can't exhaust password sign-in or link completion.
+  const bucket = sendsEmail ? 'password-email' : action === 'sign-in' ? 'password-sign-in' : 'password-complete';
+  await limit(env.AUTH_LIMITER, req, bucket);
 
   const withCountry = authRequest(req);
   const headers = new Headers(withCountry.headers);
   headers.delete('Content-Length');
   const input = (await body<Record<string, unknown> | null>(withCountry)) ?? {};
   const waitUntil = (promise: Promise<unknown>) => ctx?.waitUntil(promise);
-  const call = (path: string, data: Record<string, unknown>, activation?: { id: string; username: string }) => {
-    const auth = getAuth(env, { waitUntil, activation });
+  const call = (path: string, data: Record<string, unknown>, options?: { activation?: { id: string; username: string }; signupAvatar?: string }) => {
+    const auth = getAuth(env, { waitUntil, ...options });
     return auth.handler(new Request(new URL(`/api/auth/${path}`, req.url), {
       method: 'POST',
       headers,
@@ -120,8 +124,9 @@ export async function credentials(req: Request, env: CredentialsEnv, action: str
     const username = typeof input.username === 'string' ? input.username.trim() : '';
     if (!USERNAME_RE.test(username)) throw new HttpError(400, 'Use 3–20 letters, numbers or _ for your username.');
     const password = passwordValue(input.password, true);
+    const signupAvatar = input.avatarId === undefined ? undefined : builtInChoice(input.avatarId);
     if (await usernameTaken(env.DB, username)) throw new HttpError(409, 'That username is taken.');
-    const res = await call('sign-up/email', { name: username, pendingUsername: username, email, password });
+    const res = await call('sign-up/email', { name: username, pendingUsername: username, email, password }, { signupAvatar });
     if (!res.ok) {
       if (await usernameTaken(env.DB, username)) throw new HttpError(409, 'That username is taken.');
       // A concurrent signup can win the unique email constraint after Better Auth's lookup.
@@ -142,7 +147,7 @@ export async function credentials(req: Request, env: CredentialsEnv, action: str
     if (!user?.pending_username || user.email_verified || !await verifier.verify({ hash: user.password, password })) {
       throw new HttpError(400, INVALID_VERIFY);
     }
-    const res = await call('email-otp/verify-email', { email, otp: token }, { id: user.id, username: user.pending_username });
+    const res = await call('email-otp/verify-email', { email, otp: token }, { activation: { id: user.id, username: user.pending_username } });
     if (!res.ok) throw res.status >= 500 ? new HttpError(503, 'Couldn’t verify your email. Try again or request a new link.') : new HttpError(400, INVALID_VERIFY);
     return signedIn(res);
   }

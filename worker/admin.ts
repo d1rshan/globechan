@@ -3,9 +3,10 @@
  * list-users endpoint, which checks the caller's role on the server; this only shapes the
  * query and trims what goes back to the browser.
  */
+import { publicAvatar } from './avatars';
 import { isAPIError } from 'better-auth/api';
 import type { AdminUser, AdminUsers } from '../src/lib/api-types';
-import { getAuth, safeAvatar, sessionUser, staffRole, type AuthEnv } from './auth';
+import { getAuth, sessionUser, staffRole, type AuthEnv } from './auth';
 import { HttpError } from './http';
 
 export const ADMIN_PAGE = 50;
@@ -61,7 +62,7 @@ export async function listUsers(env: AuthEnv, req: Request, q: string, offset: n
       username: u.username ?? null,
       name: u.name,
       email: u.email,
-      avatar: safeAvatar(u.image),
+      avatar: publicAvatar(u.image),
       createdAt: new Date(u.createdAt).getTime(),
       country: u.country ?? null,
       role: staffRole(u.role),

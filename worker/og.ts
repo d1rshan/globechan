@@ -72,7 +72,7 @@ export function withMeta(page: Response, meta: PageMeta): Response {
       el.setAttribute('content', value);
     },
   });
-  const out = new HTMLRewriter()
+  return new HTMLRewriter()
     .on('title', {
       element: (el) => {
         el.setInnerContent(meta.title);
@@ -87,10 +87,6 @@ export function withMeta(page: Response, meta: PageMeta): Response {
       },
     })
     .transform(page);
-  // The static page's ETag would let a client keep an old player's stats after a 304.
-  const res = new Response(out.body, out);
-  res.headers.delete('ETag');
-  return res;
 }
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

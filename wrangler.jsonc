@@ -20,7 +20,8 @@
 	// via `wrangler secret put`, and in .dev.vars for local dev, which also overrides
 	// BETTER_AUTH_URL with the local origin.
 	"vars": {
-		"BETTER_AUTH_URL": "https://globechan.lol"
+		"BETTER_AUTH_URL": "https://globechan.lol",
+		"AUTH_EMAIL_FROM": "hello@mail.globechan.lol"
 	},
 	"d1_databases": [
 		{
@@ -30,7 +31,7 @@
 			"migrations_dir": "migrations"
 		}
 	],
-	// Per-IP limits; namespace ids just need to be unique within the Cloudflare account.
+	// Route-specific limits keyed by account or IP; namespace ids are unique within the Cloudflare account.
 	"ratelimits": [
 		{
 			"name": "AUTH_LIMITER",
@@ -45,6 +46,14 @@
 			"namespace_id": "4202",
 			"simple": {
 				"limit": 30,
+				"period": 60
+			}
+		},
+		{
+			"name": "BURST_LIMITER",
+			"namespace_id": "4203",
+			"simple": {
+				"limit": 120,
 				"period": 60
 			}
 		}
