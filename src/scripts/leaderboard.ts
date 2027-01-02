@@ -47,7 +47,9 @@ export function start(): void {
   gamesStrip.addEventListener('scroll', updateArrows);
   new ResizeObserver(updateArrows).observe(gamesStrip);
   arrows.forEach((arrow) => arrow.addEventListener('click', () => {
-    gamesStrip.scrollBy({ left: Number(arrow.dataset.gamesScroll) * gamesStrip.clientWidth, behavior: 'smooth' });
+    const card = gamesStrip.querySelector<HTMLElement>('.lb-game')!;
+    const gap = parseFloat(getComputedStyle(gamesStrip).columnGap) || 0;
+    gamesStrip.scrollBy({ left: Number(arrow.dataset.gamesScroll) * (card.offsetWidth + gap), behavior: 'smooth' });
   }));
   gamesStrip.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');

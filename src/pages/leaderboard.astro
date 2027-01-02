@@ -48,7 +48,7 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
 
 <style is:global>
   .lb-games { position: relative; display: flex; align-items: center; margin-bottom: 16px; }
-  .lb-game-strip { display: flex; flex: 1; min-width: 0; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 3px 2px 8px; }
+  .lb-game-strip { display: flex; flex: 1; min-width: 0; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 7px 7px 10px; scroll-padding: 0 7px; touch-action: pan-x pan-y; }
   .lb-game-strip::-webkit-scrollbar { display: none; }
   .lb-game {
     position: relative;
@@ -73,13 +73,15 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
   .lb-game:hover { transform: translateY(-2px); }
   .lb-game[aria-checked='true'] { box-shadow: 0 4px var(--primary-deep), 0 0 0 2px var(--primary); }
   .lb-game:focus-visible, .lb-arrow:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; }
-  .lb-arrow { position: absolute; z-index: 2; display: grid; place-items: center; width: 32px; height: 40px; border: 0; border-radius: 14px; background: white; color: var(--ink); box-shadow: 0 4px var(--card-depth); cursor: pointer; }
+  .lb-games:has(.lb-arrow:not([hidden])) { padding-bottom: 50px; }
+  .lb-arrow { position: absolute; bottom: 2px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #e0f5ef; color: var(--ink); box-shadow: 0 4px var(--card-depth); cursor: pointer; }
+  .lb-arrow:hover { background: #edf8f5; }
+  .lb-arrow:active { transform: translateY(3px); box-shadow: 0 1px var(--card-depth); }
   .lb-arrow[hidden] { display: none; }
-  .lb-arrow[data-games-scroll='-1'] { left: 0; transform: translateX(-45%); }
-  .lb-arrow[data-games-scroll='1'] { right: 0; transform: translateX(45%); }
-  .lb-arrow:disabled { opacity: .4; cursor: default; }
+  .lb-arrow[data-games-scroll='-1'] { right: 54px; }
+  .lb-arrow[data-games-scroll='1'] { right: 2px; }
   .lb-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .lb-filters .quiz-strip { margin: 0; }
+  .lb-filters .quiz-strip { margin: 0; padding-left: 0; padding-right: 0; scroll-padding: 0; }
   @media (max-width: 700px) {
     .lb-filters { flex-wrap: wrap; }
     .lb-filters .quiz-strip { width: 100%; }
@@ -88,7 +90,6 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
   }
   @media (max-width: 420px) {
     .lb-game { flex-basis: 145px; min-height: 66px; padding-left: 10px; font-size: 1rem; }
-    .lb-arrow { width: 28px; height: 38px; }
   }
   .lb-card {
     min-height: 320px;
