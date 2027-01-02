@@ -210,11 +210,13 @@ body.kb .neighbours-card .neighbours-ticket,
 body.kb .neighbours-card .neighbours-list,
 body.kb .neighbours-card .neighbours-actions { display: none }
 body.kb .neighbours-options { position: static; margin-top: 5px; max-height: 85px }
+@media (max-width: 430px) {
+  [data-phase='playing'] #neighbours-next svg { display: none }
+}
 @media (max-width: 359px) {
   .neighbours-section { gap: 9px }
   .neighbours-list { max-height: 85px }
   #neighbours-card .neighbours-actions .btn { font-size: .77rem }
-  #neighbours-next svg { display: none }
   #neighbours-card .neighbours-input-row .btn { padding-inline: 13px }
 }
 @media (prefers-reduced-motion: no-preference) {
