@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POOL } from '../src/lib/countries';
-import { checkNeighbour, countrySuggestions, neighboursOf, nextNeighbourCountry } from '../src/lib/neighbours';
+import { BORDER_GRAPH } from '../src/lib/border-hop';
+import { checkNeighbour, countrySuggestions, neighboursOf, nextNeighbourCountry, NEIGHBOUR_LEVELS, type NeighbourLevel } from '../src/lib/neighbours';
 import borders from '../src/data/neighbours-borders.json';
 
 describe('Neighbours borders', () => {
@@ -41,10 +42,32 @@ describe('Neighbours borders', () => {
     expect(neighboursOf('CAN')).toEqual(['USA']);
   });
 
-  it('picks a different country with land neighbours for the next round', () => {
-    const country = nextNeighbourCountry('AFG', () => 0);
-    expect(country.id).not.toBe('AFG');
-    expect(neighboursOf(country.id).length).toBeGreaterThan(0);
+  it('preserves Border Hop routes while counting nine additional direct edges', () => {
+    const edges = (graph: Readonly<Record<string, readonly string[]>>) => new Set(
+      Object.entries(graph).flatMap(([a, nearby]) => nearby.filter((b) => a < b).map((b) => a + ':' + b)),
+    );
+    const routes = edges(BORDER_GRAPH);
+    const direct = edges(borders);
+    expect(routes.size).toBe(303);
+    expect(direct.size).toBe(312);
+    expect([...routes].every((edge) => direct.has(edge))).toBe(true);
+    expect([...direct].filter((edge) => !routes.has(edge)).sort()).toEqual([
+      'AZE:TUR', 'BRA:FRA', 'BRN:MYS', 'BWA:ZMB', 'ESP:MAR', 'FRA:SUR', 'IDN:MYS', 'LTU:RUS', 'POL:RUS',
+    ]);
+    expect(BORDER_GRAPH.MYS).toEqual(['THA']);
+    expect(BORDER_GRAPH.FRA).not.toContain('BRA');
+    expect(BORDER_GRAPH.ZMB).not.toContain('BWA');
+  });
+});
+
+describe('Neighbours difficulty', () => {
+  it.each(['easy', 'medium', 'hard'] as const)('samples the %s pool and avoids consecutive repeats', (level: NeighbourLevel) => {
+    const { min, max } = NEIGHBOUR_LEVELS[level];
+    const eligible = POOL.filter(({ id }) => neighboursOf(id).length >= min && neighboursOf(id).length <= max);
+    expect(eligible.length).toBeGreaterThan(40);
+    const drawn = eligible.map((_, i) => nextNeighbourCountry(level, undefined, () => (i + .5) / eligible.length));
+    expect(new Set(drawn.map(({ id }) => id))).toEqual(new Set(eligible.map(({ id }) => id)));
+    expect(nextNeighbourCountry(level, drawn[0].id, () => 0).id).not.toBe(drawn[0].id);
   });
 });
 

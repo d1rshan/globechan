@@ -35,7 +35,7 @@ export const OG_CARDS = {
   'border-hop': { src: '/og-border-hop.png', alt: 'globechan Border Hop. Find a route across land borders.' },
   neighbours: {
     src: '/og-neighbours.png',
-    alt: 'globechan Neighbours. France is highlighted in orange, with two land neighbours highlighted in green.',
+    alt: 'globechan Neighbours. France is highlighted in teal, with two land neighbours highlighted in mint.',
   },
   leaderboard: {
     src: '/og-leaderboard.png',

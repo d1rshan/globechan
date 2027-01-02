@@ -2,8 +2,14 @@ import borders from '../data/neighbours-borders.json';
 import { ALIAS_INDEX, POOL, answerKey, checkAnswer, getCountry } from './countries';
 
 const graph: Readonly<Record<string, readonly string[]>> = borders;
-export const STARTER_COUNTRY = getCountry('FRA');
-export const NEIGHBOURS_COUNTRIES = [...POOL].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const countries = [...POOL].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+export const NEIGHBOUR_LEVELS = {
+  easy: { label: 'Easy', range: '1–2 borders', min: 1, max: 2 },
+  medium: { label: 'Medium', range: '3–4 borders', min: 3, max: 4 },
+  hard: { label: 'Hard', range: '5+ borders', min: 5, max: Infinity },
+} as const;
+export type NeighbourLevel = keyof typeof NEIGHBOUR_LEVELS;
 
 export function neighboursOf(id: string): readonly string[] {
   return graph[id] ?? [];
@@ -20,7 +26,7 @@ export function countrySuggestions(input: string) {
   const exact = ALIAS_INDEX.get(key);
   return [
     ...(exact ? [exact] : []),
-    ...NEIGHBOURS_COUNTRIES.filter((country) => country !== exact && matches.has(country.id)),
+    ...countries.filter((country) => country !== exact && matches.has(country.id)),
   ].slice(0, 4);
 }
 
@@ -33,7 +39,11 @@ export function checkNeighbour(answers: readonly string[], found: ReadonlySet<st
   return { kind: 'correct', country } as const;
 }
 
-export function nextNeighbourCountry(current: string, random = Math.random) {
-  const candidates = NEIGHBOURS_COUNTRIES.filter((country) => country.id !== current && neighboursOf(country.id).length > 0);
-  return candidates[Math.floor(random() * candidates.length)]!;
+export function nextNeighbourCountry(level: NeighbourLevel, current?: string, random = Math.random) {
+  const { min, max } = NEIGHBOUR_LEVELS[level];
+  const candidates = countries.filter(({ id }) => {
+    const count = neighboursOf(id).length;
+    return id !== current && count >= min && count <= max;
+  });
+  return candidates[Math.floor(random() * candidates.length)];
 }

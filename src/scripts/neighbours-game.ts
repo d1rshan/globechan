@@ -1,14 +1,14 @@
-import { BY_ID, getCountry, type CountryMeta } from '../lib/countries';
+import { getCountry, type CountryMeta } from '../lib/countries';
 import { flagImg } from '../lib/flags';
 import type { GameGlobe, HighlightState } from '../lib/globe';
-import { checkNeighbour, countrySuggestions, neighboursOf, nextNeighbourCountry, STARTER_COUNTRY } from '../lib/neighbours';
+import { checkNeighbour, countrySuggestions, neighboursOf, nextNeighbourCountry, NEIGHBOUR_LEVELS, type NeighbourLevel } from '../lib/neighbours';
 import { sfx } from '../lib/sound';
 import { bootGlobe } from './globe-boot';
 import { $, esc, gameButtons, reducedMotion } from './ui';
 
 const card = $('neighbours-card');
 const ready = $<HTMLFormElement>('neighbours-ready');
-const country = $<HTMLSelectElement>('neighbours-country');
+const levelBadge = $('neighbours-level-badge');
 const round = $('neighbours-round');
 const targetName = $('neighbours-target-name');
 const progress = $<HTMLProgressElement>('neighbours-progress');
@@ -17,9 +17,10 @@ const options = $('neighbours-options');
 const feedback = $('neighbours-feedback');
 const list = $('neighbours-list');
 
-type Phase = 'ready' | 'playing' | 'done' | 'revealed' | 'empty';
+type Phase = 'ready' | 'playing' | 'done' | 'revealed';
 let phase: Phase = 'ready';
-let target = STARTER_COUNTRY;
+let level: NeighbourLevel = 'easy';
+let target: CountryMeta | undefined;
 let answers: readonly string[] = [];
 const found = new Set<string>();
 let hintId: string | undefined;
@@ -31,6 +32,11 @@ function updateGlobe(reframe = false) {
   if (!globe) return;
   const motion = !reducedMotion();
   globe.setIdle(phase === 'ready' && motion);
+  if (phase === 'ready' || !target) {
+    globe.setStates({});
+    globe.setRings([]);
+    return;
+  }
   const states: Record<string, HighlightState> = { [target.id]: 'target' };
   if (hintId && phase === 'playing') states[hintId] = 'selected';
   for (const id of found) states[id] = 'correct';
@@ -69,20 +75,19 @@ function notify(message: string, tone = 'neutral') {
 function render() {
   card.dataset.phase = phase;
   ready.hidden = phase !== 'ready';
+  levelBadge.hidden = phase === 'ready';
+  levelBadge.textContent = NEIGHBOUR_LEVELS[level].label;
   $('neighbours-start').toggleAttribute('data-enter', phase === 'ready');
+  $('neighbours-next').toggleAttribute('data-enter', phase === 'done' || phase === 'revealed');
   round.hidden = phase === 'ready';
-  if (phase === 'ready') {
-    $('neighbours-preview').innerHTML = flagImg(target.id, 'neighbours-flag', false);
-    return;
-  }
+  if (phase === 'ready') return;
   const playing = phase === 'playing';
   $('neighbours-play').hidden = !playing;
-  $('neighbours-help').hidden = !playing;
+  $('neighbours-hint').hidden = !playing;
+  $('neighbours-reveal').hidden = !playing;
   $('neighbours-results').hidden = playing;
-  $('neighbours-next-actions').hidden = playing;
-  $('neighbours-next').toggleAttribute('data-enter', !playing);
-  $('neighbours-progress-group').hidden = phase === 'empty';
-  progress.max = answers.length || 1;
+  $('neighbours-change').hidden = playing;
+  progress.max = answers.length;
   progress.value = found.size;
   $('neighbours-count').textContent = `${found.size} of ${answers.length} found`;
   const visible = phase === 'revealed' ? [...found, ...answers.filter((id) => !found.has(id))] : [...found];
@@ -94,32 +99,32 @@ function render() {
   }).join('');
   list.scrollTop = playing ? list.scrollHeight : 0;
   if (playing) return;
-  $('neighbours-result-title').textContent = phase === 'done' ? 'You found them all!' : phase === 'revealed' ? 'Borders revealed' : 'No borders in this round';
-  $('neighbours-result-detail').textContent = phase === 'empty'
-    ? 'This country has no land neighbours that count under the game’s map rules.'
-    : phase === 'revealed' ? 'Your finds are green. The other neighbours are lilac.' : 'Every land neighbour is on the map.';
+  $('neighbours-result-title').textContent = phase === 'done' ? 'You found them all!' : 'Borders revealed';
+  $('neighbours-result-detail').textContent = phase === 'revealed' ? 'Your finds are in mint. Revealed borders are lilac.' : 'Every land neighbour is on the map.';
 }
 
-function start(id: string) {
-  target = getCountry(id);
-  country.value = id;
-  answers = neighboursOf(id);
+function start() {
+  const next = nextNeighbourCountry(level, target?.id);
+  if (!next) return;
+  target = next;
+  answers = neighboursOf(next.id);
   found.clear();
   hintId = undefined;
   answer.value = '';
   closeSuggestions();
   notify('');
-  phase = answers.length ? 'playing' : 'empty';
-  targetName.textContent = target.name;
-  $('neighbours-target-flag').innerHTML = flagImg(id, 'neighbours-flag', false);
+  phase = 'playing';
+  targetName.textContent = next.name;
+  $('neighbours-target-flag').innerHTML = flagImg(next.id, 'neighbours-flag', false);
+  sfx.swoosh();
   render();
   updateGlobe(true);
   // The player decides when to open the keyboard on touch screens.
-  (phase === 'empty' ? $('neighbours-result-title') : targetName).focus({ preventScroll: true });
+  targetName.focus({ preventScroll: true });
 }
 
 function submit(input: string) {
-  if (phase !== 'playing' || !input.trim()) return;
+  if (phase !== 'playing' || !target || !input.trim()) return;
   closeSuggestions();
   const result = checkNeighbour(answers, found, input);
   switch (result.kind) {
@@ -162,17 +167,16 @@ function submit(input: string) {
 }
 
 gameButtons(card);
-country.addEventListener('change', () => {
-  const item = BY_ID.get(country.value);
-  if (!item?.inPool) return;
-  target = item;
-  render();
-  updateGlobe(true);
+card.addEventListener('pointerdown', () => { card.dataset.pointer = ''; });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') delete card.dataset.pointer;
 });
 ready.addEventListener('submit', (event) => {
   event.preventDefault();
-  sfx.swoosh();
-  start(country.value);
+  const selected = new FormData(ready).get('neighbour-level');
+  if (typeof selected !== 'string' || !Object.hasOwn(NEIGHBOUR_LEVELS, selected)) return;
+  level = selected as NeighbourLevel;
+  start();
 });
 
 answer.addEventListener('input', showSuggestions);
@@ -237,20 +241,18 @@ $('neighbours-reveal').addEventListener('click', () => {
   updateGlobe();
   $('neighbours-result-title').focus({ preventScroll: true });
 });
-$('neighbours-next').addEventListener('click', () => {
-  sfx.swoosh();
-  start(nextNeighbourCountry(target.id).id);
-});
+$('neighbours-next').addEventListener('click', start);
 $('neighbours-change').addEventListener('click', () => {
   phase = 'ready';
   found.clear();
   hintId = undefined;
   render();
   updateGlobe();
-  country.focus({ preventScroll: true });
+  ready.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true });
 });
 
 void bootGlobe().then((loaded) => {
   globe = loaded;
+  globe?.setStateColors({ target: '#42b7a6', correct: '#82d6a8', selected: '#b1a4ed' });
   updateGlobe(true);
 });

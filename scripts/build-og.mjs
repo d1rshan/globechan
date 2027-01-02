@@ -101,8 +101,9 @@ const CARDS = [
   {
     svg: 'og.svg', out: 'og-neighbours.png', view: { lng: 11, lat: 41 }, target: 'FRA', found: new Set(['ESP', 'ITA']),
     labels: { headline: 'Guess the neighbours', action: 'Play Neighbours' },
-    subtitle: 'At your own pace',
+    subtitle: 'Easy, Medium or Hard',
     preview: 'neighbours.webp',
+    colors: { target: '#42b7a6', edge: '#268b7e', found: '#82d6a8' },
   },
   { svg: 'og-leaderboard.svg', out: 'og-leaderboard.png' },
   {
@@ -132,7 +133,7 @@ function colorMap(nb, k) {
   return out;
 }
 
-function globeSvg(cx, cy, r, { view, target: targetId, found }) {
+function globeSvg(cx, cy, r, { view, target: targetId, found, colors: palette = { target: TARGET, edge: TARGET_DEEP, found: CORRECT } }) {
   const topo = JSON.parse(readFileSync(join(root, 'public/data/countries.topo.json'), 'utf8'));
   const obj = Object.values(topo.objects)[0];
   const features = feature(topo, obj).features;
@@ -156,10 +157,10 @@ function globeSvg(cx, cy, r, { view, target: targetId, found }) {
       // The highlighted country sits a little raised, with its own soft shadow, like in the game.
       target =
         `<path d="${round(d)}" transform="translate(2 6)" fill="#3c5a84" opacity="0.28" filter="url(#lift-shadow)"/>` +
-        `<path d="${round(d)}" transform="translate(0 3)" fill="${TARGET_DEEP}" stroke="${TARGET_DEEP}" stroke-width="2" stroke-linejoin="round"/>` +
-        `<path d="${round(d)}" fill="${TARGET}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>`;
+        `<path d="${round(d)}" transform="translate(0 3)" fill="${palette.edge}" stroke="${palette.edge}" stroke-width="2" stroke-linejoin="round"/>` +
+        `<path d="${round(d)}" fill="${palette.target}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>`;
     }
-    land += `<path d="${round(d)}" fill="${found?.has(id) ? CORRECT : LAND[colors[i]]}"/>`;
+    land += `<path d="${round(d)}" fill="${found?.has(id) ? palette.found : LAND[colors[i]]}"/>`;
   });
   // One stroke pass for all borders keeps them even and thin.
   const borders = features
