@@ -11,7 +11,6 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
       <h1><span class="page-badge" set:html={icon('trophy', 24)} /> Leaderboard</h1>
     </div>
     <div class="lb-games" aria-label="Choose a game">
-      <button class="lb-arrow" type="button" hidden data-games-scroll="-1" aria-label="Previous games" disabled set:html={icon('chevron-left', 20)} />
       <div class="lb-game-strip" role="radiogroup" aria-label="Game">
         {games.map(game => (
           <button type="button" class="lb-game" role="radio" data-mode={game.mode} aria-checked="false">
@@ -20,7 +19,6 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
           </button>
         ))}
       </div>
-      <button class="lb-arrow" type="button" hidden data-games-scroll="1" aria-label="Next games" disabled set:html={icon('chevron-right', 20)} />
     </div>
 
     <div class="lb-filters">
@@ -50,9 +48,19 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
   .lb-games { position: relative; display: flex; align-items: center; margin-bottom: 16px; }
   .lb-game-strip { display: flex; flex: 1; min-width: 0; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 7px 7px 10px; scroll-padding: 0 7px; touch-action: pan-x pan-y; }
   .lb-game-strip::-webkit-scrollbar { display: none; }
+  /* The hint sits outside the scrollport so it never covers a card or its focus ring. */
+  .lb-games::before, .lb-games::after { content: ''; position: absolute; z-index: 1; top: 7px; bottom: 10px; width: 8px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .lb-games::before { right: 100%; background: linear-gradient(to left, rgba(120, 150, 145, .14), transparent); }
+  .lb-games::after { left: 100%; background: linear-gradient(to right, rgba(120, 150, 145, .14), transparent); }
+  .lb-games.has-prev::before, .lb-games.has-next::after { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .lb-game-strip { scrollbar-width: thin; scrollbar-color: var(--card-depth) transparent; }
+    .lb-game-strip::-webkit-scrollbar { display: block; height: 5px; }
+    .lb-game-strip::-webkit-scrollbar-thumb { background: var(--card-depth); border-radius: 999px; }
+  }
   .lb-game {
     position: relative;
-    flex: 1 0 160px;
+    flex: 1 0 clamp(124px, calc((100% - 34px) / 2.25), 160px);
     min-width: 0;
     min-height: 74px;
     overflow: hidden;
@@ -72,14 +80,7 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
   .lb-game img { position: absolute; right: 3%; top: 50%; transform: translateY(-50%); width: 43%; height: 90%; object-fit: contain; }
   .lb-game:hover { transform: translateY(-2px); }
   .lb-game[aria-checked='true'] { box-shadow: 0 4px var(--primary-deep), 0 0 0 2px var(--primary); }
-  .lb-game:focus-visible, .lb-arrow:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; }
-  .lb-games:has(.lb-arrow:not([hidden])) { padding-bottom: 50px; }
-  .lb-arrow { position: absolute; bottom: 2px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #e0f5ef; color: var(--ink); box-shadow: 0 4px var(--card-depth); cursor: pointer; }
-  .lb-arrow:hover { background: #edf8f5; }
-  .lb-arrow:active { transform: translateY(3px); box-shadow: 0 1px var(--card-depth); }
-  .lb-arrow[hidden] { display: none; }
-  .lb-arrow[data-games-scroll='-1'] { right: 54px; }
-  .lb-arrow[data-games-scroll='1'] { right: 2px; }
+  .lb-game:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; }
   .lb-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .lb-filters .quiz-strip { margin: 0; padding-left: 0; padding-right: 0; scroll-padding: 0; }
   @media (max-width: 700px) {
@@ -89,7 +90,7 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
     .lb-filters .seg button { flex: 1; }
   }
   @media (max-width: 420px) {
-    .lb-game { flex-basis: 145px; min-height: 66px; padding-left: 10px; font-size: 1rem; }
+    .lb-game { min-height: 66px; padding-left: 10px; font-size: 1rem; }
   }
   .lb-card {
     min-height: 320px;
