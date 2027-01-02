@@ -31,7 +31,7 @@ const description =
         </div>
       </div>
     </section>
-    <h2><Fragment set:html={icon('games', 30)} /> Ranked games</h2>
+    <h2><Fragment set:html={icon('ranked', 30)} /> Ranked games</h2>
     <div class="catalogue">
       {games.map(game => (
         <a class="game" href={`/${game.id}/`} style={{'--tint':game.tint}}>
@@ -42,7 +42,7 @@ const description =
         </a>
       ))}
     </div>
-    <h2>Casual games</h2>
+    <h2><Fragment set:html={icon('casual', 30)} /> Casual games</h2>
     <div class="catalogue">
       {casualGames.map(game => (
         <a class="game" href={`/${game.id}/`} style={{'--tint':game.tint}}>

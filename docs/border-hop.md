@@ -8,4 +8,6 @@ The graph is generated from shared arcs in the committed Natural Earth topology,
 
 Choose Easy, Medium or Hard above the route. Enter a neighbouring country or tap it on the globe. A travelling dot follows each hop and the globe marks completed hops with a trail of cream dots. Reduced motion places the dot immediately. The card shows country flag stamps in travel order. Show route reveals a separate shortest-route trail. On arrival, compare your crossing count with the minimum and choose Next route to keep playing.
 
+The globe stays still when idle during a route, regardless of the saved idle-spin setting; players can still rotate and zoom it.
+
 The card uses soft mint for the active journey and lilac for the destination and revealed route, echoing the home game art. The globe uses mint for the current and visited countries and lilac for the destination, scoped to this game. Action buttons retain the shared tactile styling, with a keyboard-only focus indication.

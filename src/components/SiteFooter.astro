@@ -29,6 +29,7 @@ const pages = [
           <path fill="#ffdd00" d="M6.5 6.2c3.2.8 7.7.8 10.9 0q1-.2 1.4.8l.4 1.4q.3 1.1-.8 1.4c-4.1 1-8.7 1-12.8 0q-1.1-.3-.8-1.4l.4-1.4q.3-1.1 1.3-.8Z" />
         </g>
       </svg>
+      <span>Buy Me a Coffee</span>
     </a>
   </div>
   <nav class="footer-nav" aria-label="Footer">
@@ -129,9 +130,16 @@ const pages = [
     height: 20px;
     flex-shrink: 0;
   }
+  .footer-actions .coffee {
+    width: auto;
+    min-height: 44px;
+    padding: 0 14px;
+    gap: 7px;
+  }
   .coffee {
     --b: #ffdd00;
     --d: #d5b800;
+    color: #342b16;
   }
   .footer-actions :global(.gh-icon) {
     margin: 0;
@@ -187,6 +195,8 @@ const pages = [
     .footer-actions {
       gap: 10px;
     }
+    .footer-actions .coffee { width: 44px; min-height: 40px; padding: 0; gap: 0 }
+    .coffee span { display: none }
     .footer-credit {
       justify-content: center;
       min-height: 24px;
