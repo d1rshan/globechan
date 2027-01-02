@@ -1,1 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 210"><defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bce4f6"/><stop offset="1" stop-color="#86c0e6"/></linearGradient></defs><ellipse cx="185" cy="182" rx="115" ry="15" fill="#34405a" opacity=".12"/><circle cx="185" cy="100" r="76" fill="url(#sea)" stroke="#fff" stroke-width="6"/><path d="M128 67q22-32 49-29l10 20-13 18-28 3-5 20-18-4zM193 43q39 3 58 34l-20 8-15-10-20 8-12-17zM150 105l35-13 22 16-8 23-24 6-6 22-22-19zM218 105l35-6q-1 44-34 61l-17-15 10-19z" fill="#cdeed5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M152 92 Q182 61 219 110" fill="none" stroke="#7f93ff" stroke-width="5" stroke-dasharray="7 7" stroke-linecap="round"/><circle cx="152" cy="92" r="9" fill="#3fbfae" stroke="#fff" stroke-width="4"/><circle cx="219" cy="110" r="9" fill="#7f93ff" stroke="#fff" stroke-width="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 210">
+  <defs>
+    <linearGradient id="land" x2=".62" y2="1"><stop stop-color="#b6f0d5"/><stop offset=".62" stop-color="#73d9b3"/><stop offset="1" stop-color="#42b8aa"/></linearGradient>
+    <linearGradient id="west" x2=".62" y2="1"><stop stop-color="#bff3f5"/><stop offset="1" stop-color="#72cce1"/></linearGradient>
+    <linearGradient id="east" x2=".9" y2="1"><stop stop-color="#a7ebd3"/><stop offset="1" stop-color="#54c4ad"/></linearGradient>
+    <radialGradient id="gold" cx=".32" cy=".2" r=".83"><stop stop-color="#fff29d"/><stop offset=".62" stop-color="#ffcf65"/><stop offset="1" stop-color="#ff9a3d"/></radialGradient>
+    <radialGradient id="violet" cx=".28" cy=".18" r=".85"><stop stop-color="#cdbbff"/><stop offset=".64" stop-color="#9c8af6"/><stop offset="1" stop-color="#7868de"/></radialGradient>
+    <path id="tile" d="M33 132 62 108 73 88Q76 84 82 84L119 79 145 62 185 67 219 50Q224 47 230 49L258 62 279 64Q286 65 290 72L308 104Q314 113 305 118L279 131 261 150 222 154 187 174Q181 178 173 176L142 167 103 181Q97 183 90 179L67 166 44 162Q37 161 35 155L29 140Q27 137 33 132Z"/>
+    <path id="stamp" d="M-13-23Q-9-27-4-24L0-22 5-24Q10-27 14-22L16-18 22-16Q27-15 26-9L24-4 27 0Q30 5 26 9L22 12 22 17Q22 23 16 24L11 23 7 27Q3 31-2 28L-7 24-12 25Q-18 26-20 20L-21 15-26 12Q-31 8-28 3L-25-2-27-7Q-30-13-24-16L-19-18-17-22Q-16-24-13-23Z"/>
+    <path id="route" d="M106 132C137 140 158 133 170 108S191 72 219 80"/>
+    <path id="spark" d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="white"/>
+    <clipPath id="rim"><use href="#tile"/></clipPath>
+  </defs>
+  <ellipse cx="173" cy="194" rx="108" ry="8" fill="#408f8c" opacity=".16"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#tile" x="1" y="8" fill="#48a49d" stroke="#48a49d" stroke-width="8"/>
+    <use href="#tile" fill="url(#land)"/>
+    <g clip-path="url(#rim)">
+      <path d="M23 66 127 58 117 79 135 94 121 113 133 131 115 149 128 173 17 209Z" fill="url(#west)"/>
+      <path d="M206 37 319 42 329 149 225 184 224 155 207 135 219 113 208 95 224 71Z" fill="url(#east)"/>
+      <path d="M117 79 135 94 121 113 133 131 115 149 128 173M224 71 208 95 219 113 207 135 224 155" fill="none" stroke="#39897e" stroke-width="3.5" opacity=".37"/>
+      <path d="M43 138 71 117 83 95 123 90 147 75 185 80 221 63 253 73" fill="none" stroke="white" stroke-width="5" opacity=".34"/>
+      <path d="M43 153 67 156 94 169 140 155 177 166 216 143 254 140 271 123 305 107" fill="none" stroke="#348d83" stroke-width="10" opacity=".14"/>
+      <use href="#route" y="2" fill="none" stroke="#428878" stroke-width="8" stroke-dasharray="1 13" opacity=".35"/>
+      <use href="#route" fill="none" stroke="#fff6d4" stroke-width="8" stroke-dasharray="1 13"/>
+    </g>
+    <use href="#tile" fill="none" stroke="white" stroke-width="8"/>
+    <ellipse cx="94" cy="141" rx="29" ry="11" fill="#397d8e" opacity=".23"/>
+    <ellipse cx="244" cy="100" rx="33" ry="10" fill="#377d73" opacity=".26"/>
+    <g transform="translate(90 122) rotate(-15) scale(1.01 .91)">
+      <use href="#stamp" y="5" fill="#d98551" stroke="#d98551" stroke-width="5"/>
+      <use href="#stamp" fill="url(#gold)" stroke="white" stroke-width="5.5"/>
+      <circle r="16" fill="none" stroke="#fff1b8" stroke-width="2" opacity=".9"/>
+      <circle r="6.5" fill="#fff9e6"/>
+    </g>
+    <g transform="translate(246 69) rotate(13) scale(1.23)">
+      <use href="#stamp" y="6" fill="#6755c5" stroke="#6755c5" stroke-width="5"/>
+      <use href="#stamp" fill="url(#violet)" stroke="white" stroke-width="5.5"/>
+      <circle r="16" fill="none" stroke="#d9ceff" stroke-width="2"/>
+      <path d="M-8 0-2 6 9-6" fill="none" stroke="#6652b6" stroke-width="5" transform="translate(0 2)" opacity=".4"/>
+      <path d="M-8 0-2 6 9-6" fill="none" stroke="#fff9ea" stroke-width="5"/>
+    </g>
+  </g>
+  <use href="#spark" transform="translate(65 50) scale(.83)"/>
+  <use href="#spark" transform="translate(296 41) scale(.57)"/>
+  <use href="#spark" transform="translate(284 160) scale(.65)"/>
+</svg>
