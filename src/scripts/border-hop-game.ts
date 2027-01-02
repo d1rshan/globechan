@@ -185,6 +185,7 @@ fresh();
 void bootGlobe().then(g => {
   globe = g;
   if (!g) return;
+  g.setIdle(false);
   g.setStateColors({ selected: '#6bcfba', correct: '#a2dfcc', target: '#b1a4ed' });
   renderGlobe();
   frameStart();
