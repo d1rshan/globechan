@@ -33,7 +33,7 @@ export const casualGames = [
     id: 'neighbours',
     title: 'Neighbours',
     description: 'Guess which countries share a land border at your own pace.',
-    art: '/neighbours.webp',
+    art: '/neighbours.svg',
     tint: 'var(--lilac)',
   },
 ];

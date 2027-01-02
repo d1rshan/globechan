@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 210">
+  <defs>
+    <linearGradient id="mint" x2=".55" y2="1"><stop stop-color="#c2f9da"/><stop offset=".56" stop-color="#83deb9"/><stop offset="1" stop-color="#4bbb9f"/></linearGradient>
+    <linearGradient id="plum" x2=".67" y2="1"><stop stop-color="#d6c6ff"/><stop offset=".51" stop-color="#a795ff"/><stop offset="1" stop-color="#7868e0"/></linearGradient>
+    <linearGradient id="honey" x2=".74" y2="1"><stop stop-color="#fff3b5"/><stop offset=".53" stop-color="#ffd887"/><stop offset="1" stop-color="#ffac69"/></linearGradient>
+    <linearGradient id="sky" x2=".58" y2="1"><stop stop-color="#c9f2ff"/><stop offset=".64" stop-color="#90cbfd"/><stop offset="1" stop-color="#759ff5"/></linearGradient>
+    <path id="cluster" d="M33 94 51 73Q54 69 59 69L88 68 112 49Q115 47 121 47L146 44 166 24Q171 20 177 23L200 36 221 34 242 46 270 47Q276 47 279 53L296 78Q298 81 297 87L295 102 306 117Q310 123 306 129L288 151Q285 154 280 154H255L238 173Q235 176 230 176L207 174 176 187Q171 190 165 187L140 174 107 177Q103 177 100 174L85 161 59 157Q54 156 52 151L44 129 32 113Q28 107 31 101Z"/>
+    <path id="center" d="M146 44 166 24Q171 20 177 23L200 36 221 34 231 57 217 76 223 94 201 102 189 122 166 115 150 126 128 112 133 91 115 77 127 57Z"/>
+    <path id="spark" d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="white"/>
+    <clipPath id="coast"><use href="#cluster"/></clipPath>
+    <clipPath id="center-edge"><use href="#center"/></clipPath>
+  </defs>
+  <ellipse cx="176" cy="195" rx="108" ry="8" fill="#7768cf" opacity=".16"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#cluster" x="1" y="8" fill="#7668c8" stroke="#7668c8" stroke-width="8"/>
+    <g clip-path="url(#coast)">
+      <rect width="340" height="210" fill="url(#mint)"/>
+      <path fill="url(#honey)" d="M212 25H321V159L255 154 238 137 225 136 216 117 201 102 223 94 217 76 231 57Z"/>
+      <path fill="url(#sky)" d="M82 162 119 151 128 133 150 126 166 115 189 122 201 102 216 117 225 136 238 137 255 154 251 197H83Z"/>
+      <path d="M82 162 119 151 128 133 150 126M201 102 216 117 225 136 238 137 255 154" fill="none" stroke="#567caa" stroke-width="4" opacity=".52"/>
+      <path d="M85 158 117 147 125 130 138 125M217 111 221 114 230 131 241 132 255 147" fill="none" stroke="white" stroke-width="3" opacity=".25"/>
+      <path d="M44 99 60 82 94 80 117 62M237 58 266 58 286 84M109 165 141 162 169 176 201 163" fill="none" stroke="white" stroke-width="5" opacity=".38"/>
+      <use href="#center" x="1" y="5" fill="#6657b3" stroke="#6657b3" stroke-width="5" opacity=".42"/>
+      <use href="#center" fill="url(#plum)" stroke="#7667c8" stroke-width="3.5"/>
+      <g clip-path="url(#center-edge)">
+        <path d="M128 75 137 60 153 55 172 36 194 48 211 46" fill="none" stroke="#f5edff" stroke-width="5" opacity=".56"/>
+        <path d="M141 113 151 118 166 107 185 113 197 94 213 88" fill="none" stroke="#6854be" stroke-width="6" opacity=".23"/>
+      </g>
+    </g>
+    <use href="#cluster" fill="none" stroke="white" stroke-width="8"/>
+  </g>
+  <use href="#spark" transform="translate(63 42) scale(.75)"/>
+  <use href="#spark" transform="translate(306 48) scale(.59)"/>
+  <use href="#spark" transform="translate(62 172) scale(.56)"/>
+</svg>
