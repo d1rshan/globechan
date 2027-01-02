@@ -96,6 +96,10 @@ import { REGION_COLORS, icon, regionIcon } from '../lib/icons';
     min-height: 320px;
   }
 
+  /* A complete podium without rows does not need the list's reserved space. */
+  .lb-card:has(.pod.p3):not(:has(.lb-list)) { min-height: 0; }
+  .lb-card:has(.pod.p3):not(:has(.lb-list)) .podium { margin-bottom: 0; }
+
   /* --- podium: 2nd, 1st, 3rd --- */
   .podium {
     display: grid;
